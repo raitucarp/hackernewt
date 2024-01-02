@@ -28,6 +28,7 @@ const $colors = Object.assign(
 const config: ThemeConfig = {
   initialColorMode: "dark",
   useSystemColorMode: false,
+  cssVarPrefix: "hackernewt",
 };
 
 export const theme = extendTheme({
