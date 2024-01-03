@@ -18,6 +18,7 @@ export const UserAvatar: FC<AvatarProps & { username: string }> = ({
         userSelect="none"
         draggable="false"
         cursor="pointer"
+        name={username}
       />
     </Link>
   );
