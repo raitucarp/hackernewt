@@ -59,8 +59,14 @@ const AnchorElement: (textId: string) => Components["a"] =
   (textId) =>
   ({ children, className, node, href, ...rest }) => {
     return (
-      <ChakraLink {...rest} href={href} target="_blank" color="iris.400">
-        {children}
+      <ChakraLink
+        {...rest}
+        href={href}
+        target="_blank"
+        color="iris.400"
+        wordBreak="break-word"
+      >
+        {href?.match(/http/gi) ? href : children}
       </ChakraLink>
     );
   };
@@ -78,7 +84,7 @@ const CircleParagraph: FC = () => {
       size="0.8rem"
       bg="mauve.900"
       position="absolute"
-      top={collapsed ? "0" : "50%"}
+      top={"50%"}
       left="-1.5rem"
       fontSize="xs"
       transform="translateX(-50%) translateY(-60%)"
@@ -112,7 +118,7 @@ const ParagraphElement: (
     return (
       <Text
         fontSize="sm"
-        color={collapsed ? "slate.500" : "slate.200"}
+        color={collapsed ? "slate.400" : "slate.200"}
         _hover={{
           color: "slate.25",
         }}
@@ -121,7 +127,10 @@ const ParagraphElement: (
         role="group"
         textIndent="0.5rem"
         lineHeight="1.3rem"
-        noOfLines={collapsed ? 2 : undefined}
+        noOfLines={collapsed ? 1 : undefined}
+        overflowX="visible"
+        overflowY={collapsed ? "clip" : "unset"}
+        wordBreak="break-word"
       >
         <ParagraphCollapseContext.Provider
           value={{
@@ -165,7 +174,7 @@ const OL: (textId: string) => Components["ol"] =
   (textId) =>
   ({ children, className, node, ...rest }) => {
     return (
-      <OrderedList {...rest} fontSize="x-small">
+      <OrderedList {...rest} fontSize="sm">
         {children}
       </OrderedList>
     );
@@ -175,7 +184,46 @@ const UL: (textId: string) => Components["ul"] =
   (textId) =>
   ({ children, className, node, ...rest }) => {
     return (
-      <UnorderedList {...rest} fontSize="x-small">
+      <UnorderedList
+        {...rest}
+        fontSize="sm"
+        position="relative"
+        _before={{
+          content: '""',
+          display: "inline-block",
+          w: "1px",
+          bg: "mauveDarkA.200",
+          position: "absolute",
+          left: "-5%",
+          transform: "translateX(-50%)",
+          top: "0",
+          h: "calc(100%)",
+        }}
+        sx={{
+          li: {
+            position: "relative",
+            paddingBlock: "0.5rem",
+
+            "&::marker": {
+              content: '""',
+            },
+            "&:before": {
+              content: '""',
+              display: "inline-block",
+              w: "0.35rem",
+              h: "0.35rem",
+              bg: "mauveDark.500",
+              position: "absolute",
+              left: "-5%",
+              transform: "translate(-50%)",
+              top: "50%",
+              rounded: "full",
+            },
+          },
+
+          "& li:last-of-type:before": { border: "none" },
+        }}
+      >
         {children}
       </UnorderedList>
     );
@@ -184,7 +232,11 @@ const UL: (textId: string) => Components["ul"] =
 const List: (textId: string) => Components["li"] =
   (textId) =>
   ({ children, className, node, ...rest }) => {
-    return <ListItem {...rest}>{children}</ListItem>;
+    return (
+      <ListItem {...rest} color="sage.400">
+        {children}
+      </ListItem>
+    );
   };
 
 const Section: (textId: string) => Components["section"] =
@@ -196,16 +248,17 @@ const Section: (textId: string) => Components["section"] =
           {...rest}
           as="section"
           p={2}
-          role={"group"}
           bgColor="slate.900"
           w="100%"
           rounded="md"
           sx={{
-            "& ol": { margin: 0, padding: 0 },
-            "& li": { padding: 0, margin: 0, ml: 3 },
+            "& ol p": { margin: 0, padding: 0, fontSize: "xs" },
+            "& ul p": { margin: 0, padding: 0, fontSize: "xs" },
+            "& li": { padding: 0, margin: 0 },
             "& .indicator": { display: "none" },
             "& a": { fontSize: "xs", color: "sky.600" },
             "& h2": { fontSize: "sm", color: "blue.400" },
+            "li::marker": { fontSize: "xs" },
           }}
         >
           {children}
@@ -219,25 +272,96 @@ const Section: (textId: string) => Components["section"] =
     );
   };
 
+const Sup: (textId: string) => Components["sup"] =
+  (textId) =>
+  ({ children, className, node, ...rest }) => {
+    return (
+      <Badge
+        as="sup"
+        colorScheme="blue"
+        verticalAlign="super"
+        size="xs"
+        rounded="full"
+        display="inline"
+        margin="0"
+        sx={{ "& a": { fontSize: "xs", padding: 0, display: "inline" } }}
+      >
+        {children}
+      </Badge>
+    );
+  };
+
 const formatComment = (comment: string, textId: string): string => {
-  return unified()
+  let newComment = unified()
     .use(rehypeParse)
     .use(rehypeRemark)
     .use(remarkStringify)
     .processSync(decode(comment))
-    .toString()
-    .replace(/\>{1,}/gi, ">")
-    .replace(/\\\>/gi, "> ")
-    .replace(/\*\>/gi, "> ")
-    .replace(/\_\>/gi, "> ")
-    .replace(/\\\[(\d+)/gi, "[$1")
+    .toString();
 
-    .replace(/\\\</gi, "<")
-    .replace(/\>\s{2,}/gi, "> ")
-    .replace(/\[(\d+)\]/gi, "[^$1]")
-    .replace(/^\s\[(\d+)\]/gi, "[^$1]")
-    .replace(/\[\^(\d+)\]\s/gi, "[^$1]:")
-    .replace(/\s\[\^(\d+)\]\:/gi, "\n[^$1]:");
+  // [1] to [^1]
+  newComment = newComment.replace(/\[(\d+)\]/gi, "[^$1]");
+  // \[^1] to [^1]
+  newComment = newComment.replace(/\\\[\^(\d+)\]/gi, "[^$1]");
+
+  // >> to >
+  newComment = newComment.replace(/\>{1,}/gi, ">");
+
+  // \> to >
+  newComment = newComment.replace(/\\\>/gi, ">");
+
+  // *> to >
+  // newComment = newComment.replace(/\*\>/gi, ">");
+
+  // _>to >
+  // newComment = newComment.replace(/\_\>/gi, ">");
+
+  // \[1 to [1
+  // newComment = newComment.replace(/\\\[(\d+)/gi, "[$1");
+
+  // \< to <
+  // newComment = newComment.replace(/\\\</gi, "<");
+
+  // >   to >
+  // newComment = newComment.replace(/\>\s{2,}/gi, "> ");
+
+  // [1] to [^1]
+  // newComment = newComment.replace(/\[(\d+)\]/gi, "[^$1]");
+
+  // [^1]  to [^1]
+  // newComment = newComment.replace(/\[\^(\d+)\]\s{1,}/gi, "[^$1] ");
+
+  // newComment = newComment.replace(/\[\^(\d+)\]\[\^(\d+)/gi, "[^$1][^$2");
+  //
+  //  [^1] to [^1]:
+  newComment = newComment.replace(
+    /(\n|\r|\n\r)(\s?)\[\^(\d+)\]/gi,
+    "\n\r[^$3]: "
+  );
+
+  newComment = newComment.replace(/\[\^(\d+)\](\:{1,})/gi, "[^$1]:");
+
+  // [^1][ to [^1]: [
+  newComment = newComment.replace(/\[\^(\d+)\]\[(?!\^)/gi, "[^$1]: [");
+
+  // newComment = newComment.replace(/(\>\s){2,}/gi, ">\n> ");
+
+  newComment = newComment.replace(
+    /((\n|\r|\n\r)?(?![\S\–]))([\d]+)(\\?)\.\s(.*)(?!(\n|\r|\n\r))/gi,
+    (...group) => {
+      if (typeof group[5] === "undefined" || group[5] === "") return group[3];
+      return `<ol start="${group[3]}"><li>${group[5]}</li></ol>`;
+    }
+  );
+
+  newComment = newComment.replace(
+    /((\n|\r|\n\r)(?![A-Za-z0-9])?)(\\?)[\*\-]{1,}(.*)/gi,
+    "<ul><li>$4</li></ul>"
+  );
+
+  console.log({ newComment, textId });
+
+  return newComment;
 };
 
 export type MarkdownTextProps = {
@@ -259,7 +383,15 @@ export const MarkdownText: FC<MarkdownTextProps> = ({
     <Markdown
       rehypePlugins={[rehypeRaw]}
       disallowedElements={["version"]}
-      remarkPlugins={[remarkGfm]}
+      remarkPlugins={[
+        remarkGfm,
+        [
+          emoji,
+          {
+            emoticon: true,
+          },
+        ],
+      ]}
       components={{
         a: AnchorElement(textId),
         p: ParagraphElement(textId, indicator),
@@ -269,6 +401,7 @@ export const MarkdownText: FC<MarkdownTextProps> = ({
         ul: UL(textId),
         li: List(textId),
         section: Section(textId),
+        sup: Sup(textId),
       }}
     >
       {comment}
