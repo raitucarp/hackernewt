@@ -25,16 +25,38 @@ const StickyCommentHeader: FC<Comment> = ({ by, id, kids, time }) => {
       top="5.1rem"
       spacing={0}
       w="100%"
-      bgColor="mauve.900"
       justify="space-between"
       zIndex={5}
+      backdropFilter="auto"
+      backdropBlur="7px"
+      // backdropHueRotate="200deg"
+      // bgGradient="linear(to-br, mauve.900, mauveA.300)"
+      // boxShadow="-0px 1rem 5rem -1rem var(--hackernewt-colors-slateA-200);"
+      p="0"
     >
-      <VStack alignItems="start" spacing={0} bgColor="mauve.900" flex={1}>
-        <Text fontSize="sm" as="span" color="sage.400" fontWeight="700">
+      <VStack
+        alignItems="start"
+        spacing={0}
+        // flex={1}
+        backdropFilter="auto"
+        backdropBlur="1rem"
+      >
+        <Text
+          fontSize="sm"
+          as="span"
+          color="sage.400"
+          fontWeight="700"
+          textShadow="var(--hackernewt-colors-mauve-900) 1px 1px 2px, var(--hackernewt-colors-mauve-900) 1px 1px 1rem, var(--hackernewt-colors-mauve-900) 1px 1px 1rem, var(--hackernewt-colors-mauve-900) 1px 1px 2px"
+        >
           {by}
         </Text>
         {time && (
-          <Text fontSize="sm" as="span" color="slate.600">
+          <Text
+            fontSize="sm"
+            as="span"
+            color="slate.500"
+            textShadow="var(--hackernewt-colors-mauve-900) 1px 1px 2px, var(--hackernewt-colors-mauve-900) 1px 1px 1rem, var(--hackernewt-colors-mauve-900) 1px 1px 1rem, var(--hackernewt-colors-mauve-900) 1px 1px 2px"
+          >
             {timeAgo(time)}
           </Text>
         )}
@@ -78,7 +100,7 @@ export const UserComment: FC<{ commentId: number }> = ({ commentId }) => {
     <CommentWrapper>
       <HStack alignItems="stretch" h="100%" w="100%" rounded="lg" spacing={2}>
         <VStack position="relative">
-          <VStack position="sticky" top="5.2rem" zIndex={5}>
+          <VStack position="sticky" top="5.2rem" zIndex={5} rounded="full">
             <UserAvatar username={comment?.by!} size="sm" />
           </VStack>
           <Divider
