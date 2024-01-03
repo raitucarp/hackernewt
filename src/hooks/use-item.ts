@@ -2,25 +2,26 @@ import { database } from "@/adapters/firebase";
 import { onValue, ref } from "firebase/database";
 import useSWRSubscription, { SWRSubscriptionOptions } from "swr/subscription";
 
-export type Story = {
+export type ItemProps = {
   by: string;
-  descendants: number;
+  dead: boolean;
+  deleted: boolean;
   id: number;
   kids: number[];
-  score: number;
   time: number;
-  title: string;
-  type: "story";
-  url: string;
+  text?: string;
 };
 
-export type Comment = {
-  by: string;
-  id: number;
-  kids: number[];
+export type Story = ItemProps & {
+  descendants: number;
+  score: number;
+  title: string;
+  type: "story";
+  url?: string;
+};
+
+export type Comment = ItemProps & {
   parent: number;
-  text: string;
-  time: number;
   type: "comment";
 };
 
