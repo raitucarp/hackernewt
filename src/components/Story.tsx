@@ -5,7 +5,10 @@ import { FC } from "react";
 import { UserComment } from "./Comment";
 import _ from "lodash";
 import {
+  Badge,
   Box,
+  Button,
+  ButtonGroup,
   Divider,
   HStack,
   Heading,
@@ -16,6 +19,7 @@ import {
 import { UserAvatar } from "./UserAvatar";
 import { AboutUserPopover } from "./AboutUserPopover";
 import { StoryCommentWrapper } from "./Wrapper";
+import { timeAgo } from "@/utils/time";
 // import { createAvatar } from "@dicebear/core";
 // import {  } from "@dicebear/collection";
 
@@ -24,44 +28,91 @@ const StoryTitle: FC<{ children: string }> = ({ children: title }) => {
   const $title = isShowHN ? title.replace(/show hn\:/gi, "") : title;
   return (
     <Heading
-      fontSize="2xl"
+      fontSize="xl"
       fontWeight="400"
       color={isShowHN ? "orange.200" : "slate.200"}
+      noOfLines={1}
     >
       {$title}
     </Heading>
   );
 };
-
-const StickyTitle: FC<Story> = ({ by, title, url }) => {
+const DotSeparator: FC = () => {
   return (
-    <VStack
-      alignItems="start"
-      spacing={0}
+    <Text as="span" marginX="0.5rem" color="mauve.700" userSelect="none">
+      .
+    </Text>
+  );
+};
+
+const StickyTitle: FC<Story> = ({
+  by,
+  title,
+  url,
+  time,
+  score,
+  descendants,
+  kids,
+  id,
+}) => {
+  return (
+    <HStack
       position="sticky"
       top={0}
       w="100%"
       bgColor="mauve.900"
-      zIndex={6}
       minH="5rem"
+      zIndex={6}
       py={2}
+      justify="space-between"
+      alignItems="start"
+      borderBottom="1px solid"
+      borderColor="mauveDark.200"
     >
-      <Text fontSize="sm" color="mauve.500">
-        {by}
-      </Text>
-      <StoryTitle>{title}</StoryTitle>
-      {url && (
-        <Link
-          target="_blank"
-          href={url}
-          isExternal
-          fontSize="xs"
-          color="green.400"
+      <VStack alignItems="start" spacing={0}>
+        <HStack divider={<DotSeparator />} alignItems="center">
+          <Text as="span" fontSize="sm" color="mauve.400" fontWeight="bold">
+            {by}
+          </Text>
+          <Text as="span" fontSize="sm" color="mauve.500">
+            {timeAgo(time)}
+          </Text>
+        </HStack>
+        <StoryTitle>{title}</StoryTitle>
+        {url && (
+          <Link
+            target="_blank"
+            href={url}
+            isExternal
+            fontSize="xs"
+            color="green.400"
+            noOfLines={1}
+          >
+            {url}
+          </Link>
+        )}
+      </VStack>
+      <HStack px={2} position="relative" h="100%">
+        <Badge
+          position="absolute"
+          top="0"
+          right="0"
+          fontSize="md"
+          colorScheme="sky"
         >
-          {url}
-        </Link>
-      )}
-    </VStack>
+          #{id}
+        </Badge>
+        <ButtonGroup variant="ghost" size="md" spacing={0} alignSelf="end">
+          {kids && <Button rounded="full">{kids.length} comments</Button>}
+          {descendants && (
+            <Button rounded="full">{descendants} responses</Button>
+          )}
+          <Button rounded="full" colorScheme="sky">
+            {score} vote
+          </Button>
+        </ButtonGroup>
+      </HStack>
+    </HStack>
   );
 };
 
@@ -97,13 +148,14 @@ export const UserStory: FC<{ storyId: number }> = ({ storyId }) => {
       spacing={0}
       alignItems="stretch"
       bgColor="mauve.900"
+      id={`story-${data.id}`}
       // bgGradient="linear(to-br, mauve.900, mauveA.600)"
     >
       <VStack alignItems="center" justify="start" position="relative">
         <StickyUserAvatar by={data.by!} />
         <Divider orientation="vertical" />
       </VStack>
-      <VStack flex={1} alignItems="start" justify="start">
+      <VStack flex={1} alignItems="start" justify="start" spacing={0}>
         <StickyTitle {...data} />
         {data.kids && data.kids.length > 0 && (
           <StoryCommentWrapper>
