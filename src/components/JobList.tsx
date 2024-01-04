@@ -128,7 +128,7 @@ export const JobList = () => {
       divider={<StackDivider borderColor="slateDark.300" />}
       _hover={{
         ".job-wrapper:not(:hover)": {
-          filter: "blur(3px) saturate(0) grayscale(100%)",
+          filter: "blur(3px) saturate(0) grayscale(100%) opacity(20%)",
         },
       }}
     >

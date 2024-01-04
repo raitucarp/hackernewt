@@ -27,8 +27,8 @@ const StickyCommentHeader: FC<Comment> = ({ by, id, kids, time }) => {
       w="100%"
       justify="space-between"
       zIndex={5}
-      backdropFilter="auto"
-      backdropBlur="7px"
+      backdropFilter="blur(50px) opacity(200%)"
+      // backdropBlur="7px"
       // backdropHueRotate="200deg"
       // bgGradient="linear(to-br, mauve.900, mauveA.300)"
       // boxShadow="-0px 1rem 5rem -1rem var(--hackernewt-colors-slateA-200);"
