@@ -36,9 +36,8 @@ const BlockQuoteElement: (textId: string) => Components["blockquote"] =
         fontSize={"xs"}
         fontStyle="italic"
         fontWeight="thin"
-        color="gray.100"
+        color="mauve.300"
         textIndent="0.8rem"
-        bgColor="slate.900"
         opacity="0.9"
         p={3}
         rounded="md"
@@ -233,7 +232,11 @@ const List: (textId: string) => Components["li"] =
   (textId) =>
   ({ children, className, node, ...rest }) => {
     return (
-      <ListItem {...rest} color="sage.400">
+      <ListItem
+        {...rest}
+        color="sage.400"
+        sx={{ "& blockquote": { marginLeft: "3rem" } }}
+      >
         {children}
       </ListItem>
     );
@@ -291,6 +294,9 @@ const Sup: (textId: string) => Components["sup"] =
     );
   };
 
+const HR: (textId: string) => Components["hr"] = (textId) => () =>
+  <Divider orientation="horizontal" w="100%" />;
+
 const formatComment = (comment: string, textId: string): string => {
   let newComment = unified()
     .use(rehypeParse)
@@ -305,7 +311,10 @@ const formatComment = (comment: string, textId: string): string => {
   newComment = newComment.replace(/\\\[\^(\d+)\]/gi, "[^$1]");
 
   // >> to >
-  newComment = newComment.replace(/\>{1,}/gi, ">");
+  newComment = newComment.replace(/\\\>{2,}/gi, ">");
+  newComment = newComment.replace(/\>{2,}/gi, ">");
+
+  newComment = newComment.replace(/\-{1,}\n/gi, "<hr>\n");
 
   // \> to >
   newComment = newComment.replace(/\\\>/gi, ">");
@@ -355,9 +364,11 @@ const formatComment = (comment: string, textId: string): string => {
   );
 
   newComment = newComment.replace(
-    /((\n|\r|\n\r)(?![A-Za-z0-9])?)(\\?)[\*\-]{1,}(.*)/gi,
+    /((\n|\r|\n\r)(?![A-Za-z0-9])?)(\\?)[\*\-]\s{1}(.*)/gi,
     "<ul><li>$4</li></ul>"
   );
+
+  newComment = newComment.replace(/\\\<hr\>/gi, "---");
 
   console.log({ newComment, textId });
 
@@ -402,6 +413,7 @@ export const MarkdownText: FC<MarkdownTextProps> = ({
         li: List(textId),
         section: Section(textId),
         sup: Sup(textId),
+        hr: HR(textId),
       }}
     >
       {comment}
