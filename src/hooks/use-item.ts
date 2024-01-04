@@ -1,6 +1,6 @@
 import { database } from "@/adapters/firebase";
 import { onValue, ref } from "firebase/database";
-import useSWRSubscription, { SWRSubscriptionOptions } from "swr/subscription";
+import { useObjectVal } from "react-firebase-hooks/database";
 
 export type ItemProps = {
   by: string;
@@ -28,30 +28,21 @@ export type Comment = ItemProps & {
 export type Item = Story | Comment;
 
 export const useItem = <T extends Item>(itemId: number) => {
-  const { data, error } = useSWRSubscription(
-    [itemId],
-    ([itemId], { next }: SWRSubscriptionOptions<T, Error>) => {
-      const path = `/v0/item/${itemId}`;
-      const $ref = ref(database, path);
-      const unsubs = onValue($ref, (snapshot) => {
-        next(null, snapshot.val());
-      });
-
-      return () => unsubs();
-    }
+  const [item, loading, error] = useObjectVal<T>(
+    ref(database, `/v0/item/${itemId}`)
   );
 
-  return { data, error };
+  return { item, loading, error };
 };
 
 export const useStory = (storyId: number) => {
-  const { data, error } = useItem<Story>(storyId);
+  const { item: story, loading, error } = useItem<Story>(storyId);
 
-  return { data, error };
+  return { story, error, loading };
 };
 
 export const useComment = (commentId: number) => {
-  const { data, error } = useItem<Comment>(commentId);
+  const { item: comment, loading, error } = useItem<Comment>(commentId);
 
-  return { data, error };
+  return { comment, loading, error };
 };

@@ -1,27 +1,24 @@
 import { database } from "@/adapters/firebase";
 import { ref, onValue } from "firebase/database";
-import useSWRSubscription, { SWRSubscriptionOptions } from "swr/subscription";
+import { useListVals } from "react-firebase-hooks/database";
 export type LiveUpdateKind = "profiles" | "items";
 export type LiveUpdateData<T extends string> = T extends "profiles"
   ? string[]
   : number[];
 
-export const useLiveUpdates = (kind: LiveUpdateKind) => {
-  const { data, error } = useSWRSubscription(
-    [kind],
-    (
-      [$path],
-      { next }: SWRSubscriptionOptions<LiveUpdateData<typeof kind>, Error>
-    ) => {
-      const path = `/v0/updates/${$path}`;
-      const $ref = ref(database, path);
-      const unsubs = onValue($ref, (snapshot) => {
-        next(null, snapshot.val());
-      });
-
-      return unsubs;
-    }
+export const useUpdatedProfiles = () => {
+  const [profiles, loading, error] = useListVals<string>(
+    ref(database, "/v0/updates/profiles")
   );
 
-  return { data, error };
+  return { profiles, loading, error };
+};
+
+
+export const useLiveItems = () => {
+  const [items, loading, error] = useListVals<number>(
+    ref(database, "/v0/updates/items")
+  );
+
+  return { items, loading, error };
 };

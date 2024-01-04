@@ -1,22 +1,12 @@
 import { database } from "@/adapters/firebase";
 import { onValue, ref } from "firebase/database";
-import useSWRSubscription from "swr/subscription";
-import type { SWRSubscriptionOptions } from "swr/subscription";
+import { useListVals } from "react-firebase-hooks/database";
 
 export type StoryKind = "new" | "top" | "best" | "ask" | "job";
 export const useStories = (kind: StoryKind) => {
-  const { data, error } = useSWRSubscription(
-    [kind],
-    ([kind], { next }: SWRSubscriptionOptions<number[], Error>) => {
-      const path = `/v0/${kind}stories`;
-      const $ref = ref(database, path);
-      const unsubs = onValue($ref, (snapshot) => {
-        next(null, snapshot.val());
-      });
-
-      return unsubs;
-    }
+  const [stories, loading, error] = useListVals<number>(
+    ref(database, `/v0/${kind}stories`)
   );
 
-  return { data, error };
+  return { stories, loading, error };
 };
