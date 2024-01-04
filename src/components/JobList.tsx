@@ -29,10 +29,16 @@ const Job: FC<{ jobId: number }> = ({ jobId }) => {
 
   if (loading || !job) return <div>...</div>;
 
-  const jobTitle = job.title
+  const jobTitleWithoutYC = job.title
     .replace(/\(YC(.*?)\)/gi, " ")
     .replace(/\s{2,}/gi, " ");
 
+  const jobTitleWithoutParentheses = jobTitleWithoutYC.replace(
+    /\((.*?)\)/gi,
+    ""
+  );
+
+  const [, additionalInfo] = /\((.*?)\)/gi.exec(jobTitleWithoutYC) ?? [];
   const [YC, , season, year] = /\(YC\s((\w)(\d+))\)/.exec(job.title) ?? [];
   const url = job.url ? new URL(job.url) : null;
   const isRemote = job.title.match(/remote/gi);
@@ -65,7 +71,14 @@ const Job: FC<{ jobId: number }> = ({ jobId }) => {
           #{job.id}
         </Badge>
       </HStack>
-      <Heading fontSize="sm">{jobTitle}</Heading>
+      <Heading fontSize="sm" fontWeight={600}>
+        {jobTitleWithoutParentheses}
+      </Heading>
+      {additionalInfo && (
+        <Text fontSize="sm" color="sage.400">
+          {additionalInfo}
+        </Text>
+      )}
 
       <HStack flexWrap="wrap">
         {YC && (
