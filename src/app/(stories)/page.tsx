@@ -7,7 +7,7 @@ export default function Home() {
   const { data, error } = useStories("top");
   return (
     <VStack overflowY="scroll" w="100%" flex={1} spacing={4}>
-      {data?.slice(0, 15).map((storyId) => (
+      {data?.slice(0, 10).map((storyId) => (
         <UserStory storyId={storyId} key={storyId} />
       ))}
     </VStack>
