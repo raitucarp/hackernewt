@@ -4,10 +4,13 @@ import { useStories } from "@/hooks/use-stories";
 import { VStack } from "@chakra-ui/react";
 
 export default function Home() {
-  const { data, error } = useStories("top");
+  const { stories, loading, error } = useStories("top");
+
+  if (loading || !stories) return null;
+
   return (
     <VStack overflowY="scroll" w="100%" flex={1} spacing={4}>
-      {data?.slice(0, 10).map((storyId) => (
+      {stories.slice(0, 10).map((storyId) => (
         <UserStory storyId={storyId} key={storyId} />
       ))}
     </VStack>

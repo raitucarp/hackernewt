@@ -1,6 +1,6 @@
 "use client";
 
-import { useLiveUpdates } from "@/hooks/use-live";
+import { useLiveItems, useUpdatedProfiles } from "@/hooks/use-live";
 import {
   AvatarGroup,
   Badge,
@@ -12,7 +12,7 @@ import {
 } from "@chakra-ui/react";
 import { UserAvatar } from "./UserAvatar";
 import { FC, ReactNode } from "react";
-import { Comment, Story, useItem, useStory } from "@/hooks/use-item";
+import { Comment, Story, useItem } from "@/hooks/use-item";
 import { MarkdownText } from "./MarkdownText";
 import { timeAgo } from "@/utils/time";
 
@@ -150,18 +150,22 @@ const LiveUserStory: FC<Story> = ({
 };
 
 const LiveStory: FC<{ itemId: number }> = ({ itemId }) => {
-  const { data, error } = useItem(itemId);
-  if (!data) return <div>.</div>;
-  if (data.dead || data.deleted) return null;
-  if (data.type === "comment") {
-    return <LiveComment {...data} />;
+  const { item, loading, error } = useItem(itemId);
+  if (!item || loading) return null;
+
+  const { dead, deleted, type } = item;
+  if (dead || deleted) return null;
+  if (type === "comment") {
+    return <LiveComment {...item} />;
   }
 
-  return <LiveUserStory {...data} />;
+  return <LiveUserStory {...item} />;
 };
 
 export const ItemUpdates = () => {
-  const { data, error } = useLiveUpdates("items");
+  const { items, loading, error } = useLiveItems();
+
+  if (loading || !items) return null;
 
   return (
     <VStack
@@ -184,17 +188,17 @@ export const ItemUpdates = () => {
       >
         Story Updates
       </Badge>
-      {data &&
-        data?.length > 0 &&
-        data?.map((itemId) => (
-          <LiveStory key={itemId} itemId={itemId as number} />
-        ))}
+      {items.map((itemId) => (
+        <LiveStory key={itemId} itemId={itemId} />
+      ))}
     </VStack>
   );
 };
 
 export const ProfileUpdates = () => {
-  const { data, error } = useLiveUpdates("profiles");
+  const { profiles, error, loading } = useUpdatedProfiles();
+
+  if (loading || !profiles) return null;
 
   return (
     <VStack
@@ -209,8 +213,8 @@ export const ProfileUpdates = () => {
         Profile Updates
       </Badge>
       <AvatarGroup max={10} size="sm">
-        {data?.map((username) => (
-          <UserAvatar username={username as string} key={username} />
+        {profiles.map((username) => (
+          <UserAvatar username={username} key={username} />
         ))}
       </AvatarGroup>
     </VStack>

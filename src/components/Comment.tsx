@@ -95,7 +95,10 @@ const CommentWrapper: FC<{ children: ReactNode }> = ({ children }) => {
 };
 
 export const UserComment: FC<{ commentId: number }> = ({ commentId }) => {
-  const { data: comment } = useComment(commentId);
+  const { comment, loading, error } = useComment(commentId);
+
+  if (loading || !comment) return null;
+
   return (
     <CommentWrapper>
       <HStack alignItems="stretch" h="100%" w="100%" rounded="lg" spacing={2}>

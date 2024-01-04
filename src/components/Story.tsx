@@ -103,8 +103,10 @@ const StickyTitle: FC<Story> = ({
           #{id}
         </Badge>
         <ButtonGroup variant="ghost" size="md" spacing={0} alignSelf="end">
-          {kids && <Button rounded="full">{kids.length} comments</Button>}
-          {descendants && (
+          {kids && kids.length > 0 && (
+            <Button rounded="full">{kids.length} comments</Button>
+          )}
+          {typeof descendants !== "undefined" && descendants > 0 && (
             <Button rounded="full">{descendants} responses</Button>
           )}
           <Button rounded="full" colorScheme="sky">
@@ -137,9 +139,9 @@ const StickyUserAvatar: FC<Pick<Story, "by">> = ({ by }) => {
 };
 
 export const UserStory: FC<{ storyId: number }> = ({ storyId }) => {
-  const { data } = useStory(storyId);
+  const { story, loading, error } = useStory(storyId);
 
-  if (!data) return null;
+  if (loading || !story) return null;
 
   return (
     <HStack
@@ -148,18 +150,18 @@ export const UserStory: FC<{ storyId: number }> = ({ storyId }) => {
       spacing={0}
       alignItems="stretch"
       bgColor="mauve.900"
-      id={`story-${data.id}`}
+      id={`story-${story.id}`}
       // bgGradient="linear(to-br, mauve.900, mauveA.600)"
     >
       <VStack alignItems="center" justify="start" position="relative">
-        <StickyUserAvatar by={data.by!} />
+        <StickyUserAvatar by={story.by!} />
         <Divider orientation="vertical" />
       </VStack>
       <VStack flex={1} alignItems="start" justify="start" spacing={0}>
-        <StickyTitle {...data} />
-        {data.kids && data.kids.length > 0 && (
+        <StickyTitle {...story} />
+        {story.kids && story.kids.length > 0 && (
           <StoryCommentWrapper>
-            {data.kids.slice(0, 20).map((commentId) => (
+            {story.kids.slice(0, 20).map((commentId) => (
               <UserComment key={commentId} commentId={commentId} />
             ))}
           </StoryCommentWrapper>
