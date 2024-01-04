@@ -1,34 +1,53 @@
 "use client";
 
-import { List, ListItem } from "@chakra-ui/react";
+import { List, ListIcon, ListItem } from "@chakra-ui/react";
 import { FC, ReactNode } from "react";
+import { IconType } from "react-icons";
+import { Link } from "@chakra-ui/next-js";
+import { usePathname } from "next/navigation";
+import { navigations } from "@/fixtures/nav";
 
 const NavItem: FC<{
   href: string;
   children: ReactNode;
   isSelected?: boolean;
-}> = ({ children, href, isSelected = false }) => {
+  icon: IconType;
+}> = ({ children, href, isSelected = false, icon }) => {
   return (
     <ListItem
-      bg={isSelected ? "mauveDarkA.25" : "unset"}
+      bg={isSelected ? "mauveDarkA.50" : "unset"}
       w="100%"
-      p={1}
+      p={0}
       rounded="lg"
+      alignItems={"center"}
+      role="group"
     >
-      {children}
+      <Link
+        href={href}
+        _groupHover={{ bg: "mauveDarkA.50", textDecor: "none" }}
+        p={1}
+        px={3}
+        display="block"
+        rounded="lg"
+        textDecor="none"
+      >
+        <ListIcon as={icon} />
+        {children}
+      </Link>
     </ListItem>
   );
 };
 
 export const Navigation: FC = () => {
+  const pathname = usePathname();
+
   return (
-    <List p={2} fontSize="md" w="100%" spacing={1}>
-      <NavItem href="/">Top Stories</NavItem>
-      <NavItem href="/stories/best">Best Stories</NavItem>
-      <NavItem href="/stories/best">New Stories</NavItem>
-      <NavItem href="/stories/best">Ask HN</NavItem>
-      <NavItem href="/stories/best">Show HN</NavItem>
-      <NavItem href="/stories/best">Jobs</NavItem>
+    <List p={3} px={2} fontSize="md" w="100%" spacing={2}>
+      {navigations.map(({ href, icon, label }) => (
+        <NavItem href={href} icon={icon} isSelected={pathname === href}>
+          {label}
+        </NavItem>
+      ))}
     </List>
   );
 };
