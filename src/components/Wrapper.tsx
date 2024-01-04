@@ -23,6 +23,7 @@ export const NavWrapper: FC<{ children: ReactNode }> = ({ children }) => {
       w="15rem"
       alignItems="start"
       divider={<StackDivider borderColor="mauveDark.300" />}
+      spacing={0}
     >
       {children}
     </VStack>

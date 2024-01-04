@@ -3,12 +3,18 @@
 import { List, ListItem } from "@chakra-ui/react";
 import { FC, ReactNode } from "react";
 
-const NavItem: FC<{ href: string; children: ReactNode }> = ({
-  children,
-  href,
-}) => {
+const NavItem: FC<{
+  href: string;
+  children: ReactNode;
+  isSelected?: boolean;
+}> = ({ children, href, isSelected = false }) => {
   return (
-    <ListItem bg="mauveDarkA.25" w="100%" p={1} rounded="lg">
+    <ListItem
+      bg={isSelected ? "mauveDarkA.25" : "unset"}
+      w="100%"
+      p={1}
+      rounded="lg"
+    >
       {children}
     </ListItem>
   );
