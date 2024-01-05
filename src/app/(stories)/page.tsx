@@ -1,18 +1,75 @@
 "use client";
+import {
+  CircleIndicator,
+  CirclePagination,
+} from "@/components/CirclePagination";
+import { DataLoader } from "@/components/DataLoader";
+import { StoryNavigation } from "@/components/Navigation";
 import { UserStory } from "@/components/Story";
+import { StoryAvatar } from "@/components/StoryAvatar";
+import { StoriesWrapper, StoriesWrapperScroll } from "@/components/Wrapper";
 import { useStories } from "@/hooks/use-stories";
-import { VStack } from "@chakra-ui/react";
+import {
+  Circle,
+  Divider,
+  HStack,
+  Icon,
+  StackDivider,
+  VStack,
+} from "@chakra-ui/react";
+import { chunk, range } from "lodash";
+import { FaList } from "react-icons/fa";
+import { match, P } from "ts-pattern";
 
 export default function Home() {
   const { stories, loading, error } = useStories("top");
 
-  if (loading || !stories) return null;
-
-  return (
-    <VStack overflowY="scroll" w="100%" flex={1} spacing={4}>
-      {stories.slice(0, 10).map((storyId) => (
+  const $stories = (
+    <DataLoader<number[]>
+      onError={<>on error</>}
+      onLoading={<>...</>}
+      isLoading={loading}
+      error={error}
+      data={stories}
+    >
+      {stories!.slice(0, 10).map((storyId) => (
         <UserStory storyId={storyId} key={storyId} />
       ))}
-    </VStack>
+    </DataLoader>
+  );
+
+  const storiesNav = (
+    <DataLoader<number[]>
+      onError={<>on error</>}
+      onLoading={<>...</>}
+      isLoading={loading}
+      error={error}
+      data={stories}
+    >
+      <StoryNavigation storyIds={stories!} />
+    </DataLoader>
+  );
+
+  const storiesPagination = (
+    <DataLoader<number[]>
+      onError={<>on error</>}
+      onLoading={<>...</>}
+      isLoading={loading}
+      error={error}
+      data={stories}
+    >
+      <CirclePagination pages={range(chunk(stories, 10).length)} />
+    </DataLoader>
+  );
+
+  return (
+    <>
+      <StoriesWrapper>
+        <StoriesWrapperScroll>{$stories}</StoriesWrapperScroll>
+        {storiesNav}
+      </StoriesWrapper>
+
+      {storiesPagination}
+    </>
   );
 }
