@@ -11,7 +11,7 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { UserAvatar } from "./UserAvatar";
+import { UserAvatarLink } from "./UserAvatar";
 import { FC, ReactNode, useEffect, useState, useTransition } from "react";
 import { Comment, Item, Story, useItem } from "@/hooks/use-item";
 import { MarkdownText } from "./MarkdownText";
@@ -117,7 +117,7 @@ const LiveUpdateStickyAvatar: FC<{ username: string }> = ({ username }) => {
       zIndex={15}
       bg="mauve.900"
     >
-      <UserAvatar username={username} size="xs" />
+      <UserAvatarLink username={username} size="xs" />
     </VStack>
   );
 };
@@ -252,7 +252,7 @@ export const ProfileUpdates = () => {
       </HStack>
       <AvatarGroup max={10} size="sm">
         {profiles.map((username) => (
-          <UserAvatar username={username} key={`updates-${username}`} />
+          <UserAvatarLink username={username} key={`updates-${username}`} />
         ))}
       </AvatarGroup>
     </VStack>

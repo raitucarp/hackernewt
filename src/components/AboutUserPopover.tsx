@@ -21,7 +21,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { FC, ReactNode } from "react";
-import { UserAvatar } from "./UserAvatar";
+import { UserAvatarLink } from "./UserAvatar";
 import { decode } from "html-entities";
 import { timeAgo } from "@/utils/time";
 import { MarkdownText } from "./MarkdownText";
@@ -39,7 +39,7 @@ const AboutUserPopoverBody: FC<{ username: string }> = ({ username }) => {
       ) : (
         <VStack alignItems="start" p={2}>
           <HStack alignItems="start">
-            <UserAvatar username={data.id} size="md" />
+            <UserAvatarLink username={data.id} size="md" />
             <VStack alignItems="start" justify="center" spacing={0}>
               <Heading fontSize="md" color="slate.300">
                 {data.id}

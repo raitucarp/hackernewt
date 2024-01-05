@@ -16,7 +16,7 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { UserAvatar } from "./UserAvatar";
+import { UserAvatarLink } from "./UserAvatar";
 import { AboutUserPopover } from "./AboutUserPopover";
 import { StoryCommentWrapper } from "./Wrapper";
 import { timeAgo } from "@/utils/time";
@@ -58,7 +58,7 @@ const StickyTitle: FC<Story> = ({
   return (
     <HStack
       position="sticky"
-      top={0}
+      top={-1}
       w="100%"
       bgColor="mauve.900"
       minH="5rem"
@@ -132,7 +132,7 @@ const StickyUserAvatar: FC<Pick<Story, "by">> = ({ by }) => {
       justify="center"
     >
       <AboutUserPopover username={by}>
-        <UserAvatar username={by} position="sticky" top={0} />
+        <UserAvatarLink username={by} position="sticky" top={0} />
       </AboutUserPopover>
     </VStack>
   );

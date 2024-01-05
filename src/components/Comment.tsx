@@ -13,7 +13,7 @@ import {
 } from "@chakra-ui/react";
 import { FC, ReactNode } from "react";
 import { decode } from "html-entities";
-import { UserAvatar } from "./UserAvatar";
+import { UserAvatarLink } from "./UserAvatar";
 import { FaComment, FaCommentDots } from "react-icons/fa";
 import { MarkdownText } from "./MarkdownText";
 import { timeAgo } from "@/utils/time";
@@ -22,7 +22,7 @@ const StickyCommentHeader: FC<Comment> = ({ by, id, kids, time }) => {
   return (
     <HStack
       position="sticky"
-      top="5.1rem"
+      top="4.8rem"
       spacing={0}
       w="100%"
       justify="space-between"
@@ -103,8 +103,8 @@ export const UserComment: FC<{ commentId: number }> = ({ commentId }) => {
     <CommentWrapper>
       <HStack alignItems="stretch" h="100%" w="100%" rounded="lg" spacing={2}>
         <VStack position="relative">
-          <VStack position="sticky" top="5.2rem" zIndex={5} rounded="full">
-            <UserAvatar username={comment?.by!} size="sm" />
+          <VStack position="sticky" top="5rem" zIndex={5} rounded="full">
+            <UserAvatarLink username={comment?.by!} size="sm" />
           </VStack>
           <Divider
             orientation="vertical"

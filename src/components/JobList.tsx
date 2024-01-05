@@ -14,7 +14,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { FC } from "react";
-import { UserAvatar } from "./UserAvatar";
+import { UserAvatarLink } from "./UserAvatar";
 import { timeAgo } from "@/utils/time";
 import {
   FaCalendar,
@@ -52,7 +52,7 @@ const Job: FC<{ jobId: number }> = ({ jobId }) => {
       id={`job-${job.id}`}
     >
       <HStack w="100%" alignItems="center" position="relative">
-        <UserAvatar username={job?.by} size="sm" />
+        <UserAvatarLink username={job?.by} size="sm" />
         <VStack alignItems="start" spacing={0}>
           <Text fontSize="xs" as="span" color="sage.300" fontWeight="600">
             {job.by}
