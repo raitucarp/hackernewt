@@ -1,11 +1,12 @@
 "use client";
 
-import { List, ListIcon, ListItem } from "@chakra-ui/react";
+import { Divider, List, ListIcon, ListItem, VStack } from "@chakra-ui/react";
 import { FC, ReactNode } from "react";
 import { IconType } from "react-icons";
 import { Link } from "@chakra-ui/next-js";
 import { usePathname } from "next/navigation";
 import { navigations } from "@/fixtures/nav";
+import { StoryAvatar } from "./StoryAvatar";
 
 const NavItem: FC<{
   href: string;
@@ -54,5 +55,33 @@ export const Navigation: FC = () => {
         </NavItem>
       ))}
     </List>
+  );
+};
+
+export const StoryNavigation: FC<{
+  storyIds: number[];
+}> = ({ storyIds }) => {
+  return (
+    <VStack
+      h="100%"
+      justify="space-between"
+      py={3}
+      px={2}
+      divider={
+        <Divider
+          orientation="vertical"
+          h="100%"
+          border="1px solid"
+          borderColor="mauveDark.400"
+        />
+      }
+    >
+      {storyIds.length > 0 &&
+        storyIds
+          .slice(0, 10)
+          .map((storyId) => (
+            <StoryAvatar storyId={storyId} size="xs" key={storyId} />
+          ))}
+    </VStack>
   );
 };
