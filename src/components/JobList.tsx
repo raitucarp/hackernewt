@@ -146,7 +146,8 @@ export const JobList = () => {
       }}
     >
       {loading && "."}
-      {jobIds && jobIds.map((jobId) => <Job key={jobId} jobId={jobId} />)}
+      {jobIds &&
+        jobIds.map((jobId) => <Job key={`job-${jobId}`} jobId={jobId} />)}
     </VStack>
   );
 };

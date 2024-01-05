@@ -44,7 +44,12 @@ export const Navigation: FC = () => {
   return (
     <List p={3} px={2} fontSize="md" w="100%" spacing={2}>
       {navigations.map(({ href, icon, label }) => (
-        <NavItem href={href} icon={icon} isSelected={pathname === href}>
+        <NavItem
+          href={href}
+          icon={icon}
+          isSelected={pathname === href}
+          key={label}
+        >
           {label}
         </NavItem>
       ))}
