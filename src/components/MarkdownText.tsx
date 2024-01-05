@@ -41,7 +41,7 @@ const BlockQuoteElement: (textId: string) => Components["blockquote"] =
         opacity="0.9"
         p={3}
         rounded="md"
-        marginBlockEnd="0.5rem"
+        // marginBlockEnd="0.5rem"
         w="100%"
         role="group"
         sx={{
@@ -358,6 +358,8 @@ const formatComment = (comment: string, textId: string): string => {
 
   // [^1][ to [^1]: [
   newComment = newComment.replace(/\[\^(\d+)\]\[(?!\^)/gi, "[^$1]: [");
+  newComment = newComment.replace(/\s\[\^(\d+)\]\:\s/gi, "\n[^$1]: ");
+  newComment = newComment.replace(/\[\^(\d+)\]\:\s\:/gi, "[^$1]: ");
 
   // newComment = newComment.replace(/(\>\s){2,}/gi, ">\n> ");
 
@@ -403,6 +405,7 @@ export const MarkdownText: FC<MarkdownTextProps> = ({
         [
           emoji,
           {
+            padSpaceAfter: true,
             emoticon: true,
           },
         ],
