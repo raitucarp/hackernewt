@@ -34,7 +34,8 @@ export const MainWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <VStack
       h="100vh"
-      flex={5}
+      flex={1}
+      maxW="80vw"
       divider={<StackDivider borderColor="mauveDark.300" />}
       spacing={0}
     >
@@ -47,8 +48,8 @@ export const LiveWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <VStack
       h="100vh"
-      maxW="19rem"
-      flex={3}
+      w="19rem"
+      // flex={3}
       spacing={0}
       divider={<StackDivider borderColor="mauveDark.300" />}
     >
@@ -71,5 +72,30 @@ export const StoryCommentWrapper: FC<{ children: ReactNode }> = ({
     >
       {children}
     </Box>
+  );
+};
+
+export const StoriesWrapper: FC<{ children: ReactNode }> = ({ children }) => {
+  return (
+    <HStack
+      w="100%"
+      flex={1}
+      alignItems="start"
+      overflow="hidden"
+      spacing={0}
+      divider={<StackDivider borderColor="mauveDark.100" />}
+    >
+      {children}
+    </HStack>
+  );
+};
+
+export const StoriesWrapperScroll: FC<{ children: ReactNode }> = ({
+  children,
+}) => {
+  return (
+    <VStack overflow="hidden" overflowY="scroll" h="100%" flex={1} spacing={4}>
+      {children}
+    </VStack>
   );
 };
