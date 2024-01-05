@@ -1,0 +1,78 @@
+"use client";
+import {
+  CircleIndicator,
+  CirclePagination,
+} from "@/components/CirclePagination";
+import { DataLoader } from "@/components/DataLoader";
+import { StoryNavigation } from "@/components/Navigation";
+import { UserStory } from "@/components/Story";
+import { StoryAvatar } from "@/components/StoryAvatar";
+import { StoriesWrapper, StoriesWrapperScroll } from "@/components/Wrapper";
+import { StoryKind, useStories } from "@/hooks/use-stories";
+import {
+  Circle,
+  Divider,
+  HStack,
+  Icon,
+  StackDivider,
+  VStack,
+} from "@chakra-ui/react";
+import { chunk, range } from "lodash";
+import { useParams } from "next/navigation";
+import { FaList } from "react-icons/fa";
+import { match, P } from "ts-pattern";
+
+export default function Stories() {
+  const { kind, page } = useParams<{ kind: StoryKind; page: string }>();
+
+  const { stories, loading, error } = useStories(kind);
+
+  const $stories = (
+    <DataLoader<number[]>
+      onError={<>on error</>}
+      onLoading={<>...</>}
+      isLoading={loading}
+      error={error}
+      data={stories}
+    >
+      {stories!.slice(0, 10).map((storyId) => (
+        <UserStory storyId={storyId} key={storyId} />
+      ))}
+    </DataLoader>
+  );
+
+  const storiesNav = (
+    <DataLoader<number[]>
+      onError={<>on error</>}
+      onLoading={<>...</>}
+      isLoading={loading}
+      error={error}
+      data={stories}
+    >
+      <StoryNavigation storyIds={stories!} />
+    </DataLoader>
+  );
+
+  const storiesPagination = (
+    <DataLoader<number[]>
+      onError={<>on error</>}
+      onLoading={<>...</>}
+      isLoading={loading}
+      error={error}
+      data={stories}
+    >
+      <CirclePagination pages={range(chunk(stories, 10).length)} />
+    </DataLoader>
+  );
+
+  return (
+    <>
+      <StoriesWrapper>
+        <StoriesWrapperScroll>{$stories}</StoriesWrapperScroll>
+        {storiesNav}
+      </StoriesWrapper>
+
+      {storiesPagination}
+    </>
+  );
+}
