@@ -46,3 +46,11 @@ export const useComment = (commentId: number) => {
 
   return { comment, loading, error };
 };
+
+export const useStoryTitle = (storyId: number) => {
+  const [title, loading, error] = useObjectVal<string>(
+    ref(database, `/v0/item/${storyId}/title`)
+  );
+
+  return { title, loading, error };
+};
