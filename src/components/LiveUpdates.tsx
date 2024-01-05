@@ -4,6 +4,7 @@ import { useLiveItems, useUpdatedProfiles } from "@/hooks/use-live";
 import {
   AvatarGroup,
   Badge,
+  Button,
   Divider,
   HStack,
   Heading,
@@ -11,10 +12,12 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { UserAvatar } from "./UserAvatar";
-import { FC, ReactNode } from "react";
-import { Comment, Story, useItem } from "@/hooks/use-item";
+import { FC, ReactNode, useEffect, useState, useTransition } from "react";
+import { Comment, Item, Story, useItem } from "@/hooks/use-item";
 import { MarkdownText } from "./MarkdownText";
 import { timeAgo } from "@/utils/time";
+import { uniq } from "lodash";
+import { FaEye } from "react-icons/fa";
 
 const LiveUpdateItemWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   return (
@@ -31,18 +34,16 @@ const LiveUpdateItemWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   );
 };
 
-const LiveUpdateHeader: FC<Pick<Story, "id" | "by" | "time">> = ({
-  by,
-  id,
-  time,
-}) => {
+const LiveUpdateHeader: FC<
+  Pick<Story, "id" | "by" | "time"> & { parent?: number }
+> = ({ by, id, time, parent }) => {
   return (
-    <HStack
+    <VStack
       w="100%"
       position="sticky"
-      top="0"
-      spacing={0}
-      alignItems="center"
+      top="1rem"
+      spacing={1}
+      alignItems="start"
       bg="mauve.900"
       zIndex={15}
       py={2}
@@ -50,18 +51,31 @@ const LiveUpdateHeader: FC<Pick<Story, "id" | "by" | "time">> = ({
       borderBottom="1px solid"
       borderColor="mauveDarkA.200"
     >
-      <VStack flex={1} spacing={0} alignItems="start">
+      <HStack
+        // divider={<Text as="span">.</Text>}
+        spacing={2}
+        w="100%"
+        justify="start"
+      >
         <Text fontSize="sm" color="sage.400" fontWeight="700" as="span">
           {by}
         </Text>
         <Text fontSize="xs" color="sage.500" as="span">
           {timeAgo(time)}
         </Text>
-      </VStack>
-      <Badge colorScheme="sky" zIndex={35}>
-        #{id}
-      </Badge>
-    </HStack>
+      </HStack>
+      <HStack justify="center" zIndex={35} spacing={1}>
+        <Badge colorScheme="sky">#{id}</Badge>
+        {parent && (
+          <>
+            <Text as="span" fontSize="xs">
+              in reply to
+            </Text>
+            <Badge colorScheme="mauve">#{parent}</Badge>
+          </>
+        )}
+      </HStack>
+    </VStack>
   );
 };
 
@@ -97,7 +111,7 @@ const LiveUpdateStickyAvatar: FC<{ username: string }> = ({ username }) => {
     <VStack
       w="100%"
       position="sticky"
-      top="0"
+      top="1.2rem"
       justify="center"
       py={3}
       zIndex={15}
@@ -116,7 +130,7 @@ const LiveComment: FC<Comment> = ({ by, id, kids, parent, text, time }) => {
         <Divider orientation="vertical" borderColor="sage.800" />
       </VStack>
       <LiveUpdateRight>
-        <LiveUpdateHeader by={by} id={id} time={time} />
+        <LiveUpdateHeader by={by} id={id} time={time} parent={parent} />
         <MarkdownText textId={id.toString()!}>{text!}</MarkdownText>
       </LiveUpdateRight>
     </LiveUpdateItemWrapper>
@@ -151,6 +165,7 @@ const LiveUserStory: FC<Story> = ({
 
 const LiveStory: FC<{ itemId: number }> = ({ itemId }) => {
   const { item, loading, error } = useItem(itemId);
+
   if (!item || loading) return null;
 
   const { dead, deleted, type } = item;
@@ -165,7 +180,7 @@ const LiveStory: FC<{ itemId: number }> = ({ itemId }) => {
 export const ItemUpdates = () => {
   const { items, loading, error } = useLiveItems();
 
-  if (loading || !items) return null;
+  if (!items || loading) return null;
 
   return (
     <VStack
@@ -178,18 +193,28 @@ export const ItemUpdates = () => {
       wordBreak="break-word"
       alignItems="start"
       justify="start"
+      // pt={5}
     >
-      <Badge
-        top="0"
-        left="100%"
+      <HStack
         position="sticky"
-        colorScheme="green"
+        top="0"
         zIndex={35}
+        bgColor="mauve.900"
+        w="100%"
+        // py={3}
+        borderBottom="1px"
+        borderColor="mauveDark.100"
+        alignItems="center"
+        justify="space-between"
+        backdropFilter="blur(1px)"
       >
-        Story Updates
-      </Badge>
-      {items.map((itemId) => (
-        <LiveStory key={itemId} itemId={itemId} />
+        <Badge colorScheme="green">{items.length} live updates</Badge>
+        <Button size="xs" variant="ghost" rightIcon={<FaEye />}>
+          watch
+        </Button>
+      </HStack>
+      {uniq(items).map((itemId, index) => (
+        <LiveStory key={`live-${itemId}`} itemId={itemId} />
       ))}
     </VStack>
   );
@@ -203,18 +228,31 @@ export const ProfileUpdates = () => {
   return (
     <VStack
       w="100%"
-      p={4}
-      pt={5}
+      py={3}
+      pt={8}
       position="relative"
       alignItems="center"
       bgGradient="linear(to-br, sage.900, slate.900)"
+      spacing={2}
     >
-      <Badge top="0" right="0" position="absolute" colorScheme="blue">
-        Profile Updates
-      </Badge>
+      <HStack
+        position="absolute"
+        top="0"
+        w="100%"
+        // py={3}
+
+        alignItems="center"
+        justify="space-between"
+        backdropFilter="blur(1px)"
+      >
+        <Badge colorScheme="blue">{profiles.length} Profile Updates</Badge>
+        <Button size="xs" variant="ghost" rightIcon={<FaEye />}>
+          watch
+        </Button>
+      </HStack>
       <AvatarGroup max={10} size="sm">
         {profiles.map((username) => (
-          <UserAvatar username={username} key={username} />
+          <UserAvatar username={username} key={`updates-${username}`} />
         ))}
       </AvatarGroup>
     </VStack>
