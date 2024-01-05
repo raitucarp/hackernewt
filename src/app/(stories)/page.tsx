@@ -14,15 +14,5 @@ export default function Home() {
         <UserStory storyId={storyId} key={storyId} />
       ))}
     </VStack>
-    // <Grid gap={"2"} height="100%" rows={"auto max-content"}>
-    //   <ScrollArea type="always" scrollbars="vertical">
-    //     <Flex gap="3" direction="column" height="100%">
-    //       {data?.slice(0, 20).map((storyId) => (
-    //         <Story storyId={storyId} key={storyId} />
-    //       ))}
-    //     </Flex>
-    //   </ScrollArea>
-    //   <Box>rerer</Box>
-    // </Grid>
   );
 }

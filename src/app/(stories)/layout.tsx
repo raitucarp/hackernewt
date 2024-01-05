@@ -21,16 +21,6 @@ export default function Layout({ children }: { children: ReactNode }) {
         <ProfileUpdates />
         <ItemUpdates />
       </LiveWrapper>
-      {/* <Flex direction={"column"} height="100%" style={{ overflow: "hidden" }}>
-        <Box>vava</Box>
-        <ScrollArea type="always" scrollbars="vertical">
-          <Box>vavav</Box>
-        </ScrollArea>
-      </Flex>
-      <Flex direction="column" style={{ overflow: "hidden" }} height="100%">
-        {children}
-      </Flex>
-      <Box>rerer</Box> */}
     </PageWrapper>
   );
 }

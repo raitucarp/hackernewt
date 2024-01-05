@@ -59,7 +59,7 @@ const AnchorElement: (textId: string) => Components["a"] =
   ({ children, className, node, href, ...rest }) => {
     return (
       <ChakraLink
-        {...rest}
+        // {...rest}
         href={href}
         target="_blank"
         color="iris.400"
@@ -173,7 +173,10 @@ const OL: (textId: string) => Components["ol"] =
   (textId) =>
   ({ children, className, node, ...rest }) => {
     return (
-      <OrderedList {...rest} fontSize="sm">
+      <OrderedList
+        // {...rest}
+        fontSize="sm"
+      >
         {children}
       </OrderedList>
     );
@@ -184,7 +187,7 @@ const UL: (textId: string) => Components["ul"] =
   ({ children, className, node, ...rest }) => {
     return (
       <UnorderedList
-        {...rest}
+        // {...rest}
         fontSize="sm"
         position="relative"
         _before={{
@@ -233,7 +236,7 @@ const List: (textId: string) => Components["li"] =
   ({ children, className, node, ...rest }) => {
     return (
       <ListItem
-        {...rest}
+        // {...rest}
         color="sage.400"
         sx={{ "& blockquote": { marginLeft: "3rem" } }}
       >
@@ -248,7 +251,7 @@ const Section: (textId: string) => Components["section"] =
     if (className === "footnotes") {
       return (
         <Box
-          {...rest}
+          // {...rest}
           as="section"
           p={2}
           bgColor="slate.900"
@@ -269,7 +272,10 @@ const Section: (textId: string) => Components["section"] =
       );
     }
     return (
-      <Box {...rest} as="section">
+      <Box
+        // {...rest}
+        as="section"
+      >
         {children}
       </Box>
     );
@@ -369,8 +375,6 @@ const formatComment = (comment: string, textId: string): string => {
   );
 
   newComment = newComment.replace(/\\\<hr\>/gi, "---");
-
-  console.log({ newComment, textId });
 
   return newComment;
 };
