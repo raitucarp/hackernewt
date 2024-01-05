@@ -376,6 +376,7 @@ const formatComment = (comment: string, textId: string): string => {
     "<ul><li>$4</li></ul>"
   );
 
+  newComment = newComment.replace(/\n\*\>\s/gi, "\n> ");
   newComment = newComment.replace(/\\\<hr\>/gi, "---");
 
   return newComment;
