@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, HStack, StackDivider, VStack } from "@chakra-ui/react";
+import { Box, BoxProps, HStack, StackDivider, VStack } from "@chakra-ui/react";
 import { FC, ReactNode } from "react";
 
 export const PageWrapper: FC<{ children: ReactNode }> = ({ children }) => {
@@ -58,17 +58,19 @@ export const LiveWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   );
 };
 
-export const StoryCommentWrapper: FC<{ children: ReactNode }> = ({
-  children,
-}) => {
+export const StoryCommentWrapper: FC<
+  {
+    children: ReactNode;
+    columnCount?: number[];
+  } & BoxProps
+> = ({ children, columnCount = [1, 2, 3], ...props }) => {
   return (
     <Box
-      // spacing={0}
       width="100%"
-      // divider={<StackDivider borderColor="mauveDark.300" />}
-      sx={{ columnCount: [1, 2, 3], columnGap: "1rem" }}
+      sx={{ columnCount, columnGap: "1rem" }}
       pr="1rem"
       rounded="lg"
+      {...props}
     >
       {children}
     </Box>
