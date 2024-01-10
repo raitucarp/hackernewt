@@ -34,7 +34,6 @@ export default function Stories() {
     .with("ask", () => 5)
     .with("show", () => 10)
     .with("job", () => 10)
-
     .exhaustive();
 
   const $stories = (
@@ -46,7 +45,7 @@ export default function Stories() {
       data={stories}
     >
       {stories!.slice(0, slice).map((storyId) => (
-        <UserStory storyId={storyId} key={storyId} />
+        <UserStory storyId={storyId} key={storyId} kind={kind} />
       ))}
     </DataLoader>
   );

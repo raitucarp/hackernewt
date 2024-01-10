@@ -4,6 +4,7 @@ import { Comment, useComment, useStory } from "@/hooks/use-item";
 import {
   Badge,
   Box,
+  BoxProps,
   Button,
   Divider,
   HStack,
@@ -17,6 +18,8 @@ import { UserAvatarLink } from "./UserAvatar";
 import { FaComment, FaCommentDots } from "react-icons/fa";
 import { MarkdownText } from "./MarkdownText";
 import { timeAgo } from "@/utils/time";
+import { DataLoader } from "./DataLoader";
+import { AnsweredByUser, AskedByUserInfo } from "./UserInfo";
 
 const StickyCommentHeader: FC<Comment> = ({ by, id, kids, time }) => {
   return (
@@ -86,9 +89,18 @@ const StickyCommentHeader: FC<Comment> = ({ by, id, kids, time }) => {
   );
 };
 
-const CommentWrapper: FC<{ children: ReactNode }> = ({ children }) => {
+const CommentWrapper: FC<{ children: ReactNode } & BoxProps> = ({
+  children,
+  ...props
+}) => {
   return (
-    <Box mb="1rem" w="100%" display="inline-block" rounded="lg">
+    <Box
+      marginBlockEnd="1rem"
+      w="100%"
+      display="inline-block"
+      rounded="lg"
+      {...props}
+    >
       {children}
     </Box>
   );
@@ -121,11 +133,42 @@ export const UserComment: FC<{ commentId: number }> = ({ commentId }) => {
         >
           <StickyCommentHeader {...comment!} />
 
-          <MarkdownText textId={comment?.id.toString()!}>
+          <MarkdownText textId={comment?.id.toString()!} fontSize="sm">
             {comment?.text!}
           </MarkdownText>
         </VStack>
       </HStack>
     </CommentWrapper>
+  );
+};
+
+export const AskComment: FC<{ commentId: number }> = ({ commentId }) => {
+  const { comment, loading, error } = useComment(commentId);
+
+  return (
+    <DataLoader
+      error={error}
+      isLoading={loading}
+      onLoading={<>...</>}
+      onError={<>error</>}
+      data={comment}
+    >
+      <CommentWrapper>
+        <AnsweredByUser username={comment?.by!} time={comment?.time!} />
+
+        <Box>
+          <MarkdownText
+            textId={comment?.id.toString()!}
+            fontSize="smaller"
+            color="mauveDark.800"
+            textIndent={0}
+            indicator={false}
+            marginBlockEnd="1rem"
+          >
+            {comment?.text!}
+          </MarkdownText>
+        </Box>
+      </CommentWrapper>
+    </DataLoader>
   );
 };

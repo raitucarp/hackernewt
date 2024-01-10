@@ -1,25 +1,39 @@
 "use client";
 
 import { Story, useStory } from "@/hooks/use-item";
-import { FC } from "react";
-import { UserComment } from "./Comment";
+import { FC, ReactNode } from "react";
+import { AskComment, UserComment } from "./Comment";
 import _ from "lodash";
 import {
   Badge,
   Box,
   Button,
   ButtonGroup,
+  Circle,
   Divider,
   HStack,
   Heading,
   Link,
+  SimpleGrid,
+  StackDivider,
+  StackProps,
+  Tag,
+  TagLabel,
+  TagLeftIcon,
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { UserAvatarLink } from "./UserAvatar";
+import { UserAvatar, UserAvatarLink } from "./UserAvatar";
 import { AboutUserPopover } from "./AboutUserPopover";
 import { StoryCommentWrapper } from "./Wrapper";
 import { timeAgo } from "@/utils/time";
+import { StoryKind } from "@/hooks/use-stories";
+import { match } from "ts-pattern";
+import { DataLoader } from "./DataLoader";
+import { MarkdownText } from "./MarkdownText";
+import { User, useAboutUser } from "@/hooks/use-user";
+import { FaCircle, FaCommentDots, FaRegSmile } from "react-icons/fa";
+import { AskedByUserInfo } from "./UserInfo";
 // import { createAvatar } from "@dicebear/core";
 // import {  } from "@dicebear/collection";
 
@@ -138,11 +152,9 @@ const StickyUserAvatar: FC<Pick<Story, "by">> = ({ by }) => {
   );
 };
 
-export const UserStory: FC<{ storyId: number }> = ({ storyId }) => {
-  const { story, loading, error } = useStory(storyId);
-
-  if (loading || !story) return null;
-
+const UserStoryWrapper: FC<
+  StackProps & { children: ReactNode; storyId: number }
+> = ({ children, storyId, ...props }) => {
   return (
     <HStack
       w="100%"
@@ -150,14 +162,37 @@ export const UserStory: FC<{ storyId: number }> = ({ storyId }) => {
       spacing={0}
       alignItems="stretch"
       bgColor="mauve.900"
-      id={`story-${story.id}`}
+      id={`story-${storyId}`}
+      {...props}
       // bgGradient="linear(to-br, mauve.900, mauveA.600)"
     >
-      <VStack alignItems="center" justify="start" position="relative">
-        <StickyUserAvatar by={story.by!} />
-        <Divider orientation="vertical" />
-      </VStack>
-      <VStack flex={1} alignItems="start" justify="start" spacing={0}>
+      {children}
+    </HStack>
+  );
+};
+
+const UserStoryStickyAvatar: FC<{ username: string }> = ({ username }) => {
+  return (
+    <VStack alignItems="center" justify="start" position="relative">
+      <StickyUserAvatar by={username} />
+      <Divider orientation="vertical" />
+    </VStack>
+  );
+};
+
+const UserStoryMainWrapper: FC<{ children: ReactNode }> = ({ children }) => {
+  return (
+    <VStack flex={1} alignItems="start" justify="start" spacing={0}>
+      {children}
+    </VStack>
+  );
+};
+
+const BasicStory: FC<Story> = (story) => {
+  return (
+    <UserStoryWrapper storyId={story.id}>
+      <UserStoryStickyAvatar username={story.by} />
+      <UserStoryMainWrapper>
         <StickyTitle {...story} />
         {story.kids && story.kids.length > 0 && (
           <StoryCommentWrapper>
@@ -166,7 +201,146 @@ export const UserStory: FC<{ storyId: number }> = ({ storyId }) => {
             ))}
           </StoryCommentWrapper>
         )}
+      </UserStoryMainWrapper>
+    </UserStoryWrapper>
+  );
+};
+
+const AskStory: FC<Story> = (story) => {
+  const title = story.title.replace(/Ask\sHN\:/gi, "");
+  return (
+    <UserStoryWrapper storyId={story.id}>
+      <VStack
+        w="100%"
+        mx={10}
+        p={2}
+        px={3}
+        border="1px solid"
+        borderColor="mauveDark.100"
+      >
+        <VStack
+          w="100%"
+          alignItems="start"
+          borderBottom="1px solid"
+          borderColor="mauveDark.300"
+          spacing={0}
+          py={3}
+          position="sticky"
+          bgColor="mauve.900"
+          zIndex={35}
+          top="0"
+        >
+          <Heading fontWeight="400" fontSize="3xl" color="white">
+            {title}
+          </Heading>
+          <HStack
+            spacing={3}
+            divider={<StackDivider borderColor="mauveDark.200" />}
+            w="100%"
+          >
+            <Text as="span" color="sage.500" fontSize="sm">
+              asked {timeAgo(story.time)}
+            </Text>
+            {story.score && story.score > 0 && (
+              <Text as="span" color="sage.500" fontSize="sm">
+                {story.score} votes
+              </Text>
+            )}
+            {story.kids && story.kids.length > 0 && (
+              <Text as="span" fontSize="sm" color="mauve.500">
+                {story.kids.length} replies
+              </Text>
+            )}
+            {story.descendants && (
+              <Text as="span" fontSize="sm" color="mauve.500">
+                {story.descendants} discussions
+              </Text>
+            )}
+            <Text as="span" color="irisDark.800" fontSize="sm">
+              #{story.id}
+            </Text>
+          </HStack>
+        </VStack>
+        <HStack w="100%" alignItems="start">
+          <VStack height="100%" alignItems="center">
+            <Circle fontSize="xl" p={2} size="3rem" bgColor="mauveDark.100">
+              {story.score}
+            </Circle>
+            <Divider
+              orientation="vertical"
+              flex={1}
+              border="1px solid"
+              borderColor="mauveDark.300"
+            />
+          </VStack>
+          <VStack
+            alignItems="start"
+            divider={<StackDivider borderColor="mauveDark.200" />}
+            spacing={0}
+            w="100%"
+          >
+            <Box w="100%">
+              <HStack justify="end" float="right" ml="3rem">
+                <AskedByUserInfo username={story.by} />
+              </HStack>
+              <MarkdownText
+                textId={story.id.toString()!}
+                indicator={false}
+                fontSize="large"
+                lineHeight="unset"
+                textIndent="0"
+                color="mauve.400"
+                marginBlockEnd="1.5rem"
+              >
+                {story.text!}
+              </MarkdownText>
+            </Box>
+            {story.kids && story.kids.length > 0 && (
+              <StoryCommentWrapper
+                p="0"
+                sx={{
+                  columnCount: [1, 2],
+                  columnGap: "2rem",
+                  columnRule:
+                    "1px solid  var(--hackernewt-colors-mauveDark-300)",
+                }}
+              >
+                {story.kids.slice(0, 10).map((commentId) => (
+                  <AskComment commentId={commentId} key={commentId} />
+                ))}
+              </StoryCommentWrapper>
+            )}
+          </VStack>
+        </HStack>
       </VStack>
-    </HStack>
+    </UserStoryWrapper>
+  );
+};
+
+const UserStoryMatcher: FC<{ story: Story; kind: StoryKind }> = ({
+  story,
+  kind,
+}) => {
+  return match(kind)
+    .with("ask", () => <AskStory {...story} />)
+    .otherwise(() => <BasicStory {...story} />);
+};
+
+export const UserStory: FC<{ storyId: number; kind: StoryKind }> = ({
+  storyId,
+  kind,
+}) => {
+  const { story, loading, error } = useStory(storyId);
+
+  return (
+    <DataLoader<Story>
+      onError={<>error</>}
+      onLoading={<>loading</>}
+      data={story}
+      error={error}
+      isLoading={loading}
+    >
+      <UserStoryMatcher story={story!} kind={kind} />
+    </DataLoader>
   );
 };
