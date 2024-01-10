@@ -234,6 +234,7 @@ export const ProfileUpdates = () => {
       alignItems="center"
       bgGradient="linear(to-br, sage.900, slate.900)"
       spacing={2}
+      overflow="hidden"
     >
       <HStack
         position="absolute"
@@ -252,7 +253,7 @@ export const ProfileUpdates = () => {
       </HStack>
       <AvatarGroup max={10} size="sm">
         {profiles.map((username) => (
-          <UserAvatarLink username={username} key={`updates-${username}`} />
+          <UserAvatarLink username={username} key={`profiles-${username}`} />
         ))}
       </AvatarGroup>
     </VStack>
