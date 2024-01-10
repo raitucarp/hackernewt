@@ -1,20 +1,19 @@
 import { database } from "@/adapters/firebase";
-import { ref, onValue } from "firebase/database";
-import useSWRSubscription, { SWRSubscriptionOptions } from "swr/subscription";
+import { ref } from "firebase/database";
+import { useObjectVal } from "react-firebase-hooks/database";
 
+export type User = {
+  id: string;
+  created: number;
+  karma: number;
+  delay?: number;
+  about: string;
+  submitted: number[];
+};
 export const useAboutUser = (username: string) => {
-  const { data, error } = useSWRSubscription(
-    [username],
-    ([$username], { next }: SWRSubscriptionOptions<any, Error>) => {
-      const path = `/v0/user/${$username}`;
-      const $ref = ref(database, path);
-      const unsubs = onValue($ref, (snapshot) => {
-        next(null, snapshot.val());
-      });
-
-      return unsubs;
-    }
+  const [user, loading, error] = useObjectVal<User>(
+    ref(database, `/v0/user/${username}`)
   );
 
-  return { data, error };
+  return { user, loading, error };
 };
