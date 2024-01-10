@@ -11,6 +11,7 @@ import {
   ListItem,
   OrderedList,
   Text,
+  TextProps,
   UnorderedList,
 } from "@chakra-ui/react";
 import { decode } from "html-entities";
@@ -105,9 +106,10 @@ const CircleParagraph: FC = () => {
 
 const ParagraphElement: (
   textId: string,
-  indicator: boolean
+  indicator: boolean,
+  textProps?: TextProps
 ) => Components["p"] =
-  (textId, indicator) =>
+  (textId, indicator, textProps = { fontSize: "small" }) =>
   ({ children, className, node, ...rest }) => {
     if (typeof children === "string" && children.match(/^\-{1,}$/gi))
       return <Divider />;
@@ -116,7 +118,6 @@ const ParagraphElement: (
 
     return (
       <Text
-        fontSize="sm"
         color={collapsed ? "slate.400" : "slate.200"}
         _hover={{
           color: "slate.25",
@@ -130,6 +131,7 @@ const ParagraphElement: (
         overflowX="visible"
         overflowY={collapsed ? "clip" : "unset"}
         wordBreak="break-word"
+        {...textProps}
       >
         <ParagraphCollapseContext.Provider
           value={{
@@ -388,10 +390,11 @@ export type MarkdownTextProps = {
   indicator?: boolean;
 };
 
-export const MarkdownText: FC<MarkdownTextProps> = ({
+export const MarkdownText: FC<MarkdownTextProps & TextProps> = ({
   textId,
   children,
   indicator = true,
+  ...textProps
 }) => {
   if (!textId) return null;
   const comment = formatComment(children, textId);
@@ -413,7 +416,7 @@ export const MarkdownText: FC<MarkdownTextProps> = ({
       ]}
       components={{
         a: AnchorElement(textId),
-        p: ParagraphElement(textId, indicator),
+        p: ParagraphElement(textId, indicator, textProps),
         code: CodeElement(textId),
         blockquote: BlockQuoteElement(textId),
         ol: OL(textId),
