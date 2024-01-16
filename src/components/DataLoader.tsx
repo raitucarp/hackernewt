@@ -7,10 +7,11 @@ export type DataLoaderProps<T> = {
   onLoading: ReactNode;
   onError?: ReactNode;
   children: ReactNode;
+  filter?: ((v: T) => boolean)[];
 
   isLoading: boolean;
   error: Error | undefined;
-  data?: T;
+  data: T | undefined;
 };
 
 export const DataLoader = <T = any,>({
@@ -20,10 +21,23 @@ export const DataLoader = <T = any,>({
   isLoading,
   onLoading,
   error,
+  filter,
 }: DataLoaderProps<T>) => {
   return match({ data, isLoading, error })
     .with({ isLoading: true }, () => onLoading)
     .with({ error: P.not(P.nullish) }, () => onError)
-    .with({ data: P.nullish }, () => null)
-    .otherwise(({ data }) => children);
+    .otherwise(({ data }) => {
+      const comp = match(data)
+        .when(
+          (data): data is undefined => typeof data === "undefined",
+          (data) => null
+        )
+        .when(
+          (data) => (!filter ? false : filter.some((v) => v(data))),
+          (data) => null
+        )
+        .otherwise(() => children);
+
+      return comp;
+    });
 };
