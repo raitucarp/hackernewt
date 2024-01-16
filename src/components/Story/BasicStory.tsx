@@ -123,8 +123,6 @@ const BasicStoryComments: FC<{ commentIds: number[] }> = ({ commentIds }) => {
     .otherwise(() => {
       const columnCount = commentIds.length <= 2 ? [1, 2, 2] : [1, 2, 3];
 
-      console.log(commentIds, columnCount);
-
       return (
         <StoryCommentWrapper columnCount={columnCount}>
           {commentIds.slice(0, 20).map((commentId) => (

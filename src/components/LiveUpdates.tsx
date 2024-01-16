@@ -12,7 +12,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { UserAvatarLink } from "./UserAvatar";
-import { FC, ReactNode, useEffect, useState, useTransition } from "react";
+import { FC, ReactNode, memo, useEffect, useState, useTransition } from "react";
 import { Comment, Item, Story, useItem } from "@/hooks/use-item";
 import { MarkdownText } from "./MarkdownText";
 import { timeAgo } from "@/utils/time";
@@ -91,7 +91,7 @@ const LiveUpdateRight: FC<{ children: ReactNode }> = ({ children }) => {
           marginBlock: 0,
           "& p": { marginBlock: 0 },
         },
-        "& .footnotes": {
+        ".footnotes": {
           p: 0,
           "& li": { margin: 0 },
           "& ol, & ul": { padding: 0, margin: 0 },
@@ -163,7 +163,7 @@ const LiveUserStory: FC<Story> = ({
   );
 };
 
-const LiveStory: FC<{ itemId: number }> = ({ itemId }) => {
+const LiveStory: FC<{ itemId: number }> = memo(({ itemId }) => {
   const { item, loading, error } = useItem(itemId);
 
   if (!item || loading) return null;
@@ -175,7 +175,7 @@ const LiveStory: FC<{ itemId: number }> = ({ itemId }) => {
   }
 
   return <LiveUserStory {...item} />;
-};
+});
 
 export const ItemUpdates = () => {
   const { items, loading, error } = useLiveItems();
