@@ -109,37 +109,54 @@ const CommentWrapper: FC<{ children: ReactNode } & BoxProps> = ({
 export const UserComment: FC<{ commentId: number }> = ({ commentId }) => {
   const { comment, loading, error } = useComment(commentId);
 
-  if (loading || !comment) return null;
-
   return (
-    <CommentWrapper>
-      <HStack alignItems="stretch" h="100%" w="100%" rounded="lg" spacing={2}>
-        <VStack position="relative">
-          <VStack position="sticky" top="5rem" zIndex={5} rounded="full">
-            <UserAvatarLink username={comment?.by!} size="sm" />
+    <DataLoader
+      error={error}
+      isLoading={loading}
+      onLoading={<>...</>}
+      onError={<>error</>}
+      filter={[
+        (comment) => comment.dead,
+        (comment) => comment.deleted,
+        (comment) => /\[flagged\]/gi.test(comment.text!),
+      ]}
+      data={comment}
+    >
+      <CommentWrapper>
+        <HStack alignItems="stretch" h="100%" w="100%" rounded="lg" spacing={2}>
+          <VStack position="relative">
+            <VStack position="sticky" top="5rem" zIndex={5} rounded="full">
+              <UserAvatarLink username={comment?.by!} size="sm" />
+            </VStack>
+            <Divider
+              orientation="vertical"
+              borderWidth="1px"
+              borderColor="mauveDark.400"
+            />
           </VStack>
-          <Divider
-            orientation="vertical"
-            borderWidth="1px"
-            borderColor="mauveDark.400"
-          />
-        </VStack>
-        <VStack
-          wordBreak="break-word"
-          alignItems="start"
-          spacing={1}
-          w="100%"
-          position="relative"
-        >
-          <StickyCommentHeader {...comment!} />
+          <VStack
+            wordBreak="break-word"
+            alignItems="start"
+            spacing={1}
+            w="100%"
+            position="relative"
+          >
+            <StickyCommentHeader {...comment!} />
 
-          <MarkdownText textId={comment?.id.toString()!} fontSize="sm">
-            {comment?.text!}
-          </MarkdownText>
-        </VStack>
-      </HStack>
-    </CommentWrapper>
+            <MarkdownText textId={comment?.id.toString()!} fontSize="sm">
+              {comment?.text!}
+            </MarkdownText>
+          </VStack>
+        </HStack>
+      </CommentWrapper>
+    </DataLoader>
   );
+
+  // if (loading || !comment) return null;
+
+  // return (
+
+  // );
 };
 
 export const AskComment: FC<{ commentId: number }> = ({ commentId }) => {
