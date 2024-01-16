@@ -12,7 +12,7 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { FC, ReactNode } from "react";
+import { FC, ReactNode, memo } from "react";
 import { decode } from "html-entities";
 import { UserAvatarLink } from "./UserAvatar";
 import { FaComment, FaCommentDots } from "react-icons/fa";
@@ -106,7 +106,7 @@ const CommentWrapper: FC<{ children: ReactNode } & BoxProps> = ({
   );
 };
 
-export const UserComment: FC<{ commentId: number }> = ({ commentId }) => {
+export const UserComment: FC<{ commentId: number }> = memo(({ commentId }) => {
   const { comment, loading, error } = useComment(commentId);
 
   return (
@@ -151,13 +151,7 @@ export const UserComment: FC<{ commentId: number }> = ({ commentId }) => {
       </CommentWrapper>
     </DataLoader>
   );
-
-  // if (loading || !comment) return null;
-
-  // return (
-
-  // );
-};
+});
 
 export const AskComment: FC<{ commentId: number }> = ({ commentId }) => {
   const { comment, loading, error } = useComment(commentId);
