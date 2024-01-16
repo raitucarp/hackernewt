@@ -1,11 +1,12 @@
 "use client";
 
 import { Story } from "@/hooks/use-item";
-import { FC } from "react";
+import { FC, Fragment } from "react";
 import { UserComment } from "../Comment";
 import _ from "lodash";
 import {
   Badge,
+  Box,
   Button,
   ButtonGroup,
   HStack,
@@ -19,7 +20,7 @@ import { StoryCommentWrapper } from "../Wrapper";
 import { timeAgo } from "@/utils/time";
 import { UserStoryMainWrapper, UserStoryWrapper } from "./StoryWrapper";
 import { UserStoryStickyAvatar } from "./StoryAvatar";
-import { FaDotCircle } from "react-icons/fa";
+import { FaArrowRight, FaDotCircle } from "react-icons/fa";
 import { P, match } from "ts-pattern";
 
 const StoryTitle: FC<{ children: string }> = ({ children: title }) => {
@@ -113,6 +114,13 @@ const StickyTitle: FC<Story> = ({
   );
 };
 
+const hasReadMore = (commentsLength: number, index: number) => {
+  const isMoreThan5 = commentsLength > 10 && commentsLength > 20;
+  const isHalfOrThird = [4, 2].map((v) => Math.round(20 / v)).includes(index);
+
+  return isMoreThan5 && isHalfOrThird;
+};
+
 const BasicStoryComments: FC<{ commentIds: number[] }> = ({ commentIds }) => {
   return match(commentIds)
     .with(P.nullish, () => null)
@@ -125,8 +133,34 @@ const BasicStoryComments: FC<{ commentIds: number[] }> = ({ commentIds }) => {
 
       return (
         <StoryCommentWrapper columnCount={columnCount}>
-          {commentIds.slice(0, 20).map((commentId) => (
-            <UserComment key={commentId} commentId={commentId} />
+          {commentIds.slice(0, 20).map((commentId, index) => (
+            <Fragment key={commentId}>
+              {hasReadMore(commentIds.length, index) && (
+                <Box display="block" p={3} mx="auto">
+                  <HStack
+                    p={2}
+                    bgColor="mauveDarkA.50"
+                    bgGradient="linear(to-br, mauveA.25, skyA.50)"
+                    rounded="md"
+                    justify="space-between"
+                  >
+                    <Text flex={1} fontSize="sm" userSelect="none">
+                      story has {commentIds.length} comments
+                    </Text>
+                    <Button
+                      rightIcon={<FaArrowRight />}
+                      rounded="full"
+                      size="xs"
+                      variant="ghost"
+                      colorScheme="sky"
+                    >
+                      read more
+                    </Button>
+                  </HStack>
+                </Box>
+              )}
+              <UserComment commentId={commentId} />
+            </Fragment>
           ))}
         </StoryCommentWrapper>
       );
