@@ -81,6 +81,9 @@ export const theme = extendTheme({
       "*::-webkit-scrollbar-thumb:active": {
         backgroundColor: "slate.400",
       },
+      "p:has(sup :target)": {
+        backgroundColor: "mauveDark.200",
+      },
     }),
   },
   fonts: {
