@@ -67,7 +67,7 @@ export const StoryCommentWrapper: FC<
   return (
     <Box
       width="100%"
-      sx={{ columnCount, columnGap: "1rem" }}
+      sx={{ columnCount, columnGap: "1rem", columnFill: "balance" }}
       pr="1rem"
       rounded="lg"
       {...props}
