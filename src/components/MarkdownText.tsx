@@ -8,6 +8,7 @@ import {
   Code,
   Divider,
   Icon,
+  LinkProps,
   ListItem,
   OrderedList,
   Text,
@@ -58,15 +59,39 @@ const BlockQuoteElement: (textId: string) => Components["blockquote"] =
 const AnchorElement: (textId: string) => Components["a"] =
   (textId) =>
   ({ children, className, node, href, ...rest }) => {
+    const newProps: LinkProps = {
+      href: decodeURI(href!),
+      id: undefined,
+      target: "_blank",
+    };
+
+    if (/\.{1,}\]\(/gi.test(newProps.href!)) return;
+
+    const text = newProps.href?.match(/http(s?)\:/gi)
+      ? newProps.href
+      : children;
+
+    if (newProps.href!.match(/\#user\-content\-fn\-/gi)) {
+      const footnoteId = newProps.href!.replace(/\#user\-content\-fn\-/, "");
+      newProps.href = `#comment-${textId}-footnote-${footnoteId}`;
+      newProps.id = `comment-${textId}-footnote-ref-${footnoteId}`;
+      newProps.target = "_self";
+      newProps.sx = {
+        scrollMarginTop: "15rem",
+      };
+    }
+
+    if (newProps.href!.match(/\#user\-content\-fnref/gi)) {
+      const footnoteId = newProps.href!.replace(/\#user\-content\-fnref\-/, "");
+      newProps.href = `#comment-${textId}-footnote-ref-${footnoteId}`;
+      newProps.id = `comment-${textId}-footnote-${footnoteId}`;
+      newProps.target = "_self";
+      newProps.sx = { scrollMarginTop: "15rem" };
+    }
+
     return (
-      <ChakraLink
-        // {...rest}
-        href={href}
-        target="_blank"
-        color="iris.400"
-        wordBreak="break-word"
-      >
-        {href?.match(/http/gi) ? href : children}
+      <ChakraLink {...newProps} color="iris.400" wordBreak="break-word">
+        {text}
       </ChakraLink>
     );
   };
@@ -254,7 +279,7 @@ const Section: (textId: string) => Components["section"] =
           // {...rest}
           as="section"
           p={2}
-          bgColor="slate.900"
+          bgColor="mauveDark.50"
           w="100%"
           rounded="md"
           sx={{
@@ -311,6 +336,8 @@ const formatComment = (comment: string, textId: string): string => {
     .processSync(decode(comment))
     .toString();
 
+  console.log("a", { textId, newComment });
+
   // [1] to [^1]
   newComment = newComment.replace(/\[(\d+)\]/gi, "[^$1]");
   // \[^1] to [^1]
@@ -320,7 +347,7 @@ const formatComment = (comment: string, textId: string): string => {
   newComment = newComment.replace(/\\\>{2,}/gi, ">");
   newComment = newComment.replace(/\>{2,}/gi, ">");
 
-  newComment = newComment.replace(/\-{1,}\n/gi, "<hr>\n");
+  newComment = newComment.replace(/\-{1,}(\n|\r|\n\r)(?!(\|))/gi, "<hr>\n");
 
   // \> to >
   newComment = newComment.replace(/\\\>/gi, ">");
@@ -386,6 +413,8 @@ const formatComment = (comment: string, textId: string): string => {
 
   newComment = newComment.replace(/\n\*\>\s/gi, "\n> ");
   newComment = newComment.replace(/\\\<hr\>/gi, "---");
+
+  console.log("b", { textId, newComment });
 
   return newComment;
 };
