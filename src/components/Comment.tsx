@@ -95,7 +95,7 @@ const CommentWrapper: FC<{ children: ReactNode } & BoxProps> = ({
 }) => {
   return (
     <Box
-      marginBlockEnd="1rem"
+      marginBlock="1rem"
       w="100%"
       display="inline-block"
       rounded="lg"
