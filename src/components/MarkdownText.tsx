@@ -23,11 +23,17 @@ import rehypeParse from "rehype-parse";
 import rehypeRemark from "rehype-remark";
 import remarkStringify from "remark-stringify";
 import rehypeRaw from "rehype-raw";
+import remarkHtml from "remark-parse";
 // @ts-ignore
 import emoji from "remark-emoji";
 
 import { unified } from "unified";
 import { FaCircle } from "react-icons/fa";
+import { trim } from "lodash";
+import rehypeSanitize from "rehype-sanitize";
+import rehypeStringify from "rehype-stringify";
+import remarkParse from "remark-parse";
+import remarkRehype from "remark-rehype";
 
 const BlockQuoteElement: (textId: string) => Components["blockquote"] =
   (textId) =>
@@ -158,16 +164,17 @@ const ParagraphElement: (
         wordBreak="break-word"
         {...textProps}
       >
-        <ParagraphCollapseContext.Provider
-          value={{
-            collapsed,
-            toggleCollapse() {
-              setCollapsed(!collapsed);
-            },
-          }}
-        >
-          {indicator && <CircleParagraph />}
-        </ParagraphCollapseContext.Provider>
+        {indicator && (
+          <ParagraphCollapseContext.Provider
+            value={{
+              collapsed,
+              toggleCollapse: () => setCollapsed(!collapsed),
+            }}
+          >
+            <CircleParagraph />
+          </ParagraphCollapseContext.Provider>
+        )}
+
         {children}
       </Text>
     );
@@ -212,7 +219,7 @@ const UL: (textId: string) => Components["ul"] =
   ({ children, className, node, ...rest }) => {
     return (
       <UnorderedList
-        {...rest}
+        // {...rest}
         fontSize="sm"
         position="relative"
         _before={{
@@ -249,6 +256,7 @@ const UL: (textId: string) => Components["ul"] =
           },
 
           "& li:last-of-type:before": { border: "none" },
+          "& .indicator": { display: "none" },
         }}
       >
         {children}
@@ -256,17 +264,18 @@ const UL: (textId: string) => Components["ul"] =
     );
   };
 
-const List: (textId: string) => Components["li"] =
+const LIST: (textId: string) => Components["li"] =
   (textId) =>
   ({ children, className, node, ...rest }) => {
     return (
-      <ListItem
-        // {...rest}
+      <Box
+        {...rest}
+        as="li"
         color="sage.400"
         sx={{ "& blockquote": { marginLeft: "3rem" } }}
       >
         {children}
-      </ListItem>
+      </Box>
     );
   };
 
@@ -328,95 +337,130 @@ const Sup: (textId: string) => Components["sup"] =
 const HR: (textId: string) => Components["hr"] = (textId) => () =>
   <Divider orientation="horizontal" w="100%" />;
 
+const SPAN: (textId: string) => Components["span"] =
+  (textId) =>
+  ({ children, className, node, ...rest }) => {
+    if (className === "quoted-text") {
+      return (
+        <Text as="span" color="mauve.200" bgColor="yellowDarkA.100">
+          {children}
+        </Text>
+      );
+    }
+    return <Text as="span">{children}</Text>;
+  };
+
+const markToHtml = (markdown: string) => {
+  try {
+    return (
+      unified()
+        .use(remarkParse)
+        .use(remarkRehype)
+        // .use(rehypeDocument)
+        // .use(rehypeFormat)
+        .use(rehypeStringify)
+        .processSync(markdown)
+        .toString()
+    );
+  } catch (err) {
+    return markdown;
+  }
+};
+
 const formatComment = (comment: string, textId: string): string => {
-  let newComment = unified()
-    .use(rehypeParse)
-    .use(rehypeRemark)
-    .use(remarkStringify)
-    .processSync(decode(comment))
-    .toString();
+  try {
+    let newComment = unified()
+      .use(rehypeParse)
+      .use(rehypeRemark)
+      .use(remarkStringify)
+      .processSync(decode(comment))
+      .toString();
 
-  console.log("a", { textId, newComment });
+    newComment = trim(newComment, "\n\r");
+    newComment = newComment.replace(/\n\\([\-\<\*])/gi, "\n$1");
 
-  // [1] to [^1]
-  newComment = newComment.replace(/\[(\d+)\]/gi, "[^$1]");
-  // \[^1] to [^1]
-  newComment = newComment.replace(/\\\[\^(\d+)\]/gi, "[^$1]");
+    // [1] to [^1]
+    newComment = newComment.replace(/\[(\d+)\]/gi, "[^$1]");
+    // \[^1] to [^1]
+    newComment = newComment.replace(/\\\[\^(\d+)\]/gi, "[^$1]");
 
-  // >> to >
-  newComment = newComment.replace(/\\\>{2,}/gi, ">");
-  newComment = newComment.replace(/\>{2,}/gi, ">");
+    // >> to >
+    newComment = newComment.replace(/\\\>{2,}/gi, ">");
+    newComment = newComment.replace(/\>{2,}/gi, ">");
 
-  newComment = newComment.replace(/\-{1,}(\n|\r|\n\r)(?!(\|))/gi, "<hr>\n");
+    newComment = newComment.replace(/\-{1,}(\n|\r|\n\r)(?!(\|))/gi, "<hr>\n");
 
-  // \> to >
-  newComment = newComment.replace(/\\\>/gi, ">");
+    // \> to >
+    newComment = newComment.replace(/\\\>/gi, ">");
+    newComment = newComment.replace(
+      /(\n|\r|\n\r)(\s?)\[\^(\d+)\]/gi,
+      "\n\r[^$3]: "
+    );
 
-  // *> to >
-  // newComment = newComment.replace(/\*\>/gi, ">");
+    newComment = newComment.replace(/\[\^(\d+)\](\:{1,})/gi, "[^$1]:");
 
-  // _>to >
-  // newComment = newComment.replace(/\_\>/gi, ">");
+    // [^1][ to [^1]: [
+    newComment = newComment.replace(/\[\^(\d+)\]\[(?!\^)/gi, "[^$1]: [");
+    newComment = newComment.replace(/\s\[\^(\d+)\]\:\s/gi, "\n[^$1]: ");
+    newComment = newComment.replace(/\[\^(\d+)\]\:\s\:/gi, "[^$1]: ");
 
-  // \[1 to [1
-  // newComment = newComment.replace(/\\\[(\d+)/gi, "[$1");
+    // newComment = newComment.replace(/(\>\s){2,}/gi, ">\n> ");
 
-  // \< to <
-  // newComment = newComment.replace(/\\\</gi, "<");
+    newComment = newComment.replace(
+      /((\n|\r|\n\r)?(?![\S\–]))([\d]+)(\\?)[\.\)]\s(.*)(?!(\n|\r|\n\r))/gi,
+      (...group) => {
+        const content = group[5];
+        const start = group[3];
 
-  // >   to >
-  // newComment = newComment.replace(/\>\s{2,}/gi, "> ");
+        if (typeof content === "undefined" || content === "") return start;
+        return `<ol start=${start}><li>${content}</li></ol>`;
+      }
+    );
+    newComment = newComment.replace(
+      /((\n|\r|\n\r))([\d]+)(\\?)([\.\)]?)(\s{1,})(.*)([\.]?)/gi,
+      (...group) => {
+        const content = group[7];
+        const start = group[3];
+        if (typeof content === "undefined" || content === "") return start;
+        return `<ol start=${start}><li>${content}</li></ol>`;
+      }
+    );
 
-  // [1] to [^1]
-  // newComment = newComment.replace(/\[(\d+)\]/gi, "[^$1]");
+    newComment = newComment.replace(
+      /((\n|\r|\n\r)?)([\d]+)(\\?)[\)]\s(.*)(?!(\n|\r|\n\r))/gi,
+      (...group) => {
+        const content = group[5];
+        const start = group[3];
+        if (typeof content === "undefined" || content === "") return start;
+        return `<ol start=${start}><li>${content}</li></ol>`;
+      }
+    );
 
-  // [^1]  to [^1]
-  // newComment = newComment.replace(/\[\^(\d+)\]\s{1,}/gi, "[^$1] ");
+    // newComment = newComment.replace(
+    //   /((\n|\r|\n\r)(?![A-Za-z0-9])?)(\\?)[\*\-]\s{1}(.*)/gi,
+    //   (...group) => {
+    //     const content = markToHtml(group[4]);
+    //     console.log({ textId, group, content });
+    //     return `<ul><li>${content}</li></ul>`;
+    //   }
+    // );
 
-  // newComment = newComment.replace(/\[\^(\d+)\]\[\^(\d+)/gi, "[^$1][^$2");
-  //
-  //  [^1] to [^1]:
-  newComment = newComment.replace(
-    /(\n|\r|\n\r)(\s?)\[\^(\d+)\]/gi,
-    "\n\r[^$3]: "
-  );
+    newComment = newComment.replace(/\n\*\>\s/gi, "\n> ");
+    newComment = newComment.replace(/\\\<hr\>/gi, "---");
+    newComment = newComment.replace(/(["])(?:(?=(\\?))\2.)*?\1/gi, (group) => {
+      return `<span class='quoted-text'>${group}</span>`;
+    });
 
-  newComment = newComment.replace(/\[\^(\d+)\](\:{1,})/gi, "[^$1]:");
+    // newComment = newComment.replace(/([*]){1}(?:(?=(\\?))\2.)*?\1/gi, (group) => {
+    //   if (group === "**") return "**";
 
-  // [^1][ to [^1]: [
-  newComment = newComment.replace(/\[\^(\d+)\]\[(?!\^)/gi, "[^$1]: [");
-  newComment = newComment.replace(/\s\[\^(\d+)\]\:\s/gi, "\n[^$1]: ");
-  newComment = newComment.replace(/\[\^(\d+)\]\:\s\:/gi, "[^$1]: ");
+    //   return group;
+    // });
 
-  // newComment = newComment.replace(/(\>\s){2,}/gi, ">\n> ");
-
-  newComment = newComment.replace(
-    /((\n|\r|\n\r)?(?![\S\–]))([\d]+)(\\?)[\.\)]\s(.*)(?!(\n|\r|\n\r))/gi,
-    (...group) => {
-      if (typeof group[5] === "undefined" || group[5] === "") return group[3];
-      return `<ol start="${group[3]}"><li>${group[5]}</li></ol>`;
-    }
-  );
-
-  newComment = newComment.replace(
-    /((\n|\r|\n\r)?)([\d]+)(\\?)[\)]\s(.*)(?!(\n|\r|\n\r)\.)/gi,
-    (...group) => {
-      if (typeof group[5] === "undefined" || group[5] === "") return group[3];
-      return `<ol start="${group[3]}"><li>${group[5]}</li></ol>`;
-    }
-  );
-
-  newComment = newComment.replace(
-    /((\n|\r|\n\r)(?![A-Za-z0-9])?)(\\?)[\*\-]\s{1}(.*)/gi,
-    "<ul><li>$4</li></ul>"
-  );
-
-  newComment = newComment.replace(/\n\*\>\s/gi, "\n> ");
-  newComment = newComment.replace(/\\\<hr\>/gi, "---");
-
-  console.log("b", { textId, newComment });
-
-  return newComment;
+    return newComment;
+  } catch {
+    return comment;
+  }
 };
 
 export type MarkdownTextProps = {
@@ -431,38 +475,45 @@ export const MarkdownText: FC<MarkdownTextProps & TextProps> = ({
   indicator = true,
   ...textProps
 }) => {
-  if (!textId) return null;
-  const comment = formatComment(children, textId);
-  if (comment === "") return null;
+  try {
+    if (!textId) return null;
+    const comment = formatComment(children, textId);
+    if (comment === "") return null;
 
-  return (
-    <Markdown
-      rehypePlugins={[rehypeRaw]}
-      disallowedElements={["version"]}
-      remarkPlugins={[
-        remarkGfm,
-        [
-          emoji,
-          {
-            padSpaceAfter: true,
-            emoticon: true,
-          },
-        ],
-      ]}
-      components={{
-        a: AnchorElement(textId),
-        p: ParagraphElement(textId, indicator, textProps),
-        code: CodeElement(textId),
-        blockquote: BlockQuoteElement(textId),
-        ol: OL(textId),
-        ul: UL(textId),
-        li: List(textId),
-        section: Section(textId),
-        sup: Sup(textId),
-        hr: HR(textId),
-      }}
-    >
-      {comment}
-    </Markdown>
-  );
+    return (
+      <Markdown
+        rehypePlugins={[rehypeRaw]}
+        disallowedElements={["version"]}
+        remarkPlugins={[
+          remarkGfm,
+          remarkHtml,
+          [
+            emoji,
+            {
+              padSpaceAfter: true,
+              emoticon: true,
+            },
+          ],
+        ]}
+        components={{
+          a: AnchorElement(textId),
+          p: ParagraphElement(textId, indicator, textProps),
+          code: CodeElement(textId),
+          blockquote: BlockQuoteElement(textId),
+          ol: OL(textId),
+          ul: UL(textId),
+          li: LIST(textId),
+          section: Section(textId),
+          sup: Sup(textId),
+          hr: HR(textId),
+          span: SPAN(textId),
+        }}
+      >
+        {comment}
+      </Markdown>
+    );
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
 };
