@@ -153,6 +153,7 @@ const CodeElement: (textId: string) => Components["code"] =
   ({ children, className, node, ...rest }) => {
     return (
       <Code
+        {...rest}
         as="code"
         bgColor="blackAlpha.700"
         border="1px solid"
@@ -175,10 +176,7 @@ const OL: (textId: string) => Components["ol"] =
   (textId) =>
   ({ children, className, node, ...rest }) => {
     return (
-      <OrderedList
-        // {...rest}
-        fontSize="sm"
-      >
+      <OrderedList {...rest} fontSize="sm">
         {children}
       </OrderedList>
     );
@@ -189,7 +187,7 @@ const UL: (textId: string) => Components["ul"] =
   ({ children, className, node, ...rest }) => {
     return (
       <UnorderedList
-        // {...rest}
+        {...rest}
         fontSize="sm"
         position="relative"
         _before={{
@@ -366,7 +364,15 @@ const formatComment = (comment: string, textId: string): string => {
   // newComment = newComment.replace(/(\>\s){2,}/gi, ">\n> ");
 
   newComment = newComment.replace(
-    /((\n|\r|\n\r)?(?![\S\–]))([\d]+)(\\?)\.\s(.*)(?!(\n|\r|\n\r))/gi,
+    /((\n|\r|\n\r)?(?![\S\–]))([\d]+)(\\?)[\.\)]\s(.*)(?!(\n|\r|\n\r))/gi,
+    (...group) => {
+      if (typeof group[5] === "undefined" || group[5] === "") return group[3];
+      return `<ol start="${group[3]}"><li>${group[5]}</li></ol>`;
+    }
+  );
+
+  newComment = newComment.replace(
+    /((\n|\r|\n\r)?)([\d]+)(\\?)[\)]\s(.*)(?!(\n|\r|\n\r)\.)/gi,
     (...group) => {
       if (typeof group[5] === "undefined" || group[5] === "") return group[3];
       return `<ol start="${group[3]}"><li>${group[5]}</li></ol>`;
