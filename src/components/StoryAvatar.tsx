@@ -26,8 +26,6 @@ export const StoryAvatar: FC<AvatarProps & { storyId: number }> = ({
     "mauve.900",
   ]);
 
-  console.log({ colors });
-
   const avatar = createAvatar(shapes, {
     seed: storyId.toString(),
     backgroundType: ["gradientLinear"],
