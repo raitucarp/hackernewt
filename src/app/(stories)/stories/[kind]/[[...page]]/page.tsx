@@ -5,7 +5,7 @@ import {
 } from "@/components/CirclePagination";
 import { DataLoader } from "@/components/DataLoader";
 import { StoryNavigation } from "@/components/Navigation";
-import { UserStory } from "@/components/Story";
+import { UserStory } from "@/components/Story/UserStory";
 import { StoryAvatar } from "@/components/StoryAvatar";
 import { StoriesWrapper, StoriesWrapperScroll } from "@/components/Wrapper";
 import { StoryKind, useStories } from "@/hooks/use-stories";
