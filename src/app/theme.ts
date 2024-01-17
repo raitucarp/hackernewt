@@ -36,7 +36,7 @@ export const theme = extendTheme({
   colors: $colors,
   styles: {
     global: (props: StyleFunctionProps) => ({
-      body: {
+      "html, body": {
         fontFamily: "body",
         bg: mode("mauve.50", "mauve.900")(props),
         display: "flex",

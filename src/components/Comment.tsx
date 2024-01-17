@@ -115,11 +115,15 @@ export const UserComment: FC<{ commentId: number }> = memo(({ commentId }) => {
       isLoading={loading}
       onLoading={<>...</>}
       onError={<>error</>}
-      filter={[
-        (comment) => comment.dead,
-        (comment) => comment.deleted,
-        (comment) => /\[flagged\]/gi.test(comment.text!),
-      ]}
+      filter={
+        comment
+          ? [
+              (comment) => comment.dead,
+              (comment) => comment.deleted,
+              (comment) => /\[flagged\]/gi.test(comment.text!),
+            ]
+          : []
+      }
       data={comment}
     >
       <CommentWrapper>
