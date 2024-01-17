@@ -427,7 +427,7 @@ const formatComment = (comment: string, textId: string): string => {
     );
 
     newComment = newComment.replace(
-      /((\n|\r|\n\r)?)([\d]+)(\\?)[\)]\s(.*)(?!(\n|\r|\n\r))/gi,
+      /((\n|\r|\n\r))([\d]+)(\\?)[\)]\s(.*)(?!(\n|\r|\n\r))/gi,
       (...group) => {
         const content = group[5];
         const start = group[3];
