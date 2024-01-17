@@ -1,7 +1,7 @@
 "use client";
 
 import { Story, useStory } from "@/hooks/use-item";
-import { FC } from "react";
+import { FC, memo } from "react";
 import _ from "lodash";
 import { StoryKind } from "@/hooks/use-stories";
 import { match } from "ts-pattern";
@@ -18,21 +18,20 @@ const UserStoryMatcher: FC<{ story: Story; kind: StoryKind }> = ({
     .otherwise(() => <BasicStory {...story} />);
 };
 
-export const UserStory: FC<{ storyId: number; kind: StoryKind }> = ({
-  storyId,
-  kind,
-}) => {
-  const { story, loading, error } = useStory(storyId);
+export const UserStory: FC<{ storyId: number; kind: StoryKind }> = memo(
+  ({ storyId, kind }) => {
+    const { story, loading, error } = useStory(storyId);
 
-  return (
-    <DataLoader<Story>
-      onError={<>error</>}
-      onLoading={<>loading</>}
-      data={story}
-      error={error}
-      isLoading={loading}
-    >
-      <UserStoryMatcher story={story!} kind={kind} />
-    </DataLoader>
-  );
-};
+    return (
+      <DataLoader<Story>
+        onError={<>error</>}
+        onLoading={<>loading</>}
+        data={story}
+        error={error}
+        isLoading={loading}
+      >
+        <UserStoryMatcher story={story!} kind={kind} />
+      </DataLoader>
+    );
+  }
+);

@@ -122,20 +122,22 @@ const LiveUpdateStickyAvatar: FC<{ username: string }> = ({ username }) => {
   );
 };
 
-const LiveComment: FC<Comment> = ({ by, id, kids, parent, text, time }) => {
-  return (
-    <LiveUpdateItemWrapper>
-      <VStack alignItems="center" h="100%">
-        <LiveUpdateStickyAvatar username={by} />
-        <Divider orientation="vertical" borderColor="sage.800" />
-      </VStack>
-      <LiveUpdateRight>
-        <LiveUpdateHeader by={by} id={id} time={time} parent={parent} />
-        <MarkdownText textId={id.toString()!}>{text!}</MarkdownText>
-      </LiveUpdateRight>
-    </LiveUpdateItemWrapper>
-  );
-};
+const LiveComment: FC<Comment> = memo(
+  ({ by, id, kids, parent, text, time }) => {
+    return (
+      <LiveUpdateItemWrapper>
+        <VStack alignItems="center" h="100%">
+          <LiveUpdateStickyAvatar username={by} />
+          <Divider orientation="vertical" borderColor="sage.800" />
+        </VStack>
+        <LiveUpdateRight>
+          <LiveUpdateHeader by={by} id={id} time={time} parent={parent} />
+          <MarkdownText textId={id.toString()!}>{text!}</MarkdownText>
+        </LiveUpdateRight>
+      </LiveUpdateItemWrapper>
+    );
+  }
+);
 
 const LiveUserStory: FC<Story> = ({
   by,
