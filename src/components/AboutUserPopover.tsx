@@ -25,28 +25,47 @@ import { UserAvatarLink } from "./UserAvatar";
 import { decode } from "html-entities";
 import { timeAgo } from "@/utils/time";
 import { MarkdownText } from "./MarkdownText";
+import { DataLoader } from "./DataLoader";
 
 const AboutUserPopoverBody: FC<{ username: string }> = ({ username }) => {
-  const { data, error } = useAboutUser(username);
+  const { loading, user, error } = useAboutUser(username);
+
+  console.log({ user });
   return (
     <PopoverBody
       bgGradient="linear(to-br, mauve.900, mauveA.200)"
       backdropBlur={"8px"}
       zIndex="8 !important"
     >
-      {!data ? (
-        <Spinner />
-      ) : (
-        <VStack alignItems="start" p={2}>
-          <HStack alignItems="start">
-            <UserAvatarLink username={data.id} size="md" />
+      <DataLoader
+        error={error}
+        isLoading={loading}
+        onLoading={
+          <VStack
+            justify="center"
+            h="100%"
+            w="100%"
+            alignItems="center"
+            minH="5rem"
+          >
+            <Spinner size="md" color="mauve.700" />
+          </VStack>
+        }
+        onError={<>error</>}
+        data={user}
+      >
+        <VStack alignItems="start" p={2} whiteSpace="break-spaces">
+          <HStack alignItems="center">
+            <UserAvatarLink username={user?.id!} size="md" />
             <VStack alignItems="start" justify="center" spacing={0}>
               <Heading fontSize="md" color="slate.300">
-                {data.id}
+                {user?.id}
               </Heading>
-              <Text as="span" fontSize="sm" color="slate.600">
-                joined {timeAgo(data.created)}
-              </Text>
+              {user?.created && (
+                <Text as="span" fontSize="sm" color="slate.600">
+                  joined {timeAgo(user?.created)}
+                </Text>
+              )}
             </VStack>
           </HStack>
           <VStack
@@ -55,30 +74,32 @@ const AboutUserPopoverBody: FC<{ username: string }> = ({ username }) => {
             spacing={0}
             wordBreak="break-word"
           >
-            <Text
-              fontSize="sm"
-              color="mauve.400"
-              fontStyle={!data.about ? "italic" : "normal"}
-            >
-              {!data.about ? (
-                "<No bio>"
-              ) : (
-                <MarkdownText textId={data.id}>{data.about}</MarkdownText>
-              )}
-            </Text>
+            {!user?.about ? (
+              <Text fontSize="xs" fontStyle="italic" color="mauve.600">
+                {"<No bio>"}
+              </Text>
+            ) : (
+              <MarkdownText
+                textId={user?.id.toString()!}
+                fontSize="sm"
+                textIndent="unset"
+              >
+                {user?.about!}
+              </MarkdownText>
+            )}
           </VStack>
           <StatGroup width="80%">
             <Stat colorScheme="blue">
               <StatLabel fontWeight="bold">Karma</StatLabel>
-              <StatNumber color="green.300">{data.karma}</StatNumber>
+              <StatNumber color="green.300">{user?.karma}</StatNumber>
             </Stat>
             <Stat>
               <StatLabel fontWeight="bold">Submitted</StatLabel>
-              <StatNumber color="blue.300">{data.submitted.length}</StatNumber>
+              <StatNumber color="blue.300">{user?.submitted.length}</StatNumber>
             </Stat>
           </StatGroup>
         </VStack>
-      )}
+      </DataLoader>
     </PopoverBody>
   );
 };
