@@ -1,6 +1,6 @@
 "use client";
 
-import { useJob, useJobList } from "@/hooks/use-jobs";
+import { Job, useJob, useJobList } from "@/hooks/use-jobs";
 import {
   Badge,
   Button,
@@ -13,7 +13,7 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { FC } from "react";
+import { FC, ReactNode } from "react";
 import { UserAvatarLink } from "./UserAvatar";
 import { timeAgo } from "@/utils/time";
 import {
@@ -23,13 +23,26 @@ import {
   FaSnowflake,
   FaSun,
 } from "react-icons/fa";
+import { DataLoader } from "./DataLoader";
 
-const Job: FC<{ jobId: number }> = ({ jobId }) => {
+const JobLoader: FC<{ jobId: number }> = ({ jobId }) => {
   const { job, loading, error } = useJob(jobId);
 
-  if (loading || !job) return <div>...</div>;
+  return (
+    <DataLoader
+      data={job}
+      isLoading={loading}
+      error={error}
+      onLoading={<>loading</>}
+      onError={<>error</>}
+    >
+      <Job {...job!} />
+    </DataLoader>
+  );
+};
 
-  const jobTitleWithoutYC = job.title
+const Job: FC<Job> = ({ time, title, by, id, url: $url }) => {
+  const jobTitleWithoutYC = title
     .replace(/\(YC(.*?)\)/gi, " ")
     .replace(/\s{2,}/gi, " ");
 
@@ -39,9 +52,9 @@ const Job: FC<{ jobId: number }> = ({ jobId }) => {
   );
 
   const [, additionalInfo] = /\((.*?)\)/gi.exec(jobTitleWithoutYC) ?? [];
-  const [YC, , season, year] = /\(YC\s((\w)(\d+))\)/.exec(job.title) ?? [];
-  const url = job.url ? new URL(job.url) : null;
-  const isRemote = job.title.match(/remote/gi);
+  const [YC, , season, year] = /\(YC\s((\w)(\d+))\)/.exec(title) ?? [];
+  const url = $url ? new URL($url) : null;
+  const isRemote = title.match(/remote/gi);
 
   return (
     <VStack
@@ -49,16 +62,16 @@ const Job: FC<{ jobId: number }> = ({ jobId }) => {
       alignItems="start"
       spacing={2}
       className="job-wrapper"
-      id={`job-${job.id}`}
+      id={`job-${id}`}
     >
       <HStack w="100%" alignItems="center" position="relative">
-        <UserAvatarLink username={job?.by} size="sm" />
+        <UserAvatarLink username={by} size="sm" />
         <VStack alignItems="start" spacing={0}>
           <Text fontSize="xs" as="span" color="sage.300" fontWeight="600">
-            {job.by}
+            {by}
           </Text>
           <Text fontSize="xs" as="span" color="slate.500">
-            {timeAgo(job.time)}
+            {timeAgo(time)}
           </Text>
         </VStack>
         <Badge
@@ -68,7 +81,7 @@ const Job: FC<{ jobId: number }> = ({ jobId }) => {
           fontSize="xs"
           colorScheme="mauve"
         >
-          #{job.id}
+          #{id}
         </Badge>
       </HStack>
       <Heading fontSize="sm" fontWeight={600}>
@@ -119,7 +132,7 @@ const Job: FC<{ jobId: number }> = ({ jobId }) => {
         size="sm"
         as="a"
         target="_blank"
-        href={url ? url?.toString() : `#${job.id}`}
+        href={url ? url?.toString() : `#${id}`}
       >
         apply job
       </Button>
@@ -130,24 +143,32 @@ const Job: FC<{ jobId: number }> = ({ jobId }) => {
 export const JobList = () => {
   const { error, jobIds, loading } = useJobList();
   return (
-    <VStack
-      alignItems="start"
-      overflow="hidden"
-      overflowY="scroll"
-      wordBreak="break-word"
-      flex={1}
-      p={2}
-      w="100%"
-      divider={<StackDivider borderColor="slateDark.300" />}
-      _hover={{
-        ".job-wrapper:not(:hover)": {
-          filter: "blur(3px) saturate(0) grayscale(100%) opacity(20%)",
-        },
-      }}
+    <DataLoader
+      isLoading={loading}
+      error={error}
+      onLoading={<>...</>}
+      onError={<>error</>}
+      data={jobIds}
     >
-      {loading && "."}
-      {jobIds &&
-        jobIds.map((jobId) => <Job key={`job-${jobId}`} jobId={jobId} />)}
-    </VStack>
+      <VStack
+        alignItems="start"
+        overflow="hidden"
+        overflowY="scroll"
+        wordBreak="break-word"
+        flex={1}
+        p={2}
+        w="100%"
+        divider={<StackDivider borderColor="slateDark.300" />}
+        _hover={{
+          ".job-wrapper:not(:hover)": {
+            filter: "blur(3px) saturate(0) grayscale(100%) opacity(20%)",
+          },
+        }}
+      >
+        {jobIds?.map((jobId) => (
+          <JobLoader key={`job-${jobId}`} jobId={jobId} />
+        ))}
+      </VStack>
+    </DataLoader>
   );
 };
