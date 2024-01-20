@@ -19,17 +19,19 @@ const NavItem: FC<{
       bg={isSelected ? "mauveDarkA.50" : "unset"}
       w="100%"
       p={0}
-      rounded="lg"
+      rounded="full"
       alignItems={"center"}
       role="group"
+      fontSize="xl"
+      fontWeight={isSelected ? "bold" : "normal"}
     >
       <Link
         href={href}
         _groupHover={{ bg: "mauveDarkA.50", textDecor: "none" }}
-        p={1}
+        p={2}
         px={3}
         display="block"
-        rounded="lg"
+        rounded="full"
         textDecor="none"
       >
         <ListIcon as={icon} />
@@ -43,7 +45,7 @@ export const Navigation: FC = () => {
   const pathname = usePathname();
 
   return (
-    <List p={3} px={2} fontSize="md" w="100%" spacing={2}>
+    <List p={3} px={2} w="100%" spacing={2}>
       {navigations.map(({ href, icon, label }) => (
         <NavItem
           href={href}
