@@ -21,6 +21,7 @@ export const NavWrapper: FC<{ children: ReactNode }> = ({ children }) => {
     <VStack
       h="100vh"
       w="15rem"
+      minH="15rem"
       alignItems="start"
       divider={<StackDivider borderColor="mauveDark.300" />}
       spacing={0}
@@ -99,5 +100,26 @@ export const StoriesWrapperScroll: FC<{ children: ReactNode }> = ({
     <VStack overflow="hidden" overflowY="scroll" h="100%" flex={1} spacing={4}>
       {children}
     </VStack>
+  );
+};
+
+export const StoriesCardWrapper: FC<{ children: ReactNode }> = ({
+  children,
+}) => {
+  return (
+    <Box
+      width="100%"
+      sx={{
+        columnCount: [1, 2, 2],
+        columnGap: "1rem",
+        columnFill: "balance",
+        columnRule: "2px dashed",
+        columnRuleColor: "var(--hackernewt-colors-mauveDarkA-200)",
+      }}
+      rounded="lg"
+      p={5}
+    >
+      {children}
+    </Box>
   );
 };
