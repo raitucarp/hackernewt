@@ -2,6 +2,7 @@
 
 import { CirclePagination } from "@/components/CirclePagination";
 import { DataLoader } from "@/components/DataLoader";
+import { StoriesSkeleton } from "@/components/Loader/StorySkeleton";
 import { StoryNavigation } from "@/components/Navigation";
 import { UserStory } from "@/components/Story/UserStory";
 import {
@@ -33,7 +34,7 @@ export const RealtimeStories: FC<{ kind: StoryKind; page: number }> = ({
   const $stories = (
     <DataLoader<number[]>
       onError={<>on error</>}
-      onLoading={<>...</>}
+      onLoading={<StoriesSkeleton kind={kind} />}
       isLoading={loading}
       error={error}
       data={stories}
