@@ -18,6 +18,7 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       className={`${poppins.variable} ${montserrat.variable}`}
+      data-theme="dark"
     >
       <body>
         <Providers>{children}</Providers>
