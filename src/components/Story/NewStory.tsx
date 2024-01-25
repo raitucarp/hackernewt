@@ -18,6 +18,7 @@ import {
   Link,
   LinkBox,
   LinkOverlay,
+  Spinner,
   StackDivider,
   Tag,
   TagLabel,
@@ -106,8 +107,10 @@ const UrlPreviewUrl: FC<{ children: string }> = ({ children }) => {
   const $url = new URL(children);
   return (
     <HStack
-      bgColor="mauve.900"
-      p={1}
+      bgColor="mauveA.400"
+      pl={4}
+      pr={1}
+      py={1}
       rounded="full"
       w="100%"
       justify="space-between"
@@ -119,15 +122,19 @@ const UrlPreviewUrl: FC<{ children: string }> = ({ children }) => {
         href={children}
         target="_blank"
         // color="blue.500"
-        m={2}
-        fontSize="xs"
+        m={1}
+        fontSize="sm"
         _hover={{
           color: "blue.400",
           textDecorationStyle: "double",
           textDecorationColor: "blue.400",
         }}
       >
-        {children.replaceAll($url.protocol, "").replace(/^\/{2,}/gi, "")}
+        {children
+          .replaceAll($url.protocol, "")
+          .replace(/^\/{2,}/gi, "")
+          .replace(/^w{2,}\./gi, "")
+          .replace(/\/$/gi, "")}
       </LinkOverlay>
       <IconButton
         aria-label={`go to ${children}`}
@@ -147,32 +154,39 @@ export const NewStoryUrlPreview: FC<{ url: string }> = ({ url }) => {
   });
 
   return (
-    <DataLoader
-      onLoading={<>...</>}
-      onError={<Button>reload</Button>}
-      isLoading={isLoading}
-      error={error}
-      data={data}
+    <LinkBox
+      as={VStack}
+      alignItems={"start"}
+      border="1px solid"
+      borderColor="mauveDark.100"
+      bgGradient="linear(to-br, mauveDarkA.50, skyDarkA.0)"
+      p={0}
+      rounded="3xl"
+      overflow="hidden"
+      w="100%"
+      justify="center"
+      transition="0.4s all ease-in-out"
+      _hover={{
+        bgGradient: "linear(to-br, mauveDarkA.100, skyDarkA.25)",
+      }}
+      role="group"
+      spacing={0}
     >
-      <LinkBox
-        as={VStack}
-        alignItems={"start"}
-        border="1px solid"
-        borderColor="mauveDark.100"
-        bgGradient="linear(to-br, mauveDarkA.50, skyDarkA.0)"
-        p={0}
-        rounded="3xl"
-        overflow="hidden"
-        w="100%"
-        justify="center"
-        transition="0.4s all ease-in-out"
-        _hover={{
-          bgGradient: "linear(to-br, mauveDarkA.100, skyDarkA.25)",
-        }}
-        role="group"
-        spacing={0}
+      <DataLoader
+        onLoading={
+          <>
+            <UrlPreviewUrl>{url}</UrlPreviewUrl>
+            <VStack w="100%" alignItems="center" minH="10rem" justify="center">
+              <Spinner color="mauve.800" size="sm" />
+            </VStack>
+          </>
+        }
+        onError={<Button>reload</Button>}
+        isLoading={isLoading}
+        error={error}
+        data={data}
       >
-        {data?.url && <UrlPreviewUrl>{url}</UrlPreviewUrl>}
+        {data?.url && <UrlPreviewUrl>{data?.url}</UrlPreviewUrl>}
         {(data?.title !== "" ||
           data?.image !== "" ||
           data?.description !== "") && (
@@ -210,8 +224,8 @@ export const NewStoryUrlPreview: FC<{ url: string }> = ({ url }) => {
             )}
           </VStack>
         )}
-      </LinkBox>
-    </DataLoader>
+      </DataLoader>
+    </LinkBox>
   );
 };
 
@@ -293,13 +307,16 @@ const NewStoryBy: FC<{ username: string }> = memo(({ username }) => {
 });
 
 export const NewStory: FC<Story> = memo((story) => {
-  const isShowHN = story.title.match(/^Show HN/gi) ? true : false;
-  const isAskHN = story.title.match(/^Ask HN/gi) ? true : false;
+  const isShowHN =
+    story.title && story.title.match(/^Show HN/gi) ? true : false;
+  const isAskHN = story.title && story.title.match(/^Ask HN/gi) ? true : false;
 
   const title = story.title
-    .replace(/^Show HN/gi, "")
-    .replace(/^Ask HN/gi, "")
-    .replace(/^\:/gi, "");
+    ? story.title
+        .replace(/^Show HN/gi, "")
+        .replace(/^Ask HN/gi, "")
+        .replace(/^\:/gi, "")
+    : "";
 
   return (
     <Box
