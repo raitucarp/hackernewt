@@ -1,7 +1,7 @@
 import { StoryKind } from "@/hooks/use-stories";
 import { Metadata, ResolvingMetadata } from "next";
 import { match } from "ts-pattern";
-import { RealtimeStories } from "./wrapper";
+import { RealtimeStories } from "../../../stories";
 
 type Props = {
   params: { kind: StoryKind; page: string };
