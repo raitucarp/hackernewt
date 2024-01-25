@@ -121,6 +121,33 @@ const hasReadMore = (commentsLength: number, index: number) => {
   return isMoreThan5 && isHalfOrThird;
 };
 
+const ReadMore: FC<{ commentLength: number }> = ({ commentLength }) => {
+  return (
+    <Box display="block" p={3} mx="auto">
+      <HStack
+        p={2}
+        bgColor="mauveDarkA.50"
+        bgGradient="linear(to-br, mauveA.25, skyA.50)"
+        rounded="md"
+        justify="space-between"
+      >
+        <Text flex={1} fontSize="sm" userSelect="none">
+          story has {commentLength} comments
+        </Text>
+        <Button
+          rightIcon={<FaArrowRight />}
+          rounded="full"
+          size="xs"
+          variant="ghost"
+          colorScheme="sky"
+        >
+          read more
+        </Button>
+      </HStack>
+    </Box>
+  );
+};
+
 const BasicStoryComments: FC<{ commentIds: number[] }> = ({ commentIds }) => {
   return match(commentIds)
     .with(P.nullish, () => null)
@@ -136,28 +163,7 @@ const BasicStoryComments: FC<{ commentIds: number[] }> = ({ commentIds }) => {
           {commentIds.slice(0, 20).map((commentId, index) => (
             <Fragment key={commentId}>
               {hasReadMore(commentIds.length, index) && (
-                <Box display="block" p={3} mx="auto">
-                  <HStack
-                    p={2}
-                    bgColor="mauveDarkA.50"
-                    bgGradient="linear(to-br, mauveA.25, skyA.50)"
-                    rounded="md"
-                    justify="space-between"
-                  >
-                    <Text flex={1} fontSize="sm" userSelect="none">
-                      story has {commentIds.length} comments
-                    </Text>
-                    <Button
-                      rightIcon={<FaArrowRight />}
-                      rounded="full"
-                      size="xs"
-                      variant="ghost"
-                      colorScheme="sky"
-                    >
-                      read more
-                    </Button>
-                  </HStack>
-                </Box>
+                <ReadMore commentLength={commentIds.length} />
               )}
               <UserComment commentId={commentId} />
             </Fragment>
