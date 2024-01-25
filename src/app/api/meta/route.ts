@@ -22,7 +22,7 @@ const redisClient = new Redis(process.env.REDIS_CONNECTION_URL!);
 
 const getContent = async (url: string): Promise<string | undefined> => {
   try {
-    const contentUrl = `${process.env.BROWSERLESS_ENDPOINT}/content`;
+    const contentUrl = `${process.env.BROWSERLESS_ENDPOINT}/content?timeout=100000`;
     const resp = await fetch(contentUrl, {
       method: "POST",
       headers: {
