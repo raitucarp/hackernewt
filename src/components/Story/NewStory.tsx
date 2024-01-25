@@ -31,7 +31,15 @@ import useSWR from "swr";
 import { DataLoader } from "../DataLoader";
 import { useAboutUser } from "@/hooks/use-user";
 import { getUnixTime } from "date-fns";
-import { FaClock, FaCommentDots, FaSmile } from "react-icons/fa";
+import {
+  FaClock,
+  FaCommentDots,
+  FaGlobe,
+  FaMobile,
+  FaQuestion,
+  FaSmile,
+} from "react-icons/fa";
+import humanFormat from "human-format";
 
 export const NewStoryUrlPreview: FC<{ url: string }> = ({ url }) => {
   const { data, error, isLoading } = useSWR(url, ($url) => {
@@ -119,6 +127,18 @@ export const NewStoryUrlPreview: FC<{ url: string }> = ({ url }) => {
   );
 };
 
+const UrlDomainTag: FC<{ url: string }> = ({ url }) => {
+  const $url = new URL(url);
+  return (
+    <Tag size="md" borderRadius="full" variant="subtle" colorScheme="jade">
+      <TagLeftIcon as={FaGlobe} />
+      <TagLabel as="a" href={$url.protocol + $url.host} target="_blank">
+        {$url.host.replace(/^www\./gi, "")}
+      </TagLabel>
+    </Tag>
+  );
+};
+
 const NewStoryBy: FC<{ username: string }> = memo(({ username }) => {
   const { user, loading, error } = useAboutUser(username);
   return (
@@ -137,7 +157,7 @@ const NewStoryBy: FC<{ username: string }> = memo(({ username }) => {
       }
     >
       <HStack py={2} width="100%" justify="space-between">
-        <HStack divider={<StackDivider />}>
+        <HStack divider={<StackDivider />} flex={1}>
           <HStack>
             <UserAvatar username={user?.id!} size="xs" />
             <Text as="span" fontSize="sm" color="mauve.400" fontWeight="bold">
@@ -145,7 +165,7 @@ const NewStoryBy: FC<{ username: string }> = memo(({ username }) => {
             </Text>
           </HStack>
           <Text as="span" fontSize="sm" color="mauve.500">
-            joined {timeAgo(user?.created!)}
+            joined {timeAgo(user?.created!, { addSuffix: false })}
           </Text>
         </HStack>
         <HStack>
@@ -157,7 +177,9 @@ const NewStoryBy: FC<{ username: string }> = memo(({ username }) => {
               colorScheme="jade"
             >
               <TagLeftIcon as={FaSmile} />
-              <TagLabel>{user?.karma}</TagLabel>
+              <TagLabel>
+                {humanFormat(user?.karma, { maxDecimals: 1, separator: "" })}
+              </TagLabel>
             </Tag>
           )}
           {user?.submitted && (
@@ -168,7 +190,12 @@ const NewStoryBy: FC<{ username: string }> = memo(({ username }) => {
               colorScheme="blue"
             >
               <TagLeftIcon as={FaCommentDots} />
-              <TagLabel>{user?.submitted.length}</TagLabel>
+              <TagLabel>
+                {humanFormat(user?.submitted.length, {
+                  maxDecimals: 1,
+                  separator: "",
+                })}
+              </TagLabel>
             </Tag>
           )}
         </HStack>
@@ -178,6 +205,14 @@ const NewStoryBy: FC<{ username: string }> = memo(({ username }) => {
 });
 
 export const NewStory: FC<Story> = memo((story) => {
+  const isShowHN = story.title.match(/^Show HN/gi) ? true : false;
+  const isAskHN = story.title.match(/^Ask HN/gi) ? true : false;
+
+  const title = story.title
+    .replace(/^Show HN/gi, "")
+    .replace(/^Ask HN/gi, "")
+    .replace(/^\:/gi, "");
+
   return (
     <Box
       display="inline-block"
@@ -208,16 +243,41 @@ export const NewStory: FC<Story> = memo((story) => {
           alignItems="start"
         >
           <NewStoryBy username={story.by} />
-          <Heading fontSize="2xl">{story.title}</Heading>
-          <Tag
-            size="md"
-            borderRadius="full"
-            variant="subtle"
-            colorScheme="gray"
-          >
-            <TagLeftIcon as={FaClock} />
-            <TagLabel>{timeAgo(story.time)}</TagLabel>
-          </Tag>
+          <Heading fontSize="2xl">{title}</Heading>
+          <HStack>
+            <Tag
+              size="md"
+              borderRadius="full"
+              variant="subtle"
+              colorScheme="gray"
+            >
+              <TagLeftIcon as={FaClock} />
+              <TagLabel>{timeAgo(story.time)}</TagLabel>
+            </Tag>
+            {isShowHN && (
+              <Tag
+                size="md"
+                borderRadius="full"
+                variant="subtle"
+                colorScheme="orange"
+              >
+                <TagLeftIcon as={FaMobile} />
+                <TagLabel>Show HN</TagLabel>
+              </Tag>
+            )}
+            {isAskHN && (
+              <Tag
+                size="md"
+                borderRadius="full"
+                variant="subtle"
+                colorScheme="blue"
+              >
+                <TagLeftIcon as={FaQuestion} />
+                <TagLabel>Ask HN</TagLabel>
+              </Tag>
+            )}
+            {story.url && story.url !== "" && <UrlDomainTag url={story.url} />}
+          </HStack>
         </CardHeader>
         <CardBody p={5} as={VStack} spacing={3} alignItems="start">
           {story.text && (
