@@ -10,6 +10,7 @@ export const PageWrapper: FC<{ children: ReactNode }> = ({ children }) => {
       h="100vh"
       divider={<StackDivider borderColor="mauveDark.300" />}
       spacing={0}
+      justify="stretch"
     >
       {children}
     </HStack>
@@ -20,6 +21,7 @@ export const NavWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <VStack
       h="100vh"
+      minW="15rem"
       w="15rem"
       minH="15rem"
       alignItems="start"
@@ -35,10 +37,9 @@ export const MainWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <VStack
       h="100vh"
-      flex={1}
-      maxW="80vw"
       divider={<StackDivider borderColor="mauveDark.300" />}
       spacing={0}
+      wordBreak="break-word"
     >
       {children}
     </VStack>
@@ -50,7 +51,7 @@ export const LiveWrapper: FC<{ children: ReactNode }> = ({ children }) => {
     <VStack
       h="100vh"
       w="19rem"
-      // flex={3}
+      minW="19rem"
       spacing={0}
       divider={<StackDivider borderColor="mauveDark.300" />}
     >
@@ -118,6 +119,23 @@ export const StoriesCardWrapper: FC<{ children: ReactNode }> = ({
       }}
       rounded="lg"
       p={5}
+    >
+      {children}
+    </Box>
+  );
+};
+
+export const CommentWrapper: FC<{ children: ReactNode } & BoxProps> = ({
+  children,
+  ...props
+}) => {
+  return (
+    <Box
+      marginBlock="1rem"
+      w="100%"
+      display="inline-block"
+      rounded="lg"
+      {...props}
     >
       {children}
     </Box>
