@@ -103,6 +103,7 @@ const UrlPreviewDescription: FC<{ children: string }> = ({ children }) => {
 };
 
 const UrlPreviewUrl: FC<{ children: string }> = ({ children }) => {
+  const $url = new URL(children);
   return (
     <HStack
       bgColor="mauve.900"
@@ -126,7 +127,7 @@ const UrlPreviewUrl: FC<{ children: string }> = ({ children }) => {
           textDecorationColor: "blue.400",
         }}
       >
-        {children}
+        {children.replaceAll($url.protocol, "").replace(/^\/{2,}/gi, "")}
       </LinkOverlay>
       <IconButton
         aria-label={`go to ${children}`}
@@ -235,7 +236,7 @@ const NewStoryBy: FC<{ username: string }> = memo(({ username }) => {
       onError={<>error</>}
       data={user}
       onLoading={
-        <HStack py={2}>
+        <HStack>
           <UserAvatar username={username} size="xs" />
           <Text as="span" fontSize="sm" color="mauve.400" fontWeight="bold">
             {username}
@@ -243,7 +244,7 @@ const NewStoryBy: FC<{ username: string }> = memo(({ username }) => {
         </HStack>
       }
     >
-      <HStack py={2} width="100%" justify="space-between">
+      <HStack width="100%" justify="space-between">
         <HStack flex={1}>
           <UserAvatar username={user?.id!} size="sm" />
           <VStack alignItems={"start"} spacing={0}>
@@ -318,15 +319,14 @@ export const NewStory: FC<Story> = memo((story) => {
         rounded="lg"
       >
         <CardHeader
-          py={3}
-          px={5}
+          py={2}
           position="sticky"
           top="-1"
           bgColor="mauveDarkA.50"
           bgGradient="linear(to-br, mauveDark.50, mauveA.800)"
           zIndex={30}
           as={VStack}
-          spacing={1}
+          spacing={3}
           alignItems="start"
         >
           <NewStoryBy username={story.by} />
@@ -366,7 +366,7 @@ export const NewStory: FC<Story> = memo((story) => {
             {story.url && story.url !== "" && <UrlDomainTag url={story.url} />}
           </HStack>
         </CardHeader>
-        <CardBody p={5} as={VStack} spacing={3} alignItems="start">
+        <CardBody p={2} px={3} as={VStack} spacing={3} alignItems="start">
           {story.text && (
             <MarkdownText
               textId={story.id.toString()!}
