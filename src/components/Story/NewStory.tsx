@@ -79,27 +79,16 @@ const GeneralUrlPreview: FC<{ url: string }> = ({ url }) => {
 };
 
 const UrlPreviewDescription: FC<{ children: string }> = ({ children }) => {
-  const { isOpen, onToggle } = useDisclosure({ defaultIsOpen: false });
-
-  const handleToggle = (evt: any) => {
-    evt.stopPropagation();
-    onToggle();
-  };
-
   return (
-    <>
-      <Collapse startingHeight={"5rem"} in={isOpen}>
-        <Text
-          fontSize="xs"
-          color="mauve.400"
-          textAlign="left"
-          _groupHover={{ color: "mauve.200" }}
-          onClick={handleToggle}
-        >
-          {children}
-        </Text>
-      </Collapse>
-    </>
+    <Text
+      fontSize="xs"
+      color="mauve.600"
+      textAlign="left"
+      _groupHover={{ color: "mauve.500" }}
+      noOfLines={4}
+    >
+      {children}
+    </Text>
   );
 };
 
@@ -160,7 +149,7 @@ export const NewStoryUrlPreview: FC<{ url: string }> = ({ url }) => {
       border="1px solid"
       borderColor="mauveDark.100"
       bgGradient="linear(to-br, mauveDarkA.50, skyDarkA.0)"
-      p={0}
+      p={1}
       rounded="3xl"
       overflow="hidden"
       w="100%"
@@ -170,13 +159,19 @@ export const NewStoryUrlPreview: FC<{ url: string }> = ({ url }) => {
         bgGradient: "linear(to-br, mauveDarkA.100, skyDarkA.25)",
       }}
       role="group"
-      spacing={0}
+      spacing={1}
     >
       <DataLoader
         onLoading={
           <>
             <UrlPreviewUrl>{url}</UrlPreviewUrl>
-            <VStack w="100%" alignItems="center" minH="10rem" justify="center">
+            <VStack
+              w="100%"
+              alignItems="center"
+              minH="10rem"
+              justify="center"
+              bgColor="mauveA.600"
+            >
               <Spinner color="mauve.800" size="sm" />
             </VStack>
           </>
@@ -192,8 +187,8 @@ export const NewStoryUrlPreview: FC<{ url: string }> = ({ url }) => {
           data?.description !== "") && (
           <VStack
             w="100%"
-            p={2}
-            bgColor="mauveA.400"
+            p={3}
+            bgColor="mauveA.600"
             alignItems="start"
             rounded="lg"
           >
@@ -201,9 +196,9 @@ export const NewStoryUrlPreview: FC<{ url: string }> = ({ url }) => {
               <Heading
                 fontSize="md"
                 noOfLines={3}
-                fontWeight="400"
-                color="mauve.200"
-                _groupHover={{ color: "mauve.100" }}
+                fontWeight="normal"
+                color="mauve.400"
+                _groupHover={{ color: "mauve.300" }}
               >
                 {data.title}
               </Heading>
@@ -234,7 +229,13 @@ const UrlDomainTag: FC<{ url: string }> = ({ url }) => {
   return (
     <Tag size="md" borderRadius="full" variant="subtle" colorScheme="jade">
       <TagLeftIcon as={FaGlobe} />
-      <TagLabel as="a" href={$url.protocol + $url.host} target="_blank">
+      <TagLabel
+        as="a"
+        href={$url.protocol + $url.host}
+        target="_blank"
+        // display="inline"
+        noOfLines={1}
+      >
         {$url.host.replace(/^www\./gi, "")}
       </TagLabel>
     </Tag>
@@ -323,11 +324,11 @@ export const NewStory: FC<Story> = memo((story) => {
       display="inline-block"
       w="100%"
       wordBreak="break-word"
-      marginBlockEnd="1rem"
+      marginBlock="0.2rem"
     >
       <Card
-        bgColor="mauveDarkA.50"
-        bgGradient="linear(to-br, mauveA.600, mauveA.700)"
+        bgColor="mauveA.500"
+        bgGradient="linear(to-br, mauveA.200, mauveA.300)"
         w="100%"
         size="sm"
         p={0}
@@ -336,19 +337,22 @@ export const NewStory: FC<Story> = memo((story) => {
         rounded="lg"
       >
         <CardHeader
-          py={2}
+          p={3}
           position="sticky"
           top="-1"
-          bgColor="mauveDarkA.50"
-          bgGradient="linear(to-br, mauveDark.50, mauveA.800)"
+          bgColor="mauveA.800"
+          bgGradient="linear(to-br, mauveA.50, mauveA.100)"
           zIndex={30}
           as={VStack}
           spacing={3}
           alignItems="start"
+          rounded="lg"
+          backdropFilter="auto"
+          backdropBlur="3rem"
         >
           <NewStoryBy username={story.by} />
           <Heading fontSize="xl">{title}</Heading>
-          <HStack>
+          <HStack rounded="full">
             <Tag
               size="md"
               borderRadius="full"
