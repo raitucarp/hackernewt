@@ -2,6 +2,9 @@
 
 import {
   Box,
+  Card,
+  CardBody,
+  CardHeader,
   Divider,
   HStack,
   SkeletonCircle,
@@ -105,9 +108,129 @@ export const BasicStorySkeleton: FC = memo(() => {
   );
 });
 
+export const NewStorySkeleton: FC = () => {
+  const usernameSkeletonWidth = random(3, 5);
+  const joinedSkeletonWidth = random(5, 8);
+  return (
+    <Box
+      display="inline-block"
+      w="100%"
+      wordBreak="break-word"
+      marginBlock="0.2rem"
+    >
+      <Card
+        bgColor="mauveA.600"
+        bgGradient="linear(to-br, mauveA.50, mauveA.200)"
+        w="100%"
+        size="sm"
+        p={0}
+        border="1px solid"
+        borderColor="mauveDarkA.100"
+        overflow="hidden"
+        rounded="lg"
+      >
+        <CardHeader
+          py={3}
+          position="sticky"
+          top="-1"
+          // bgColor="mauveA.50"
+          bgGradient="linear(to-br, mauveA.200, mauveA.600)"
+          zIndex={30}
+          as={VStack}
+          spacing={3}
+          alignItems="start"
+        >
+          <HStack alignItems="start" w="100%" justify="space-between">
+            <HStack>
+              <SkeletonCircle
+                size="9"
+                startColor="orangeA.25"
+                endColor="orangeA.50"
+              />
+              <VStack justify="start" alignItems="start">
+                <SkeletonText
+                  noOfLines={1}
+                  spacing="1"
+                  skeletonHeight="3"
+                  w={`${usernameSkeletonWidth}rem`}
+                  startColor="mauveDarkA.100"
+                  endColor="mauveDarkA.200"
+                />
+                <SkeletonText
+                  noOfLines={1}
+                  spacing="1"
+                  skeletonHeight="2"
+                  w={`${joinedSkeletonWidth}rem`}
+                  startColor="mauveDarkA.50"
+                  endColor="mauveDarkA.100"
+                />
+              </VStack>
+            </HStack>
+            <HStack alignItems="center">
+              <SkeletonText
+                noOfLines={1}
+                spacing="1"
+                skeletonHeight="4"
+                w={`4rem`}
+                startColor="greenDarkA.50"
+                endColor="greenDarkA.100"
+              />
+              <SkeletonText
+                noOfLines={1}
+                spacing="1"
+                skeletonHeight="4"
+                w={`4rem`}
+                startColor="skyDarkA.50"
+                endColor="skyDarkA.100"
+              />
+            </HStack>
+          </HStack>
+          <SkeletonText
+            w="100%"
+            noOfLines={2}
+            spacing="1"
+            skeletonHeight="1.5rem"
+            startColor="mauveDarkA.100"
+            endColor="mauveDarkA.200"
+          />
+          <HStack>
+            <SkeletonText
+              noOfLines={1}
+              spacing="1"
+              skeletonHeight="4"
+              w={`6rem`}
+              startColor="mauveDarkA.50"
+              endColor="mauveDarkA.100"
+              rounded="full"
+            />
+            <SkeletonText
+              noOfLines={1}
+              spacing="1"
+              skeletonHeight="4"
+              w={`7rem`}
+              startColor="greenDarkA.50"
+              endColor="greenDarkA.100"
+              rounded="full"
+            />
+          </HStack>
+        </CardHeader>
+        <CardBody
+          p={2}
+          px={3}
+          as={VStack}
+          spacing={3}
+          alignItems="start"
+        ></CardBody>
+      </Card>
+    </Box>
+  );
+};
+
 export const StoriesSkeleton: FC<{ kind: StoryKind }> = memo(({ kind }) => {
   const storiesRange = range(0, 5).fill(0);
-  const skeleton = match(kind).otherwise(() => <BasicStorySkeleton />);
+  const skeleton = match(kind)
+    .with("new", () => <NewStorySkeleton />)
+    .otherwise(() => <BasicStorySkeleton />);
 
   return storiesRange.map((v, index) => (
     <Fragment key={`stories-${index}`}>{skeleton}</Fragment>
