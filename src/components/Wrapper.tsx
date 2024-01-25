@@ -40,6 +40,8 @@ export const MainWrapper: FC<{ children: ReactNode }> = ({ children }) => {
       divider={<StackDivider borderColor="mauveDark.300" />}
       spacing={0}
       wordBreak="break-word"
+      flex={1}
+      overflowX="hidden"
     >
       {children}
     </VStack>
@@ -114,8 +116,8 @@ export const StoriesCardWrapper: FC<{ children: ReactNode }> = ({
         columnCount: [1, 2, 2],
         columnGap: "1rem",
         columnFill: "balance",
-        columnRule: "2px dashed",
-        columnRuleColor: "var(--hackernewt-colors-mauveDarkA-200)",
+        columnRule: "5px dashed",
+        columnRuleColor: "var(--hackernewt-colors-mauveDarkA-25)",
       }}
       rounded="lg"
       p={5}
