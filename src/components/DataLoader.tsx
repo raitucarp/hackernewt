@@ -28,15 +28,12 @@ export const DataLoader = <T = any,>({
     .with({ error: P.not(P.nullish) }, () => onError)
     .otherwise(({ data }) => {
       const comp = match(data)
-        .when(
-          (data): data is undefined => typeof data === "undefined",
-          (data) => null
-        )
+        .with(P.nullish, () => null)
         .when(
           (data) => (!filter ? false : filter.some((v) => v(data))),
           (data) => null
         )
-        .otherwise(() => children);
+        .otherwise((data) => children);
 
       return comp;
     });
