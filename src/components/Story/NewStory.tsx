@@ -30,7 +30,6 @@ import { UserAvatar } from "../UserAvatar";
 import useSWR from "swr";
 import { DataLoader } from "../DataLoader";
 import { useAboutUser } from "@/hooks/use-user";
-import { getUnixTime } from "date-fns";
 import {
   FaClock,
   FaCommentDots,
@@ -40,9 +39,42 @@ import {
   FaSmile,
 } from "react-icons/fa";
 import humanFormat from "human-format";
+import { match } from "ts-pattern";
+
+const YoutubeWithAspectRatio: FC<{ url: string }> = ({ url }) => {
+  const $url = new URL(url);
+  const id = $url.searchParams.get("v")!;
+  const list = $url.searchParams.get("list");
+  const isPlaylist = $url.pathname === "/playlist";
+
+  const embedUrl = isPlaylist ? `?listType=playlist&list=${list}` : `/${id}`;
+
+  return (
+    <AspectRatio w="100%" ratio={16 / 9}>
+      <iframe
+        src={`https://www.youtube.com/embed${embedUrl}`}
+        frameBorder="0"
+        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+      />
+    </AspectRatio>
+  );
+};
+
+const GeneralUrlPreview: FC<{ url: string }> = ({ url }) => {
+  return match(url)
+    .when(
+      (url) => {
+        const $url = new URL(url);
+        return $url.host.match(/youtube.com/gi);
+      },
+      (url) => <YoutubeWithAspectRatio url={url} />
+    )
+    .otherwise(() => <NewStoryUrlPreview url={url} />);
+};
 
 export const NewStoryUrlPreview: FC<{ url: string }> = ({ url }) => {
-  const { data, error, isLoading } = useSWR(url, ($url) => {
+  const { data, error, isLoading } = useSWR(url, ($url: string) => {
     const _url = "/api/meta?url=" + $url;
     return fetch(_url).then((v) => v.json());
   });
@@ -291,7 +323,7 @@ export const NewStory: FC<Story> = memo((story) => {
               {story.text}
             </MarkdownText>
           )}
-          {story.url && <NewStoryUrlPreview url={story.url} />}
+          {story.url && <GeneralUrlPreview url={story.url} />}
         </CardBody>
         {story.kids && story.kids.length > 0 && (
           <CardFooter>{JSON.stringify(story.kids)}</CardFooter>
