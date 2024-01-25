@@ -10,8 +10,10 @@ import {
   CardBody,
   CardFooter,
   CardHeader,
+  Collapse,
   HStack,
   Heading,
+  IconButton,
   Image,
   Link,
   LinkBox,
@@ -23,14 +25,16 @@ import {
   TagRightIcon,
   Text,
   VStack,
+  useDisclosure,
 } from "@chakra-ui/react";
-import { FC, memo } from "react";
+import { FC, memo, useState } from "react";
 import { MarkdownText } from "../MarkdownText";
 import { UserAvatar } from "../UserAvatar";
 import useSWR from "swr";
 import { DataLoader } from "../DataLoader";
 import { useAboutUser } from "@/hooks/use-user";
 import {
+  FaArrowRight,
   FaClock,
   FaCommentDots,
   FaGlobe,
@@ -73,6 +77,68 @@ const GeneralUrlPreview: FC<{ url: string }> = ({ url }) => {
     .otherwise(() => <NewStoryUrlPreview url={url} />);
 };
 
+const UrlPreviewDescription: FC<{ children: string }> = ({ children }) => {
+  const { isOpen, onToggle } = useDisclosure({ defaultIsOpen: false });
+
+  const handleToggle = (evt: any) => {
+    evt.stopPropagation();
+    onToggle();
+  };
+
+  return (
+    <>
+      <Collapse startingHeight={"5rem"} in={isOpen}>
+        <Text
+          fontSize="xs"
+          color="mauve.400"
+          textAlign="left"
+          _groupHover={{ color: "mauve.200" }}
+          onClick={handleToggle}
+        >
+          {children}
+        </Text>
+      </Collapse>
+    </>
+  );
+};
+
+const UrlPreviewUrl: FC<{ children: string }> = ({ children }) => {
+  return (
+    <HStack
+      bgColor="mauve.900"
+      p={1}
+      rounded="full"
+      w="100%"
+      justify="space-between"
+      border="1px solid"
+      borderColor="mauveDarkA.100"
+    >
+      <LinkOverlay
+        noOfLines={1}
+        href={children}
+        target="_blank"
+        // color="blue.500"
+        m={2}
+        fontSize="xs"
+        _hover={{
+          color: "blue.400",
+          textDecorationStyle: "double",
+          textDecorationColor: "blue.400",
+        }}
+      >
+        {children}
+      </LinkOverlay>
+      <IconButton
+        aria-label={`go to ${children}`}
+        isRound
+        size="sm"
+        colorScheme="sageDark"
+        icon={<FaArrowRight />}
+      />
+    </HStack>
+  );
+};
+
 export const NewStoryUrlPreview: FC<{ url: string }> = ({ url }) => {
   const { data, error, isLoading } = useSWR(url, ($url: string) => {
     const _url = "/api/meta?url=" + $url;
@@ -93,66 +159,55 @@ export const NewStoryUrlPreview: FC<{ url: string }> = ({ url }) => {
         border="1px solid"
         borderColor="mauveDark.100"
         bgGradient="linear(to-br, mauveDarkA.50, skyDarkA.0)"
-        p={3}
-        rounded="lg"
+        p={0}
+        rounded="3xl"
+        overflow="hidden"
         w="100%"
-        minH="5rem"
         justify="center"
         transition="0.4s all ease-in-out"
         _hover={{
           bgGradient: "linear(to-br, mauveDarkA.100, skyDarkA.25)",
         }}
         role="group"
+        spacing={0}
       >
-        {data?.title && (
-          <Heading
-            fontSize="xl"
-            noOfLines={3}
-            fontWeight="400"
-            color="mauve.200"
-            _groupHover={{ color: "mauve.100" }}
+        {data?.url && <UrlPreviewUrl>{url}</UrlPreviewUrl>}
+        {(data?.title !== "" ||
+          data?.image !== "" ||
+          data?.description !== "") && (
+          <VStack
+            w="100%"
+            p={2}
+            bgColor="mauveA.400"
+            alignItems="start"
+            rounded="lg"
           >
-            {data.title}
-          </Heading>
-        )}
-        {data?.image && (
-          <AspectRatio maxW="100%" minW="100%" ratio={16 / 9}>
-            <Image
-              objectFit="cover"
-              src={data?.image}
-              alt={data?.title}
-              rounded="md"
-            />
-          </AspectRatio>
-        )}
+            {data?.title && (
+              <Heading
+                fontSize="md"
+                noOfLines={3}
+                fontWeight="400"
+                color="mauve.200"
+                _groupHover={{ color: "mauve.100" }}
+              >
+                {data.title}
+              </Heading>
+            )}
+            {data?.image && (
+              <AspectRatio maxW="100%" minW="100%" ratio={16 / 9}>
+                <Image
+                  objectFit="cover"
+                  src={data?.image}
+                  alt={data?.title}
+                  rounded="md"
+                />
+              </AspectRatio>
+            )}
 
-        <LinkOverlay
-          href={url}
-          target="_blank"
-          color="blue.500"
-          fontSize="lg"
-          fontWeight="bold"
-          textDecor="underline"
-          textDecorationColor="sky.500"
-          textDecorationThickness="0.1rem"
-          _hover={{
-            color: "blue.400",
-            textDecorationStyle: "double",
-            textDecorationColor: "blue.400",
-          }}
-        >
-          {url}
-        </LinkOverlay>
-
-        {data?.description && (
-          <Text
-            fontSize="xs"
-            color="mauve.400"
-            textAlign="left"
-            _groupHover={{ color: "mauve.200" }}
-          >
-            {data?.description}
-          </Text>
+            {data?.description && (
+              <UrlPreviewDescription>{data?.description}</UrlPreviewDescription>
+            )}
+          </VStack>
         )}
       </LinkBox>
     </DataLoader>
@@ -189,21 +244,21 @@ const NewStoryBy: FC<{ username: string }> = memo(({ username }) => {
       }
     >
       <HStack py={2} width="100%" justify="space-between">
-        <HStack divider={<StackDivider />} flex={1}>
-          <HStack>
-            <UserAvatar username={user?.id!} size="xs" />
+        <HStack flex={1}>
+          <UserAvatar username={user?.id!} size="sm" />
+          <VStack alignItems={"start"} spacing={0}>
             <Text as="span" fontSize="sm" color="mauve.400" fontWeight="bold">
               {user?.id!}
             </Text>
-          </HStack>
-          <Text as="span" fontSize="sm" color="mauve.500">
-            joined {timeAgo(user?.created!, { addSuffix: false })}
-          </Text>
+            <Text as="span" fontSize="xs" color="mauve.500">
+              joined {timeAgo(user?.created!, { addSuffix: false })}
+            </Text>
+          </VStack>
         </HStack>
         <HStack>
           {user?.karma && (
             <Tag
-              size="md"
+              size="sm"
               borderRadius="full"
               variant="subtle"
               colorScheme="jade"
@@ -216,7 +271,7 @@ const NewStoryBy: FC<{ username: string }> = memo(({ username }) => {
           )}
           {user?.submitted && (
             <Tag
-              size="md"
+              size="sm"
               borderRadius="full"
               variant="subtle"
               colorScheme="blue"
@@ -275,7 +330,7 @@ export const NewStory: FC<Story> = memo((story) => {
           alignItems="start"
         >
           <NewStoryBy username={story.by} />
-          <Heading fontSize="2xl">{title}</Heading>
+          <Heading fontSize="xl">{title}</Heading>
           <HStack>
             <Tag
               size="md"
