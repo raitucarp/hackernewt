@@ -16,8 +16,12 @@ import { FC, ReactNode, memo, useEffect, useState, useTransition } from "react";
 import { Comment, Item, Story, useItem } from "@/hooks/use-item";
 import { MarkdownText } from "./MarkdownText";
 import { timeAgo } from "@/utils/time";
-import { uniq } from "lodash";
+import { range, uniq } from "lodash";
 import { FaEye } from "react-icons/fa";
+import { DataLoader } from "./DataLoader";
+import { match } from "ts-pattern";
+import { CommentSkeleton } from "./Loader/CommentSkeleton";
+import { ProfileUpdateSkeleton } from "./Loader/LiveUpdateSkeleton";
 
 const LiveUpdateItemWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   return (
@@ -139,50 +143,47 @@ const LiveComment: FC<Comment> = memo(
   }
 );
 
-const LiveUserStory: FC<Story> = ({
-  by,
-  descendants,
-  id,
-  kids,
-  score,
-  time,
-  title,
-  url,
-}) => {
-  return (
-    <LiveUpdateItemWrapper>
-      <VStack alignItems="center" h="100%">
-        <LiveUpdateStickyAvatar username={by} />
-        <Divider orientation="vertical" borderColor="sage.800" />
-      </VStack>
-      <LiveUpdateRight>
-        <LiveUpdateHeader by={by} id={id} time={time} />
-        <Heading fontSize="md" fontWeight="400">
-          {title}
-        </Heading>
-      </LiveUpdateRight>
-    </LiveUpdateItemWrapper>
-  );
-};
+const LiveUserStory: FC<Story> = memo(
+  ({ by, descendants, id, kids, score, time, title, url }) => {
+    return (
+      <LiveUpdateItemWrapper>
+        <VStack alignItems="center" h="100%">
+          <LiveUpdateStickyAvatar username={by} />
+          <Divider orientation="vertical" borderColor="sage.800" />
+        </VStack>
+        <LiveUpdateRight>
+          <LiveUpdateHeader by={by} id={id} time={time} />
+          <Heading fontSize="md" fontWeight="400">
+            {title}
+          </Heading>
+        </LiveUpdateRight>
+      </LiveUpdateItemWrapper>
+    );
+  }
+);
 
 const LiveStory: FC<{ itemId: number }> = memo(({ itemId }) => {
   const { item, loading, error } = useItem(itemId);
 
-  if (!item || loading) return null;
-
-  const { dead, deleted, type } = item;
-  if (dead || deleted) return null;
-  if (type === "comment") {
-    return <LiveComment {...item} />;
-  }
-
-  return <LiveUserStory {...item} />;
+  return (
+    <DataLoader<typeof item>
+      isLoading={loading}
+      error={error}
+      onError={<>error</>}
+      onLoading={<CommentSkeleton />}
+      filter={[(item) => item!.dead, (item) => item!.deleted]}
+      data={item}
+    >
+      {match(item?.type)
+        .with("story", () => <LiveUserStory {...(item! as Story)} />)
+        .with("comment", () => <LiveComment {...(item! as Comment)} />)
+        .otherwise(() => null)}
+    </DataLoader>
+  );
 });
 
-export const ItemUpdates = () => {
+export const ItemUpdates = memo(() => {
   const { items, loading, error } = useLiveItems();
-
-  if (!items || loading) return null;
 
   return (
     <VStack
@@ -210,22 +211,34 @@ export const ItemUpdates = () => {
         justify="space-between"
         backdropFilter="blur(1px)"
       >
-        <Badge colorScheme="green">{items.length} live updates</Badge>
+        <Badge colorScheme="green">
+          {!items ? "" : items.length} live updates
+        </Badge>
         <Button size="xs" variant="ghost" rightIcon={<FaEye />}>
           watch
         </Button>
       </HStack>
-      {uniq(items).map((itemId, index) => (
-        <LiveStory key={`live-${itemId}`} itemId={itemId} />
-      ))}
+      <DataLoader
+        onLoading={range(0, 10)
+          .fill(0)
+          .map((__, index) => (
+            <CommentSkeleton key={`live-${index}`} />
+          ))}
+        onError={<>error</>}
+        isLoading={loading}
+        error={error}
+        data={items}
+      >
+        {uniq(items).map((itemId, index) => (
+          <LiveStory key={`live-${itemId}`} itemId={itemId} />
+        ))}
+      </DataLoader>
     </VStack>
   );
-};
+});
 
 export const ProfileUpdates = () => {
   const { profiles, error, loading } = useUpdatedProfiles();
-
-  if (loading || !profiles) return null;
 
   return (
     <VStack
@@ -248,16 +261,24 @@ export const ProfileUpdates = () => {
         justify="space-between"
         backdropFilter="blur(1px)"
       >
-        <Badge colorScheme="blue">{profiles.length} Profile Updates</Badge>
+        <Badge colorScheme="blue">{profiles?.length} Profile Updates</Badge>
         <Button size="xs" variant="ghost" rightIcon={<FaEye />}>
           watch
         </Button>
       </HStack>
-      <AvatarGroup max={10} size="sm">
-        {profiles.map((username) => (
-          <UserAvatarLink username={username} key={`profiles-${username}`} />
-        ))}
-      </AvatarGroup>
+      <DataLoader
+        onLoading={<ProfileUpdateSkeleton />}
+        onError={<>error</>}
+        isLoading={loading}
+        error={error}
+        data={profiles}
+      >
+        <AvatarGroup max={10} size="sm">
+          {profiles?.map((username) => (
+            <UserAvatarLink username={username} key={`profiles-${username}`} />
+          ))}
+        </AvatarGroup>
+      </DataLoader>
     </VStack>
   );
 };

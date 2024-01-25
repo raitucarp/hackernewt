@@ -2,13 +2,14 @@
 
 import { Story, useStory } from "@/hooks/use-item";
 import { FC, memo } from "react";
-import _ from "lodash";
+import _, { sample } from "lodash";
 import { StoryKind } from "@/hooks/use-stories";
 import { match } from "ts-pattern";
 import { DataLoader } from "../DataLoader";
 import { AskStory } from "./AskStory";
 import { BasicStory } from "./BasicStory";
 import { NewStory } from "./NewStory";
+import { BasicStorySkeleton } from "../Loader/StorySkeleton";
 
 const UserStoryMatcher: FC<{ story: Story; kind?: StoryKind }> = ({
   story,
@@ -20,6 +21,12 @@ const UserStoryMatcher: FC<{ story: Story; kind?: StoryKind }> = ({
     .otherwise(() => <BasicStory {...story} />);
 };
 
+const UserStoryLoading: FC<{ kind: StoryKind }> = ({ kind }) => {
+  return match(kind)
+    .with("ask", () => null)
+    .otherwise(() => <BasicStorySkeleton />);
+};
+
 export const UserStory: FC<{ storyId: number; kind?: StoryKind }> = memo(
   ({ storyId, kind = "top" }) => {
     const { story, loading, error } = useStory(storyId);
@@ -27,7 +34,7 @@ export const UserStory: FC<{ storyId: number; kind?: StoryKind }> = memo(
     return (
       <DataLoader<Story>
         onError={<>error</>}
-        onLoading={<>loading</>}
+        onLoading={<UserStoryLoading kind={kind} />}
         data={story}
         error={error}
         isLoading={loading}

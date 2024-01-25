@@ -13,13 +13,15 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { FC, ReactNode, memo } from "react";
-import { decode } from "html-entities";
 import { UserAvatarLink } from "./UserAvatar";
 import { FaComment, FaCommentDots } from "react-icons/fa";
 import { MarkdownText } from "./MarkdownText";
 import { timeAgo } from "@/utils/time";
 import { DataLoader } from "./DataLoader";
 import { AnsweredByUser, AskedByUserInfo } from "./UserInfo";
+import { CommentSkeleton } from "./Loader/CommentSkeleton";
+
+import { CommentWrapper } from "./Wrapper";
 
 const StickyCommentHeader: FC<Comment> = ({ by, id, kids, time }) => {
   return (
@@ -89,23 +91,6 @@ const StickyCommentHeader: FC<Comment> = ({ by, id, kids, time }) => {
   );
 };
 
-const CommentWrapper: FC<{ children: ReactNode } & BoxProps> = ({
-  children,
-  ...props
-}) => {
-  return (
-    <Box
-      marginBlock="1rem"
-      w="100%"
-      display="inline-block"
-      rounded="lg"
-      {...props}
-    >
-      {children}
-    </Box>
-  );
-};
-
 export const UserComment: FC<{ commentId: number }> = memo(({ commentId }) => {
   const { comment, loading, error } = useComment(commentId);
 
@@ -113,17 +98,13 @@ export const UserComment: FC<{ commentId: number }> = memo(({ commentId }) => {
     <DataLoader
       error={error}
       isLoading={loading}
-      onLoading={<>...</>}
+      onLoading={<CommentSkeleton />}
       onError={<>error</>}
-      filter={
-        comment
-          ? [
-              (comment) => comment.dead,
-              (comment) => comment.deleted,
-              (comment) => /\[flagged\]/gi.test(comment.text!),
-            ]
-          : []
-      }
+      filter={[
+        (comment) => comment.dead,
+        (comment) => comment.deleted,
+        (comment) => /\[flagged\]/gi.test(comment.text!),
+      ]}
       data={comment}
     >
       <CommentWrapper>

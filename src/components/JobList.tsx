@@ -13,7 +13,7 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
-import { FC, ReactNode } from "react";
+import { FC } from "react";
 import { UserAvatarLink } from "./UserAvatar";
 import { timeAgo } from "@/utils/time";
 import {
@@ -24,6 +24,7 @@ import {
   FaSun,
 } from "react-icons/fa";
 import { DataLoader } from "./DataLoader";
+import { JobListLoader, JobSkeleton } from "./Loader/JobListSkeleton";
 
 const JobLoader: FC<{ jobId: number }> = ({ jobId }) => {
   const { job, loading, error } = useJob(jobId);
@@ -33,7 +34,7 @@ const JobLoader: FC<{ jobId: number }> = ({ jobId }) => {
       data={job}
       isLoading={loading}
       error={error}
-      onLoading={<>loading</>}
+      onLoading={<JobSkeleton />}
       onError={<>error</>}
     >
       <Job {...job!} />
@@ -146,7 +147,7 @@ export const JobList = () => {
     <DataLoader
       isLoading={loading}
       error={error}
-      onLoading={<>...</>}
+      onLoading={<JobListLoader />}
       onError={<>error</>}
       data={jobIds}
     >
