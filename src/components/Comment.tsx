@@ -9,6 +9,9 @@ import {
   Divider,
   HStack,
   Icon,
+  Tag,
+  TagLabel,
+  TagLeftIcon,
   Text,
   VStack,
 } from "@chakra-ui/react";
@@ -18,10 +21,11 @@ import { FaComment, FaCommentDots } from "react-icons/fa";
 import { MarkdownText } from "./MarkdownText";
 import { timeAgo } from "@/utils/time";
 import { DataLoader } from "./DataLoader";
-import { AnsweredByUser, AskedByUserInfo } from "./UserInfo";
-import { CommentSkeleton } from "./Loader/CommentSkeleton";
+import { AnsweredByUser } from "./UserInfo";
+import { AskCommentSkeleton, CommentSkeleton } from "./Loader/CommentSkeleton";
 
 import { CommentWrapper } from "./Wrapper";
+import { sample } from "lodash";
 
 const StickyCommentHeader: FC<Comment> = ({ by, id, kids, time }) => {
   return (
@@ -142,15 +146,22 @@ export const AskComment: FC<{ commentId: number }> = ({ commentId }) => {
   const { comment, loading, error } = useComment(commentId);
 
   return (
-    <DataLoader
-      error={error}
-      isLoading={loading}
-      onLoading={<>...</>}
-      onError={<>error</>}
-      data={comment}
-    >
-      <CommentWrapper>
-        <AnsweredByUser username={comment?.by!} time={comment?.time!} />
+    <CommentWrapper>
+      <DataLoader
+        error={error}
+        isLoading={loading}
+        onLoading={<AskCommentSkeleton />}
+        onError={<>error</>}
+        data={comment}
+        filter={
+          comment && [(comment) => comment.dead, (comment) => comment.deleted]
+        }
+      >
+        <AnsweredByUser
+          username={comment?.by!}
+          time={comment?.time!}
+          commentId={comment?.id!}
+        />
 
         <Box>
           <MarkdownText
@@ -164,7 +175,15 @@ export const AskComment: FC<{ commentId: number }> = ({ commentId }) => {
             {comment?.text!}
           </MarkdownText>
         </Box>
-      </CommentWrapper>
-    </DataLoader>
+        {comment?.kids && comment.kids.length > 0 && (
+          <HStack justify="start">
+            <Tag variant="subtle" size="sm" colorScheme="mauve">
+              <TagLeftIcon as={FaComment} />
+              <TagLabel>{comment.kids.length}</TagLabel>
+            </Tag>
+          </HStack>
+        )}
+      </DataLoader>
+    </CommentWrapper>
   );
 };

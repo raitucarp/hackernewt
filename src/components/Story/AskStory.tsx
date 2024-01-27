@@ -33,7 +33,7 @@ const AskStoryHeading: FC<Story> = (story) => {
       position="sticky"
       bgColor="mauve.900"
       zIndex={35}
-      top="0"
+      top="-1"
     >
       <Heading fontWeight="400" fontSize="3xl" color="white">
         {title}
@@ -74,16 +74,15 @@ export const AskStory: FC<Story> = (story) => {
     <UserStoryWrapper storyId={story.id}>
       <VStack
         w="100%"
-        mx={10}
         p={2}
-        px={3}
+        px={5}
         border="1px solid"
         borderColor="mauveDark.100"
       >
         <AskStoryHeading {...story} />
         <HStack w="100%" alignItems="start">
           <VStack height="100%" alignItems="center">
-            <Circle fontSize="xl" p={2} size="3rem" bgColor="mauveDark.100">
+            <Circle fontSize="xl" p={2} size="3.5rem" bgColor="mauveDark.100">
               {story.score}
             </Circle>
             <Divider

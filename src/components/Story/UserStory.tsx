@@ -9,7 +9,11 @@ import { DataLoader } from "../DataLoader";
 import { AskStory } from "./AskStory";
 import { BasicStory } from "./BasicStory";
 import { NewStory } from "./NewStory";
-import { BasicStorySkeleton, NewStorySkeleton } from "../Loader/StorySkeleton";
+import {
+  AskStorySkeleton,
+  BasicStorySkeleton,
+  NewStorySkeleton,
+} from "../Loader/StorySkeleton";
 
 const UserStoryMatcher: FC<{ story: Story; kind?: StoryKind }> = ({
   story,
@@ -23,7 +27,7 @@ const UserStoryMatcher: FC<{ story: Story; kind?: StoryKind }> = ({
 
 const UserStoryLoading: FC<{ kind: StoryKind }> = ({ kind }) => {
   return match(kind)
-    .with("ask", () => null)
+    .with("ask", () => <AskStorySkeleton />)
     .with("new", () => <NewStorySkeleton />)
     .otherwise(() => <BasicStorySkeleton />);
 };

@@ -226,9 +226,189 @@ export const NewStorySkeleton: FC = () => {
   );
 };
 
+export const AskStorySkeleton: FC = memo(() => {
+  const titleWidth = random(40, 50);
+  const askedTimeWidth = random(8, 10);
+  const votesWidth = () => random(4, 7);
+  return (
+    <VStack
+      w="100%"
+      p={2}
+      px={5}
+      border="1px solid"
+      borderColor="mauveDark.100"
+      alignItems="start"
+      spacing={3}
+      divider={<StackDivider borderColor="mauveDark.200" />}
+    >
+      <VStack alignItems="start">
+        <SkeletonText
+          noOfLines={1}
+          spacing="1"
+          skeletonHeight="2rem"
+          w={`${titleWidth}rem`}
+          startColor="mauveDarkA.50"
+          endColor="mauveDarkA.100"
+        />
+        <HStack divider={<StackDivider borderColor="mauveDark.200" />}>
+          <SkeletonText
+            noOfLines={1}
+            spacing="1"
+            skeletonHeight="2"
+            w={`${askedTimeWidth}rem`}
+            startColor="mauveDarkA.25"
+            endColor="mauveDarkA.50"
+          />
+          <SkeletonText
+            noOfLines={1}
+            spacing="1"
+            skeletonHeight="2"
+            w={`${votesWidth()}rem`}
+            startColor="mauveDarkA.25"
+            endColor="mauveDarkA.50"
+          />
+          <SkeletonText
+            noOfLines={1}
+            spacing="1"
+            skeletonHeight="2"
+            w={`${votesWidth()}rem`}
+            startColor="mauveDarkA.25"
+            endColor="mauveDarkA.50"
+          />
+          <SkeletonText
+            noOfLines={1}
+            spacing="1"
+            skeletonHeight="2"
+            w={`${votesWidth()}rem`}
+            startColor="mauveDarkA.25"
+            endColor="mauveDarkA.50"
+          />
+          <SkeletonText
+            noOfLines={1}
+            spacing="1"
+            skeletonHeight="2"
+            w={`${votesWidth()}rem`}
+            startColor="purpleDarkA.25"
+            endColor="purpleDarkA.50"
+          />
+        </HStack>
+      </VStack>
+
+      <HStack alignItems="start" w="100%">
+        <VStack position="relative" height="100%" alignItems="center">
+          <SkeletonCircle
+            size="12"
+            startColor="mauveDarkA.50"
+            endColor="mauveDarkA.100"
+          />
+          <Divider
+            flex={1}
+            border="1px solid"
+            borderColor="mauveDark.100"
+            orientation="vertical"
+          />
+        </VStack>
+        <VStack
+          alignItems="start"
+          justify="start"
+          flex={1}
+          spacing={"2rem"}
+          position="relative"
+          w="100%"
+        >
+          <Box w="100%">
+            <HStack justify="end" float="right" ml="3rem">
+              <VStack
+                bgColor="mauveDarkA.25"
+                p={3}
+                rounded="lg"
+                w="max-content"
+                minW="13rem"
+                alignItems="start"
+              >
+                <HStack>
+                  <SkeletonCircle
+                    size="8"
+                    startColor="mauveDarkA.50"
+                    endColor="mauveDarkA.100"
+                  />
+                  <VStack alignItems="start">
+                    <SkeletonText
+                      noOfLines={1}
+                      spacing="1"
+                      skeletonHeight="2"
+                      w={`${votesWidth()}rem`}
+                      startColor="mauveDarkA.50"
+                      endColor="mauveDarkA.100"
+                    />
+                    <SkeletonText
+                      noOfLines={1}
+                      spacing="1"
+                      skeletonHeight="2"
+                      w={`${votesWidth()}rem`}
+                      startColor="mauveDarkA.25"
+                      endColor="mauveDarkA.50"
+                    />
+                  </VStack>
+                </HStack>
+                <HStack>
+                  <SkeletonText
+                    noOfLines={1}
+                    spacing="1"
+                    skeletonHeight="3"
+                    w={`4rem`}
+                    startColor="blueA.50"
+                    endColor="blueA.100"
+                  />
+                  <SkeletonText
+                    noOfLines={1}
+                    spacing="1"
+                    skeletonHeight="3"
+                    w={`4rem`}
+                    startColor="greenA.50"
+                    endColor="greenA.100"
+                  />
+                </HStack>
+              </VStack>
+            </HStack>
+
+            <SkeletonText
+              noOfLines={5}
+              spacing="2"
+              skeletonHeight="3"
+              w={`35rem`}
+              startColor="mauveDark.100"
+              endColor="mauveDarkA.200"
+              mb={8}
+            />
+            <SkeletonText
+              noOfLines={3}
+              spacing="2"
+              skeletonHeight="3"
+              w={`30rem`}
+              startColor="mauveDark.100"
+              endColor="mauveDarkA.200"
+              mb={8}
+            />
+            <SkeletonText
+              noOfLines={3}
+              spacing="2"
+              skeletonHeight="3"
+              w={`40rem`}
+              startColor="mauveDark.100"
+              endColor="mauveDarkA.200"
+            />
+          </Box>
+        </VStack>
+      </HStack>
+    </VStack>
+  );
+});
+
 export const StoriesSkeleton: FC<{ kind: StoryKind }> = memo(({ kind }) => {
-  const storiesRange = range(0, 5).fill(0);
+  const storiesRange = range(0, 10).fill(0);
   const skeleton = match(kind)
+    .with("ask", () => <AskStorySkeleton />)
     .with("new", () => <NewStorySkeleton />)
     .otherwise(() => <BasicStorySkeleton />);
 

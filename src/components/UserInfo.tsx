@@ -17,10 +17,11 @@ import { DataLoader } from "./DataLoader";
 import { UserAvatar } from "./UserAvatar";
 import humanFormat from "human-format";
 
-export const AnsweredByUser: FC<{ username: string; time: number }> = ({
-  username,
-  time,
-}) => {
+export const AnsweredByUser: FC<{
+  username: string;
+  time: number;
+  commentId: number;
+}> = ({ username, time, commentId }) => {
   const { user, loading, error } = useAboutUser(username);
 
   return (
@@ -37,17 +38,31 @@ export const AnsweredByUser: FC<{ username: string; time: number }> = ({
       borderBottom="1px solid"
       borderColor="mauveDark.200"
     >
-      <Text as="span" fontSize="xs" color="mauveDark.800">
-        answered {timeAgo(time)}
-      </Text>
-      <DataLoader<typeof user>
-        error={error}
-        isLoading={loading}
-        data={user}
-        onLoading={<>...</>}
-        onError={<>...</>}
-      >
-        <HStack w="100%" fontSize="sm" justify="space-between">
+      <HStack w="100%" justify="space-between">
+        <Text as="span" fontSize="xs" color="mauveDark.800">
+          answered {timeAgo(time)}
+        </Text>
+        <Text as="span" fontSize="xs" color="sky.700">
+          #{commentId}
+        </Text>
+      </HStack>
+      <HStack w="100%" fontSize="sm" justify="space-between">
+        <DataLoader<typeof user>
+          error={error}
+          isLoading={loading}
+          data={user}
+          onLoading={
+            <HStack>
+              <UserAvatar username={username} size="xs" />
+              <VStack spacing={0} alignItems="start">
+                <Text as="span" fontWeight="bold">
+                  {user?.id}
+                </Text>
+              </VStack>
+            </HStack>
+          }
+          onError={<>...</>}
+        >
           <HStack>
             <UserAvatar username={username} size="xs" />
             <VStack spacing={0} alignItems="start">
@@ -79,8 +94,8 @@ export const AnsweredByUser: FC<{ username: string; time: number }> = ({
               </Tag>
             )}
           </HStack>
-        </HStack>
-      </DataLoader>
+        </DataLoader>
+      </HStack>
     </VStack>
   );
 };
@@ -100,7 +115,19 @@ export const AskedByUserInfo: FC<{ username: string }> = ({ username }) => {
         error={error}
         isLoading={loading}
         data={user}
-        onLoading={<>...</>}
+        onLoading={
+          <HStack w="100%">
+            <UserAvatar username={username} size="sm" />
+            <VStack alignItems="start" spacing={0}>
+              <Text as="span" fontSize="sm" fontWeight="bold">
+                {username}
+              </Text>
+              <Text as="span" fontSize="xs">
+                ...
+              </Text>
+            </VStack>
+          </HStack>
+        }
         onError={<>...</>}
       >
         <HStack w="100%">
@@ -119,14 +146,23 @@ export const AskedByUserInfo: FC<{ username: string }> = ({ username }) => {
           </VStack>
         </HStack>
         <HStack w="100%">
-          <Tag size="sm" colorScheme="sky">
-            <TagLeftIcon as={FaRegSmile} />
-            <TagLabel>{user?.karma} karma</TagLabel>
-          </Tag>
-          <Tag size="sm" colorScheme="green">
-            <TagLeftIcon as={FaCommentDots} />
-            <TagLabel>{user?.submitted.length} submitted</TagLabel>
-          </Tag>
+          {user?.karma && (
+            <Tag size="sm" colorScheme="sky">
+              <TagLeftIcon as={FaRegSmile} />
+              <TagLabel>
+                {humanFormat(user?.karma, { maxDecimals: 2 })} karma
+              </TagLabel>
+            </Tag>
+          )}
+          {user?.submitted && (
+            <Tag size="sm" colorScheme="green">
+              <TagLeftIcon as={FaCommentDots} />
+              <TagLabel>
+                {humanFormat(user?.submitted.length, { maxDecimals: 2 })}{" "}
+                submitted
+              </TagLabel>
+            </Tag>
+          )}
         </HStack>
       </DataLoader>
     </VStack>
