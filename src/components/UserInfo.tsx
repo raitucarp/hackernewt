@@ -56,7 +56,7 @@ export const AnsweredByUser: FC<{
               <UserAvatar username={username} size="xs" />
               <VStack spacing={0} alignItems="start">
                 <Text as="span" fontWeight="bold">
-                  {user?.id}
+                  {username}
                 </Text>
               </VStack>
             </HStack>
@@ -113,17 +113,14 @@ export const AskedByUserInfo: FC<{ username: string }> = ({ username }) => {
     >
       <DataLoader<typeof user>
         error={error}
-        isLoading={loading}
+        isLoading={true}
         data={user}
         onLoading={
-          <HStack w="100%">
+          <HStack w="100%" minW="12rem" alignItems="start">
             <UserAvatar username={username} size="sm" />
             <VStack alignItems="start" spacing={0}>
               <Text as="span" fontSize="sm" fontWeight="bold">
                 {username}
-              </Text>
-              <Text as="span" fontSize="xs">
-                ...
               </Text>
             </VStack>
           </HStack>
