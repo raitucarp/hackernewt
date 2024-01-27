@@ -113,7 +113,7 @@ export const AskedByUserInfo: FC<{ username: string }> = ({ username }) => {
     >
       <DataLoader<typeof user>
         error={error}
-        isLoading={true}
+        isLoading={loading}
         data={user}
         onLoading={
           <HStack w="100%" minW="12rem" alignItems="start">
