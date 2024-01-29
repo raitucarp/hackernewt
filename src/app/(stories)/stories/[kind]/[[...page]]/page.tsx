@@ -16,6 +16,7 @@ export async function generateMetadata(
     .with("best", () => "Best Stories")
     .with("job", () => "Jobs")
     .with("new", () => "New Stories")
+    .with("show", () => "Show HN")
     .otherwise(() => null);
 
   return {

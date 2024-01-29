@@ -6,6 +6,7 @@ import { StoriesSkeleton } from "@/components/Loader/StorySkeleton";
 import { StoryNavigation } from "@/components/Navigation";
 import { UserStory } from "@/components/Story/UserStory";
 import {
+  ShowWrapper,
   StoriesCardWrapper,
   StoriesWrapper,
   StoriesWrapperScroll,
@@ -26,7 +27,7 @@ export const RealtimeStories: FC<{ kind: StoryKind; page: number }> = ({
     .with("top", () => 10)
     .with("best", () => 5)
     .with("new", () => 30)
-    .with("ask", () => 5)
+    .with("ask", () => 10)
     .with("show", () => 10)
     .with("job", () => 10)
     .exhaustive();
@@ -71,10 +72,12 @@ export const RealtimeStories: FC<{ kind: StoryKind; page: number }> = ({
 
   const storiesNavKind = match(kind)
     .with("new", () => null)
+    .with("show", () => null)
     .otherwise(() => storiesNav);
 
   const stories$ = match(kind)
     .with("new", () => <StoriesCardWrapper>{$stories}</StoriesCardWrapper>)
+    .with("show", () => <ShowWrapper>{$stories}</ShowWrapper>)
     .otherwise(() => $stories);
 
   return (

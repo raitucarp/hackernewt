@@ -14,6 +14,7 @@ import {
   BasicStorySkeleton,
   NewStorySkeleton,
 } from "../Loader/StorySkeleton";
+import { ShowStory } from "./ShowStory";
 
 const UserStoryMatcher: FC<{ story: Story; kind?: StoryKind }> = ({
   story,
@@ -22,6 +23,7 @@ const UserStoryMatcher: FC<{ story: Story; kind?: StoryKind }> = ({
   return match(kind)
     .with("ask", () => <AskStory {...story} />)
     .with("new", () => <NewStory {...story} />)
+    .with("show", () => <ShowStory {...story} />)
     .otherwise(() => <BasicStory {...story} />);
 };
 
@@ -29,6 +31,7 @@ const UserStoryLoading: FC<{ kind: StoryKind }> = ({ kind }) => {
   return match(kind)
     .with("ask", () => <AskStorySkeleton />)
     .with("new", () => <NewStorySkeleton />)
+    .with("show", () => <>show</>)
     .otherwise(() => <BasicStorySkeleton />);
 };
 

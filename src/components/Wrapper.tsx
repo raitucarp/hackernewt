@@ -1,7 +1,23 @@
 "use client";
 
-import { Box, BoxProps, HStack, StackDivider, VStack } from "@chakra-ui/react";
-import { FC, ReactNode } from "react";
+import {
+  Box,
+  BoxProps,
+  HStack,
+  IconButton,
+  StackDivider,
+  VStack,
+} from "@chakra-ui/react";
+import {
+  FC,
+  LegacyRef,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { FaArrowRight, FaCaretLeft, FaCaretRight } from "react-icons/fa";
 
 export const PageWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   return (
@@ -100,7 +116,7 @@ export const StoriesWrapperScroll: FC<{ children: ReactNode }> = ({
   children,
 }) => {
   return (
-    <VStack overflow="hidden" overflowY="scroll" h="100%" flex={1} spacing={4}>
+    <VStack overflow="hidden" overflowY="scroll" h="100%" flex={1} spacing={2}>
       {children}
     </VStack>
   );
@@ -141,5 +157,127 @@ export const CommentWrapper: FC<{ children: ReactNode } & BoxProps> = ({
     >
       {children}
     </Box>
+  );
+};
+
+export const ShowWrapper: FC<{ children: ReactNode }> = ({ children }) => {
+  return (
+    <VStack w="100%" my={5} spacing={4}>
+      {children}
+    </VStack>
+  );
+};
+
+export const ShowHNCommentWrapper: FC<{ children: ReactNode }> = ({
+  children,
+}) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [isAtLeft, setIsAtLeft] = useState(true);
+  const [isAtRight, setIsAtRight] = useState(false);
+
+  const calculateScrollLeftRight = useCallback(() => {
+    if (!ref || !ref.current) return;
+    const element = ref.current;
+
+    const $isAtLeft = Math.abs(element.scrollLeft) < 150;
+
+    setIsAtLeft($isAtLeft);
+    setIsAtRight(false);
+  }, [ref]);
+
+  const handleScrollLeft = useCallback(() => {
+    if (!ref || !ref.current) return;
+    const element = ref.current;
+
+    element.scrollLeft -= 150;
+    console.log({ a: element.scrollLeft });
+
+    calculateScrollLeftRight();
+  }, [ref]);
+
+  const handleScrollRight = useCallback(() => {
+    if (!ref || !ref.current) return;
+    const element = ref.current;
+
+    element.scrollLeft += 150;
+
+    setIsAtLeft(false);
+
+    const $isAtRight =
+      Math.abs(element.scrollWidth - element.scrollLeft - element.clientWidth) <
+      1;
+
+    setIsAtRight($isAtRight);
+  }, [ref]);
+
+  return (
+    <HStack
+      overflow="hidden"
+      // overflowX="scroll"
+      flexWrap="nowrap"
+      // w="100%"
+      w="100%"
+      maxH="15rem"
+      alignItems="start"
+      spacing={2}
+      boxSizing="border-box"
+      p={0}
+      sx={{
+        scrollSnapType: "x proximity",
+        scrollPaddingX: "1rem",
+        scrollBehavior: "smooth",
+      }}
+      ref={ref}
+      role="group"
+      position="relative"
+    >
+      {!isAtLeft && (
+        <VStack
+          position="sticky"
+          left="-1"
+          top="0"
+          h="100%"
+          justify="center"
+          zIndex="35"
+          // bgColor="mauveA.300"
+          bgGradient="linear(to-r, mauveDarkA.100, mauveA.50)"
+          display={isAtLeft ? "none" : "flex"}
+        >
+          <IconButton
+            aria-label="next"
+            icon={<FaCaretLeft />}
+            isRound
+            size="xs"
+            variant="ghost"
+            onClick={handleScrollLeft}
+          />
+        </VStack>
+      )}
+      {children}
+      {!isAtRight && (
+        <VStack
+          position="sticky"
+          right="0"
+          top="0"
+          h="100%"
+          justify="center"
+          zIndex="35"
+          // bgColor="mauveA.300"
+          bgGradient="linear(to-l, mauveDarkA.100, mauveA.50)"
+          display={isAtRight ? "none" : "flex"}
+          // _groupHover={{ display: isAtRight ? "none" : "flex" }}
+          onScroll={() => {}}
+        >
+          <IconButton
+            aria-label="next"
+            icon={<FaCaretRight />}
+            isRound
+            size="xs"
+            variant="ghost"
+            onClick={handleScrollRight}
+          />
+        </VStack>
+      )}
+    </HStack>
   );
 };

@@ -16,7 +16,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { FC, ReactNode, memo } from "react";
-import { UserAvatarLink } from "./UserAvatar";
+import { UserAvatar, UserAvatarLink } from "./UserAvatar";
 import { FaComment, FaCommentDots } from "react-icons/fa";
 import { MarkdownText } from "./MarkdownText";
 import { timeAgo } from "@/utils/time";
@@ -185,5 +185,76 @@ export const AskComment: FC<{ commentId: number }> = ({ commentId }) => {
         )}
       </DataLoader>
     </CommentWrapper>
+  );
+};
+
+export const ShowHNComment: FC<{ commentId: number }> = ({ commentId }) => {
+  const { comment, error, loading } = useComment(commentId);
+  return (
+    <DataLoader
+      data={comment}
+      error={error}
+      isLoading={loading}
+      onError={<>error</>}
+      onLoading={<>loading</>}
+      filter={[(comment) => comment.dead, (comment) => comment.deleted]}
+    >
+      <VStack
+        minW="18rem"
+        maxW="18rem"
+        minH="10rem"
+        h="100%"
+        alignItems="start"
+        bgColor="mauveDarkA.25"
+        rounded="md"
+        position="relative"
+        overflow="hidden"
+        border="1px solid"
+        borderColor="mauveDarkA.50"
+        spacing={0}
+      >
+        <VStack
+          p={3}
+          py={1}
+          overflow="hidden"
+          overflowY="scroll"
+          flex={1}
+          pb={"3rem"}
+          w="100%"
+          justify="start"
+          alignItems="start"
+        >
+          <MarkdownText
+            textId={comment?.id.toString()!}
+            indicator={false}
+            fontSize="sm"
+          >
+            {comment?.text!}
+          </MarkdownText>
+        </VStack>
+        <HStack
+          position="absolute"
+          bgColor="mauveDark.50"
+          w="100%"
+          bottom="0"
+          left="0"
+          p={2}
+          justify="space-between"
+        >
+          <VStack alignItems="start" spacing={0}>
+            {comment?.time && (
+              <Text fontSize="2xs">{timeAgo(comment?.time)}</Text>
+            )}
+            {comment?.by && (
+              <HStack spacing={1} alignItems="center">
+                <UserAvatar size="2xs" username={comment.by} />
+                <Text fontSize="sm">{comment.by}</Text>
+              </HStack>
+            )}
+          </VStack>
+          <Text fontSize="xs">#{comment?.id}</Text>
+        </HStack>
+      </VStack>
+    </DataLoader>
   );
 };

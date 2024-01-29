@@ -410,6 +410,7 @@ export const StoriesSkeleton: FC<{ kind: StoryKind }> = memo(({ kind }) => {
   const skeleton = match(kind)
     .with("ask", () => <AskStorySkeleton />)
     .with("new", () => <NewStorySkeleton />)
+    .with("show", () => <>show</>)
     .otherwise(() => <BasicStorySkeleton />);
 
   return storiesRange.map((v, index) => (
