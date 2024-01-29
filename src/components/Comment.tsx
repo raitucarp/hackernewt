@@ -227,19 +227,23 @@ export const ShowHNComment: FC<{ commentId: number }> = ({ commentId }) => {
           <MarkdownText
             textId={comment?.id.toString()!}
             indicator={false}
-            fontSize="sm"
+            fontSize="xs"
           >
             {comment?.text!}
           </MarkdownText>
         </VStack>
         <HStack
           position="absolute"
-          bgColor="mauveDark.50"
+          bgColor="mauveA.50"
           w="100%"
           bottom="0"
           left="0"
           p={2}
           justify="space-between"
+          zIndex={50}
+          backdropFilter="auto"
+          backdropBlur="5px"
+          backdropHueRotate="50"
         >
           <VStack alignItems="start" spacing={0}>
             {comment?.time && (

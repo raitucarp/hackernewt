@@ -52,17 +52,18 @@ export const ShowStory: FC<Story> = ({
   const $title = title.replace(/Show HN/gi, "").replace(/^\:/gi, "");
   return (
     <VStack
-      w="90%"
+      w="85%"
       mx="auto"
-      bg="mauveDarkA.25"
+      // bg="mauveDarkA.25"
+      bgGradient="linear(to-br, mauveDarkA.25, mauveDarkA.50)"
       rounded="lg"
       border="1px solid"
       borderColor="mauveDarkA.50"
       overflow="hidden"
-      spacing={3}
-      p={2}
+      spacing={1}
+      divider={<StackDivider borderColor="mauveDarkA.50" />}
     >
-      <HStack w="100%" justify="space-between" spacing={3}>
+      <HStack w="100%" justify="space-between" spacing={3} p={2} px={4}>
         <DataLoader
           isLoading={isLoading}
           error={error}
@@ -85,6 +86,9 @@ export const ShowStory: FC<Story> = ({
               variant="ghost"
               isRound
               icon={<FiExternalLink />}
+              as="a"
+              href={url}
+              target="_blank"
             />
           </Heading>
 
@@ -106,7 +110,11 @@ export const ShowStory: FC<Story> = ({
               </HStack>
             </HStack>
             {url && (
-              <Tag colorScheme="jade">
+              <Tag
+                colorScheme="jade"
+                as="a"
+                href={"://" + new URL(url).host.replace(/^w{2,}\./, "")}
+              >
                 <TagLeftIcon as={FaGlobe} />
                 <TagLabel>{new URL(url).host.replace(/^w{2,}\./, "")}</TagLabel>
               </Tag>
@@ -131,7 +139,7 @@ export const ShowStory: FC<Story> = ({
         </VStack>
       </HStack>
       {kids && kids.length > 0 && (
-        <ShowHNCommentWrapper>
+        <ShowHNCommentWrapper useNavigation={kids.length > 3}>
           {kids.map((commentId) => (
             <ShowHNComment commentId={commentId} key={commentId} />
           ))}

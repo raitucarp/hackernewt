@@ -168,9 +168,10 @@ export const ShowWrapper: FC<{ children: ReactNode }> = ({ children }) => {
   );
 };
 
-export const ShowHNCommentWrapper: FC<{ children: ReactNode }> = ({
-  children,
-}) => {
+export const ShowHNCommentWrapper: FC<{
+  children: ReactNode;
+  useNavigation?: boolean;
+}> = ({ children, useNavigation = false }) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const [isAtLeft, setIsAtLeft] = useState(true);
   const [isAtRight, setIsAtRight] = useState(false);
@@ -190,7 +191,6 @@ export const ShowHNCommentWrapper: FC<{ children: ReactNode }> = ({
     const element = ref.current;
 
     element.scrollLeft -= 150;
-    console.log({ a: element.scrollLeft });
 
     calculateScrollLeftRight();
   }, [ref]);
@@ -231,50 +231,66 @@ export const ShowHNCommentWrapper: FC<{ children: ReactNode }> = ({
       role="group"
       position="relative"
     >
-      {!isAtLeft && (
+      {!isAtLeft && useNavigation && (
         <VStack
           position="sticky"
           left="-1"
           top="0"
-          h="100%"
           justify="center"
-          zIndex="35"
-          // bgColor="mauveA.300"
-          bgGradient="linear(to-r, mauveDarkA.100, mauveA.50)"
+          zIndex="100"
+          bgGradient="linear(to-r, mauveA.400, mauveA.0)"
+          alignItems="center"
           display={isAtLeft ? "none" : "flex"}
+          backdropFilter="auto"
+          backdropBlur="2px"
+          px={1}
+          h="100%"
+          border="none"
+          spacing={0}
+          alignSelf="center"
         >
           <IconButton
             aria-label="next"
             icon={<FaCaretLeft />}
             isRound
-            size="xs"
+            size="sm"
+            colorScheme="mauve"
             variant="ghost"
             onClick={handleScrollLeft}
+            zIndex="101"
           />
         </VStack>
       )}
-      {children}
-      {!isAtRight && (
+      <HStack flexWrap="nowrap" h="100%">
+        {children}
+      </HStack>
+      {!isAtRight && useNavigation && (
         <VStack
           position="sticky"
           right="0"
           top="0"
           h="100%"
           justify="center"
-          zIndex="35"
-          // bgColor="mauveA.300"
-          bgGradient="linear(to-l, mauveDarkA.100, mauveA.50)"
+          zIndex="100"
+          bgGradient="linear(to-l, mauveA.400, mauveA.25)"
+          w="20rem"
+          alignItems="center"
           display={isAtRight ? "none" : "flex"}
-          // _groupHover={{ display: isAtRight ? "none" : "flex" }}
-          onScroll={() => {}}
+          backdropFilter="auto"
+          backdropBlur="1px"
+          px={1}
+          border="none"
+          spacing={0}
         >
           <IconButton
             aria-label="next"
             icon={<FaCaretRight />}
             isRound
-            size="xs"
+            size="sm"
+            colorScheme="mauve"
             variant="ghost"
             onClick={handleScrollRight}
+            zIndex="101"
           />
         </VStack>
       )}
