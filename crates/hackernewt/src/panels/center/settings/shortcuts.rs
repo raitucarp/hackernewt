@@ -1,0 +1,79 @@
+//! Every keyboard shortcut, grouped, in this platform's notation.
+
+use gpui_kit::prelude::*;
+use gpui_kit::{AnyElement, div, px};
+
+use super::controls::{card, heading};
+use crate::theme::Palette;
+
+const MOD: &str = if cfg!(target_os = "macos") { "⌘" } else { "Ctrl" };
+
+/// A shortcut: its keys and what it does.
+type Shortcut = (Vec<String>, &'static str);
+
+fn groups() -> [(&'static str, Vec<Shortcut>); 3] {
+    let m = |k: &str| vec![MOD.to_string(), k.to_string()];
+    let back = if cfg!(target_os = "macos") {
+        vec!["⌘".into(), "[".into()]
+    } else {
+        vec!["Alt".into(), "←".into()]
+    };
+    let k = |keys: &[&str]| keys.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    [
+        ("Anywhere", vec![(m("K"), "Search"), (m(","), "Settings"), (vec![MOD.into(), "Shift".into(), "L".into()], "Dark / light theme"), (back, "Back")]),
+        (
+            "Reading a feed or thread",
+            vec![
+                (k(&["J", "↓"]), "Next story or post"),
+                (k(&["K", "↑"]), "Previous story or post"),
+                (k(&["Enter"]), "Open the selected thread"),
+                (k(&["O"]), "Open the link in your browser"),
+                (k(&["N", "P"]), "Next / previous page"),
+                (k(&["Esc", "Backspace"]), "Back"),
+                (k(&["/"]), "Search"),
+            ],
+        ),
+        ("Switch feed", vec![(k(&["1"]), "Top"), (k(&["2"]), "New"), (k(&["3"]), "Best"), (k(&["4"]), "Ask HN"), (k(&["5"]), "Show HN"), (k(&["6"]), "Jobs")]),
+    ]
+}
+
+fn key(label: String, p: &Palette) -> impl IntoElement {
+    div()
+        .min_w(px(26.))
+        .h(px(24.))
+        .px(px(7.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(6.))
+        .bg(p.surface)
+        .border_1()
+        .border_color(p.border)
+        .border_b_2()
+        .text_xs()
+        .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+        .text_color(p.text)
+        .child(label)
+}
+
+pub fn list(p: &Palette) -> AnyElement {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(6.))
+        .children(groups().into_iter().map(|(title, rows)| {
+            let rows = rows.into_iter().map(|(keys, action)| {
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .py(px(9.))
+                    .child(div().text_sm().text_color(p.text).child(action))
+                    .child(div().flex().items_center().gap(px(4.)).children(keys.into_iter().map(|k| key(k, p))))
+                    .into_any_element()
+            });
+            div().child(heading(title, p)).child(card(rows, p))
+        }))
+        .child(div().pt(px(8.)).text_xs().text_color(p.subtle).child("Reading keys work when the center column has focus — click a story once, or press Esc in a text field."))
+        .into_any_element()
+}
