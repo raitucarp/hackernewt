@@ -5,6 +5,11 @@
 //! story feed / thread / profile in the center, live profiles + live
 //! activity on the right.
 
+// A GUI app on Windows: without this the exe is a console program, and
+// opening it from the Start menu also opens a console window that closes
+// the app with it. Debug builds keep the console so `cargo run` shows logs.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod assets;
 mod keys;
 mod panels;
