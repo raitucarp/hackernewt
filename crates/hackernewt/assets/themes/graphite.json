@@ -1,0 +1,23 @@
+{
+  "name": "Graphite",
+  "appearance": "dark",
+  "colors": {
+    "accent": "#A3E635",
+    "gradient_start": "#FDE047",
+    "gradient_end": "#22C55E",
+    "teal": "#2DD4BF",
+    "violet": "#A1A1AA",
+    "live": "#4ADE80",
+    "background_top": "#141414",
+    "background_bottom": "#0C0C0C",
+    "surface": "#1A1A1A",
+    "surface_hover": "#222222",
+    "surface_sunken": "#111111",
+    "border": "#2C2C2C",
+    "hairline": "#222222",
+    "text": "#EDEDED",
+    "text_muted": "#9A9A9A",
+    "text_subtle": "#666666",
+    "on_accent": "#0C0C0C"
+  }
+}

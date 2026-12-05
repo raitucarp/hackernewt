@@ -1,0 +1,23 @@
+{
+  "name": "Crimson Dusk",
+  "appearance": "dark",
+  "colors": {
+    "accent": "#F43F5E",
+    "gradient_start": "#FB923C",
+    "gradient_end": "#BE185D",
+    "teal": "#2DD4BF",
+    "violet": "#C084FC",
+    "live": "#34D399",
+    "background_top": "#170E12",
+    "background_bottom": "#0E090B",
+    "surface": "#1C1216",
+    "surface_hover": "#26181E",
+    "surface_sunken": "#130C0F",
+    "border": "#33212A",
+    "hairline": "#26181E",
+    "text": "#F4E9EC",
+    "text_muted": "#A68D95",
+    "text_subtle": "#6E5860",
+    "on_accent": "#FFFFFF"
+  }
+}

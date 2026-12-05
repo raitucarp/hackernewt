@@ -1,0 +1,23 @@
+{
+  "name": "Paper",
+  "appearance": "light",
+  "colors": {
+    "accent": "#C2410C",
+    "gradient_start": "#D97706",
+    "gradient_end": "#B91C1C",
+    "teal": "#0F766E",
+    "violet": "#7C3AED",
+    "live": "#15803D",
+    "background_top": "#F8F2E9",
+    "background_bottom": "#EFE6D8",
+    "surface": "#FFFBF4",
+    "surface_hover": "#F6EEE1",
+    "surface_sunken": "#F1E8DA",
+    "border": "#E3D6C2",
+    "hairline": "#ECE2D2",
+    "text": "#2B2118",
+    "text_muted": "#6B5E4E",
+    "text_subtle": "#A08F7A",
+    "on_accent": "#FFFFFF"
+  }
+}

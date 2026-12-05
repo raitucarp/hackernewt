@@ -1,0 +1,60 @@
+//! App-wide actions and their shortcuts, following reader/IDE conventions.
+//!
+//! * Anywhere: Ctrl+, settings · Ctrl+Shift+L dark/light · Ctrl+K search ·
+//!   Alt+← back (Cmd on macOS).
+//! * In the reading pane ("Reader" context, so typing in inputs is safe):
+//!   j/k next/previous · Enter open · o open link · n/p next/previous page ·
+//!   1–6 switch feed · / search · Backspace or Esc back.
+
+use gpui_kit::{App, KeyBinding, actions};
+use hn_api::StoryList;
+
+use crate::state::{AppState, Route};
+
+actions!(hackernewt, [OpenSettings, ToggleTheme, FocusSearch, GoBack]);
+actions!(reader, [SelectNext, SelectPrev, OpenSelected, OpenLink, NextPage, PrevPage, FeedTop, FeedNew, FeedBest, FeedAsk, FeedShow, FeedJobs]);
+
+pub const READER: &str = "Reader";
+
+pub fn init(cx: &mut App) {
+    let (settings, theme, search, back) = if cfg!(target_os = "macos") {
+        ("cmd-,", "cmd-shift-l", "cmd-k", "cmd-[")
+    } else {
+        ("ctrl-,", "ctrl-shift-l", "ctrl-k", "alt-left")
+    };
+    let r = Some(READER);
+    cx.bind_keys([
+        KeyBinding::new(settings, OpenSettings, None),
+        KeyBinding::new(theme, ToggleTheme, None),
+        KeyBinding::new(search, FocusSearch, None),
+        KeyBinding::new(back, GoBack, None),
+        KeyBinding::new("/", FocusSearch, r),
+        KeyBinding::new("backspace", GoBack, r),
+        KeyBinding::new("escape", GoBack, r),
+        KeyBinding::new("j", SelectNext, r),
+        KeyBinding::new("down", SelectNext, r),
+        KeyBinding::new("k", SelectPrev, r),
+        KeyBinding::new("up", SelectPrev, r),
+        KeyBinding::new("enter", OpenSelected, r),
+        KeyBinding::new("o", OpenLink, r),
+        KeyBinding::new("n", NextPage, r),
+        KeyBinding::new("p", PrevPage, r),
+        KeyBinding::new("1", FeedTop, r),
+        KeyBinding::new("2", FeedNew, r),
+        KeyBinding::new("3", FeedBest, r),
+        KeyBinding::new("4", FeedAsk, r),
+        KeyBinding::new("5", FeedShow, r),
+        KeyBinding::new("6", FeedJobs, r),
+    ]);
+    cx.on_action(|_: &OpenSettings, cx| AppState::go(Route::Settings, cx));
+    cx.on_action(|_: &ToggleTheme, cx| crate::theme::toggle(cx));
+    cx.on_action(|_: &GoBack, cx| AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)));
+    let feed = |list: StoryList| move |cx: &mut App| AppState::go(Route::Feed(list), cx);
+    let (top, new, best, ask, show, jobs) = (feed(StoryList::Top), feed(StoryList::New), feed(StoryList::Best), feed(StoryList::Ask), feed(StoryList::Show), feed(StoryList::Job));
+    cx.on_action(move |_: &FeedTop, cx| top(cx));
+    cx.on_action(move |_: &FeedNew, cx| new(cx));
+    cx.on_action(move |_: &FeedBest, cx| best(cx));
+    cx.on_action(move |_: &FeedAsk, cx| ask(cx));
+    cx.on_action(move |_: &FeedShow, cx| show(cx));
+    cx.on_action(move |_: &FeedJobs, cx| jobs(cx));
+}

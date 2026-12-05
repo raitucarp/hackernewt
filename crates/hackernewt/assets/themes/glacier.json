@@ -1,0 +1,23 @@
+{
+  "name": "Glacier",
+  "appearance": "light",
+  "colors": {
+    "accent": "#0284C7",
+    "gradient_start": "#22D3EE",
+    "gradient_end": "#6366F1",
+    "teal": "#0D9488",
+    "violet": "#7C3AED",
+    "live": "#059669",
+    "background_top": "#F4F8FC",
+    "background_bottom": "#E8EFF7",
+    "surface": "#FFFFFF",
+    "surface_hover": "#F1F5FA",
+    "surface_sunken": "#EDF2F8",
+    "border": "#DCE4EE",
+    "hairline": "#E8EDF4",
+    "text": "#0F172A",
+    "text_muted": "#52617A",
+    "text_subtle": "#8C99AE",
+    "on_accent": "#FFFFFF"
+  }
+}
