@@ -1,0 +1,22 @@
+[package]
+name = "hn-cache"
+description = "Local persistence for HackerNewt: redb for structured data, files for media"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+homepage.workspace = true
+
+[dependencies]
+hn-api = { workspace = true }
+redb = { workspace = true }
+directories = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+log = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"
