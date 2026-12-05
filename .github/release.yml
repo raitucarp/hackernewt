@@ -1,0 +1,15 @@
+# Sections for the release notes GitHub generates from merged pull requests
+# (used by .github/workflows/release.yml through generate_release_notes).
+changelog:
+  exclude:
+    labels: [skip-changelog]
+    authors: [dependabot]
+  categories:
+    - title: New
+      labels: [feature, enhancement]
+    - title: Fixed
+      labels: [bug, fix]
+    - title: Packaging and CI
+      labels: [ci, packaging, build]
+    - title: Everything else
+      labels: ["*"]
