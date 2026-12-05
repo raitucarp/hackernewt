@@ -1,0 +1,81 @@
+//! Left column: navigation on top (compact), live job board below.
+
+mod job_card;
+mod job_filter;
+mod jobs;
+mod nav;
+
+use gpui_kit::component::resizable::{resizable_panel, v_resizable};
+use gpui_kit::component::scroll::ScrollableElement as _;
+use gpui_kit::prelude::*;
+use gpui_kit::{Context, Entity, Render, Subscription, Window, div, px};
+use hn_api::StoryList;
+
+use crate::state::{AppState, Route, collections};
+use crate::theme::{Palette, gradient};
+use crate::ui::icons::AppIcon;
+use crate::ui::panel_header::PanelHeader;
+use jobs::JobsPanel;
+
+pub struct LeftPanel {
+    hovered: Option<StoryList>,
+    jobs: Entity<JobsPanel>,
+    _nav: Subscription,
+    _saved: Subscription,
+}
+
+impl LeftPanel {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let nav = cx.observe(&AppState::nav(cx), |_, _, cx| cx.notify());
+        let saved = cx.observe_global::<collections::Collections>(|_, cx| cx.notify());
+        Self { hovered: None, jobs: cx.new(|cx| JobsPanel::new(window, cx)), _nav: nav, _saved: saved }
+    }
+
+    pub(crate) fn set_hovered(&mut self, list: Option<StoryList>, cx: &mut Context<Self>) {
+        if self.hovered != list {
+            self.hovered = list;
+            cx.notify();
+        }
+    }
+}
+
+impl Render for LeftPanel {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = *Palette::get(cx);
+        let (active, saved) = match AppState::nav(cx).read(cx).root() {
+            Route::Feed(list) => (Some(*list), false),
+            Route::Saved(_) => (None, true),
+            _ => (None, false),
+        };
+        let bookmarks = collections::library(cx).all().len();
+        let navigation = div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .rounded(px(18.))
+            .bg(gradient::panel(&p, 200.))
+            .border_1()
+            .border_color(p.hairline)
+            .child(
+                PanelHeader::new(AppIcon::Globe, "Discover").trailing(
+                    crate::ui::pill::icon_pill("nav-settings", AppIcon::Settings, "Settings (Ctrl+,)", &p)
+                        .on_click(|_, _, cx| crate::state::AppState::go(crate::state::Route::Settings, cx)),
+                ),
+            )
+            .child(
+                div()
+                    .id("nav-scroll")
+                    .flex_1()
+                    .overflow_y_scrollbar()
+                    .px(px(8.))
+                    .pb(px(8.))
+                    .children(StoryList::ALL.iter().map(|list| nav::item(*list, active, self.hovered, &p, cx)))
+                    .child(div().mx(px(12.)).my(px(6.)).h(px(1.)).bg(p.hairline))
+                    .child(nav::saved(saved, bookmarks, &p)),
+            )
+            .child(div().px(px(16.)).py(px(10.)).border_t_1().border_color(p.hairline).child(crate::ui::credits::byline("nav-byline", &p)));
+        v_resizable("left-split")
+            .child(resizable_panel().size(px(318.)).size_range(px(220.)..px(420.)).child(navigation))
+            .child(resizable_panel().child(div().size_full().pt(px(10.)).child(self.jobs.clone())))
+    }
+}
