@@ -3213,7 +3213,6 @@ dependencies = [
  "html-escape",
  "log",
  "regex",
- "resvg 0.50.0",
  "serde",
  "serde_json",
  "url",
@@ -4239,6 +4238,13 @@ name = "mach2"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dae608c151f68243f2b000364e1f7b186d9c29845f7d2d85bd31b9ad77ad552b"
+
+[[package]]
+name = "make-icon"
+version = "0.1.0"
+dependencies = [
+ "resvg 0.50.0",
+]
 
 [[package]]
 name = "malloc_buf"
