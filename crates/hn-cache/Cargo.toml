@@ -10,6 +10,9 @@ homepage.workspace = true
 [dependencies]
 hn-api = { workspace = true }
 redb = { workspace = true }
+# Only to convert databases written by HackerNewt 0.1 (redb 2, file format
+# v2), which redb 3 and later cannot open; see src/migrate.rs.
+redb2 = { package = "redb", version = "2.6" }
 directories = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

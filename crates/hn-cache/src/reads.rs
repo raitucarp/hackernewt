@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use hn_api::ItemId;
-use redb::ReadableTable;
+use redb::{ReadableDatabase, ReadableTable};
 use serde::{Deserialize, Serialize};
 
 use crate::entry::now;

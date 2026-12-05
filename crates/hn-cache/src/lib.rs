@@ -19,6 +19,7 @@ pub mod clear;
 mod entry;
 mod error;
 mod media;
+mod migrate;
 mod paths;
 pub mod prune;
 mod reads;
