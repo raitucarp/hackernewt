@@ -171,7 +171,7 @@ jobs:
           persist-credentials: false
       - name: GPUI system dependencies
         uses: ./.github/actions/gpui-deps
-      - uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
           target: ${{ matrix.second && format('{0},{1}', matrix.target, matrix.second) || matrix.target }}
           cache: false
