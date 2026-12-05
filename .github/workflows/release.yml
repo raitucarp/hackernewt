@@ -33,14 +33,26 @@
 #   MACOS_SIGNING_IDENTITY      e.g. "Developer ID Application: Name (TEAMID)"
 #   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD   for notarytool
 #
-# Run it by hand (Actions -> Release -> Run workflow) with no tag for a dry
-# run: everything is built and kept as workflow artifacts, nothing is
-# published. With an existing tag it rebuilds and re-publishes that release.
+# Dry runs build and package everything, keep the files as workflow
+# artifacts (download them from the run's summary page to try them) and
+# publish nothing. They happen:
+#   - on every pull request that changes packaging, this workflow, the
+#     shared GPUI setup or the toolchain, so a broken installer is caught
+#     before a tag is pushed, not after;
+#   - by hand (Actions -> Release -> Run workflow) with no tag.
+# Run by hand with an existing tag, it rebuilds and re-publishes that release.
 name: Release
 
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  pull_request:
+    paths:
+      - "packaging/**"
+      - ".github/workflows/release.yml"
+      - ".github/actions/gpui-deps/**"
+      - "rust-toolchain.toml"
+      - "crates/hackernewt/assets/windows/**"
   workflow_dispatch:
     inputs:
       tag:
@@ -53,7 +65,9 @@ permissions:
 
 concurrency:
   group: release-${{ inputs.tag || github.ref }}
-  cancel-in-progress: false
+  # A newer push to a pull request supersedes its dry run; a real release is
+  # never cancelled half-published.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
@@ -75,7 +89,7 @@ jobs:
       prerelease: ${{ steps.plan.outputs.prerelease }}
       publish: ${{ steps.plan.outputs.publish }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
           persist-credentials: false
@@ -151,7 +165,7 @@ jobs:
       HAS_MACOS_CERT: ${{ secrets.MACOS_CERTIFICATE != '' }}
       HAS_NOTARY: ${{ secrets.APPLE_ID != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.plan.outputs.ref }}
           persist-credentials: false
@@ -195,7 +209,7 @@ jobs:
       # notarized.
       - name: Import the signing certificate
         if: runner.os == 'macOS' && env.HAS_MACOS_CERT == 'true'
-        uses: apple-actions/import-codesign-certs@v3
+        uses: apple-actions/import-codesign-certs@v7
         with:
           p12-file-base64: ${{ secrets.MACOS_CERTIFICATE }}
           p12-password: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -231,7 +245,7 @@ jobs:
           mkdir -p upload
           mv target/dist/HackerNewt-linux-*.tar.gz target/dist/HackerNewt-linux-*.deb upload/
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.target }}
           path: upload/*
@@ -252,7 +266,7 @@ jobs:
       name: release
       url: https://github.com/${{ github.repository }}/releases/tag/${{ needs.plan.outputs.tag }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: dist-*
           path: dist
@@ -263,10 +277,10 @@ jobs:
           sha256sum -- * | tee SHA256SUMS.txt
           ls -la
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/*
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.plan.outputs.tag }}
           name: HackerNewt ${{ needs.plan.outputs.version }}
