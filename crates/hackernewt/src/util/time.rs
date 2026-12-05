@@ -1,0 +1,67 @@
+//! Relative ("3m", "2h") and calendar dates without a date library.
+
+use hn_cache::now;
+
+const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_LONG: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/// Compact relative time in the style of modern feeds: `now`, `45s`, `12m`,
+/// `3h`, `6d`, then a date (`Mar 4`, or `Mar 4, 2019` for other years).
+pub fn ago(unix: i64) -> String {
+    let secs = (now() - unix).max(0);
+    match secs {
+        0..=4 => "now".into(),
+        5..=59 => format!("{secs}s"),
+        60..=3599 => format!("{}m", secs / 60),
+        3600..=86_399 => format!("{}h", secs / 3600),
+        86_400..=604_799 => format!("{}d", secs / 86_400),
+        _ => {
+            let (y, m, d) = civil(unix);
+            let (this_year, _, _) = civil(now());
+            if y == this_year {
+                format!("{} {d}", MONTHS[m - 1])
+            } else {
+                format!("{} {d}, {y}", MONTHS[m - 1])
+            }
+        }
+    }
+}
+
+/// `Joined March 2007`.
+pub fn joined(unix: i64) -> String {
+    let (y, m, _) = civil(unix);
+    format!("Joined {} {y}", MONTHS_LONG[m - 1])
+}
+
+/// Full timestamp for tooltips: `2024-03-04 17:05 UTC`.
+pub fn full(unix: i64) -> String {
+    let (y, m, d) = civil(unix);
+    let secs = unix.rem_euclid(86_400);
+    format!("{y}-{m:02}-{d:02} {:02}:{:02} UTC", secs / 3600, secs % 3600 / 60)
+}
+
+/// Days-from-epoch to civil date (Howard Hinnant's algorithm).
+fn civil(unix: i64) -> (i64, usize, i64) {
+    let z = unix.div_euclid(86_400) + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    (y, m as usize, d)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn civil_dates() {
+        assert_eq!(civil(0), (1970, 1, 1));
+        assert_eq!(civil(1_160_418_092), (2006, 10, 9));
+        assert_eq!(joined(1_160_418_092), "Joined October 2006");
+    }
+}
