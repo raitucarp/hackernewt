@@ -1,0 +1,82 @@
+//! Shared application state: one global holding the sync hub and the
+//! entity stores every view reads from.
+
+pub mod account;
+pub mod batch;
+pub mod collections;
+mod items;
+mod live;
+mod nav;
+pub mod prefs;
+mod previews;
+pub mod reading;
+pub mod settings_tab;
+mod users;
+
+pub use items::ItemStore;
+pub use live::{LiveEvent, LiveHub};
+pub use nav::{Navigator, Route};
+pub use previews::PreviewStore;
+pub use users::UserStore;
+
+use gpui_kit::{App, AppContext as _, Entity, Global};
+use hn_sync::Hub;
+
+pub struct AppState {
+    pub hub: Hub,
+    pub items: Entity<ItemStore>,
+    pub users: Entity<UserStore>,
+    pub previews: Entity<PreviewStore>,
+    pub nav: Entity<Navigator>,
+    pub live: Entity<LiveHub>,
+}
+
+impl Global for AppState {}
+
+pub fn init(hub: Hub, cx: &mut App) {
+    let items = cx.new(|_| ItemStore::default());
+    let users = cx.new(|_| UserStore::default());
+    let previews = cx.new(|_| PreviewStore::default());
+    let nav = cx.new(|_| Navigator::default());
+    let live = cx.new(|cx| LiveHub::new(&hub, items.clone(), users.clone(), cx));
+    cx.set_global(AppState { hub, items, users, previews, nav, live });
+    prefs::init(cx);
+    reading::init(cx);
+    collections::init(cx);
+    account::init(cx);
+}
+
+impl AppState {
+    pub fn get(cx: &App) -> &AppState {
+        cx.global::<AppState>()
+    }
+
+    pub fn hub(cx: &App) -> &Hub {
+        &Self::get(cx).hub
+    }
+
+    pub fn items(cx: &App) -> Entity<ItemStore> {
+        Self::get(cx).items.clone()
+    }
+
+    pub fn users(cx: &App) -> Entity<UserStore> {
+        Self::get(cx).users.clone()
+    }
+
+    pub fn previews(cx: &App) -> Entity<PreviewStore> {
+        Self::get(cx).previews.clone()
+    }
+
+    pub fn nav(cx: &App) -> Entity<Navigator> {
+        Self::get(cx).nav.clone()
+    }
+
+    pub fn live(cx: &App) -> Entity<LiveHub> {
+        Self::get(cx).live.clone()
+    }
+
+    /// Navigate from any click handler.
+    pub fn go(route: Route, cx: &mut App) {
+        Self::nav(cx).update(cx, |nav, cx| nav.push(route, cx));
+    }
+}

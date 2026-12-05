@@ -1,0 +1,93 @@
+//! Reading and data preferences, saved as one setting. Changing one
+//! applies at once: the sync engine switches mode, avatars redraw, and
+//! views observing this global re-measure their rows.
+
+use gpui_kit::{App, AppContext as _, Global};
+use hn_api::avatar::AvatarSpec;
+use hn_sync::SyncMode;
+use serde::{Deserialize, Serialize};
+
+use super::AppState;
+
+const KEY: &str = "prefs";
+pub const MAX_COMMENTS: usize = 10;
+pub const MAX_DEPTH: usize = 6;
+pub const MAX_COLUMNS: usize = 4;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Prefs {
+    /// Live stream, polling, or paused.
+    pub sync: SyncMode,
+    /// Top comments shown under each story in a feed (0 hides them).
+    pub comments_per_story: usize,
+    /// Comments per reply chain, the top comment included.
+    pub chain_depth: usize,
+    /// Masonry columns for comment cards in feeds and threads.
+    pub columns: usize,
+    /// Fetch and show link previews (images, descriptions).
+    pub link_previews: bool,
+    /// Fill the "Live activity" column with everything changing on HN.
+    pub live_activity: bool,
+    /// Draw DiceBear faces; off shows initials and downloads nothing.
+    pub avatars: bool,
+    pub avatar: AvatarSpec,
+}
+
+impl Default for Prefs {
+    fn default() -> Self {
+        Self { sync: SyncMode::Stream, comments_per_story: 5, chain_depth: 3, columns: 3, link_previews: true, live_activity: true, avatars: true, avatar: AvatarSpec::default() }
+    }
+}
+
+impl Global for Prefs {}
+
+impl Prefs {
+    fn clamped(mut self) -> Self {
+        self.comments_per_story = self.comments_per_story.min(MAX_COMMENTS);
+        self.chain_depth = self.chain_depth.clamp(1, MAX_DEPTH);
+        self.columns = self.columns.clamp(1, MAX_COLUMNS);
+        if let SyncMode::Poll { secs } = &mut self.sync {
+            *secs = (*secs).clamp(5, 3600);
+        }
+        self
+    }
+}
+
+pub fn init(cx: &mut App) {
+    let prefs = AppState::hub(cx).store().setting::<Prefs>(KEY).unwrap_or_default().clamped();
+    AppState::hub(cx).set_sync_mode(prefs.sync);
+    cx.set_global(prefs);
+}
+
+pub fn get(cx: &App) -> &Prefs {
+    cx.global::<Prefs>()
+}
+
+/// Change preferences; saves, applies, and repaints if anything changed.
+pub fn update(cx: &mut App, change: impl FnOnce(&mut Prefs)) {
+    let before = get(cx).clone();
+    let mut next = before.clone();
+    change(&mut next);
+    let next = next.clamped();
+    if next == before {
+        return;
+    }
+    if next.sync != before.sync {
+        AppState::hub(cx).set_sync_mode(next.sync);
+    }
+    let restyled = next.avatar != before.avatar || next.avatars != before.avatars;
+    let store = AppState::hub(cx).store().clone();
+    let saved = next.clone();
+    cx.background_spawn(async move {
+        if let Err(err) = store.set_setting(KEY, &saved) {
+            log::warn!("could not save preferences: {err}");
+        }
+    })
+    .detach();
+    cx.set_global(next);
+    if restyled {
+        AppState::users(cx).update(cx, |users, cx| users.reset_avatars(cx));
+    }
+    cx.refresh_windows();
+}
