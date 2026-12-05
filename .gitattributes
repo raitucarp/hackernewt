@@ -1,0 +1,10 @@
+# Normalise text to LF in the repository; scripts that run on macOS and Linux
+# runners must stay LF even when checked out on Windows.
+* text=auto
+*.sh text eol=lf
+*.rs text eol=lf
+*.yml text eol=lf
+*.desktop text eol=lf
+*.plist text eol=lf
+*.png binary
+*.ico binary

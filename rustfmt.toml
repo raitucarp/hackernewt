@@ -1,0 +1,5 @@
+# The codebase favours wide, dense lines so each file stays short
+# (every source file is kept at 200 lines or fewer; CI checks that too).
+max_width = 180
+use_small_heuristics = "Max"
+single_line_if_else_max_width = 100
