@@ -1,0 +1,13 @@
+[package]
+name = "hn-jobs"
+description = "Structured parsing of Hacker News job titles (company, YC cohort, roles, location)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+homepage.workspace = true
+
+[dependencies]
+regex = { workspace = true }
+serde = { workspace = true }
+html-escape = { workspace = true }
