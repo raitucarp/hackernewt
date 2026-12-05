@@ -1,0 +1,198 @@
+# Continuous integration for HackerNewt, a GPUI desktop app that has to build
+# on three operating systems with three different GPU back ends (Metal on
+# macOS, DirectX on Windows, Vulkan through wgpu on Linux).
+#
+# Every pull request, merge-queue entry and push to main runs:
+#   style  - rustfmt (rustfmt.toml) and the 200-lines-per-file rule
+#   rust   - clippy with warnings denied, the test suite (nextest) and doc
+#            tests, on Linux, macOS and Windows
+#   docs   - type-checks and builds the landing page in ./docs
+#   audit  - RustSec advisories through cargo-deny; reported, never blocking
+#   ci-ok  - one check that is green only when all of the above are, so branch
+#            protection needs to require just "CI passed"
+#
+# On pull requests, jobs whose files did not change are skipped (a docs-only
+# change does not compile GPUI three times). Pushes to main run everything.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Incremental artifacts are useless on fresh runners and bloat the cache.
+  CARGO_INCREMENTAL: 0
+  CARGO_NET_RETRY: 10
+  RUSTUP_MAX_RETRIES: 10
+  RUST_BACKTRACE: short
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      rust: ${{ github.event_name != 'pull_request' || steps.filter.outputs.rust == 'true' }}
+      docs: ${{ github.event_name != 'pull_request' || steps.filter.outputs.docs == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@v4
+        id: filter
+        if: github.event_name == 'pull_request'
+        with:
+          filters: |
+            rust:
+              - 'crates/**'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'rust-toolchain.toml'
+              - 'rustfmt.toml'
+              - '.github/actions/**'
+              - '.github/workflows/ci.yml'
+            docs:
+              - 'docs/**'
+              - '.github/workflows/ci.yml'
+
+  style:
+    name: Format and file size
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Reads the pinned toolchain from rust-toolchain.toml.
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          components: rustfmt
+          cache: false
+          rustflags: ""
+      - name: rustfmt
+        run: cargo fmt --all --check
+      - name: Every Rust source file stays at 200 lines or fewer
+        shell: bash
+        run: |
+          over="$(find crates -name '*.rs' -print0 | xargs -0 wc -l | awk '$2 != "total" && $1 > 200')"
+          if [ -n "$over" ]; then
+            while read -r lines file; do
+              echo "::error file=$file,title=File too long::$file has $lines lines; the limit is 200. Split it into smaller modules."
+            done <<<"$over"
+            exit 1
+          fi
+          echo "All $(find crates -name '*.rs' | wc -l) Rust files are within 200 lines."
+
+  rust:
+    name: Rust (${{ matrix.name }})
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-24.04
+          - name: macOS
+            os: macos-15
+          - name: Windows
+            os: windows-2025
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: GPUI system dependencies
+        uses: ./.github/actions/gpui-deps
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          components: clippy
+          cache: false
+          rustflags: ""
+      # One cache per OS; only main writes it, so pull requests cannot evict
+      # each other's caches and every branch starts from main's.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ci
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Tests
+        run: cargo nextest run --workspace --locked --no-fail-fast
+      - name: Doc tests
+        run: cargo test --workspace --doc --locked
+
+  docs:
+    name: Landing page
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: docs/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: docs/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Type-check
+        run: pnpm lint
+      - name: Static export
+        run: pnpm build
+
+  audit:
+    name: Security advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A new advisory against a dependency should be seen, not block unrelated
+    # pull requests; ci-ok below tolerates this job failing.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check advisories
+
+  ci-ok:
+    name: CI passed
+    if: always()
+    needs: [changes, style, rust, docs, audit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: re-actors/alls-green@release/v1
+        with:
+          jobs: ${{ toJSON(needs) }}
+          allowed-skips: style, rust, docs
+          allowed-failures: audit

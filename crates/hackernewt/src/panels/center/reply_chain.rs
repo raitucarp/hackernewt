@@ -1,0 +1,63 @@
+//! Reply chains, Twitter style: a top comment, its first reply and that
+//! reply's first reply, drawn flat in one card and joined by a thread line.
+//! Bodies are never clamped, so every card is as tall as its text.
+
+use gpui_kit::prelude::*;
+use gpui_kit::{AnyElement, div, px};
+use hn_api::{Item, ItemId};
+
+use crate::state::ItemStore;
+use crate::theme::{Palette, gradient};
+use crate::ui::post::{Density, PostCard};
+use crate::util::html_cache;
+
+/// Replies looked at per level, to step over deleted or dead ones.
+const LOOKAHEAD: usize = 2;
+
+/// `top` followed by its first visible reply, and so on, `depth` long.
+pub fn build(store: &ItemStore, top: Item, depth: usize) -> Vec<Item> {
+    let mut chain = vec![top];
+    while chain.len() < depth {
+        let tail = chain.last().expect("chain starts non-empty");
+        match store.many(&tail.kids).into_iter().take(LOOKAHEAD).find(Item::is_visible) {
+            Some(next) => chain.push(next),
+            None => break,
+        }
+    }
+    chain
+}
+
+/// Ids still needed for `chain` to reach full depth.
+pub fn frontier(chain: &[Item], depth: usize) -> Vec<ItemId> {
+    match chain.last() {
+        Some(tail) if chain.len() < depth => tail.kids.iter().take(LOOKAHEAD).copied().collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// The story's first `count` visible top comments, each grown into a
+/// reply chain `depth` long.
+pub fn chains(store: &ItemStore, story: &Item, count: usize, depth: usize) -> Vec<Vec<Item>> {
+    store.many(&story.kids[..story.kids.len().min(count + 2)]).into_iter().filter(Item::is_visible).take(count).map(|top| build(store, top, depth)).collect()
+}
+
+/// Rough rendered height, for masonry placement.
+pub fn weight(chain: &[Item]) -> usize {
+    chain.iter().map(|c| c.text.as_deref().map(|t| html_cache::prepared(t).weight).unwrap_or(1) + 2).sum()
+}
+
+pub fn card(chain: Vec<Item>, p: &Palette) -> AnyElement {
+    let last = chain.len().saturating_sub(1);
+    div()
+        .flex()
+        .flex_col()
+        .rounded(px(16.))
+        .border_1()
+        .border_color(p.border)
+        .bg(gradient::panel(p, 160.))
+        .overflow_hidden()
+        .children(
+            chain.into_iter().enumerate().map(|(ix, item)| PostCard::new("chain", item).density(Density::Compact).full_text().no_divider().connector(ix < last).follows(ix > 0)),
+        )
+        .into_any_element()
+}

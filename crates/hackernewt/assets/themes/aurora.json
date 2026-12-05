@@ -1,0 +1,23 @@
+{
+  "name": "Aurora",
+  "appearance": "dark",
+  "colors": {
+    "accent": "#C084FC",
+    "gradient_start": "#F0ABFC",
+    "gradient_end": "#7C3AED",
+    "teal": "#5EEAD4",
+    "violet": "#818CF8",
+    "live": "#4ADE80",
+    "background_top": "#140F20",
+    "background_bottom": "#0B0913",
+    "surface": "#191428",
+    "surface_hover": "#221B36",
+    "surface_sunken": "#110D1C",
+    "border": "#2E2546",
+    "hairline": "#221B36",
+    "text": "#EEE9F8",
+    "text_muted": "#9A90B5",
+    "text_subtle": "#665C82",
+    "on_accent": "#FFFFFF"
+  }
+}

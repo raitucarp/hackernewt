@@ -1,0 +1,75 @@
+//! UI font family and base size. The size drives the window's rem, and the
+//! interface sizes its text in rems, so one number scales everything.
+
+use gpui_kit::{App, Global, SharedString};
+
+use crate::state::AppState;
+
+pub const SYSTEM_FONT: &str = ".SystemUIFont";
+pub const DEFAULT_SIZE: f32 = 14.;
+pub const MIN_SIZE: f32 = 11.;
+pub const MAX_SIZE: f32 = 20.;
+
+const FAMILY_KEY: &str = "font_family";
+const MONO_KEY: &str = "font_family_mono";
+const SIZE_KEY: &str = "font_size";
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Typography {
+    pub family: SharedString,
+    /// Code blocks; empty means the kit's default monospace font.
+    pub mono: SharedString,
+    pub size: f32,
+}
+
+impl Global for Typography {}
+
+impl Default for Typography {
+    fn default() -> Self {
+        Self { family: SYSTEM_FONT.into(), mono: SharedString::default(), size: DEFAULT_SIZE }
+    }
+}
+
+impl Typography {
+    pub fn get(cx: &App) -> &Self {
+        cx.global::<Self>()
+    }
+
+    /// The saved choice, or the defaults.
+    pub fn restore(cx: &App) -> Self {
+        let store = AppState::hub(cx).store();
+        let family: Option<String> = store.setting(FAMILY_KEY);
+        let mono: Option<String> = store.setting(MONO_KEY);
+        let size: Option<f32> = store.setting(SIZE_KEY);
+        Self {
+            family: family.filter(|f| !f.is_empty()).map(Into::into).unwrap_or_else(|| SYSTEM_FONT.into()),
+            mono: mono.unwrap_or_default().into(),
+            size: size.unwrap_or(DEFAULT_SIZE).clamp(MIN_SIZE, MAX_SIZE),
+        }
+    }
+
+    pub fn save(&self, cx: &App) {
+        let store = AppState::hub(cx).store();
+        let _ = store.set_setting(FAMILY_KEY, &self.family.to_string());
+        let _ = store.set_setting(MONO_KEY, &self.mono.to_string());
+        let _ = store.set_setting(SIZE_KEY, &self.size);
+    }
+}
+
+/// Human label for a family name.
+pub fn label(family: &str) -> SharedString {
+    match family {
+        SYSTEM_FONT => "System UI".into(),
+        "" => "Default monospace".into(),
+        other => SharedString::from(other.to_string()),
+    }
+}
+
+/// Installed families, led by `first` (the "default" entry).
+pub fn families(first: &str, cx: &App) -> Vec<SharedString> {
+    let mut names = cx.text_system().all_font_names();
+    names.retain(|name| !name.starts_with('.') && !name.starts_with('@'));
+    names.sort_by_key(|name| name.to_lowercase());
+    names.dedup();
+    std::iter::once(SharedString::from(first.to_string())).chain(names.into_iter().map(SharedString::from)).collect()
+}

@@ -1,0 +1,58 @@
+//! What the center panel shows, with back navigation.
+
+use gpui_kit::Context;
+use hn_api::{ItemId, StoryList};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Route {
+    Feed(StoryList),
+    Item(ItemId),
+    User(String),
+    /// Bookmarks: every one, or one collection's.
+    Saved(Option<String>),
+    Settings,
+}
+
+pub struct Navigator {
+    stack: Vec<Route>,
+}
+
+impl Default for Navigator {
+    fn default() -> Self {
+        Self { stack: vec![Route::Feed(StoryList::Top)] }
+    }
+}
+
+impl Navigator {
+    pub fn current(&self) -> &Route {
+        self.stack.last().expect("stack never empty")
+    }
+
+    pub fn can_go_back(&self) -> bool {
+        self.stack.len() > 1
+    }
+
+    pub fn push(&mut self, route: Route, cx: &mut Context<Self>) {
+        if self.current() == &route {
+            return;
+        }
+        // Feeds and Saved are roots: going to one resets the history.
+        if matches!(route, Route::Feed(_) | Route::Saved(_)) {
+            self.stack.clear();
+        }
+        self.stack.push(route);
+        cx.notify();
+    }
+
+    pub fn back(&mut self, cx: &mut Context<Self>) {
+        if self.can_go_back() {
+            self.stack.pop();
+            cx.notify();
+        }
+    }
+
+    /// Where the current history started.
+    pub fn root(&self) -> &Route {
+        self.stack.first().expect("stack never empty")
+    }
+}

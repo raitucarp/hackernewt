@@ -1,0 +1,23 @@
+{
+  "name": "Midnight Lagoon",
+  "appearance": "dark",
+  "colors": {
+    "accent": "#22C3E6",
+    "gradient_start": "#5EEAD4",
+    "gradient_end": "#6366F1",
+    "teal": "#2DD4BF",
+    "violet": "#A78BFA",
+    "live": "#34D399",
+    "background_top": "#0C1424",
+    "background_bottom": "#070B14",
+    "surface": "#101A2B",
+    "surface_hover": "#16233A",
+    "surface_sunken": "#0A111E",
+    "border": "#1F2E47",
+    "hairline": "#16233A",
+    "text": "#E6EEF8",
+    "text_muted": "#8798B3",
+    "text_subtle": "#56688A",
+    "on_accent": "#04121A"
+  }
+}

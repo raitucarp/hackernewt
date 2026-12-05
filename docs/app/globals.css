@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* HackerNewt's "Ember Night" theme, the app's default. */
+@theme {
+  --color-ember: #f76b2a;
+  --color-amber: #ffb547;
+  --color-rose: #f43f6e;
+  --color-lagoon: #2dd4bf;
+  --color-violet: #8b7cf6;
+  --color-live: #34d399;
+  --color-ink: #0b0c10;
+  --color-ink-top: #111318;
+  --color-surface: #16181e;
+  --color-surface-hover: #1d2028;
+  --color-sunken: #101216;
+  --color-edge: #272a33;
+  --color-hairline: #1f222a;
+  --color-fg: #ecedf0;
+  --color-muted: #8d92a1;
+  --color-subtle: #5d6270;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-fg);
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(60rem 30rem at 15% -10%, rgb(247 107 42 / 0.16), transparent 60%),
+    radial-gradient(50rem 28rem at 95% 0%, rgb(244 63 110 / 0.1), transparent 60%),
+    linear-gradient(180deg, var(--color-ink-top), var(--color-ink) 40rem);
+  min-height: 100vh;
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, var(--color-amber), var(--color-ember) 45%, var(--color-rose));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-accent {
+  background: linear-gradient(100deg, var(--color-amber), var(--color-ember) 50%, var(--color-rose));
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0.5); }
+  50% { box-shadow: 0 0 0 6px rgb(52 211 153 / 0); }
+}
+
+.live-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .live-dot { animation: none; }
+}

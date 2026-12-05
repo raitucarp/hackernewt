@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=HackerNewt
+GenericName=Hacker News Reader
+Comment=A real-time desktop client for Hacker News
+Exec=hackernewt
+Icon=dev.hackernewt.HackerNewt
+Terminal=false
+Categories=Network;News;
+Keywords=hacker;news;hn;ycombinator;jobs;
+StartupNotify=true
+StartupWMClass=dev.hackernewt.HackerNewt

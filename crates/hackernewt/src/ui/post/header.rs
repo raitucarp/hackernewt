@@ -1,0 +1,84 @@
+//! `Name @handle · 3h · domain`, the copyable `#id`, and a badge for the
+//! item kind.
+
+use gpui_kit::component::tooltip::Tooltip;
+use gpui_kit::prelude::*;
+use gpui_kit::{AnyElement, SharedString, div, px};
+use hn_api::{Item, ItemKind};
+
+use crate::state::{AppState, Route};
+use crate::theme::Palette;
+use crate::ui::chip::{Chip, Tone};
+use crate::util::time;
+
+/// Badge for Ask/Show/Launch HN, jobs and polls.
+fn kind_badge(item: &Item) -> Option<Chip> {
+    let title = item.title();
+    Some(match item.kind {
+        ItemKind::Job => Chip::new("Job", Tone::Lagoon),
+        ItemKind::Poll => Chip::new("Poll", Tone::Violet),
+        _ if title.starts_with("Ask HN") => Chip::new("Ask HN", Tone::Amber),
+        _ if title.starts_with("Show HN") => Chip::new("Show HN", Tone::Rose),
+        _ if title.starts_with("Launch HN") => Chip::new("Launch HN", Tone::Accent),
+        _ => return None,
+    })
+}
+
+/// `#12345`: the item's id; click to copy it.
+fn id_label(id: hn_api::ItemId, key: &SharedString, p: &Palette) -> impl IntoElement {
+    div()
+        .id(SharedString::from(format!("{key}-id")))
+        .flex_none()
+        .px(px(5.))
+        .rounded(px(5.))
+        .text_xs()
+        .text_color(p.subtle)
+        .cursor_pointer()
+        .hover(|el| el.bg(p.surface_hover).text_color(p.text))
+        .tooltip(|window, cx| Tooltip::new("Copy ID").build(window, cx))
+        .on_click(move |_, window, cx| {
+            cx.stop_propagation();
+            crate::ui::item_menu::copy(id.to_string(), &format!("ID {id}"), window, cx);
+        })
+        .child(format!("#{id}"))
+}
+
+pub fn header(item: &Item, key: &SharedString, p: &Palette) -> AnyElement {
+    let author = item.author().to_string();
+    let full_time: SharedString = time::full(item.time).into();
+    let go_author = author.clone();
+    div()
+        .flex()
+        .items_center()
+        .gap(px(5.))
+        .min_w_0()
+        .text_sm()
+        .child(
+            div()
+                .id(SharedString::from(format!("{key}-author")))
+                .font_weight(gpui_kit::FontWeight::BOLD)
+                .text_color(p.text)
+                .cursor_pointer()
+                .hover(|el| el.underline())
+                .on_click(move |_, _, cx| {
+                    cx.stop_propagation();
+                    AppState::go(Route::User(go_author.clone()), cx);
+                })
+                .child(author.clone()),
+        )
+        .child(div().text_color(p.subtle).truncate().child(format!("@{author}")))
+        .child(div().text_color(p.subtle).child("·"))
+        .child(
+            div()
+                .id(SharedString::from(format!("{key}-time")))
+                .flex_none()
+                .text_color(p.subtle)
+                .tooltip(move |window, cx| Tooltip::new(full_time.clone()).build(window, cx))
+                .child(time::ago(item.time)),
+        )
+        .when_some(item.domain(), |el, domain| el.child(div().text_color(p.subtle).child("·")).child(div().text_color(p.muted).truncate().child(domain)))
+        .child(div().flex_1())
+        .child(id_label(item.id, key, p))
+        .when_some(kind_badge(item), |el, chip| el.child(chip))
+        .into_any_element()
+}

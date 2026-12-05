@@ -1,0 +1,305 @@
+# Build HackerNewt for every desktop platform and publish a GitHub release
+# when a version tag is pushed:
+#
+#   1. bump `version` under [workspace.package] in Cargo.toml, commit
+#   2. git tag v0.2.0 && git push origin v0.2.0
+#
+# The tag must match Cargo.toml (v0.2.0 <-> 0.2.0) or nothing is built.
+# A tag with a suffix (v0.2.0-beta.1) becomes a pre-release.
+#
+# Assets keep the same names from release to release, so
+# https://github.com/raitucarp/hackernewt/releases/latest/download/<asset>
+# always points at the newest build; the landing page
+# (https://hackernewt.raitucarp.name) links to those URLs.
+#
+#   HackerNewt-windows-x64-setup.exe   per-user installer, no admin rights
+#   HackerNewt-windows-x64.zip         portable executable
+#   HackerNewt-macos-universal.dmg     Apple silicon + Intel, drag to Applications
+#   HackerNewt-macos-universal.zip     the bare .app
+#   HackerNewt-linux-x86_64.tar.gz     binary, desktop entry, icon, install.sh
+#   HackerNewt-linux-x86_64.deb
+#   HackerNewt-linux-aarch64.tar.gz
+#   HackerNewt-linux-aarch64.deb
+#   SHA256SUMS.txt
+#
+# Every asset also gets a signed build-provenance attestation; verify one with
+#   gh attestation verify <file> --repo raitucarp/hackernewt
+#
+# Optional macOS signing and notarization: add these repository secrets and
+# the app is signed with your Developer ID and notarized; without them it is
+# ad-hoc signed.
+#   MACOS_CERTIFICATE           base64 of the Developer ID Application .p12
+#   MACOS_CERTIFICATE_PASSWORD  its password
+#   MACOS_SIGNING_IDENTITY      e.g. "Developer ID Application: Name (TEAMID)"
+#   APPLE_ID, APPLE_TEAM_ID, APPLE_APP_PASSWORD   for notarytool
+#
+# Dry runs build and package everything, keep the files as workflow
+# artifacts (download them from the run's summary page to try them) and
+# publish nothing. They happen:
+#   - on every pull request that changes packaging, this workflow, the
+#     shared GPUI setup or the toolchain, so a broken installer is caught
+#     before a tag is pushed, not after;
+#   - by hand (Actions -> Release -> Run workflow) with no tag.
+# Run by hand with an existing tag, it rebuilds and re-publishes that release.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+  pull_request:
+    paths:
+      - "packaging/**"
+      - ".github/workflows/release.yml"
+      - ".github/actions/gpui-deps/**"
+      - "rust-toolchain.toml"
+      - "crates/hackernewt/assets/windows/**"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)release, e.g. v0.2.0. Empty: dry run of the selected branch."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref }}
+  # A newer push to a pull request supersedes its dry run; a real release is
+  # never cancelled half-published.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_NET_RETRY: 10
+  RUSTUP_MAX_RETRIES: 10
+  # The oldest macOS the app supports; matches LSMinimumSystemVersion.
+  MACOSX_DEPLOYMENT_TARGET: "11.0"
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ref: ${{ steps.plan.outputs.ref }}
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - id: plan
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+        run: |
+          crate="$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version = "\(.*\)"/\1/p}' Cargo.toml)"
+          if [ -z "$crate" ]; then
+            echo "::error title=No version::Could not read [workspace.package] version from Cargo.toml"
+            exit 1
+          fi
+          if [ -n "$TAG" ]; then
+            version="${TAG#v}"
+            if [ "$version" != "$crate" ]; then
+              echo "::error title=Version mismatch::Tag $TAG does not match Cargo.toml version $crate. Bump [workspace.package] version, commit, and tag that commit."
+              exit 1
+            fi
+            publish=true
+            ref="refs/tags/$TAG"
+          else
+            version="$crate-dev+${GITHUB_SHA::7}"
+            publish=false
+            ref="$GITHUB_SHA"
+          fi
+          case "$version" in *-*) prerelease=true ;; *) prerelease=false ;; esac
+          {
+            echo "ref=$ref"
+            echo "tag=$TAG"
+            echo "version=$version"
+            echo "prerelease=$prerelease"
+            echo "publish=$publish"
+          } >>"$GITHUB_OUTPUT"
+          {
+            echo "### Release plan"
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Tag | ${TAG:-(dry run)} |"
+            echo "| Version | $version |"
+            echo "| Pre-release | $prerelease |"
+            echo "| Publish | $publish |"
+          } >>"$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build (${{ matrix.name }})
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            os: windows-2025
+            target: x86_64-pc-windows-msvc
+          - name: macOS universal
+            os: macos-15
+            target: aarch64-apple-darwin
+            second: x86_64-apple-darwin
+          # Linux builds run on the oldest supported Ubuntu so the binary
+          # works on any distribution with glibc 2.35 or newer.
+          - name: Linux x86_64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            arch: x86_64
+          - name: Linux aarch64
+            os: ubuntu-22.04-arm
+            target: aarch64-unknown-linux-gnu
+            arch: aarch64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      HAS_MACOS_CERT: ${{ secrets.MACOS_CERTIFICATE != '' }}
+      HAS_NOTARY: ${{ secrets.APPLE_ID != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.plan.outputs.ref }}
+          persist-credentials: false
+      - name: GPUI system dependencies
+        uses: ./.github/actions/gpui-deps
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          target: ${{ matrix.second && format('{0},{1}', matrix.target, matrix.second) || matrix.target }}
+          cache: false
+          rustflags: ""
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-${{ matrix.target }}
+      - name: Build
+        shell: bash
+        run: |
+          cargo build --release --locked -p hackernewt --target "${{ matrix.target }}"
+          if [ -n "${{ matrix.second }}" ]; then
+            cargo build --release --locked -p hackernewt --target "${{ matrix.second }}"
+          fi
+
+      # Windows: NSIS installer and a portable zip.
+      - name: Install NSIS
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
+          }
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          pwsh packaging/windows/build.ps1 -Target ${{ matrix.target }} -NoBuild
+          $crate = (Get-ChildItem target\dist\HackerNewt-*-setup.exe).Name -replace '^HackerNewt-(.*)-setup\.exe$', '$1'
+          New-Item -ItemType Directory -Force upload | Out-Null
+          Move-Item "target\dist\HackerNewt-$crate-setup.exe" upload\HackerNewt-windows-x64-setup.exe
+          Move-Item "target\dist\HackerNewt-$crate-portable.zip" upload\HackerNewt-windows-x64.zip
+
+      # macOS: universal .app in a .dmg and a .zip, optionally signed and
+      # notarized.
+      - name: Import the signing certificate
+        if: runner.os == 'macOS' && env.HAS_MACOS_CERT == 'true'
+        uses: apple-actions/import-codesign-certs@v7
+        with:
+          p12-file-base64: ${{ secrets.MACOS_CERTIFICATE }}
+          p12-password: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          MACOS_SIGNING_IDENTITY: ${{ env.HAS_MACOS_CERT == 'true' && secrets.MACOS_SIGNING_IDENTITY || '' }}
+        run: |
+          bash packaging/macos/bundle.sh "$VERSION" \
+            "target/${{ matrix.target }}/release/hackernewt" \
+            "target/${{ matrix.second }}/release/hackernewt"
+          mkdir -p upload
+          mv target/dist/HackerNewt-macos-universal.dmg target/dist/HackerNewt-macos-universal.zip upload/
+      - name: Notarize (macOS)
+        if: runner.os == 'macOS' && env.HAS_MACOS_CERT == 'true' && env.HAS_NOTARY == 'true'
+        shell: bash
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          xcrun notarytool submit upload/HackerNewt-macos-universal.dmg \
+            --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
+          xcrun stapler staple upload/HackerNewt-macos-universal.dmg
+
+      # Linux: tarball and .deb.
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          bash packaging/linux/bundle.sh "$VERSION" "target/${{ matrix.target }}/release/hackernewt" "${{ matrix.arch }}"
+          mkdir -p upload
+          mv target/dist/HackerNewt-linux-*.tar.gz target/dist/HackerNewt-linux-*.deb upload/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.target }}
+          path: upload/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish GitHub release
+    needs: [plan, build]
+    if: needs.plan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    environment:
+      name: release
+      url: https://github.com/${{ github.repository }}/releases/tag/${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: |
+          sha256sum -- * | tee SHA256SUMS.txt
+          ls -la
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.plan.outputs.tag }}
+          name: HackerNewt ${{ needs.plan.outputs.version }}
+          prerelease: ${{ needs.plan.outputs.prerelease == 'true' }}
+          make_latest: ${{ needs.plan.outputs.prerelease == 'true' && 'false' || 'true' }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: dist/*
+          body: |
+            ## Download
+
+            | Platform | Get |
+            |---|---|
+            | **Windows** 10/11, 64-bit | [Installer](https://github.com/${{ github.repository }}/releases/download/${{ needs.plan.outputs.tag }}/HackerNewt-windows-x64-setup.exe) · [Portable zip](https://github.com/${{ github.repository }}/releases/download/${{ needs.plan.outputs.tag }}/HackerNewt-windows-x64.zip) |
+            | **macOS** 11+, Apple silicon and Intel | [Disk image](https://github.com/${{ github.repository }}/releases/download/${{ needs.plan.outputs.tag }}/HackerNewt-macos-universal.dmg) · [Zipped app](https://github.com/${{ github.repository }}/releases/download/${{ needs.plan.outputs.tag }}/HackerNewt-macos-universal.zip) |
+            | **Linux** x86_64 | [.deb](https://github.com/${{ github.repository }}/releases/download/${{ needs.plan.outputs.tag }}/HackerNewt-linux-x86_64.deb) · [.tar.gz](https://github.com/${{ github.repository }}/releases/download/${{ needs.plan.outputs.tag }}/HackerNewt-linux-x86_64.tar.gz) |
+            | **Linux** aarch64 | [.deb](https://github.com/${{ github.repository }}/releases/download/${{ needs.plan.outputs.tag }}/HackerNewt-linux-aarch64.deb) · [.tar.gz](https://github.com/${{ github.repository }}/releases/download/${{ needs.plan.outputs.tag }}/HackerNewt-linux-aarch64.tar.gz) |
+
+            Checksums are in `SHA256SUMS.txt`. Every file carries a build-provenance attestation:
+            `gh attestation verify <file> --repo ${{ github.repository }}`
+
+            More at https://hackernewt.raitucarp.name

@@ -1,0 +1,23 @@
+{
+  "name": "Lavender Mist",
+  "appearance": "light",
+  "colors": {
+    "accent": "#7C3AED",
+    "gradient_start": "#EC4899",
+    "gradient_end": "#6366F1",
+    "teal": "#0D9488",
+    "violet": "#8B5CF6",
+    "live": "#10B981",
+    "background_top": "#F8F6FE",
+    "background_bottom": "#EFEBFA",
+    "surface": "#FFFFFF",
+    "surface_hover": "#F5F2FD",
+    "surface_sunken": "#F1EDFB",
+    "border": "#E2DCF5",
+    "hairline": "#ECE8F8",
+    "text": "#1A1530",
+    "text_muted": "#5F5880",
+    "text_subtle": "#9A93B8",
+    "on_accent": "#FFFFFF"
+  }
+}

@@ -1,36 +1,126 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+<p align="center">
+  <img src="crates/hackernewt/assets/windows/hackernewt-256.png" width="96" alt="HackerNewt logo">
+</p>
 
-## Getting Started
+<h1 align="center">HackerNewt</h1>
 
-First, run the development server:
+<p align="center">
+  A fast, native desktop reader for Hacker News, written in Rust with GPUI.<br>
+  <a href="https://hackernewt.raitucarp.name"><b>hackernewt.raitucarp.name</b></a>
+  ·
+  <a href="https://github.com/raitucarp/hackernewt/releases/latest">Download</a>
+</p>
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+<p align="center">
+  <a href="https://github.com/raitucarp/hackernewt/actions/workflows/ci.yml"><img src="https://github.com/raitucarp/hackernewt/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/raitucarp/hackernewt/actions/workflows/release.yml"><img src="https://github.com/raitucarp/hackernewt/actions/workflows/release.yml/badge.svg" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+![HackerNewt showing Top Stories with comment chains, the job board and live activity](docs/public/screenshot.png)
+
+## What it does
+
+- **Live, not refreshed.** Rankings, scores and new comments stream in over
+  Server-Sent Events from the official Firebase API. A re-rank never moves
+  the page under you; a "Rankings updated" pill in the header waits instead.
+- **Context that stays put.** Each story's top comments sit under it as reply
+  chains in a responsive masonry grid. Scroll into one and the story pins to
+  the top.
+- **Readable comments.** Hacker News HTML is converted to GitHub-flavoured
+  Markdown: quotes, code blocks, italics and links render properly. Hover a
+  link to preview it; links to other HN items open in the app.
+- **Bookmarks and collections.** Save any story or comment, sort them into
+  your own collections, and find them on the Saved page. They live in a plain
+  `collections.json` on your machine.
+- **Remembers what you read.** Read stories are dimmed, and a "+12 new" badge
+  shows how much a thread has grown since your last visit.
+- **A calm job board.** Who's Hiring and YC jobs as clean cards with role,
+  seniority, location and remote filters.
+- **Vote and reply.** Sign in to upvote and reply. Your password goes straight
+  to news.ycombinator.com; only the session cookie is kept.
+- **Yours to shape.** Dark and light themes, your own JSON themes with live
+  reload, any font, DiceBear avatars in 30 styles, and live / polling / paused
+  sync.
+- **Works offline.** Everything fetched is cached locally (redb + files) and
+  shown instantly on the next start.
+
+## Install
+
+Grab the latest build for your platform from
+[the website](https://hackernewt.raitucarp.name/#download) or
+[GitHub Releases](https://github.com/raitucarp/hackernewt/releases/latest):
+
+| Platform | Files |
+|---|---|
+| Windows 10/11 x64 | `HackerNewt-windows-x64-setup.exe` (per-user installer) or `HackerNewt-windows-x64.zip` (portable) |
+| macOS 11+ (Apple silicon and Intel) | `HackerNewt-macos-universal.dmg` or `.zip` |
+| Linux x86_64 / aarch64 | `HackerNewt-linux-<arch>.deb` or `.tar.gz` (run `./install.sh`) |
+
+Every release ships `SHA256SUMS.txt`, and each file has a build-provenance
+attestation: `gh attestation verify <file> --repo raitucarp/hackernewt`.
+
+## Build from source
+
+The toolchain is pinned in `rust-toolchain.toml`; rustup installs it on first
+use.
+
+```sh
+git clone https://github.com/raitucarp/hackernewt
+cd hackernewt
+cargo run --release -p hackernewt
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Platform prerequisites (the same ones CI installs, see
+[`.github/actions/gpui-deps`](.github/actions/gpui-deps/action.yml)):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Windows**: Visual Studio Build Tools with the C++ workload.
+- **macOS**: Xcode (GPUI compiles its Metal shaders with `xcrun metal`; on
+  Xcode 26 run `xcodebuild -downloadComponent MetalToolchain` once).
+- **Linux** (Debian/Ubuntu names):
+  `pkg-config clang cmake libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libfontconfig1-dev libfreetype-dev`
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+Set `RUST_LOG=hackernewt=debug` to see what the app is doing.
 
-## Learn More
+## Workspace
 
-To learn more about Next.js, take a look at the following resources:
+| Crate | What it is |
+|---|---|
+| [`hackernewt`](crates/hackernewt) | The desktop app: GPUI views, state, themes, settings |
+| [`hn-api`](crates/hn-api) | Typed client for the HN Firebase API, its SSE streams, Algolia search, OpenGraph previews and DiceBear avatars |
+| [`hn-cache`](crates/hn-cache) | Local persistence: redb for structured data, files for media, pruning |
+| [`hn-sync`](crates/hn-sync) | The sync engine on its own Tokio runtime: live streams, cache-first fetching, media downloads |
+| [`hn-jobs`](crates/hn-jobs) | Parses free-form job titles into company, YC cohort, roles, seniority and location |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Conventions: every Rust file stays at **200 lines or fewer** (CI enforces
+it), formatting follows `rustfmt.toml`, and clippy runs with warnings denied.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+```sh
+cargo fmt --all
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
 
-## Deploy on Vercel
+## Packaging and releases
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `packaging/windows/build.ps1`: NSIS installer and portable zip.
+- `packaging/macos/bundle.sh`: universal `.app`, `.dmg` and `.zip`, signed
+  ad hoc or with a Developer ID.
+- `packaging/linux/bundle.sh`: `.tar.gz` with `install.sh`, and a `.deb`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Releases are cut by pushing a tag that matches the version in `Cargo.toml`:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+[`.github/workflows/release.yml`](.github/workflows/release.yml) then builds
+on Windows, macOS and Linux (x86_64 and aarch64), attests every file, and
+publishes the GitHub release. The landing page in [`docs/`](docs) is deployed
+to GitHub Pages by [`pages.yml`](.github/workflows/pages.yml).
+
+## License
+
+[MIT](LICENSE). Made by [@raitucarp](https://raitucarp.name). If HackerNewt
+is useful to you, you can [buy me a coffee](https://ko-fi.com/raitucarp).

@@ -1,0 +1,111 @@
+//! The Saved page: bookmarks from every collection, or one collection's,
+//! as framed masonry cards. Items load like anywhere else; until they do,
+//! the title and author kept in the collections file stand in.
+
+use std::collections::HashSet;
+
+use gpui_kit::component::scroll::ScrollableElement as _;
+use gpui_kit::prelude::*;
+use gpui_kit::{AnyElement, Context, Render, SharedString, Subscription, Window, div, px};
+use hn_api::ItemId;
+
+use super::profile::tile;
+use super::saved_bar;
+use crate::state::batch::{Changed, on_media};
+use crate::state::collections::{self, Bookmark, Collections};
+use crate::state::{AppState, Route, prefs};
+use crate::theme::{Palette, gradient};
+use crate::ui::masonry::{fit, masonry};
+use crate::ui::measure::Width;
+
+pub struct SavedView {
+    /// The collection shown; `None` for every bookmark.
+    pub(super) filter: Option<String>,
+    shown: HashSet<ItemId>,
+    width: Width,
+    _subs: Vec<Subscription>,
+}
+
+impl SavedView {
+    pub fn new(filter: Option<String>, cx: &mut Context<Self>) -> Self {
+        let mut subs = Vec::from(on_media(cx));
+        subs.push(cx.observe_global::<Collections>(|this, cx| this.ensure(cx)));
+        subs.push(cx.subscribe(&AppState::items(cx), |this, _, changed: &Changed<ItemId>, cx| {
+            if changed.touches(&this.shown) {
+                cx.notify();
+            }
+        }));
+        let mut this = Self { filter, shown: HashSet::new(), width: Width::default(), _subs: subs };
+        this.ensure(cx);
+        this
+    }
+
+    /// The bookmarks on screen, newest first.
+    pub(super) fn marks(&self, cx: &gpui_kit::App) -> Vec<Bookmark> {
+        let lib = collections::library(cx);
+        match self.filter.as_deref().and_then(|id| lib.get(id)) {
+            Some(c) => c.items.clone(),
+            None => lib.all(),
+        }
+    }
+
+    pub(super) fn show(&mut self, filter: Option<String>, cx: &mut Context<Self>) {
+        self.filter = filter;
+        self.ensure(cx);
+    }
+
+    fn ensure(&mut self, cx: &mut Context<Self>) {
+        let ids: Vec<ItemId> = self.marks(cx).iter().map(|b| b.id).collect();
+        self.shown = ids.iter().copied().collect();
+        AppState::items(cx).update(cx, |store, cx| store.ensure(ids, cx));
+        cx.notify();
+    }
+}
+
+/// A bookmark whose item has not loaded (or no longer exists).
+fn stand_in(mark: &Bookmark, p: &Palette) -> (usize, AnyElement) {
+    let id = mark.id;
+    let title = if mark.title.is_empty() { format!("Item {id}") } else { mark.title.clone() };
+    let card = div()
+        .id(SharedString::from(format!("saved-stub-{id}")))
+        .flex()
+        .flex_col()
+        .gap(px(4.))
+        .p(px(14.))
+        .rounded(px(16.))
+        .border_1()
+        .border_color(p.border)
+        .bg(gradient::panel(p, 160.))
+        .cursor_pointer()
+        .hover(|el| el.bg(p.surface_hover))
+        .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
+        .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child(title))
+        .child(div().text_xs().text_color(p.muted).child(if mark.by.is_empty() { format!("#{id}") } else { format!("by {} · #{id}", mark.by) }));
+    (4, card.into_any_element())
+}
+
+impl Render for SavedView {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = *Palette::get(cx);
+        let marks = self.marks(cx);
+        let store = AppState::items(cx).read(cx);
+        let tiles: Vec<(usize, AnyElement)> = marks
+            .iter()
+            .map(|mark| match store.get(mark.id).filter(|i| i.is_visible()) {
+                Some(item) => tile("saved", item.clone()),
+                None => stand_in(mark, &p),
+            })
+            .collect();
+        let empty = tiles.is_empty();
+        let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
+        div().size_full().flex().flex_col().child(saved_bar::bar(self, &p, cx)).child(div().id("saved-scroll").flex_1().min_h_0().overflow_y_scrollbar().child(
+            div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).map(|el| {
+                if empty {
+                    el.child(div().p(px(8.)).text_sm().text_color(p.muted).child("Nothing here yet. Use the bookmark under any story or comment, or right-click it → Save to."))
+                } else {
+                    el.child(masonry(columns, 10., tiles))
+                }
+            }),
+        ))
+    }
+}

@@ -1,0 +1,30 @@
+[package]
+name = "hackernewt"
+description = "A real-time desktop client for Hacker News"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+homepage.workspace = true
+
+[dependencies]
+gpui-kit = { workspace = true }
+hn-api = { workspace = true }
+hn-cache = { workspace = true }
+hn-jobs = { workspace = true }
+hn-sync = { workspace = true }
+flume = { workspace = true }
+log = { workspace = true }
+env_logger = { workspace = true }
+html-escape = { workspace = true }
+regex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+url = { workspace = true }
+anyhow = "1"
+
+[build-dependencies]
+embed-resource = "3"
+
+[dev-dependencies]
+resvg = "0.49"

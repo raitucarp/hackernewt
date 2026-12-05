@@ -1,0 +1,18 @@
+//! redb table layout. Values are JSON-encoded [`crate::Stamped`] records.
+
+use redb::TableDefinition;
+
+/// Item id → `Stamped<Item>`.
+pub const ITEMS: TableDefinition<u64, &[u8]> = TableDefinition::new("items");
+/// Username → `Stamped<User>`.
+pub const USERS: TableDefinition<&str, &[u8]> = TableDefinition::new("users");
+/// List key (`topstories`) → `Stamped<Vec<ItemId>>`.
+pub const LISTS: TableDefinition<&str, &[u8]> = TableDefinition::new("lists");
+/// Page URL → `Stamped<LinkPreview>`.
+pub const PREVIEWS: TableDefinition<&str, &[u8]> = TableDefinition::new("previews");
+/// Setting name → JSON value.
+pub const SETTINGS: TableDefinition<&str, &[u8]> = TableDefinition::new("settings");
+/// Saved job id → saved-at Unix seconds.
+pub const SAVED_JOBS: TableDefinition<u64, i64> = TableDefinition::new("saved_jobs");
+/// Story id → JSON `ReadMark` (last visit and comments seen).
+pub const READS: TableDefinition<u64, &[u8]> = TableDefinition::new("reads");

@@ -1,0 +1,27 @@
+//! Number formatting for counters.
+
+/// `999`, `1.2k`, `15k`, `1.3M`.
+pub fn compact(n: i64) -> String {
+    let abs = n.unsigned_abs() as f64;
+    let sign = if n < 0 { "-" } else { "" };
+    if abs < 1_000. {
+        format!("{n}")
+    } else if abs < 10_000. {
+        format!("{sign}{:.1}k", abs / 1_000.).replace(".0k", "k")
+    } else if abs < 1_000_000. {
+        format!("{sign}{}k", (abs / 1_000.) as i64)
+    } else {
+        format!("{sign}{:.1}M", abs / 1_000_000.).replace(".0M", "M")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn compacts() {
+        assert_eq!(super::compact(950), "950");
+        assert_eq!(super::compact(1_250), "1.2k");
+        assert_eq!(super::compact(2_000), "2k");
+        assert_eq!(super::compact(157_316), "157k");
+    }
+}

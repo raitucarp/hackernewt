@@ -1,0 +1,19 @@
+[package]
+name = "hn-sync"
+description = "Background sync engine: real-time streams, cache-first fetching, media downloads"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+homepage.workspace = true
+
+[dependencies]
+hn-api = { workspace = true }
+hn-cache = { workspace = true }
+hn-jobs = { workspace = true }
+tokio = { workspace = true }
+futures = { workspace = true }
+serde = { workspace = true }
+flume = { workspace = true }
+log = { workspace = true }
+thiserror = { workspace = true }

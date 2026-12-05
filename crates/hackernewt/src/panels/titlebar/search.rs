@@ -1,0 +1,126 @@
+//! Responsive search over Algolia: debounced as you type, results in a
+//! dropdown anchored under the field.
+
+use std::time::Duration;
+
+use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::prelude::*;
+use gpui_kit::{Context, Entity, Focusable as _, Render, Subscription, Task, Window, anchored, deferred, div, px};
+use hn_api::algolia::{SearchQuery, SearchResponse, SearchSort, SearchTag};
+
+use super::search_results;
+use crate::state::AppState;
+use crate::theme::{Palette, gradient};
+use crate::ui::icons::{AppIcon, glyph};
+
+const DEBOUNCE: Duration = Duration::from_millis(260);
+
+pub struct SearchBox {
+    input: Entity<InputState>,
+    pub(super) results: Option<SearchResponse>,
+    pub(super) sort: SearchSort,
+    pub(super) loading: bool,
+    pub(super) open: bool,
+    pending: Option<Task<()>>,
+    _subscription: Subscription,
+}
+
+impl SearchBox {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let input = cx.new(|cx| InputState::new(window, cx).placeholder("Search stories, comments, people…"));
+        let subscription = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, _, cx| match event {
+            InputEvent::Change => this.schedule(cx),
+            InputEvent::Focus => {
+                this.open = this.results.is_some();
+                cx.notify();
+            }
+            InputEvent::PressEnter { .. } => this.run_now(cx),
+            InputEvent::Blur => {}
+        });
+        Self { input, results: None, sort: SearchSort::Relevance, loading: false, open: false, pending: None, _subscription: subscription }
+    }
+
+    /// Put the caret in the field (Ctrl+K or /).
+    pub fn focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.input.read(cx).focus_handle(cx).focus(window, cx);
+    }
+
+    fn query(&self, cx: &Context<Self>) -> String {
+        self.input.read(cx).value().trim().to_string()
+    }
+
+    /// Debounce: dropping the previous task cancels it.
+    fn schedule(&mut self, cx: &mut Context<Self>) {
+        let text = self.query(cx);
+        if text.is_empty() {
+            self.pending = None;
+            self.results = None;
+            self.open = false;
+            self.loading = false;
+            cx.notify();
+            return;
+        }
+        self.loading = true;
+        let hub = AppState::hub(cx).clone();
+        let query = SearchQuery::new(text).sort(self.sort).tag(SearchTag::Story).tag(SearchTag::Comment).per_page(24);
+        self.pending = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(DEBOUNCE).await;
+            let response = hub.search(query).await;
+            let _ = this.update(cx, |this, cx| {
+                this.loading = false;
+                this.results = response;
+                this.open = true;
+                cx.notify();
+            });
+        }));
+        cx.notify();
+    }
+
+    fn run_now(&mut self, cx: &mut Context<Self>) {
+        self.schedule(cx);
+    }
+
+    pub(super) fn set_sort(&mut self, sort: SearchSort, cx: &mut Context<Self>) {
+        self.sort = sort;
+        self.schedule(cx);
+    }
+
+    pub(super) fn close(&mut self, cx: &mut Context<Self>) {
+        self.open = false;
+        cx.notify();
+    }
+}
+
+impl Render for SearchBox {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = *Palette::get(cx);
+        let field = div()
+            .h(px(36.))
+            .rounded_full()
+            .bg(if p.dark { p.surface } else { p.surface_sunken })
+            .border_1()
+            .border_color(p.border)
+            .child(Input::new(&self.input).appearance(false).cleanable(true).prefix(div().pl(px(12.)).child(glyph(AppIcon::Search, 15., p.ember))).h(px(34.)));
+        let dropdown = (self.open && self.results.is_some()).then(|| {
+            deferred(
+                anchored().snap_to_window_with_margin(px(8.)).child(
+                    div()
+                        .id("search-dropdown")
+                        .occlude()
+                        .mt(px(44.))
+                        .w(px(560.))
+                        .rounded(px(16.))
+                        .bg(p.surface)
+                        .border_1()
+                        .border_color(p.border)
+                        .shadow(gradient::elevation(&p))
+                        .overflow_hidden()
+                        .on_mouse_down_out(cx.listener(|this, _, _, cx| this.close(cx)))
+                        .child(search_results::render(self, cx)),
+                ),
+            )
+            .with_priority(1)
+        });
+        div().flex().flex_col().w_full().child(field).children(dropdown)
+    }
+}
