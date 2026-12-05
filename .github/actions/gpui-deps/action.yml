@@ -1,0 +1,38 @@
+# What GPUI needs from the operating system before `cargo build` can work.
+# Shared by the CI and release workflows so both build on the same footing.
+#
+#   Linux   - GPUI renders with wgpu (Vulkan) and talks to both X11 and
+#             Wayland, so it links libxkbcommon(-x11), libwayland, libxcb,
+#             fontconfig and freetype. clang and cmake cover the C parts of
+#             crates such as ring and freetype-sys.
+#   macOS   - GPUI compiles its Metal shaders at build time with
+#             `xcrun metal`. Xcode 26 ships the Metal toolchain as a separate
+#             download, so fetch it when the compiler is missing.
+#   Windows - nothing to install: the MSVC toolchain and the Windows SDK on
+#             the hosted runners are enough (DirectX is part of the OS).
+name: GPUI system dependencies
+description: Install the native libraries and tools GPUI needs on the runner's OS.
+
+runs:
+  using: composite
+  steps:
+    - name: Linux - X11, Wayland, Vulkan and font libraries
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends \
+          pkg-config clang cmake \
+          libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+          libx11-dev libx11-xcb-dev libxcb1-dev libxcb-shape0-dev libxcb-xfixes0-dev \
+          libvulkan-dev libfontconfig1-dev libfreetype-dev libzstd-dev libssl-dev
+
+    - name: macOS - Metal shader compiler
+      if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        if ! xcrun -sdk macosx metal --version >/dev/null 2>&1; then
+          echo "Metal toolchain missing; downloading it"
+          sudo xcodebuild -downloadComponent MetalToolchain
+        fi
+        xcrun -sdk macosx metal --version
