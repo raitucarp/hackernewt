@@ -1,0 +1,12 @@
+[package]
+name = "make-icon"
+description = "Renders HackerNewt's logo into the Windows .ico and the 256 px PNG used by every package"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+resvg = "0.50"

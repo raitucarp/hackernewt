@@ -1,6 +1,10 @@
-//! Rasterise `assets/brand/logo.svg` into `assets/windows/hackernewt.ico`
-//! (16–256 px, PNG-compressed entries). Run after changing the logo:
-//! `cargo run -p hackernewt --example make_icon`
+//! Rasterise the app's `assets/brand/logo.svg` into
+//! `assets/windows/hackernewt.ico` (16–256 px, PNG-compressed entries) and
+//! `hackernewt-256.png`, which the macOS and Linux packages also use.
+//! Run after changing the logo: `cargo run -p make-icon`
+//!
+//! A crate of its own rather than an example of `hackernewt`, so the app
+//! carries no dev-dependency that only this tool uses.
 
 use std::path::Path;
 
@@ -37,7 +41,7 @@ fn ico(images: &[(u32, Vec<u8>)]) -> Vec<u8> {
 }
 
 fn main() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../hackernewt/assets");
     let svg = std::fs::read(root.join("brand/logo.svg")).expect("logo.svg");
     let tree = usvg::Tree::from_data(&svg, &usvg::Options::default()).expect("valid svg");
     let images: Vec<(u32, Vec<u8>)> = SIZES.iter().map(|&s| (s, render(&tree, s))).collect();
