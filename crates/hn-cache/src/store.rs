@@ -3,12 +3,13 @@ use std::sync::Arc;
 
 use hn_api::opengraph::LinkPreview;
 use hn_api::{Item, ItemId, StoryList, User};
-use redb::{Database, ReadableTable, TableDefinition};
+use redb::{Database, ReadableDatabase, ReadableTable, TableDefinition};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
 use crate::entry::{Stamped, now};
 use crate::error::Result;
+use crate::migrate;
 use crate::tables::{ITEMS, LISTS, PREVIEWS, READS, SAVED_JOBS, SETTINGS, USERS};
 
 /// Structured cache. Cheap to clone; safe to share across threads.
@@ -19,8 +20,20 @@ pub struct CacheStore {
 
 impl CacheStore {
     /// Open (or create) the database file and make sure all tables exist.
+    /// A file from HackerNewt 0.1 (redb 2) is upgraded first; one that cannot
+    /// be is set aside and a fresh cache started (see [`crate::migrate`]).
     pub fn open(path: &Path) -> Result<Self> {
-        let db = Database::create(path)?;
+        let db = match Database::create(path) {
+            Err(redb::DatabaseError::UpgradeRequired(_)) => {
+                if let Err(err) = migrate::upgrade_v2(path) {
+                    let aside = migrate::set_aside(path);
+                    log::warn!("could not upgrade {} ({err}); starting a new cache, old file kept as {}", path.display(), aside.display());
+                    std::fs::rename(path, &aside)?;
+                }
+                Database::create(path)?
+            }
+            other => other?,
+        };
         let tx = db.begin_write()?;
         tx.open_table(ITEMS)?;
         tx.open_table(USERS)?;

@@ -5,7 +5,7 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use hn_api::Item;
-use redb::ReadableTable;
+use redb::{ReadableDatabase, ReadableTable};
 
 use crate::entry::{Stamped, now};
 use crate::error::Result;
