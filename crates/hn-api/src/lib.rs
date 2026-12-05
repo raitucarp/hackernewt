@@ -1,0 +1,28 @@
+//! # hn-api
+//!
+//! A ready-to-use wrapper around the official Hacker News API
+//! (<https://github.com/hackernews/api>) plus the Algolia search API
+//! (<https://hn.algolia.com/api>).
+//!
+//! * [`HnClient`] – one-shot REST calls (items, users, story lists, updates).
+//! * [`sse`] – real-time Firebase streams over Server-Sent Events.
+//! * [`algolia`] – full-text search.
+//! * [`opengraph`] – link-preview metadata for story URLs.
+//! * [`avatar`] – DiceBear avatar URLs for usernames.
+//! * [`avatar_options`] – per-style DiceBear options, from each style's schema.
+//! * [`web`] – signed-in actions (vote, reply) on the HN website.
+
+pub mod algolia;
+pub mod avatar;
+pub mod avatar_options;
+mod client;
+pub mod endpoints;
+mod error;
+pub mod model;
+pub mod opengraph;
+pub mod sse;
+pub mod web;
+
+pub use client::HnClient;
+pub use error::{ApiError, Result};
+pub use model::{Item, ItemId, ItemKind, StoryList, Updates, User};

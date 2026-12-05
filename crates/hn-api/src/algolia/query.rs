@@ -1,0 +1,102 @@
+use crate::endpoints::ALGOLIA_BASE;
+
+/// Ranking: relevance (`search`) or recency (`search_by_date`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SearchSort {
+    #[default]
+    Relevance,
+    Date,
+}
+
+/// Algolia `tags` filters.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SearchTag {
+    Story,
+    Comment,
+    AskHn,
+    ShowHn,
+    Job,
+    Poll,
+}
+
+impl SearchTag {
+    fn as_str(self) -> &'static str {
+        match self {
+            SearchTag::Story => "story",
+            SearchTag::Comment => "comment",
+            SearchTag::AskHn => "ask_hn",
+            SearchTag::ShowHn => "show_hn",
+            SearchTag::Job => "job",
+            SearchTag::Poll => "poll",
+        }
+    }
+}
+
+/// Builder for a search request.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct SearchQuery {
+    pub text: String,
+    pub sort: SearchSort,
+    /// OR-ed tag filters; empty means everything.
+    pub tags: Vec<SearchTag>,
+    pub page: u32,
+    pub per_page: u32,
+}
+
+impl SearchQuery {
+    pub fn new(text: impl Into<String>) -> Self {
+        Self { text: text.into(), per_page: 20, ..Default::default() }
+    }
+
+    pub fn sort(mut self, sort: SearchSort) -> Self {
+        self.sort = sort;
+        self
+    }
+
+    pub fn tag(mut self, tag: SearchTag) -> Self {
+        self.tags.push(tag);
+        self
+    }
+
+    pub fn page(mut self, page: u32) -> Self {
+        self.page = page;
+        self
+    }
+
+    pub fn per_page(mut self, n: u32) -> Self {
+        self.per_page = n;
+        self
+    }
+
+    /// Full request URL.
+    pub fn url(&self) -> String {
+        let path = match self.sort {
+            SearchSort::Relevance => "search",
+            SearchSort::Date => "search_by_date",
+        };
+        let mut url = url::Url::parse(&format!("{ALGOLIA_BASE}/{path}")).expect("static URL");
+        {
+            let mut q = url.query_pairs_mut();
+            q.append_pair("query", &self.text);
+            q.append_pair("page", &self.page.to_string());
+            q.append_pair("hitsPerPage", &self.per_page.to_string());
+            if !self.tags.is_empty() {
+                let tags: Vec<_> = self.tags.iter().map(|t| t.as_str()).collect();
+                q.append_pair("tags", &format!("({})", tags.join(",")));
+            }
+        }
+        url.into()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn builds_url() {
+        let url = SearchQuery::new("rust gpui").tag(SearchTag::Story).tag(SearchTag::Comment).url();
+        assert!(url.starts_with("https://hn.algolia.com/api/v1/search?query=rust+gpui"));
+        assert!(url.contains("tags=%28story%2Ccomment%29"));
+    }
+}
