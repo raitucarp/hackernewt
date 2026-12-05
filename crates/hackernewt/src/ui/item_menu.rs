@@ -1,0 +1,73 @@
+//! The right-click menu shared by every story, comment, job and profile:
+//! copy text, id or links, open on Hacker News or the article, save to a
+//! collection, and view the raw JSON the API returned. Copies confirm with a small toast.
+
+use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
+use gpui_kit::component::{Icon, WindowExt as _};
+use gpui_kit::{App, ClipboardItem, Context, Window};
+use hn_api::{Item, User, endpoints};
+
+use crate::state::{AppState, Route};
+use crate::ui::icons::AppIcon;
+use crate::ui::json_view;
+use crate::util::{browser, html};
+
+fn entry(label: &'static str, icon: AppIcon, run: impl Fn(&mut Window, &mut App) + 'static) -> PopupMenuItem {
+    PopupMenuItem::new(label).icon(Icon::default().path(icon.path())).on_click(move |_, window, cx| run(window, cx))
+}
+
+/// Put `text` on the clipboard and say what was copied.
+pub fn copy(text: String, what: &str, window: &mut Window, cx: &mut App) {
+    cx.write_to_clipboard(ClipboardItem::new_string(text));
+    window.push_notification(format!("Copied {what}"), cx);
+}
+
+/// Menu for a story, comment, job or poll.
+pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+    let id = item.id;
+    let (text, title, url, author) = (item.text.clone(), item.title.clone(), item.url.clone(), item.author().to_string());
+    let json = serde_json::to_string_pretty(item).unwrap_or_default();
+    let mut menu = menu;
+    if let Some(text) = text.filter(|t| !t.is_empty()) {
+        menu = menu.item(entry("Copy text", AppIcon::Copy, move |w, cx| copy(html::plain(&text), "text", w, cx)));
+    }
+    if let Some(title) = title.filter(|t| !t.is_empty()) {
+        menu = menu.item(entry("Copy title", AppIcon::Copy, move |w, cx| copy(title.clone(), "title", w, cx)));
+    }
+    menu = menu.item(entry("Copy ID", AppIcon::Copy, move |w, cx| copy(id.to_string(), &format!("ID {id}"), w, cx))).item(entry(
+        "Copy Hacker News link",
+        AppIcon::Link,
+        move |w, cx| copy(endpoints::item_web(id), "link", w, cx),
+    ));
+    if let Some(url) = url.clone() {
+        menu = menu.item(entry("Copy article link", AppIcon::Link, move |w, cx| copy(url.clone(), "article link", w, cx)));
+    }
+    menu = menu.separator().item(entry("Open thread", AppIcon::Thread, move |_, cx| AppState::go(Route::Item(id), cx))).item(entry(
+        "Open on Hacker News",
+        AppIcon::Globe,
+        move |_, cx| browser::open(&endpoints::item_web(id), cx),
+    ));
+    if let Some(url) = url {
+        menu = menu.item(entry("Open article", AppIcon::External, move |_, cx| browser::open(&url, cx)));
+    }
+    let menu = menu.item(entry("View author", AppIcon::User, move |_, cx| AppState::go(Route::User(author.clone()), cx)));
+    super::save_menu::add(menu, item, window, cx).separator().item(entry("View as JSON", AppIcon::Code, move |w, cx| json_view::open(format!("Item {id}"), json.clone(), w, cx)))
+}
+
+/// Menu for a profile.
+pub fn for_user(menu: PopupMenu, name: &str, user: Option<&User>) -> PopupMenu {
+    let (copy_name, web_name, open_name) = (name.to_string(), name.to_string(), name.to_string());
+    let json = user.and_then(|u| serde_json::to_string_pretty(u).ok());
+    let menu = menu
+        .item(entry("Copy username", AppIcon::Copy, move |w, cx| copy(copy_name.clone(), "username", w, cx)))
+        .item(entry("Copy profile link", AppIcon::Link, move |w, cx| copy(endpoints::user_web(&web_name), "link", w, cx)))
+        .separator()
+        .item(entry("Open on Hacker News", AppIcon::Globe, move |_, cx| browser::open(&endpoints::user_web(&open_name), cx)));
+    match json {
+        Some(json) => {
+            let title = format!("User {name}");
+            menu.separator().item(entry("View as JSON", AppIcon::Code, move |w, cx| json_view::open(title.clone(), json.clone(), w, cx)))
+        }
+        None => menu,
+    }
+}
