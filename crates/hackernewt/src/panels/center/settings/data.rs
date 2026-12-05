@@ -89,6 +89,17 @@ impl Render for DataPane {
             .into_any_element()],
             &p,
         );
+        let log_file = AppState::hub(cx).paths().logs().join("hackernewt.log");
+        let logs = card(
+            [row(
+                "Logs",
+                "This session and the one before. Attach them when you report a bug.",
+                pill("logs-show", "Show log file", AppIcon::Folder, false, &p).on_click(move |_, _, cx| cx.reveal_path(&log_file)),
+                &p,
+            )
+            .into_any_element()],
+            &p,
+        );
         let kept = if signed_in {
             "Settings, saved jobs, reading history and your sign-in are kept."
         } else {
@@ -105,6 +116,8 @@ impl Render for DataPane {
             .child(heading("Cache", &p))
             .child(cache)
             .child(div().pt(px(6.)).text_xs().text_color(p.subtle).child(format!("{kept} Folder: {folder}")))
+            .child(heading("Troubleshooting", &p))
+            .child(logs)
             .when_some(self.notice.clone(), |el, notice| el.child(div().text_xs().text_color(p.live).child(notice)))
     }
 }
