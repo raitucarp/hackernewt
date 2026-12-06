@@ -39,6 +39,9 @@
   seniority, location and remote filters.
 - **Vote and reply.** Sign in to upvote and reply. Your password goes straight
   to news.ycombinator.com; only the session cookie is kept.
+- **Hear back.** Hacker News never tells you about replies; the Inbox does.
+  It watches your 30 newest posts and badges new direct replies. Replies are
+  public, so a username is enough, no sign-in needed.
 - **Yours to shape.** Dark and light themes, your own JSON themes with live
   reload, any font, DiceBear avatars in 30 styles, and live / polling / paused
   sync.

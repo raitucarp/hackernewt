@@ -77,6 +77,7 @@ pub fn sign_in(acct: String, pw: String, cx: &mut App) {
                 let name = session.user().to_string();
                 cx.global_mut::<Account>().session = Some(session);
                 set_status(false, Some(format!("Signed in as @{name}")), cx);
+                super::inbox::check(cx);
             }
             Err(err) => set_status(false, Some(err.to_string()), cx),
         });
