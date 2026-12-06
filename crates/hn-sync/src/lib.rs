@@ -22,9 +22,11 @@ mod hub;
 mod jobs;
 mod live;
 mod media;
+mod release;
 mod sync;
 
 pub use cache::CacheUsage;
+pub use hn_api::release::Release;
 pub use hn_api::sse::{Snapshot, StreamStatus};
 pub use hub::{Hub, HubError};
 pub use jobs::JobEntry;
