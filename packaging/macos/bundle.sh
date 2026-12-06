@@ -78,7 +78,23 @@ cp -R "$app" "$stage/"
 ln -s /Applications "$stage/Applications"
 dmg="$dist/HackerNewt-macos-$label.dmg"
 rm -f "$dmg"
-hdiutil create -volname "HackerNewt $version" -srcfolder "$stage" -ov -format UDZO "$dmg"
+# hdiutil sizes the image from its own estimate of the folder, which is now
+# and then too small ("No space left on device", v0.1.4's first release run).
+# Reserve the app's size plus a quarter and 16 MB, and try up to three times
+# for the other intermittent failure, "Resource busy".
+size_mb=$(($(du -sm "$stage" | cut -f1) * 5 / 4 + 16))
+for attempt in 1 2 3; do
+  if hdiutil create -volname "HackerNewt $version" -srcfolder "$stage" -fs HFS+ -size "${size_mb}m" -ov -format UDZO "$dmg"; then
+    break
+  fi
+  if [ "$attempt" -eq 3 ]; then
+    echo "hdiutil failed three times" >&2
+    exit 1
+  fi
+  echo "hdiutil failed (attempt $attempt); retrying" >&2
+  rm -f "$dmg"
+  sleep 5
+done
 if [ -n "${MACOS_SIGNING_IDENTITY:-}" ]; then
   codesign --force --timestamp --sign "$MACOS_SIGNING_IDENTITY" "$dmg"
 fi
