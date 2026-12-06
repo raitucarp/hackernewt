@@ -2,32 +2,25 @@
 //! reports a change to one of the watched posts, it looks for new direct
 //! replies to the user's newest posts. Unread means newer than the newest
 //! reply already seen; opening the Inbox page marks everything seen.
+//! New replies that arrive while HackerNewt is in the background also get
+//! a system notification (see [`alerts`]).
+
+mod alerts;
+mod saved;
 
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
-use gpui_kit::{App, AppContext as _, Global};
+use gpui_kit::{App, Global};
 use hn_api::ItemId;
 use hn_sync::{Replies, SyncMode};
-use serde::{Deserialize, Serialize};
 
 use super::{AppState, LiveEvent, account, prefs};
+use saved::{Saved, save};
 
-const KEY: &str = "inbox";
 const EVERY: Duration = Duration::from_secs(5 * 60);
 /// Live changes to a watched post trigger a check at most this often.
 const QUICKEST: Duration = Duration::from_secs(60);
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-#[serde(default)]
-struct Saved {
-    /// Chosen on the Inbox page; `None` follows the signed-in account.
-    name: Option<String>,
-    /// Whose replies `seen` refers to.
-    seen_for: String,
-    /// Time of the newest reply already seen, Unix seconds.
-    seen: i64,
-}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Status {
@@ -52,7 +45,8 @@ pub struct Inbox {
 impl Global for Inbox {}
 
 pub fn init(cx: &mut App) {
-    let saved: Saved = AppState::hub(cx).store().setting(KEY).unwrap_or_default();
+    alerts::init(cx);
+    let saved = Saved::load(cx);
     let new_after = saved.seen;
     cx.set_global(Inbox { saved, status: Status::Idle, last: None, found_for: None, watched: HashSet::new(), replies: Vec::new(), new_after });
     cx.subscribe(&AppState::live(cx), |_, event: &LiveEvent, cx| {
@@ -177,23 +171,14 @@ fn finish(name: String, found: Option<Replies>, cx: &mut App) {
     inbox.replies = found.replies.iter().map(|reply| (reply.id, reply.time)).collect();
     // The first check for a name: what is already there is not news.
     if inbox.saved.seen_for != name {
-        inbox.saved.seen_for = name.clone();
-        inbox.saved.seen = hn_cache::now();
+        inbox.saved.restart(&name, hn_cache::now());
         inbox.new_after = inbox.saved.seen;
-        save(cx);
     }
+    let news = inbox.saved.take_news(&inbox.replies);
+    save(cx);
     log::info!("inbox: {} replies to {name}'s last {} posts, {} unread", found.replies.len(), found.posts.len(), unread(cx));
+    alerts::announce(&name, &news, &found, cx);
     let items = found.posts.into_iter().chain(found.replies).collect();
     AppState::items(cx).update(cx, |store, cx| store.insert(items, cx));
     cx.refresh_windows();
-}
-
-fn save(cx: &mut App) {
-    let (store, saved) = (AppState::hub(cx).store().clone(), get(cx).saved.clone());
-    cx.background_spawn(async move {
-        if let Err(err) = store.set_setting(KEY, &saved) {
-            log::warn!("could not save the inbox state: {err}");
-        }
-    })
-    .detach();
 }
