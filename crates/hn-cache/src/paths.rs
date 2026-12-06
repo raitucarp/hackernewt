@@ -37,6 +37,11 @@ impl AppPaths {
         self.data.join("themes")
     }
 
+    /// The app's log files: this session's and the one before.
+    pub fn logs(&self) -> PathBuf {
+        self.data.join("logs")
+    }
+
     pub fn media(&self) -> PathBuf {
         self.cache.join("media")
     }

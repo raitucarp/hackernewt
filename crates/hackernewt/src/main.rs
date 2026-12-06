@@ -12,6 +12,7 @@
 
 mod assets;
 mod keys;
+mod logging;
 mod panels;
 mod state;
 mod theme;
@@ -23,12 +24,12 @@ mod workspace;
 use gpui_kit::application;
 
 fn main() {
-    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("hackernewt=info,hn_sync=info")).init();
-    log::info!("HackerNewt {} starting", env!("CARGO_PKG_VERSION"));
+    logging::init(&hn_cache::AppPaths::resolve().logs());
+    log::info!("HackerNewt {} starting on {} {}", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
     let hub = match hn_sync::Hub::start() {
         Ok(hub) => hub,
         Err(err) => {
-            eprintln!("HackerNewt cannot start its data engine: {err}");
+            log::error!("HackerNewt cannot start its data engine: {err}");
             std::process::exit(1);
         }
     };
