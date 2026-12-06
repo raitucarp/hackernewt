@@ -1,9 +1,10 @@
-//! About: what HackerNewt is, who made it, and how to support it.
+//! About: what HackerNewt is, updates, who made it, and how to support it.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, div, img, px};
+use gpui_kit::{AnyElement, App, div, img, px};
 
 use super::controls::{card, heading};
+use super::updates::updates_card;
 use crate::assets::LOGO;
 use crate::theme::Palette;
 use crate::ui::credits::{self, AUTHOR, GITHUB, KOFI, WEBSITE};
@@ -25,7 +26,7 @@ fn credit(name: &'static str, what: &'static str, p: &Palette) -> AnyElement {
     div().flex().justify_between().py(px(9.)).child(div().text_sm().text_color(p.text).child(name)).child(div().text_xs().text_color(p.subtle).child(what)).into_any_element()
 }
 
-pub fn page(p: &Palette) -> AnyElement {
+pub fn page(p: &Palette, cx: &App) -> AnyElement {
     let hero = div().flex().items_center().gap(px(16.)).pb(px(8.)).child(img(LOGO).size(px(56.)).flex_none()).child(
         div()
             .flex()
@@ -61,6 +62,8 @@ pub fn page(p: &Palette) -> AnyElement {
         .gap(px(6.))
         .child(hero)
         .child(support)
+        .child(heading("Updates", p))
+        .child(updates_card(p, cx))
         .child(heading("Made by", p))
         .child(card(
             [

@@ -11,6 +11,7 @@ pub mod prefs;
 mod previews;
 pub mod reading;
 pub mod settings_tab;
+pub mod update;
 mod users;
 
 pub use items::ItemStore;
@@ -41,6 +42,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     let live = cx.new(|cx| LiveHub::new(&hub, items.clone(), users.clone(), cx));
     cx.set_global(AppState { hub, items, users, previews, nav, live });
     prefs::init(cx);
+    update::init(cx);
     reading::init(cx);
     collections::init(cx);
     account::init(cx);

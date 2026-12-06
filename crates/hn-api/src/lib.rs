@@ -10,6 +10,7 @@
 //! * [`opengraph`] – link-preview metadata for story URLs.
 //! * [`avatar`] – DiceBear avatar URLs for usernames.
 //! * [`avatar_options`] – per-style DiceBear options, from each style's schema.
+//! * [`release`] – the newest HackerNewt release, for the update notice.
 //! * [`web`] – signed-in actions (vote, reply) on the HN website.
 
 pub mod algolia;
@@ -20,6 +21,7 @@ pub mod endpoints;
 mod error;
 pub mod model;
 pub mod opengraph;
+pub mod release;
 pub mod sse;
 pub mod web;
 
