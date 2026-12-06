@@ -77,6 +77,7 @@ app_icons! {
     User => "user",
     Database => "database",
     Dice => "dice",
+    Download => "download",
 }
 
 impl IconNamed for AppIcon {

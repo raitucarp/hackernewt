@@ -32,11 +32,23 @@ pub struct Prefs {
     /// Draw DiceBear faces; off shows initials and downloads nothing.
     pub avatars: bool,
     pub avatar: AvatarSpec,
+    /// Ask GitHub once a day whether a newer HackerNewt is out.
+    pub check_updates: bool,
 }
 
 impl Default for Prefs {
     fn default() -> Self {
-        Self { sync: SyncMode::Stream, comments_per_story: 5, chain_depth: 3, columns: 3, link_previews: true, live_activity: true, avatars: true, avatar: AvatarSpec::default() }
+        Self {
+            sync: SyncMode::Stream,
+            comments_per_story: 5,
+            chain_depth: 3,
+            columns: 3,
+            link_previews: true,
+            live_activity: true,
+            avatars: true,
+            avatar: AvatarSpec::default(),
+            check_updates: true,
+        }
     }
 }
 

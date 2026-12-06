@@ -1,9 +1,11 @@
-//! Custom title bar: brand, search, theme toggle and window controls.
+//! Custom title bar: brand, search, the update notice, settings, theme
+//! toggle and window controls.
 //! Empty spacers drag the window; buttons act on press.
 
 mod controls;
 mod search;
 mod search_results;
+mod update;
 
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, MouseButton, Render, Window, WindowControlArea, div, img, px};
@@ -132,6 +134,7 @@ impl Render for AppTitleBar {
                 section()
                     .gap(px(6.))
                     .child(self.drag_spacer("drag-end", cx))
+                    .children(update::button(&p, cx))
                     .child(settings_button(&p))
                     .child(theme_toggle(&p))
                     .child(controls::WindowControls::new(window.is_maximized())),

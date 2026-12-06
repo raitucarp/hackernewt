@@ -17,7 +17,7 @@ pub fn meta(tab: SettingsTab) -> (AppIcon, &'static str, &'static str) {
         SettingsTab::Data => (AppIcon::Sync, "Data & sync", "How fresh data arrives, how much is shown, and the local cache."),
         SettingsTab::Browser => (AppIcon::Browser, "Browser", "Where links open."),
         SettingsTab::Shortcuts => (AppIcon::Keyboard, "Shortcuts", "Read without touching the mouse."),
-        SettingsTab::About => (AppIcon::Info, "About", "HackerNewt, its author, and how to support it."),
+        SettingsTab::About => (AppIcon::Info, "About", "Version, updates, the author, and how to support HackerNewt."),
     }
 }
 

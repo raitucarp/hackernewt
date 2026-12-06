@@ -16,6 +16,7 @@ mod fonts;
 mod shortcuts;
 mod tabs;
 mod themes;
+mod updates;
 
 use gpui_kit::component::IndexPath;
 use gpui_kit::component::scroll::ScrollableElement as _;
@@ -115,7 +116,7 @@ impl SettingsView {
             SettingsTab::Data => self.data.clone().into_any_element(),
             SettingsTab::Browser => self.browser.clone().into_any_element(),
             SettingsTab::Shortcuts => shortcuts::list(p),
-            SettingsTab::About => about::page(p),
+            SettingsTab::About => about::page(p, cx),
         }
     }
 }
