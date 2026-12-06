@@ -1,4 +1,4 @@
-//! Center column: the routed view (feed, thread, profile or settings) under a header
+//! Center column: the routed view (feed, thread, profile, saved, inbox or settings) under a header
 //! with back navigation. It owns keyboard focus for reading: j/k, Enter,
 //! o and n/p go to whichever feed or thread is showing.
 
@@ -9,6 +9,7 @@ mod feed_header;
 mod feed_nav;
 mod feed_rows;
 mod feed_story;
+mod inbox;
 mod profile;
 mod reply_chain;
 mod saved;
@@ -28,6 +29,7 @@ use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use feed::FeedView;
+use inbox::InboxView;
 use profile::ProfileView;
 use saved::SavedView;
 use settings::SettingsView;
@@ -78,6 +80,7 @@ impl CenterPanel {
             }
             Route::User(name) => (Current::Other, cx.new(|cx| ProfileView::new(name.clone(), cx)).into(), format!("@{name}").into()),
             Route::Saved(filter) => (Current::Other, cx.new(|cx| SavedView::new(filter.clone(), cx)).into(), "Saved".into()),
+            Route::Inbox => (Current::Other, cx.new(InboxView::new).into(), "Inbox".into()),
             Route::Settings => (Current::Other, cx.new(|cx| SettingsView::new(window, cx)).into(), "Settings".into()),
         };
         self._feed = match &current {

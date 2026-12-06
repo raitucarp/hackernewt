@@ -78,6 +78,7 @@ app_icons! {
     Database => "database",
     Dice => "dice",
     Download => "download",
+    Inbox => "inbox",
 }
 
 impl IconNamed for AppIcon {

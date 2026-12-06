@@ -11,7 +11,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Render, Subscription, Window, div, px};
 use hn_api::StoryList;
 
-use crate::state::{AppState, Route, collections};
+use crate::state::{AppState, Route, collections, inbox};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::AppIcon;
 use crate::ui::panel_header::PanelHeader;
@@ -22,13 +22,15 @@ pub struct LeftPanel {
     jobs: Entity<JobsPanel>,
     _nav: Subscription,
     _saved: Subscription,
+    _inbox: Subscription,
 }
 
 impl LeftPanel {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let nav = cx.observe(&AppState::nav(cx), |_, _, cx| cx.notify());
         let saved = cx.observe_global::<collections::Collections>(|_, cx| cx.notify());
-        Self { hovered: None, jobs: cx.new(|cx| JobsPanel::new(window, cx)), _nav: nav, _saved: saved }
+        let inbox = cx.observe_global::<inbox::Inbox>(|_, cx| cx.notify());
+        Self { hovered: None, jobs: cx.new(|cx| JobsPanel::new(window, cx)), _nav: nav, _saved: saved, _inbox: inbox }
     }
 
     pub(crate) fn set_hovered(&mut self, list: Option<StoryList>, cx: &mut Context<Self>) {
@@ -42,12 +44,13 @@ impl LeftPanel {
 impl Render for LeftPanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
-        let (active, saved) = match AppState::nav(cx).read(cx).root() {
-            Route::Feed(list) => (Some(*list), false),
-            Route::Saved(_) => (None, true),
-            _ => (None, false),
+        let root = AppState::nav(cx).read(cx).root().clone();
+        let active = match root {
+            Route::Feed(list) => Some(list),
+            _ => None,
         };
-        let bookmarks = collections::library(cx).all().len();
+        let saved = nav::saved(collections::library(cx).all().len());
+        let replies = nav::inbox(inbox::name(cx).as_deref(), inbox::unread(cx));
         let navigation = div()
             .size_full()
             .flex()
@@ -71,7 +74,8 @@ impl Render for LeftPanel {
                     .pb(px(8.))
                     .children(StoryList::ALL.iter().map(|list| nav::item(*list, active, self.hovered, &p, cx)))
                     .child(div().mx(px(12.)).my(px(6.)).h(px(1.)).bg(p.hairline))
-                    .child(nav::saved(saved, bookmarks, &p)),
+                    .child(nav::page(saved, matches!(root, Route::Saved(_)), &p))
+                    .child(nav::page(replies, root == Route::Inbox, &p)),
             )
             .child(div().px(px(16.)).py(px(10.)).border_t_1().border_color(p.hairline).child(crate::ui::credits::byline("nav-byline", &p)));
         v_resizable("left-split")

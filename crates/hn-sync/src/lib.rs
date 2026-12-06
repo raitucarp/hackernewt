@@ -19,6 +19,7 @@
 mod cache;
 mod fetch;
 mod hub;
+mod inbox;
 mod jobs;
 mod live;
 mod media;
@@ -29,6 +30,7 @@ pub use cache::CacheUsage;
 pub use hn_api::release::Release;
 pub use hn_api::sse::{Snapshot, StreamStatus};
 pub use hub::{Hub, HubError};
+pub use inbox::{Replies, WATCHED as INBOX_WATCHED};
 pub use jobs::JobEntry;
 pub use media::PreviewCard;
 pub use sync::SyncMode;

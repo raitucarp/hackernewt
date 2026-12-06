@@ -10,6 +10,8 @@ pub enum Route {
     User(String),
     /// Bookmarks: every one, or one collection's.
     Saved(Option<String>),
+    /// Replies to the watched user's posts.
+    Inbox,
     Settings,
 }
 
@@ -36,8 +38,8 @@ impl Navigator {
         if self.current() == &route {
             return;
         }
-        // Feeds and Saved are roots: going to one resets the history.
-        if matches!(route, Route::Feed(_) | Route::Saved(_)) {
+        // Feeds, Saved and Inbox are roots: going to one resets the history.
+        if matches!(route, Route::Feed(_) | Route::Saved(_) | Route::Inbox) {
             self.stack.clear();
         }
         self.stack.push(route);

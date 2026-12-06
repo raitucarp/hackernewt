@@ -1,4 +1,5 @@
-//! A small dialog asking for a name, for a new or renamed collection.
+//! A small dialog asking for a name: a new or renamed collection, or the
+//! username the inbox watches.
 //! Enter or the primary button confirms; an empty name is ignored.
 
 use std::rc::Rc;
@@ -23,10 +24,23 @@ fn submit(input: &gpui_kit::Entity<InputState>, done: &Done, window: &mut Window
 }
 
 pub fn open(title: impl Into<SharedString>, initial: &str, confirm: &'static str, done: impl Fn(String, &mut Window, &mut App) + 'static, window: &mut Window, cx: &mut App) {
+    ask(title, initial, "Collection name", confirm, done, window, cx);
+}
+
+/// Like [`open`], with another hint in the empty field.
+pub fn ask(
+    title: impl Into<SharedString>,
+    initial: &str,
+    placeholder: &'static str,
+    confirm: &'static str,
+    done: impl Fn(String, &mut Window, &mut App) + 'static,
+    window: &mut Window,
+    cx: &mut App,
+) {
     let title: SharedString = title.into();
     let done: Done = Rc::new(done);
     let input = cx.new(|cx| {
-        let mut state = InputState::new(window, cx).placeholder("Collection name");
+        let mut state = InputState::new(window, cx).placeholder(placeholder);
         state.set_value(initial.to_string(), window, cx);
         state
     });

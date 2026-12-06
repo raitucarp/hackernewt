@@ -76,16 +76,24 @@ pub fn item(list: StoryList, active: Option<StoryList>, hovered: Option<StoryLis
         .into_any_element()
 }
 
-/// The Saved row, under the feeds: every bookmark and collection.
-pub fn saved(active: bool, count: usize, p: &Palette) -> AnyElement {
-    let hint = match count {
-        0 => "Bookmarks and collections".to_string(),
-        1 => "1 bookmark".to_string(),
-        n => format!("{n} bookmarks"),
-    };
+/// A page row under the feeds (Saved, Inbox).
+pub struct Page {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub hint: String,
+    pub icon: AppIcon,
+    /// Drawn instead of `icon` while the page is open.
+    pub active_icon: AppIcon,
+    pub route: Route,
+    /// A count in an accent badge; 0 shows none.
+    pub badge: usize,
+}
+
+pub fn page(page: Page, active: bool, p: &Palette) -> AnyElement {
+    let Page { id, label, hint, icon, active_icon, route, badge } = page;
     div()
-        .id("nav-saved")
-        .group("nav-saved")
+        .id(id)
+        .group(id)
         .flex()
         .items_center()
         .gap(px(12.))
@@ -95,7 +103,7 @@ pub fn saved(active: bool, count: usize, p: &Palette) -> AnyElement {
         .cursor_pointer()
         .when(active, |el| el.bg(gradient::accent_soft(p, 90., 0.14)))
         .when(!active, |el| el.hover(|el| el.bg(p.surface_hover)))
-        .on_click(|_, _, cx| AppState::go(Route::Saved(None), cx))
+        .on_click(move |_, _, cx| AppState::go(route.clone(), cx))
         .child(
             div()
                 .size(px(32.))
@@ -105,10 +113,11 @@ pub fn saved(active: bool, count: usize, p: &Palette) -> AnyElement {
                 .justify_center()
                 .rounded(px(10.))
                 .bg(if active { gradient::accent_soft(p, 135., 0.22) } else { p.surface_sunken.into() })
-                .child(glyph(if active { AppIcon::BookmarkFilled } else { AppIcon::Bookmark }, 17., if active { p.ember } else { p.muted })),
+                .child(glyph(if active { active_icon } else { icon }, 17., if active { p.ember } else { p.muted })),
         )
         .child(
             div()
+                .flex_1()
                 .flex()
                 .flex_col()
                 .min_w_0()
@@ -117,10 +126,47 @@ pub fn saved(active: bool, count: usize, p: &Palette) -> AnyElement {
                         .text_sm()
                         .font_weight(gpui_kit::FontWeight::SEMIBOLD)
                         .text_color(if active { p.text } else { p.muted })
-                        .group_hover("nav-saved", |el| el.text_color(p.text))
-                        .child("Saved"),
+                        .group_hover(id, |el| el.text_color(p.text))
+                        .child(label),
                 )
                 .child(div().text_xs().text_color(p.subtle).truncate().child(hint)),
         )
+        .when(badge > 0, |el| {
+            el.child(
+                div()
+                    .flex_none()
+                    .px(px(7.))
+                    .h(px(20.))
+                    .flex()
+                    .items_center()
+                    .rounded_full()
+                    .bg(gradient::accent(p, 90.))
+                    .text_xs()
+                    .font_weight(gpui_kit::FontWeight::BOLD)
+                    .text_color(p.on_accent)
+                    .child(if badge > 99 { "99+".to_string() } else { badge.to_string() }),
+            )
+        })
         .into_any_element()
+}
+
+/// The Saved row: every bookmark and collection.
+pub fn saved(count: usize) -> Page {
+    let hint = match count {
+        0 => "Bookmarks and collections".to_string(),
+        1 => "1 bookmark".to_string(),
+        n => format!("{n} bookmarks"),
+    };
+    Page { id: "nav-saved", label: "Saved", hint, icon: AppIcon::Bookmark, active_icon: AppIcon::BookmarkFilled, route: Route::Saved(None), badge: 0 }
+}
+
+/// The Inbox row: replies to the watched user, with the unread count.
+pub fn inbox(name: Option<&str>, unread: usize) -> Page {
+    let hint = match (name, unread) {
+        (None, _) => "Replies to you".to_string(),
+        (Some(_), 1) => "1 new reply".to_string(),
+        (Some(_), n) if n > 1 => format!("{n} new replies"),
+        (Some(name), _) => format!("Replies to @{name}"),
+    };
+    Page { id: "nav-inbox", label: "Inbox", hint, icon: AppIcon::Inbox, active_icon: AppIcon::Inbox, route: Route::Inbox, badge: unread }
 }
