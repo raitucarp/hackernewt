@@ -9,6 +9,7 @@ pub mod inbox;
 mod items;
 mod live;
 mod nav;
+pub mod people;
 pub mod prefs;
 mod previews;
 pub mod reading;

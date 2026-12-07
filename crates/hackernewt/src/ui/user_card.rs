@@ -55,7 +55,7 @@ impl RenderOnce for UserCard {
                 .child(div().flex().flex_wrap().gap_x(px(14.)).gap_y(px(6.)).text_sm().child(stat(AppIcon::Karma, format::compact(user.karma), "karma", &p)).child(stat(
                     AppIcon::Send,
                     format::compact(user.submitted.len() as i64),
-                    "submissions",
+                    format::noun(user.submitted.len(), "submission", "submissions"),
                     &p,
                 )))
                 .child(div().flex().items_center().gap(px(6.)).text_sm().text_color(p.muted).child(glyph(AppIcon::Calendar, 13., p.muted)).child(time::joined(user.created)))

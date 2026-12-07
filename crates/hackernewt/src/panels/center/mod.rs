@@ -18,6 +18,7 @@ mod live;
 mod profile;
 mod profile_header;
 mod profiles;
+mod profiles_bar;
 mod reply_chain;
 mod saved;
 mod saved_bar;

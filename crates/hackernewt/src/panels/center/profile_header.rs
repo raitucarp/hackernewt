@@ -78,7 +78,7 @@ pub(super) fn full(name: &SharedString, user: Option<&User>, p: &Palette, cx: &m
                     el.child(div().flex().items_center().gap(px(6.)).text_sm().text_color(p.muted).child(glyph(AppIcon::Calendar, 14., p.muted)).child(time::joined(u.created)))
                         .child(div().flex().gap(px(18.)).child(stat(format::compact(u.karma), "karma", &p)).child(stat(
                             format::compact(u.submitted.len() as i64),
-                            "submissions",
+                            format::noun(u.submitted.len(), "submission", "submissions"),
                             &p,
                         )))
                 }),
@@ -94,7 +94,15 @@ pub(super) fn full(name: &SharedString, user: Option<&User>, p: &Palette, cx: &m
 /// the same facts in one line.
 pub(super) fn pinned(name: &SharedString, user: Option<&User>, p: &Palette, cx: &mut App) -> Div {
     let p = *p;
-    let facts = user.map(|u| format!("{} karma · {} submissions · {}", format::compact(u.karma), format::compact(u.submitted.len() as i64), time::joined(u.created)));
+    let facts = user.map(|u| {
+        format!(
+            "{} karma · {} {} · {}",
+            format::compact(u.karma),
+            format::compact(u.submitted.len() as i64),
+            format::noun(u.submitted.len(), "submission", "submissions"),
+            time::joined(u.created)
+        )
+    });
     div()
         .absolute()
         .top_0()
