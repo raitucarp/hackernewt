@@ -17,7 +17,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
-![HackerNewt showing Top Stories with comment chains, the job board and live activity](docs/public/screenshot.png)
+![HackerNewt showing Top Stories with comment chains, the job board and live activity](docs/public/shots/feed.webp)
 
 ## What it does
 

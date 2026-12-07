@@ -10,6 +10,8 @@ const rows: [string[], "+" | "/", string][] = [
   [["Ctrl", "K"], "+", "Search stories, comments, people"],
   [["Esc"], "+", "Back"],
   [["Ctrl", "Shift", "L"], "+", "Dark / light theme"],
+  [["Ctrl", ","], "+", "Settings"],
+  [["Alt", "←"], "+", "Back, from anywhere"],
 ];
 
 function Key({ label }: { label: string }) {
@@ -26,7 +28,7 @@ export function Shortcuts() {
       id="shortcuts"
       eyebrow="Keyboard-first"
       title="Read the whole front page without touching the mouse."
-      intro="Familiar keys from mail clients and code editors. They never fire while you're typing in a field."
+      intro="Familiar keys from mail clients and code editors. They never fire while you're typing in a field. On macOS, ⌘ stands in for Ctrl."
     >
       <div className="grid gap-x-10 sm:grid-cols-2">
         {rows.map(([keys, join, action]) => (

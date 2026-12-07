@@ -9,6 +9,8 @@ const config: NextConfig = {
   basePath,
   trailingSlash: true,
   images: { unoptimized: true },
+  // Plain <img> and CSS masks need the prefix too (see lib/asset.ts).
+  env: { NEXT_PUBLIC_BASE_PATH: basePath },
 };
 
 export default config;

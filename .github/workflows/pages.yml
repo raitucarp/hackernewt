@@ -7,7 +7,7 @@ name: Landing page
 on:
   push:
     branches: [main]
-    paths: ["docs/**", ".github/workflows/pages.yml"]
+    paths: ["docs/**", "crates/hackernewt/assets/icons/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

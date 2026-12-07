@@ -1,0 +1,144 @@
+import type { DocPage } from "@/lib/types";
+
+export const yours: DocPage[] = [
+  {
+    slug: "appearance",
+    title: "Themes and fonts",
+    subtitle: "Nine themes, your own, any font",
+    icon: "palette",
+    tone: "text-violet",
+    group: "Make it yours",
+    intro: "Settings → **Appearance** picks the theme, the interface and code fonts, and the text size. Everything applies as you click.",
+    hero: { file: "settings-appearance.webp", alt: "Settings, Appearance: the theme gallery" },
+    blocks: [
+      {
+        id: "themes",
+        title: "Themes",
+        body: [
+          "**Dark:** Ember Night (default), Midnight Lagoon, Aurora, Graphite, Crimson Dusk. **Light:** Ember Day (default), Paper, Glacier, Lavender Mist. Each card is a live miniature; the one in use has an ember border and a check.",
+          "The sun/moon button in the title bar (**Ctrl+Shift+L**) flips between the dark and light theme you picked last.",
+        ],
+        shot: { file: "light.webp", alt: "HackerNewt in the Ember Day light theme" },
+      },
+      {
+        id: "custom",
+        title: "Your own themes",
+        body: [
+          "Themes are JSON files in the app's `themes` folder. Each needs a `name` and an `appearance` (`dark` or `light`); any colour you leave out is inherited. Saving a file applies it live: the folder is checked every two seconds. Your themes show a **Custom** chip.",
+        ],
+        controls: [
+          { icon: "folder", name: "Open folder", how: "Click", does: "Opens the themes folder." },
+          { icon: "refresh", name: "Reload", how: "Click", does: "Reads the folder again (“Reloaded · n custom themes”). Problems with a file are listed in red." },
+          { icon: "plus", name: "New from current", how: "Click", does: "Writes a copy of the current theme as “{name} Custom”, selects it, and tells you where it is, so you can edit it." },
+        ],
+      },
+      {
+        id: "type",
+        title: "Fonts and size",
+        controls: [
+          { icon: "type", name: "Interface font", how: "Click", does: "Any installed font, searchable, each shown in itself. Default: System UI." },
+          { icon: "code", name: "Code font", how: "Click", does: "For code in posts. Default: your system's monospace." },
+          { name: "Text size − / +", how: "Click", does: "Scales the whole interface, 11 to 20 px (14 by default)." },
+          { icon: "refresh", name: "Reset", how: "Click", does: "Back to the default fonts and size." },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "avatars",
+    title: "Avatars",
+    subtitle: "A face for every name",
+    icon: "smile",
+    tone: "text-amber",
+    group: "Make it yours",
+    intro: "Every username gets a face drawn by DiceBear, the same for that name everywhere. Settings → **Avatars** chooses among all 30 styles and tunes them, with a live preview.",
+    hero: { file: "settings-avatars.webp", alt: "Settings, Avatars: preview faces, styles and options" },
+    blocks: [
+      {
+        id: "style",
+        title: "Style and parts",
+        controls: [
+          { icon: "smile", name: "Show avatars", how: "Click", does: "Off shows initials and downloads nothing." },
+          { name: "Style tiles", how: "Click", does: "30 styles from adventurer to thumbs (the default). The preview shows familiar names." },
+          { name: "Part chips (Eyes, Hair…)", how: "Click", does: "Pick which variants of that part may appear. **Any** allows them all. Colour, chance (%) and number options appear when the style has them." },
+          { icon: "refresh", name: "Reset {style} parts", how: "Click", does: "Clears every part choice for that style." },
+        ],
+      },
+      {
+        id: "options",
+        title: "Options for every style",
+        controls: [
+          { name: "Background", how: "Click", does: "None, Solid or Gradient (default), with a **Gradient angle** in 15° steps." },
+          { name: "Colours and presets", how: "Type", does: "Hex colours, one picked per person; or Pastel, Sunset, Ocean, Forest, Mono. Enter applies." },
+          { name: "Corner radius, Size, Rotation, Offset X/Y", how: "Click", does: "Square (0) to circle (50); 0–200 %; turn in 15° steps; move by 5 %." },
+          { name: "Mirror, Clip", how: "Click", does: "Flip horizontally; keep the figure inside the square (on)." },
+          { icon: "code", name: "Advanced query", how: "Type", does: "Raw DiceBear options like `eyes=variant01&mouthProbability=50`, applied last. **Style options** opens that style's DiceBear page." },
+          { icon: "refresh", name: "Reset avatar look", how: "Click", does: "Everything back to the defaults." },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "data",
+    title: "Data & sync",
+    subtitle: "Live, polling or paused; how much is shown",
+    icon: "sync",
+    tone: "text-lagoon",
+    group: "Make it yours",
+    intro: "Settings → **Data & sync** decides how fresh data arrives, how many comments and columns you see, and manages the local cache.",
+    hero: { file: "settings-data.webp", alt: "Settings, Data & sync" },
+    blocks: [
+      {
+        id: "realtime",
+        title: "Real-time",
+        controls: [
+          { icon: "pulse", name: "Live stream", how: "Click", does: "The default: rankings, scores and comments update within a second." },
+          { icon: "sync", name: "Polling + Poll every", how: "Click", does: "Fetches on a timer: 10 s, 15 s, 30 s, 1, 2, 5, 10 or 30 min, or 1 hour (1 min when you first switch). Fewer open connections." },
+          { name: "Paused", how: "Click", does: "Nothing is fetched in the background; cached data stays on screen. Inbox checks pause too." },
+          { icon: "pulse", name: "Live activity column", how: "Click", does: "Fills the right-hand column with everything new on HN (on)." },
+        ],
+      },
+      {
+        id: "reading",
+        title: "Reading",
+        controls: [
+          { icon: "comment", name: "Comments under each story", how: "Click", does: "0 (Off) to 10, 5 by default. Conversation cards elsewhere show at most 3." },
+          { icon: "thread", name: "Reply chain depth", how: "Click", does: "How far each chain follows replies, 1 to 6 (3)." },
+          { name: "Comment columns", how: "Click", does: "1 to 4 masonry columns (3). Narrow windows use fewer, never narrower than 280 px." },
+          { icon: "link", name: "Link previews", how: "Click", does: "Images and descriptions from linked pages (on)." },
+        ],
+      },
+      {
+        id: "cache",
+        title: "Cache and logs",
+        controls: [
+          { icon: "database", name: "Clear cache", how: "Click", does: "Deletes cached stories, comments and images; they reload as you browse. Settings, saved jobs, reading history and your sign-in are kept. The folder is shown below." },
+          { icon: "folder", name: "Show log file", how: "Click", does: "Shows `hackernewt.log` in your file manager; `hackernewt.previous.log` next to it is the session before. Attach them to bug reports." },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "links",
+    title: "Browser",
+    subtitle: "Where links open",
+    icon: "browser",
+    tone: "text-ember",
+    group: "Make it yours",
+    intro: "Settings → **Browser** chooses the program that opens links, and whether it uses a private window.",
+    hero: { file: "settings-browser.webp", alt: "Settings, Browser: open links with, and private window" },
+    blocks: [
+      {
+        id: "program",
+        title: "Open links with",
+        controls: [
+          { icon: "browser", name: "System default", how: "Click", does: "Whatever your system opens links with (the default)." },
+          { icon: "browser", name: "A detected browser", how: "Click", does: "Chrome, Edge, Firefox, Brave, Vivaldi or Chromium when installed in their usual place; its path is shown." },
+          { name: "Another program → Use", how: "Type", does: "Paste the path to any browser and press Enter or **Use**. If it fails to start, the system browser is used." },
+          { name: "Private window", how: "Click", does: "Incognito, InPrivate or a private window, for a browser chosen above." },
+          { icon: "globe", name: "Test: open Hacker News", how: "Click", does: "Opens news.ycombinator.com the way links will open." },
+        ],
+      },
+    ],
+  },
+];
