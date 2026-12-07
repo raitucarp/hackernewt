@@ -23,4 +23,5 @@ pub mod rich_text;
 pub mod save_menu;
 pub mod scrollbar;
 pub mod skeleton;
+pub mod trend;
 pub mod user_card;

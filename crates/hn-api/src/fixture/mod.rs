@@ -98,6 +98,11 @@ impl Fixture {
         self.json.get(url).cloned()
     }
 
+    /// Every story and comment, with times counted back from now.
+    pub fn items(&self) -> &[Item] {
+        &self.items
+    }
+
     /// The HTML of a page with a link preview.
     pub fn page(&self, url: &str) -> Option<&str> {
         self.pages.get(url).map(String::as_str)

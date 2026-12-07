@@ -90,6 +90,8 @@ app_icons! {
     Rocket => "rocket",
     UserPlus => "user-plus",
     UserCheck => "user-check",
+    Trend => "trend",
+    Command => "command",
 }
 
 impl IconNamed for AppIcon {

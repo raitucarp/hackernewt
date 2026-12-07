@@ -14,5 +14,7 @@ pub const PREVIEWS: TableDefinition<&str, &[u8]> = TableDefinition::new("preview
 pub const SETTINGS: TableDefinition<&str, &[u8]> = TableDefinition::new("settings");
 /// Saved job id → saved-at Unix seconds.
 pub const SAVED_JOBS: TableDefinition<u64, i64> = TableDefinition::new("saved_jobs");
+/// Story id → JSON `Vec<Sample>` (points and comments over time).
+pub const HISTORY: TableDefinition<u64, &[u8]> = TableDefinition::new("history");
 /// Story id → JSON `ReadMark` (last visit and comments seen).
 pub const READS: TableDefinition<u64, &[u8]> = TableDefinition::new("reads");

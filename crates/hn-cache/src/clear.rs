@@ -1,5 +1,6 @@
 //! Emptying what was fetched from the network, while keeping what belongs
-//! to the user (settings, saved jobs, reading history).
+//! to the user (settings, saved jobs, reading history). Score history goes
+//! too: it only describes stories that were fetched.
 
 use std::fs;
 use std::path::Path;
@@ -7,7 +8,7 @@ use std::path::Path;
 use crate::error::Result;
 use crate::media::MediaCache;
 use crate::store::CacheStore;
-use crate::tables::{ITEMS, LISTS, PREVIEWS, USERS};
+use crate::tables::{HISTORY, ITEMS, LISTS, PREVIEWS, USERS};
 
 impl CacheStore {
     pub fn clear_fetched(&self) -> Result<()> {
@@ -16,10 +17,12 @@ impl CacheStore {
         tx.delete_table(USERS)?;
         tx.delete_table(LISTS)?;
         tx.delete_table(PREVIEWS)?;
+        tx.delete_table(HISTORY)?;
         tx.open_table(ITEMS)?;
         tx.open_table(USERS)?;
         tx.open_table(LISTS)?;
         tx.open_table(PREVIEWS)?;
+        tx.open_table(HISTORY)?;
         tx.commit()?;
         Ok(())
     }

@@ -3,6 +3,7 @@
 use gpui_kit::{App, Context, Entity, Window};
 
 use super::{Demo, Open};
+use crate::panels::palette::CommandPalette;
 use crate::panels::titlebar::AppTitleBar;
 use crate::state::{AppState, collections, follows, inbox, settings_tab};
 use crate::ui::json_view;
@@ -13,6 +14,12 @@ use crate::workspace::Workspace;
 pub fn apply(demo: Demo, cx: &mut App) {
     if let Some(theme) = &demo.theme {
         crate::theme::select(theme, cx);
+    }
+    let store = AppState::hub(cx).store().clone();
+    for (id, samples) in &demo.trends {
+        if let Err(err) = store.put_history(*id, samples) {
+            log::warn!("demo score history for {id}: {err}");
+        }
     }
     for item in &demo.saved {
         collections::toggle_bookmark(item, cx);
@@ -33,11 +40,14 @@ pub fn apply(demo: Demo, cx: &mut App) {
     cx.set_global(demo);
 }
 
-/// Steps that need the window: the search box and the JSON viewer.
-pub fn in_window(title_bar: &Entity<AppTitleBar>, window: &mut Window, cx: &mut Context<Workspace>) {
+/// Steps that need the window: the search box, the palette and the JSON viewer.
+pub fn in_window(title_bar: &Entity<AppTitleBar>, palette: &Entity<CommandPalette>, window: &mut Window, cx: &mut Context<Workspace>) {
     let Some(demo) = super::get(cx).cloned() else { return };
-    let title_bar = title_bar.clone();
+    let (title_bar, palette) = (title_bar.clone(), palette.clone());
     cx.defer_in(window, move |_, window, cx| {
+        if let Some(text) = &demo.palette {
+            palette.update(cx, |palette, cx| palette.show(text, window, cx));
+        }
         if let Some(text) = &demo.search {
             title_bar.update(cx, |bar, cx| bar.search_for(text, window, cx));
         }

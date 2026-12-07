@@ -31,6 +31,8 @@ mod thread_keys;
 mod thread_replies;
 mod thread_sticky;
 
+pub(crate) use settings::tab_meta;
+
 use std::collections::HashMap;
 
 use gpui_kit::prelude::*;

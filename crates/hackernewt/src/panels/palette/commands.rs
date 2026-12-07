@@ -1,0 +1,119 @@
+//! What the command palette can do, and the fixed part of its list: every
+//! page, every settings tab and the app-wide actions.
+
+use gpui_kit::App;
+use hn_api::StoryList;
+
+use crate::panels::center::tab_meta;
+use crate::state::settings_tab::{self, SettingsTab};
+use crate::state::{AppState, Route};
+use crate::ui::icons::AppIcon;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Command {
+    Go(Route),
+    Settings(SettingsTab),
+    ToggleTheme,
+    Back,
+    /// Full-text search on Hacker News, in the title bar's search box.
+    Search(String),
+}
+
+/// What kind of thing a row is, shown as a tag on its right.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Page,
+    Setting,
+    Action,
+    Story,
+    Person,
+    Collection,
+}
+
+impl Kind {
+    pub fn label(self) -> &'static str {
+        match self {
+            Kind::Page => "Page",
+            Kind::Setting => "Setting",
+            Kind::Action => "Action",
+            Kind::Story => "Story",
+            Kind::Person => "Person",
+            Kind::Collection => "Collection",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Entry {
+    pub title: String,
+    /// Smaller text under the title; also searched.
+    pub hint: String,
+    pub icon: AppIcon,
+    pub kind: Kind,
+    /// Its keyboard shortcut, if it has one.
+    pub keys: Option<&'static str>,
+    pub command: Command,
+}
+
+impl Entry {
+    pub fn new(title: impl Into<String>, hint: impl Into<String>, icon: AppIcon, kind: Kind, command: Command) -> Self {
+        Self { title: title.into(), hint: hint.into(), icon, kind, keys: None, command }
+    }
+
+    fn keys(mut self, keys: &'static str) -> Self {
+        self.keys = Some(keys);
+        self
+    }
+}
+
+const MAC: bool = cfg!(target_os = "macos");
+
+/// Pages, settings tabs and actions; always available.
+pub fn fixed(cx: &App) -> Vec<Entry> {
+    let feed = |title: &str, hint: &str, icon, list, key| Entry::new(title, hint, icon, Kind::Page, Command::Go(Route::Feed(list))).keys(key);
+    let page = |title: &str, hint: &str, icon, route| Entry::new(title, hint, icon, Kind::Page, Command::Go(route));
+    let mut all = vec![
+        feed("Top stories", "Trending on Hacker News now", AppIcon::NavTop, StoryList::Top, "1"),
+        feed("New stories", "Fresh off the press", AppIcon::NavNew, StoryList::New, "2"),
+        feed("Best stories", "All-time favourites", AppIcon::NavBest, StoryList::Best, "3"),
+        feed("Ask HN", "Questions to the community", AppIcon::NavAsk, StoryList::Ask, "4"),
+        feed("Show HN", "Things people made", AppIcon::NavShow, StoryList::Show, "5"),
+        feed("Jobs", "Hiring posts", AppIcon::NavJobs, StoryList::Job, "6"),
+        page("Saved", "Your bookmarks and collections", AppIcon::Bookmark, Route::Saved(None)),
+        page("Inbox", "Replies to your posts", AppIcon::Inbox, Route::Inbox),
+        page("Following", "New posts from people you follow", AppIcon::UserCheck, Route::Following),
+        page("Live", "Stories and comments as they are posted", AppIcon::Pulse, Route::Live),
+        page("Profile updates", "People whose profiles changed lately", AppIcon::Users, Route::Profiles),
+        page("Settings", "Where you left them", AppIcon::Settings, Route::Settings).keys(if MAC { "⌘ ," } else { "Ctrl ," }),
+    ];
+    for tab in SettingsTab::ALL {
+        let (icon, name, hint) = tab_meta(tab);
+        all.push(Entry::new(format!("Settings: {name}"), hint, icon, Kind::Setting, Command::Settings(tab)));
+    }
+    let dark = crate::theme::is_dark(cx);
+    all.push(
+        Entry::new(
+            if dark { "Switch to light theme" } else { "Switch to dark theme" },
+            "Dark / light theme",
+            if dark { AppIcon::Sun } else { AppIcon::Moon },
+            Kind::Action,
+            Command::ToggleTheme,
+        )
+        .keys(if MAC { "⌘ ⇧ L" } else { "Ctrl Shift L" }),
+    );
+    if AppState::nav(cx).read(cx).can_go_back() {
+        all.push(Entry::new("Go back", "To the previous page", AppIcon::Back, Kind::Action, Command::Back).keys(if MAC { "⌘ [" } else { "Alt ←" }));
+    }
+    all
+}
+
+/// Carry out `command`. A search is left to the caller, which owns the box.
+pub fn run(command: &Command, cx: &mut App) {
+    match command {
+        Command::Go(route) => AppState::go(route.clone(), cx),
+        Command::Settings(tab) => settings_tab::open(*tab, cx),
+        Command::ToggleTheme => crate::theme::toggle(cx),
+        Command::Back => AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)),
+        Command::Search(_) => {}
+    }
+}

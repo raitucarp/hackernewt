@@ -154,7 +154,15 @@ impl RenderOnce for PostCard {
                 Some(url) => el.child(LinkPreview::new(format!("{}-preview", self.key), url, item.domain()).visiting(item.clone())),
                 None => el,
             })
-            .child(actions::action_bar(&item, &self.key, account::user(cx).is_some(), account::voted(id, cx), crate::state::collections::contains(id, cx), &p));
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(8.))
+                    .child(actions::action_bar(&item, &self.key, account::user(cx).is_some(), account::voted(id, cx), crate::state::collections::contains(id, cx), &p))
+                    .child(div().flex_1())
+                    .children(crate::ui::trend::mini(&item, &self.key, cx)),
+            );
         div()
             .id(SharedString::from(format!("{}-card", self.key)))
             .flex()
