@@ -45,6 +45,13 @@
   and optional system notifications tell you when they post, and their names
   and avatars stand out in every thread. The list is a plain `follows.json`
   on your machine; Hacker News is never told.
+- **See what's climbing.** A small line beside every story's points shows how
+  they grew since it was posted, with the last hour's gain; a story's page
+  charts its points and comments over time. Hacker News keeps no score
+  history, so HackerNewt records its own, locally.
+- **Command palette.** Ctrl+P (⌘P) jumps to any page, setting, collection,
+  person you follow or loaded story from a few letters, and reads `#8863`,
+  `@name`, a site or an HN link as a place to go.
 - **Remembers what you read.** Read stories are dimmed, and a "+12 new" badge
   shows how much a thread has grown since your last visit.
 - **Who's active, right now.** The right panel shows faces whose profiles

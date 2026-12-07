@@ -4,7 +4,7 @@
 //! instantly and works offline:
 //!
 //! * **Structured** data (items, users, story lists, link previews,
-//!   settings, saved jobs) lives in an embedded ACID [redb] database in the
+//!   settings, saved jobs, score history) lives in an embedded ACID [redb] database in the
 //!   OS *local data* directory, serialized as JSON with a fetch timestamp
 //!   ([`Stamped`]) so callers can apply stale-while-revalidate.
 //! * **Unstructured** blobs (avatars, preview images) live as files in the
@@ -18,6 +18,7 @@
 pub mod clear;
 mod entry;
 mod error;
+pub mod history;
 mod media;
 mod migrate;
 mod paths;
@@ -28,6 +29,7 @@ mod tables;
 
 pub use entry::{Stamped, now};
 pub use error::{CacheError, Result};
+pub use history::Sample;
 pub use media::{MediaCache, MediaKind};
 pub use paths::AppPaths;
 pub use reads::ReadMark;

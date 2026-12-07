@@ -56,6 +56,8 @@ SHOTS = {
     "live": (["--open", "live"], []),
     "domain": (["--open", "domain:fernhollow.dev"], []),
     "search": (["--open", "feed:top", "--search", "rust"], []),
+    "palette": (["--open", "feed:top", "--palette", ""], []),
+    "palette-search": (["--open", "feed:top", "--palette", "notes"], []),
     "saved": (["--open", "saved"], []),
     "inbox": (["--open", "inbox"], []),
     "following": (["--open", "following"], []),

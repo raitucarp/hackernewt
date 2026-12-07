@@ -1,0 +1,107 @@
+//! The palette's list for what was typed: pages, settings and actions,
+//! plus collections, people you follow and stories already loaded, ranked
+//! by how well they match. Some text is read as a target of its own: an
+//! item number or Hacker News link, a site, or `@name`.
+
+use gpui_kit::App;
+
+use super::commands::{Command, Entry, Kind, fixed};
+use super::matcher::{score, words};
+use crate::state::{AppState, Route, collections, follows};
+use crate::ui::icons::AppIcon;
+
+/// Rows shown at most.
+const LIMIT: usize = 40;
+/// Loaded stories shown at most.
+const STORIES: usize = 8;
+
+/// Collections and the people you follow.
+fn yours(cx: &App) -> Vec<Entry> {
+    let mut out: Vec<Entry> = collections::library(cx)
+        .collections
+        .iter()
+        .map(|c| Entry::new(c.name.clone(), format!("Collection · {} saved", c.items.len()), AppIcon::Folder, Kind::Collection, Command::Go(Route::Saved(Some(c.id.clone())))))
+        .collect();
+    out.extend(follows::list(cx).names().into_iter().map(|name| Entry::new(name.clone(), "Someone you follow", AppIcon::UserCheck, Kind::Person, Command::Go(Route::User(name)))));
+    out
+}
+
+/// Loaded stories whose title matches, best first.
+fn stories(query: &str, cx: &App) -> Vec<(i32, Entry)> {
+    let store = AppState::items(cx).read(cx);
+    let mut hits: Vec<(i32, Entry)> = store
+        .stories()
+        .filter_map(|item| {
+            let s = words(query, item.title())?;
+            let hint = format!("{} points · {} comments · {}", item.score, item.descendants, item.author());
+            Some((s, Entry::new(item.title(), hint, AppIcon::NavTop, Kind::Story, Command::Go(Route::Item(item.id)))))
+        })
+        .collect();
+    hits.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.title.cmp(&b.1.title)));
+    hits.truncate(STORIES);
+    hits
+}
+
+/// Targets read straight from the text: `#123`, an HN link, `@name`, a site.
+pub fn direct(query: &str) -> Vec<Entry> {
+    let q = query.trim();
+    let mut out = Vec::new();
+    let digits = q.trim_start_matches('#');
+    if !digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit()) {
+        if let Ok(id) = digits.parse() {
+            out.push(Entry::new(format!("Open item #{id}"), "A story or comment by its number", AppIcon::Thread, Kind::Action, Command::Go(Route::Item(id))));
+        }
+    } else if let Some(route) = crate::util::links::hn_route(q) {
+        out.push(Entry::new("Open this Hacker News link", q, AppIcon::Link, Kind::Action, Command::Go(route)));
+    } else if let Some(name) = q.strip_prefix('@').filter(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')) {
+        out.push(Entry::new(format!("Open {name}'s profile"), "Their posts, karma and about text", AppIcon::User, Kind::Person, Command::Go(Route::User(name.to_string()))));
+    } else if !q.contains(' ') && q.contains('.') && !q.starts_with('.') && !q.ends_with('.') && !q.contains('/') {
+        let host = q.trim_start_matches("www.").to_lowercase();
+        out.push(Entry::new(format!("Stories from {host}"), "Everything posted from this site", AppIcon::Globe, Kind::Page, Command::Go(Route::Domain(host))));
+    }
+    out
+}
+
+/// The rows for `query`. Empty text lists what you ran lately, then everything fixed.
+pub fn results(query: &str, recent: &[Entry], cx: &App) -> Vec<Entry> {
+    let query = query.trim();
+    let fixed = fixed(cx);
+    if query.is_empty() {
+        let mut out: Vec<Entry> = recent.to_vec();
+        out.extend(fixed.into_iter().filter(|e| !recent.iter().any(|r| r.command == e.command)));
+        out.truncate(LIMIT);
+        return out;
+    }
+    let mut ranked: Vec<(i32, Entry)> = fixed
+        .into_iter()
+        .chain(yours(cx))
+        .filter_map(|e| {
+            let best = score(query, &e.title).map(|s| s + 20).max(words(query, &e.hint))?;
+            // What you ran lately floats up a little.
+            let used = if recent.iter().any(|r| r.command == e.command) { 15 } else { 0 };
+            Some((best + used, e))
+        })
+        .collect();
+    ranked.extend(stories(query, cx));
+    ranked.sort_by_key(|r| std::cmp::Reverse(r.0));
+    let mut out = direct(query);
+    out.extend(ranked.into_iter().map(|(_, e)| e).take(LIMIT));
+    out.push(Entry::new(format!("Search Hacker News for “{query}”"), "Stories and comments, through Algolia", AppIcon::Search, Kind::Action, Command::Search(query.to_string())));
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_targets_from_the_text() {
+        assert_eq!(direct("#42")[0].command, Command::Go(Route::Item(42)));
+        assert_eq!(direct("42")[0].command, Command::Go(Route::Item(42)));
+        assert_eq!(direct("@pg")[0].command, Command::Go(Route::User("pg".into())));
+        assert_eq!(direct("www.GitHub.com")[0].command, Command::Go(Route::Domain("github.com".into())));
+        assert_eq!(direct("https://news.ycombinator.com/item?id=7")[0].command, Command::Go(Route::Item(7)));
+        assert!(direct("dark theme").is_empty());
+        assert!(direct("@").is_empty());
+    }
+}

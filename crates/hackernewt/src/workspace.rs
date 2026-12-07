@@ -5,9 +5,10 @@ use gpui_kit::component::resizable::{h_resizable, resizable_panel};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Render, Subscription, Window, div, px};
 
-use crate::keys::FocusSearch;
+use crate::keys::{FocusSearch, OpenPalette};
 use crate::panels::center::CenterPanel;
 use crate::panels::left::LeftPanel;
+use crate::panels::palette::{CommandPalette, SearchFor};
 use crate::panels::right::RightPanel;
 use crate::panels::titlebar::AppTitleBar;
 use crate::theme::{Palette, gradient};
@@ -17,6 +18,7 @@ pub struct Workspace {
     left: Entity<LeftPanel>,
     center: Entity<CenterPanel>,
     right: Entity<RightPanel>,
+    palette: Entity<CommandPalette>,
     _stores: Vec<Subscription>,
 }
 
@@ -24,10 +26,19 @@ impl Workspace {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         // Data changes never repaint the whole window: each view subscribes
         // to the batched changes it shows (see `state::batch`).
-        let stores = vec![crate::window::remember_bounds(window, cx)];
+        let mut stores = vec![crate::window::remember_bounds(window, cx)];
         let title_bar = cx.new(|cx| AppTitleBar::new(window, cx));
-        crate::demo::in_window(&title_bar, window, cx);
-        Self { title_bar, left: cx.new(|cx| LeftPanel::new(window, cx)), center: cx.new(|cx| CenterPanel::new(window, cx)), right: cx.new(RightPanel::new), _stores: stores }
+        let palette = cx.new(|cx| CommandPalette::new(window, cx));
+        // The palette's "Search Hacker News for …" goes to the title bar's box.
+        stores.push(cx.subscribe_in(&palette, window, |this, _, SearchFor(text), window, cx| {
+            this.title_bar.update(cx, |bar, cx| {
+                bar.search_for(text, window, cx);
+                bar.focus_search(window, cx);
+            });
+        }));
+        crate::demo::in_window(&title_bar, &palette, window, cx);
+        let (left, center, right) = (cx.new(|cx| LeftPanel::new(window, cx)), cx.new(|cx| CenterPanel::new(window, cx)), cx.new(RightPanel::new));
+        Self { title_bar, left, center, right, palette, _stores: stores }
     }
 }
 
@@ -37,6 +48,9 @@ impl Render for Workspace {
         div()
             .on_action(cx.listener(|this, _: &FocusSearch, window, cx| {
                 this.title_bar.update(cx, |bar, cx| bar.focus_search(window, cx));
+            }))
+            .on_action(cx.listener(|this, _: &OpenPalette, window, cx| {
+                this.palette.update(cx, |palette, cx| palette.toggle(window, cx));
             }))
             .size_full()
             .relative()
@@ -53,5 +67,6 @@ impl Render for Workspace {
                     ),
                 ),
             )
+            .child(self.palette.clone())
     }
 }

@@ -20,7 +20,10 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 3] {
     };
     let k = |keys: &[&str]| keys.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     [
-        ("Anywhere", vec![(m("K"), "Search"), (m(","), "Settings"), (vec![MOD.into(), "Shift".into(), "L".into()], "Dark / light theme"), (back, "Back")]),
+        (
+            "Anywhere",
+            vec![(m("P"), "Command palette"), (m("K"), "Search"), (m(","), "Settings"), (vec![MOD.into(), "Shift".into(), "L".into()], "Dark / light theme"), (back, "Back")],
+        ),
         (
             "Reading a feed or thread",
             vec![

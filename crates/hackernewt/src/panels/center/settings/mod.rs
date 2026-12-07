@@ -17,6 +17,8 @@ mod fonts;
 mod inbox;
 mod shortcuts;
 mod tabs;
+
+pub(crate) use tabs::meta as tab_meta;
 mod themes;
 mod updates;
 

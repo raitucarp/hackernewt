@@ -1,11 +1,14 @@
 //! All items (stories, comments, jobs) the UI has asked for, kept fresh by
 //! the live updates stream. Changes go out as batched [`Changed`] events,
-//! and only for items whose content really changed.
+//! and only for items whose content really changed. Stories carry their
+//! score history along (see [`hn_cache::history`]).
 
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
 use gpui_kit::{Context, EventEmitter};
 use hn_api::{Item, ItemId};
+use hn_cache::Sample;
 
 use super::AppState;
 use super::batch::{Batch, Batched, Changed};
@@ -13,6 +16,7 @@ use super::batch::{Batch, Batched, Changed};
 #[derive(Default)]
 pub struct ItemStore {
     items: HashMap<ItemId, Item>,
+    trends: HashMap<ItemId, Arc<[Sample]>>,
     pending: HashSet<ItemId>,
     batch: Batch<ItemId>,
 }
@@ -30,13 +34,44 @@ impl ItemStore {
         self.items.get(&id)
     }
 
+    /// Every loaded story and poll.
+    pub fn stories(&self) -> impl Iterator<Item = &Item> {
+        self.items.values().filter(|i| hn_cache::history::tracked(i) && i.title.is_some())
+    }
+
     /// Present items among `ids`, in order.
     pub fn many(&self, ids: &[ItemId]) -> Vec<Item> {
         ids.iter().filter_map(|id| self.items.get(id).cloned()).collect()
     }
 
+    /// A story's points and comments over time, oldest first.
+    pub fn trend(&self, id: ItemId) -> Option<Arc<[Sample]>> {
+        self.trends.get(&id).cloned()
+    }
+
+    /// Add items fetched elsewhere; their score history follows.
     pub fn insert(&mut self, items: Vec<Item>, cx: &mut Context<Self>) {
+        let untracked: Vec<ItemId> = items.iter().filter(|i| hn_cache::history::tracked(i) && !self.trends.contains_key(&i.id)).map(|i| i.id).collect();
+        self.insert_with(items, HashMap::new(), cx);
+        if untracked.is_empty() {
+            return;
+        }
+        let trends = AppState::hub(cx).histories(untracked);
+        cx.spawn(async move |this, cx| {
+            let trends = trends.await;
+            let _ = this.update(cx, |this, cx| this.insert_with(Vec::new(), trends, cx));
+        })
+        .detach();
+    }
+
+    fn insert_with(&mut self, items: Vec<Item>, trends: HashMap<ItemId, Vec<Sample>>, cx: &mut Context<Self>) {
         let mut changed = Vec::new();
+        for (id, samples) in trends {
+            if self.trends.get(&id).map(|t| &t[..]) != Some(&samples[..]) {
+                changed.push(id);
+                self.trends.insert(id, samples.into());
+            }
+        }
         for item in items {
             self.pending.remove(&item.id);
             if self.items.get(&item.id) != Some(&item) {
@@ -57,13 +92,15 @@ impl ItemStore {
         let hub = AppState::hub(cx).clone();
         cx.spawn(async move |this, cx| {
             let cached = hub.cached_items(missing.clone()).await;
-            let _ = this.update(cx, |this, cx| this.insert(cached, cx));
+            let trends = hub.histories(missing.clone()).await;
+            let _ = this.update(cx, |this, cx| this.insert_with(cached, trends, cx));
             let fresh = hub.items(missing.clone()).await;
+            let trends = hub.histories(missing.clone()).await;
             let _ = this.update(cx, |this, cx| {
                 for id in &missing {
                     this.pending.remove(id);
                 }
-                this.insert(fresh, cx);
+                this.insert_with(fresh, trends, cx);
             });
         })
         .detach();
@@ -77,8 +114,9 @@ impl ItemStore {
         }
         let hub = AppState::hub(cx).clone();
         cx.spawn(async move |this, cx| {
-            let fresh = hub.items(known).await;
-            let _ = this.update(cx, |this, cx| this.insert(fresh, cx));
+            let fresh = hub.items(known.clone()).await;
+            let trends = hub.histories(known).await;
+            let _ = this.update(cx, |this, cx| this.insert_with(fresh, trends, cx));
         })
         .detach();
     }

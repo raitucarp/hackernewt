@@ -8,21 +8,24 @@
 //!   `user:<name>`, `domain:<host>`, `saved`, `inbox`, `settings:<tab>`
 //! * `--theme <name>`: e.g. `"Ember Day"`
 //! * `--search <text>`: types `text` into the search box
+//! * `--palette <text>`: opens the command palette with `text` typed in
 //! * `--json <id>`: opens the JSON viewer on an item
 //! * `--size <w>x<h>`: the window's size, in logical pixels
 //!
 //! The fixture may also say what to bookmark and whose replies the Inbox
-//! watches (`"app": { "saved": [ids], "inbox": "name" }`).
+//! watches (`"app": { "saved": [ids], "inbox": "name" }`). Every story gets
+//! a made-up score history, so its trend line has a shape at once.
 
 mod apply;
 mod args;
+mod trends;
 
 use std::path::{Path, PathBuf};
 
 use gpui_kit::{App, Global};
 use hn_api::fixture::Fixture;
 use hn_api::{Item, ItemId};
-use hn_cache::AppPaths;
+use hn_cache::{AppPaths, Sample};
 
 pub use apply::{apply, in_window};
 pub use args::Open;
@@ -34,6 +37,7 @@ pub struct Demo {
     pub open: Option<Open>,
     pub theme: Option<String>,
     pub search: Option<String>,
+    pub palette: Option<String>,
     pub json: Option<ItemId>,
     pub size: Option<(f32, f32)>,
     /// Filled in from the fixture before it moves into the hub.
@@ -42,6 +46,8 @@ pub struct Demo {
     pub following: Vec<String>,
     pub following_new: usize,
     pub json_text: Option<String>,
+    /// Made-up score history for each story (see `trends`).
+    pub trends: Vec<(ItemId, Vec<Sample>)>,
     /// The demo's own data folder.
     pub paths: Option<AppPaths>,
 }
@@ -64,6 +70,7 @@ impl Demo {
         self.following = seed.following;
         self.following_new = seed.following_new;
         self.json_text = self.json.and_then(item).and_then(|i| serde_json::to_string_pretty(&i).ok());
+        self.trends = trends::curves(fixture.items(), hn_cache::now());
         let paths = fresh_folder()?;
         self.paths = Some(paths.clone());
         Ok((paths, fixture))

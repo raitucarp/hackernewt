@@ -45,11 +45,12 @@ export const learn: DocPage[] = [
       {
         id: "title-bar",
         title: "The title bar",
-        body: ["Across the top: the logo, the search box, and round buttons on the right. Title bar buttons act as soon as you press them."],
+        body: ["Across the top: the logo, the search box, and buttons on the right. Title bar buttons act as soon as you press them."],
         controls: [
           { icon: "nav-top", name: "Logo and “HackerNewt”", how: "Click", does: "Goes to **Top Stories** and clears the back history." },
           { icon: "search", name: "Search stories, comments, people…", how: "Type", does: "Searches all of Hacker News as you type. See [Search](/docs/search/). **Ctrl+K** jumps here from anywhere." },
           { icon: "download", name: "Update button (“Update to 0.1.9”)", how: "Click", does: "Only shown when a newer release is out, and names that release, for example **Update to 0.1.9**. Opens its release page; the **×** inside skips that version until a newer one appears." },
+          { icon: "command", name: "Command palette", how: "Click", does: "Opens the [command palette](/docs/command-palette/): type a few letters to go to any page, setting, person or story (**Ctrl+P**)." },
           { icon: "settings", name: "Settings gear", how: "Click", does: "Opens Settings on the tab you used last (**Ctrl+,**)." },
           { icon: "sun", name: "Sun / moon", how: "Click", does: "Switches between your last dark and last light theme, Ember Night and Ember Day at first (**Ctrl+Shift+L**)." },
           { icon: "win-minimize", name: "Minimize, maximize, close", how: "Click", does: "The usual window buttons (hidden on macOS). On Windows, hovering maximize shows Snap Layouts. Empty parts of the bar drag the window." },

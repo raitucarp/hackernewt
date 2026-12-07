@@ -60,6 +60,8 @@ export const appIcons = [
   "user",
   "user-check",
   "user-plus",
+  "trend",
+  "command",
   "users",
   "win-close",
   "win-maximize",

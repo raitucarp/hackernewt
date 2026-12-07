@@ -16,6 +16,7 @@ export const reference: DocPage[] = [
         id: "anywhere",
         title: "Anywhere",
         controls: [
+          { icon: "command", name: "Command palette", how: "Ctrl P", does: "Opens the [command palette](/docs/command-palette/); **Ctrl+Shift+P** too." },
           { icon: "search", name: "Search", how: "Ctrl K", does: "Puts the cursor in the search box." },
           { icon: "settings", name: "Settings", how: "Ctrl ,", does: "Opens Settings." },
           { icon: "sun", name: "Dark / light theme", how: "Ctrl Shift L", does: "Flips between your last dark and light themes." },
@@ -136,6 +137,7 @@ export const reference: DocPage[] = [
           { icon: "thread", name: "Reply chain depth", does: "1 to 6, default 3." },
           { name: "Comment columns", does: "1 to 4, default 3." },
           { icon: "link", name: "Link previews", does: "On." },
+          { icon: "trend", name: "Score trends", does: "On. See [Score trends](/docs/score-trends/)." },
           { icon: "database", name: "Clear cache, Show log file", does: "Actions, not settings." },
         ],
       },
@@ -176,6 +178,7 @@ export const reference: DocPage[] = [
           { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `saved`, `following`, `inbox`, `profiles`, `live`, or `settings:<tab>` (appearance, account, avatars, data, browser, shortcuts, about). For example `--open item:8863`, `--open user:mirelle` or `--open settings:avatars`." },
           { name: "--theme <name>", does: "A theme by name, e.g. `\"Ember Day\"`." },
           { name: "--search <text>", does: "Types the text into the search box and shows the results." },
+          { name: "--palette <text>", does: "Opens the [command palette](/docs/command-palette/) with the text typed in; `\"\"` opens it empty." },
           { name: "--json <id>", does: "Opens the JSON viewer on an item." },
           { name: "--size <w>x<h>", does: "Window size in logical pixels, e.g. `1584x984`." },
         ],
@@ -184,6 +187,7 @@ export const reference: DocPage[] = [
         id: "fixture",
         title: "The fixture file",
         body: [
+          "Every story in the fixture gets a made-up score history, so its [trend lines](/docs/score-trends/) have a shape from the first launch.",
           "A JSON file with `app` (bookmarks to seed, people to follow and how many of each one's newest posts start out new, and whose replies the Inbox watches), `users`, `stories` with nested `comments`, link `previews`, site `icons`, and `json` for any other URL. Times are relative to launch (`45s`, `3h`, `2d`, `7y`). The full format is in `docs/demo/README.md` in the repository.",
         ],
         tip: "See [Take screenshots with demo mode](/docs/demo-screenshots/).",
@@ -207,7 +211,7 @@ export const reference: DocPage[] = [
           "Windows: `%LOCALAPPDATA%\\HackerNewt\\HackerNewt\\data`. macOS: `~/Library/Application Support/dev.HackerNewt.HackerNewt`. Linux: `$XDG_DATA_HOME/hackernewt` (usually `~/.local/share/hackernewt`).",
         ],
         controls: [
-          { icon: "database", name: "hackernewt.redb", does: "The database: cached stories, comments and lists, settings, your sign-in cookie, reading history, saved jobs and the Inbox's state." },
+          { icon: "database", name: "hackernewt.redb", does: "The database: cached stories, comments and lists, each story's [score history](/docs/score-trends/#where), settings, your sign-in cookie, reading history, saved jobs and the Inbox's state." },
           { icon: "bookmark", name: "collections.json", does: "Your bookmarks and collections. If it can't be read, it's kept as `collections.json.bad` instead of being overwritten." },
           { icon: "user-check", name: "follows.json", does: "The people you [follow](/docs/following/), newest first, with the time you followed each one and the newest post of theirs you've seen and been notified about. If it can't be read, it's kept as `follows.json.bad` instead of being overwritten." },
           { icon: "palette", name: "themes/", does: "Your theme files (`*.json`), checked for changes every two seconds." },

@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DocsNav } from "@/components/docs/DocsNav";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { AppIcon } from "@/components/ui/AppIcon";
 import { asset } from "@/lib/asset";
 import { kinds, sections } from "@/lib/docs";
+import { breadcrumbs } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Documentation",
   description: "Lessons, feature tours, how-to guides, reference and explanations for HackerNewt: every button, menu, key and setting.",
-  alternates: { canonical: "/docs/" },
-};
+  path: "/docs/",
+});
 
 // Every docs page as a card in a masonry: Learn, Features (by area), How-to
 // guides, Reference and Explanation, each with a line saying what it's for.
@@ -23,6 +26,12 @@ export default function DocsHome() {
         </div>
       </aside>
       <main className="panel min-w-0 overflow-hidden p-5 sm:p-8">
+        <JsonLd
+          data={breadcrumbs([
+            ["Home", "/"],
+            ["Docs", "/docs/"],
+          ])}
+        />
         <div className="doc-hero -mx-5 -mt-5 px-5 pt-5 pb-2 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8">
         <p className="eyebrow text-xs font-bold tracking-[0.2em] text-ember uppercase">Documentation</p>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Everything HackerNewt does, and <span className="text-gradient">every button</span> that does it.</h1>

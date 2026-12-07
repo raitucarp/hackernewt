@@ -33,7 +33,7 @@ fn read(args: &[String], at: usize) -> Result<Demo, String> {
     let open = value("--open")?.map(|w| open(&w)).transpose()?;
     let json = value("--json")?.map(|id| id.parse::<ItemId>().map_err(|_| format!("--json needs an item id, not {id:?}"))).transpose()?;
     let size = value("--size")?.map(|s| size(&s)).transpose()?;
-    Ok(Demo { fixture, open, theme: value("--theme")?, search: value("--search")?, json, size, ..Demo::default() })
+    Ok(Demo { fixture, open, theme: value("--theme")?, search: value("--search")?, palette: value("--palette")?, json, size, ..Demo::default() })
 }
 
 fn open(what: &str) -> Result<Open, String> {

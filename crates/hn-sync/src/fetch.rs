@@ -1,10 +1,12 @@
 //! Cache-first and network fetches for items, lists, users and search.
 
+use std::collections::HashMap;
 use std::future::Future;
 use std::time::Duration;
 
 use hn_api::algolia::{self, SearchQuery, SearchResponse};
 use hn_api::{Item, ItemId, StoryList, User};
+use hn_cache::Sample;
 
 use crate::hub::Hub;
 
@@ -52,12 +54,22 @@ impl Hub {
             if let Err(err) = store.put_items(&fresh) {
                 log::warn!("cache write failed: {err}");
             }
+            if let Err(err) = store.record_history(&fresh) {
+                log::warn!("score history write failed: {err}");
+            }
             if fresh.len() == ids.len() {
                 return fresh;
             }
             // Fill the gaps (offline, rate-limited) from the cache.
             ids.iter().filter_map(|id| fresh.iter().find(|i| i.id == *id).cloned().or_else(|| store.item(*id).map(|s| s.value))).collect()
         });
+        async move { task.await.unwrap_or_default() }
+    }
+
+    /// Score history of the stories among `ids` (see [`hn_cache::history`]).
+    pub fn histories(&self, ids: Vec<ItemId>) -> impl Future<Output = HashMap<ItemId, Vec<Sample>>> + use<> {
+        let store = self.store.clone();
+        let task = self.spawn_blocking(move || store.histories(&ids));
         async move { task.await.unwrap_or_default() }
     }
 

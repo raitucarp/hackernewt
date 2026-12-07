@@ -26,6 +26,8 @@ use crate::ui::skeleton::PostSkeleton;
 pub(super) enum Row {
     Ancestor(ItemId),
     Focus,
+    /// How the story's points and comments grew.
+    Trend,
     Composer,
     Header,
     /// The first `shown` direct replies, as one masonry.
@@ -95,7 +97,11 @@ impl ThreadView {
         let read = store.read(cx);
         let Some(item) = read.get(self.id).cloned() else { return };
         let mut next: Vec<(Row, usize)> = ancestors.into_iter().map(|id| (Row::Ancestor(id), read.get(id).is_some() as usize)).collect();
-        next.extend([Row::Focus, Row::Composer, Row::Header].map(|r| (r, 1)));
+        next.push((Row::Focus, 1));
+        if crate::ui::trend::of(&item, cx).is_some() {
+            next.push((Row::Trend, 1));
+        }
+        next.extend([Row::Composer, Row::Header].map(|r| (r, 1)));
         let mut edited: Vec<bool> = next.iter().map(|(r, _)| matches!(r, Row::Ancestor(id) if changed.is_some_and(|c| c.contains(id)))).collect();
         let shown = self.shown.min(item.kids.len());
         let replies = thread_replies::state(read, &item.kids[..shown], shape);
@@ -152,6 +158,7 @@ impl ThreadView {
                 }
                 None => PostSkeleton::new(3).into_any_element(),
             },
+            Row::Trend => self.item(self.id, cx).and_then(|item| crate::ui::trend::panel(&item, cx)).unwrap_or_else(|| div().into_any_element()),
             Row::Composer => self.composer.clone().into_any_element(),
             Row::Header => {
                 let total = self.item(self.id, cx).map(|i| i.kids.len()).unwrap_or_default();

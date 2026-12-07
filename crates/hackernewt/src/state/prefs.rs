@@ -27,6 +27,8 @@ pub struct Prefs {
     pub columns: usize,
     /// Fetch and show link previews (images, descriptions).
     pub link_previews: bool,
+    /// Draw how each story's points grew, beside its points.
+    pub trends: bool,
     /// Fill the "Live activity" column with everything changing on HN.
     pub live_activity: bool,
     /// Draw DiceBear faces; off shows initials and downloads nothing.
@@ -50,6 +52,7 @@ impl Default for Prefs {
             chain_depth: 3,
             columns: 3,
             link_previews: true,
+            trends: true,
             live_activity: true,
             avatars: true,
             avatar: AvatarSpec::default(),

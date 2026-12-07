@@ -7,7 +7,11 @@ import { DocsNav } from "@/components/docs/DocsNav";
 import { Shot } from "@/components/docs/Shot";
 import { AppIcon } from "@/components/ui/AppIcon";
 import { Rich } from "@/components/ui/Rich";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { neighbours, page, pages } from "@/lib/docs";
+import { docSchema } from "@/lib/schema";
+import { pageMeta } from "@/lib/seo";
+import { site } from "@/lib/site";
 
 export function generateStaticParams() {
   return pages.map((p) => ({ slug: p.slug }));
@@ -15,7 +19,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const doc = page((await params).slug);
-  return doc ? { title: doc.title, description: doc.intro, alternates: { canonical: `/docs/${doc.slug}/` } } : {};
+  if (!doc) return {};
+  return pageMeta({
+    title: doc.title,
+    description: doc.intro,
+    path: `/docs/${doc.slug}/`,
+    article: true,
+    keywords: [doc.title, doc.group, "HackerNewt", ...site.keywords],
+    imageAlt: doc.hero ? `${doc.title}: ${doc.hero.alt}` : undefined,
+  });
 }
 
 // A docs page in the app's three panels: navigation on the left, the page
@@ -33,6 +45,7 @@ export default async function DocPageView({ params }: { params: Promise<{ slug: 
         </div>
       </aside>
       <main className="panel min-w-0 overflow-hidden">
+        <JsonLd data={docSchema(doc)} />
         <div className="flex h-[52px] items-center gap-2.5 border-b border-hairline px-3.5">
           <Link href="/docs/" title="All docs" className="flex size-8 items-center justify-center rounded-full hover:bg-surface-hover">
             <AppIcon name="back" className="size-4" />

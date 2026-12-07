@@ -5,13 +5,15 @@ import type { ReactNode } from "react";
 import { AppIcon, type AppIconName } from "@/components/ui/AppIcon";
 import { Rich } from "@/components/ui/Rich";
 import { checksums, latest, platforms, type Platform } from "@/lib/downloads";
+import { pageMeta } from "@/lib/seo";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Download",
+export const metadata: Metadata = pageMeta({
+  title: "Download for Windows, macOS and Linux",
   description: "Download HackerNewt for Windows, macOS and Linux, install it, check the file, keep it up to date, and remove it again.",
-  alternates: { canonical: "/download/" },
-};
+  path: "/download/",
+  keywords: ["HackerNewt download", "Hacker News app Windows", "Hacker News app macOS", "Hacker News app Linux", ...site.keywords],
+});
 
 type Part = { id: string; title: string; icon: AppIconName };
 

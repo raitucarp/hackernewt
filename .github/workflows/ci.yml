@@ -109,8 +109,11 @@ jobs:
         include:
           - name: Linux
             os: ubuntu-24.04
+          # Intel runners: the Apple silicon pool often has no free runner,
+          # and a job that waits 15 minutes for one fails without building.
+          # The release workflow still builds and ships for Apple silicon.
           - name: macOS
-            os: macos-15
+            os: macos-15-intel
           - name: Windows
             os: windows-2025
     runs-on: ${{ matrix.os }}
