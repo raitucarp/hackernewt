@@ -150,6 +150,11 @@ impl FeedView {
     }
 
     fn update_sticky(&mut self) {
+        // Board rows are short and carry their own title: nothing to pin.
+        if super::boards::Board::of(self.kind).is_some() {
+            self.sticky = None;
+            return;
+        }
         let top = self.rows.logical_scroll_top();
         self.sticky = (top.offset_in_item > px(STICKY_AFTER)).then(|| self.page_ids().get(top.item_ix).copied()).flatten();
     }

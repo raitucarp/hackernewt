@@ -56,7 +56,7 @@ pub fn intro(board: Board, count: usize, p: &Palette) -> Div {
     let (icon, title, line) = match board {
         Board::Ask => (AppIcon::NavAsk, "Questions", "Ask HN as Hacker News ranks it. Votes, answers and replies on the left; ten answers or more fill the box."),
         Board::Show => (AppIcon::Rocket, "Launches", "Show HN: things people built, ranked by the community. Upvote the ones you like."),
-        Board::Jobs => (AppIcon::NavJobs, "Startup jobs", "Openings at YC companies, newest first. Apply opens the posting."),
+        Board::Jobs => (AppIcon::NavJobs, "Startup jobs", "Openings at YC companies, as Hacker News lists them. Apply opens the posting."),
     };
     div()
         .flex()
