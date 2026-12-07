@@ -107,7 +107,7 @@ export const you: DocPage[] = [
           "Clicking a notification brings HackerNewt forward and opens that reply, or the Inbox for the summary. Each reply is announced once, never after you've read it, and not again after a restart.",
         ],
         controls: [{ name: "Notify me about new replies", how: "Click", does: "In **Settings → Account → Inbox**. On by default." }],
-        tip: "If notifications never appear, check that HackerNewt is allowed in your system's notification settings.",
+        tip: "If notifications never appear, check that HackerNewt is allowed in your system's notification settings. Posts from people you follow have their own notifications and switch; see [Following](/docs/following/#notifications).",
       },
     ],
   },

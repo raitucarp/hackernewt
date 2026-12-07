@@ -40,6 +40,7 @@ pub struct Demo {
     pub saved: Vec<Item>,
     pub inbox: Option<String>,
     pub following: Vec<String>,
+    pub following_new: usize,
     pub json_text: Option<String>,
     /// The demo's own data folder.
     pub paths: Option<AppPaths>,
@@ -61,6 +62,7 @@ impl Demo {
         self.saved = seed.saved.into_iter().filter_map(item).collect();
         self.inbox = seed.inbox;
         self.following = seed.following;
+        self.following_new = seed.following_new;
         self.json_text = self.json.and_then(item).and_then(|i| serde_json::to_string_pretty(&i).ok());
         let paths = fresh_folder()?;
         self.paths = Some(paths.clone());

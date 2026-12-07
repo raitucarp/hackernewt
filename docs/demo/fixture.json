@@ -1,7 +1,7 @@
 {
   "app": {
     "saved": [47100001, 47100005, 47100007, 47100004],
-    "inbox": "mirelle", "following": ["oskarv", "tamsin_k", "jun_ito"]
+    "inbox": "mirelle", "following": ["oskarv", "tamsin_k", "jun_ito"], "following_new": 2
   },
   "users": [
     { "id": "mirelle", "karma": 8421, "joined": "9y", "about": "Making small tools for writing and thinking.<p>Currently building Driftwood, a local-first notes app that keeps everything in plain Markdown files." },

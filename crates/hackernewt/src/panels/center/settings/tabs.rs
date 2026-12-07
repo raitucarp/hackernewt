@@ -12,7 +12,7 @@ use crate::ui::icons::{AppIcon, glyph};
 pub fn meta(tab: SettingsTab) -> (AppIcon, &'static str, &'static str) {
     match tab {
         SettingsTab::Appearance => (AppIcon::Palette, "Appearance", "Theme, fonts and text size."),
-        SettingsTab::Account => (AppIcon::User, "Account", "Sign in to upvote and reply, and choose how the Inbox reaches you."),
+        SettingsTab::Account => (AppIcon::User, "Account", "Sign in to upvote and reply, and choose how the Inbox and Following reach you."),
         SettingsTab::Avatars => (AppIcon::Smile, "Avatars", "Every DiceBear style and option, previewed live."),
         SettingsTab::Data => (AppIcon::Sync, "Data & sync", "How fresh data arrives, how much is shown, and the local cache."),
         SettingsTab::Browser => (AppIcon::Browser, "Browser", "Where links open."),

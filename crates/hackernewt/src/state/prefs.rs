@@ -36,6 +36,8 @@ pub struct Prefs {
     pub check_updates: bool,
     /// A system notification for new inbox replies while in the background.
     pub notify_replies: bool,
+    /// A system notification when someone you follow posts, while in the background.
+    pub notify_follows: bool,
     /// How the Profile Updates page sorts and filters.
     pub people: super::people::People,
 }
@@ -53,6 +55,7 @@ impl Default for Prefs {
             avatar: AvatarSpec::default(),
             check_updates: true,
             notify_replies: true,
+            notify_follows: true,
             people: Default::default(),
         }
     }

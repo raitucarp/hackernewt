@@ -71,6 +71,11 @@ fn own_estimate(item: &Item) -> usize {
 
 /// `root` with its replies under it, as one framed masonry tile.
 pub fn tile(scope: &str, store: &ItemStore, root: Item, shape: Shape, p: &Palette) -> Tile {
+    tile_marked(scope, store, root, shape, false, p)
+}
+
+/// [`tile`], marked **New** when `fresh`, with an accent edge.
+pub fn tile_marked(scope: &str, store: &ItemStore, root: Item, shape: Shape, fresh: bool, p: &Palette) -> Tile {
     let branches = if shape.branches == 0 {
         Vec::new()
     } else {
@@ -81,7 +86,7 @@ pub fn tile(scope: &str, store: &ItemStore, root: Item, shape: Shape, p: &Palett
     let compact = root.is_comment();
     // The rail runs down from the post's avatar, past its replies.
     let rail = if compact { 12. + 16. - 1. } else { 16. + 21. - 1. };
-    let card = PostCard::new(scope, root).density(if compact { Density::Compact } else { Density::Feed }).full_text().no_divider();
+    let card = PostCard::new(scope, root).density(if compact { Density::Compact } else { Density::Feed }).full_text().no_divider().fresh(fresh);
     let replies = (!branches.is_empty()).then(|| {
         let label = if total == 1 { "1 reply".to_string() } else { format!("{total} replies") };
         div()
@@ -107,6 +112,15 @@ pub fn tile(scope: &str, store: &ItemStore, root: Item, shape: Shape, p: &Palett
             )
             .children(branches.into_iter().map(|chain| reply_chain::card(chain, p)))
     });
-    let element = div().flex().flex_col().rounded(px(16.)).border_1().border_color(p.border).bg(gradient::panel(p, 160.)).overflow_hidden().child(card).children(replies);
+    let element = div()
+        .flex()
+        .flex_col()
+        .rounded(px(16.))
+        .border_1()
+        .border_color(if fresh { gradient::with_alpha(p.ember, 0.55) } else { p.border })
+        .bg(gradient::panel(p, 160.))
+        .overflow_hidden()
+        .child(card)
+        .children(replies);
     Tile::new(key, estimate, element)
 }

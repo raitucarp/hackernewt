@@ -85,6 +85,9 @@ pub(super) struct Seed {
     /// People to follow.
     #[serde(default)]
     pub following: Vec<String>,
+    /// How many of each followed person's newest posts start out as new.
+    #[serde(default)]
+    pub following_new: usize,
 }
 
 pub(super) fn seed(fixture: &Path) -> Result<Seed, String> {

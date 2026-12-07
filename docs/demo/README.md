@@ -29,7 +29,8 @@ replying are turned off.
 
 ```jsonc
 {
-  "app": { "saved": [47100001], "following": ["oskarv"], "inbox": "mirelle" },   // bookmarks; people to follow; whose replies the Inbox watches
+  "app": { "saved": [47100001], "following": ["oskarv"], "following_new": 2, "inbox": "mirelle" },
+  // bookmarks; people to follow; how many of each one's newest posts start out new; whose replies the Inbox watches
   "users": [{ "id": "mirelle", "karma": 8421, "joined": "9y", "about": "HTML" }],
   "stories": [
     { "id": 47100001, "by": "mirelle", "ago": "6h", "score": 742, "title": "…", "url": "…", "text": "HTML",

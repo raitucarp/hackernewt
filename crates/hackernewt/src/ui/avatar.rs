@@ -64,15 +64,23 @@ pub fn face(name: &SharedString, size: f32, cx: &mut App) -> gpui_kit::Div {
 
 impl RenderOnce for UserAvatar {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let surface = Palette::get(cx).surface;
+        let p = *Palette::get(cx);
+        // People you follow get an accent ring wherever their face shows.
+        let edge = if crate::state::follows::follows(&self.name, cx) {
+            Some(p.ember)
+        } else {
+            self.ring.then_some(p.surface)
+        };
         let name = self.name.clone();
-        let trigger =
-            face(&self.name, self.size, cx).id(self.id.clone()).cursor_pointer().when(self.ring, |el| el.border_2().border_color(surface)).hover(|el| el.opacity(0.88)).on_click(
-                move |_, _, cx| {
-                    cx.stop_propagation();
-                    AppState::go(Route::User(name.to_string()), cx);
-                },
-            );
+        let trigger = face(&self.name, self.size, cx)
+            .id(self.id.clone())
+            .cursor_pointer()
+            .when_some(edge, |el, color| el.border_2().border_color(color))
+            .hover(|el| el.opacity(0.88))
+            .on_click(move |_, _, cx| {
+                cx.stop_propagation();
+                AppState::go(Route::User(name.to_string()), cx);
+            });
         let name = self.name.clone();
         HoverCard::new(self.id)
             .open_delay(Duration::from_millis(380))

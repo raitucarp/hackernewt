@@ -10,7 +10,7 @@ use crate::ui::avatar::face;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::pill::pill;
 
-pub fn chip(id: String, label: SharedString, face_of: Option<&str>, active: bool, p: &Palette, cx: &mut gpui_kit::App) -> gpui_kit::Stateful<gpui_kit::Div> {
+pub fn chip(id: String, label: SharedString, face_of: Option<&str>, new: usize, active: bool, p: &Palette, cx: &mut gpui_kit::App) -> gpui_kit::Stateful<gpui_kit::Div> {
     div()
         .id(SharedString::from(id))
         .flex()
@@ -33,6 +33,21 @@ pub fn chip(id: String, label: SharedString, face_of: Option<&str>, active: bool
         })
         .when_some(face_of, |el, name| el.child(face(&name.to_string().into(), 22., cx)))
         .child(label)
+        .when(new > 0, |el| {
+            el.child(
+                div()
+                    .px(px(6.))
+                    .h(px(18.))
+                    .flex()
+                    .items_center()
+                    .rounded_full()
+                    .bg(gradient::accent(p, 90.))
+                    .text_xs()
+                    .font_weight(gpui_kit::FontWeight::BOLD)
+                    .text_color(p.on_accent)
+                    .child(format!("+{new}")),
+            )
+        })
 }
 
 pub fn empty(p: &Palette) -> AnyElement {
