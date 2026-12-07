@@ -8,6 +8,8 @@ pub enum Route {
     Feed(StoryList),
     Item(ItemId),
     User(String),
+    /// Stories from one site, e.g. `github.com`.
+    Domain(String),
     /// Bookmarks: every one, or one collection's.
     Saved(Option<String>),
     /// Replies to the watched user's posts.

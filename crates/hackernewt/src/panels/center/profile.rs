@@ -4,19 +4,19 @@
 use gpui_kit::component::menu::ContextMenuExt as _;
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Render, SharedString, Subscription, Window, div, px};
+use gpui_kit::{Context, Render, SharedString, Subscription, Window, div, px};
 use hn_api::{Item, ItemId, endpoints};
 
+use super::cards::tile;
 use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, prefs};
 use crate::theme::Palette;
 use crate::ui::avatar::face;
 use crate::ui::icons::{AppIcon, glyph};
-use crate::ui::masonry::{fit, masonry};
+use crate::ui::masonry::{Heights, fit, masonry};
 use crate::ui::measure::Width;
-use crate::ui::post::{Density, PostCard};
 use crate::ui::skeleton::PostSkeleton;
-use crate::util::{format, html_cache, time};
+use crate::util::{format, time};
 
 const RECENT: usize = 30;
 
@@ -25,6 +25,7 @@ pub struct ProfileView {
     /// Submissions on screen; other item changes are ignored.
     shown: Vec<ItemId>,
     width: Width,
+    heights: Heights,
     _subs: Vec<Subscription>,
 }
 
@@ -43,7 +44,7 @@ impl ProfileView {
                 cx.notify();
             }
         }));
-        let mut this = Self { name: name.into(), shown: Vec::new(), width: Width::default(), _subs: subs };
+        let mut this = Self { name: name.into(), shown: Vec::new(), width: Width::default(), heights: Heights::new(cx, |_, _| {}), _subs: subs };
         this.ensure_submissions(cx);
         this
     }
@@ -56,15 +57,6 @@ impl ProfileView {
         }
         cx.notify();
     }
-}
-
-/// A post as a framed masonry card, with its rough height (also used by
-/// the Saved page).
-pub(super) fn tile(scope: &str, item: Item) -> (usize, AnyElement) {
-    let body = item.text.as_deref().map(|t| html_cache::prepared(t).weight).unwrap_or(0);
-    let weight = body + if item.is_comment() { 3 } else { 5 + if item.url.is_some() { 11 } else { 0 } };
-    let density = if item.is_comment() { Density::Compact } else { Density::Feed };
-    (weight, PostCard::new(scope, item).density(density).full_text().framed().into_any_element())
 }
 
 fn stat(value: String, label: &'static str, p: &Palette) -> impl IntoElement {
@@ -166,7 +158,9 @@ impl Render for ProfileView {
             .child(div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).child(masonry(
                 fit(prefs::get(cx).columns, self.width.get() - 24., 10.),
                 10.,
+                &self.heights,
                 recent.into_iter().map(|item| tile("profile", item)).collect(),
+                true,
             )))
     }
 }

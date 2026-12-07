@@ -1,6 +1,6 @@
 //! The right-click menu shared by every story, comment, job and profile:
-//! copy text, id or links, open on Hacker News or the article, save to a
-//! collection, and view the raw JSON the API returned. Copies confirm with a small toast.
+//! copy text, id or links, open on Hacker News or the article, see more from
+//! the same site, save to a collection, and view the raw JSON the API returned. Copies confirm with a small toast.
 
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::component::{Icon, WindowExt as _};
@@ -50,7 +50,10 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
     if let Some(url) = url {
         menu = menu.item(entry("Open article", AppIcon::External, move |_, cx| browser::open(&url, cx)));
     }
-    let menu = menu.item(entry("View author", AppIcon::User, move |_, cx| AppState::go(Route::User(author.clone()), cx)));
+    let mut menu = menu.item(entry("View author", AppIcon::User, move |_, cx| AppState::go(Route::User(author.clone()), cx)));
+    if let Some(domain) = item.domain() {
+        menu = menu.item(entry("More from this site", AppIcon::Globe, move |_, cx| AppState::go(Route::Domain(domain.clone()), cx)));
+    }
     super::save_menu::add(menu, item, window, cx).separator().item(entry("View as JSON", AppIcon::Code, move |w, cx| json_view::open(format!("Item {id}"), json.clone(), w, cx)))
 }
 

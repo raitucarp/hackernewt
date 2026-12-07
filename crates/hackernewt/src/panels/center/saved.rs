@@ -6,16 +6,16 @@ use std::collections::HashSet;
 
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Render, SharedString, Subscription, Window, div, px};
+use gpui_kit::{Context, Render, SharedString, Subscription, Window, div, px};
 use hn_api::ItemId;
 
-use super::profile::tile;
+use super::cards::tile;
 use super::saved_bar;
 use crate::state::batch::{Changed, on_media};
 use crate::state::collections::{self, Bookmark, Collections};
 use crate::state::{AppState, Route, prefs};
 use crate::theme::{Palette, gradient};
-use crate::ui::masonry::{fit, masonry};
+use crate::ui::masonry::{Heights, Key, Tile, fit, masonry};
 use crate::ui::measure::Width;
 
 pub struct SavedView {
@@ -23,6 +23,7 @@ pub struct SavedView {
     pub(super) filter: Option<String>,
     shown: HashSet<ItemId>,
     width: Width,
+    heights: Heights,
     _subs: Vec<Subscription>,
 }
 
@@ -35,7 +36,7 @@ impl SavedView {
                 cx.notify();
             }
         }));
-        let mut this = Self { filter, shown: HashSet::new(), width: Width::default(), _subs: subs };
+        let mut this = Self { filter, shown: HashSet::new(), width: Width::default(), heights: Heights::new(cx, |_, _| {}), _subs: subs };
         this.ensure(cx);
         this
     }
@@ -63,7 +64,7 @@ impl SavedView {
 }
 
 /// A bookmark whose item has not loaded (or no longer exists).
-fn stand_in(mark: &Bookmark, p: &Palette) -> (usize, AnyElement) {
+fn stand_in(mark: &Bookmark, p: &Palette) -> Tile {
     let id = mark.id;
     let title = if mark.title.is_empty() { format!("Item {id}") } else { mark.title.clone() };
     let card = div()
@@ -81,7 +82,7 @@ fn stand_in(mark: &Bookmark, p: &Palette) -> (usize, AnyElement) {
         .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
         .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child(title))
         .child(div().text_xs().text_color(p.muted).child(if mark.by.is_empty() { format!("#{id}") } else { format!("by {} · #{id}", mark.by) }));
-    (4, card.into_any_element())
+    Tile::new(Key::Pending(id), 4, card)
 }
 
 impl Render for SavedView {
@@ -89,7 +90,7 @@ impl Render for SavedView {
         let p = *Palette::get(cx);
         let marks = self.marks(cx);
         let store = AppState::items(cx).read(cx);
-        let tiles: Vec<(usize, AnyElement)> = marks
+        let tiles: Vec<Tile> = marks
             .iter()
             .map(|mark| match store.get(mark.id).filter(|i| i.is_visible()) {
                 Some(item) => tile("saved", item.clone()),
@@ -103,7 +104,7 @@ impl Render for SavedView {
                 if empty {
                     el.child(div().p(px(8.)).text_sm().text_color(p.muted).child("Nothing here yet. Use the bookmark under any story or comment, or right-click it → Save to."))
                 } else {
-                    el.child(masonry(columns, 10., tiles))
+                    el.child(masonry(columns, 10., &self.heights, tiles, true))
                 }
             }),
         ))

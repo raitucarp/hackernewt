@@ -12,7 +12,7 @@ use super::reply_chain;
 use super::thread::ThreadView;
 use crate::state::{AppState, ItemStore, prefs};
 use crate::theme::Palette;
-use crate::ui::masonry::{fit, masonry};
+use crate::ui::masonry::{Heights, Key, Tile, fit, masonry};
 use crate::ui::skeleton::PostSkeleton;
 
 /// Replies revealed per step; divisible by 2, 3 and 4 columns.
@@ -50,19 +50,16 @@ pub fn state(store: &ItemStore, kids: &[ItemId], depth: usize) -> RepliesState {
     state
 }
 
-fn render(store: &ItemStore, kids: &[ItemId], depth: usize, columns: usize, p: &Palette) -> AnyElement {
-    let tiles: Vec<(usize, AnyElement)> = kids
+fn render(store: &ItemStore, kids: &[ItemId], depth: usize, columns: usize, heights: &Heights, complete: bool, p: &Palette) -> AnyElement {
+    let tiles: Vec<Tile> = kids
         .iter()
         .filter_map(|&id| match store.get(id) {
-            Some(reply) if reply.is_visible() => {
-                let chain = reply_chain::build(store, reply.clone(), depth);
-                Some((reply_chain::weight(&chain), reply_chain::card(chain, p)))
-            }
+            Some(reply) if reply.is_visible() => Some(reply_chain::tile(reply_chain::build(store, reply.clone(), depth), p)),
             Some(_) => None,
-            None => Some((PENDING_WEIGHT, PostSkeleton::new(2).into_any_element())),
+            None => Some(Tile::new(Key::Pending(id), PENDING_WEIGHT, PostSkeleton::new(2))),
         })
         .collect();
-    div().px(px(12.)).pb(px(10.)).child(masonry(columns, 10., tiles)).into_any_element()
+    div().px(px(12.)).pb(px(10.)).child(masonry(columns, 10., heights, tiles, complete)).into_any_element()
 }
 
 /// The row under the masonry while replies remain; reaching it loads more.
@@ -89,7 +86,7 @@ impl ThreadView {
         let mut wanted = state(store.read(cx), &item.kids[..end], depth).ids;
         wanted.extend(item.kids.iter().skip(end).take(PAGE));
         store.update(cx, |store, cx| store.ensure(wanted, cx));
-        render(store.read(cx), &item.kids[..end], depth, columns, &p)
+        render(store.read(cx), &item.kids[..end], depth, columns, &self.heights, end == item.kids.len(), &p)
     }
 
     pub(super) fn more_row(&mut self, cx: &mut Context<Self>) -> AnyElement {

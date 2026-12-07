@@ -41,6 +41,8 @@ pub struct SearchQuery {
     pub tags: Vec<SearchTag>,
     pub page: u32,
     pub per_page: u32,
+    /// Match the text against story URLs only (stories from a site).
+    pub in_urls: bool,
 }
 
 impl SearchQuery {
@@ -55,6 +57,12 @@ impl SearchQuery {
 
     pub fn tag(mut self, tag: SearchTag) -> Self {
         self.tags.push(tag);
+        self
+    }
+
+    /// Look for the text in URLs only, e.g. a domain.
+    pub fn in_urls(mut self) -> Self {
+        self.in_urls = true;
         self
     }
 
@@ -80,6 +88,9 @@ impl SearchQuery {
             q.append_pair("query", &self.text);
             q.append_pair("page", &self.page.to_string());
             q.append_pair("hitsPerPage", &self.per_page.to_string());
+            if self.in_urls {
+                q.append_pair("restrictSearchableAttributes", "url");
+            }
             if !self.tags.is_empty() {
                 let tags: Vec<_> = self.tags.iter().map(|t| t.as_str()).collect();
                 q.append_pair("tags", &format!("({})", tags.join(",")));
@@ -98,5 +109,13 @@ mod tests {
         let url = SearchQuery::new("rust gpui").tag(SearchTag::Story).tag(SearchTag::Comment).url();
         assert!(url.starts_with("https://hn.algolia.com/api/v1/search?query=rust+gpui"));
         assert!(url.contains("tags=%28story%2Ccomment%29"));
+        assert!(!url.contains("restrictSearchableAttributes"));
+    }
+
+    #[test]
+    fn searches_urls_for_a_site() {
+        let url = SearchQuery::new("example.com").sort(SearchSort::Date).tag(SearchTag::Story).in_urls().url();
+        assert!(url.starts_with("https://hn.algolia.com/api/v1/search_by_date?query=example.com"));
+        assert!(url.contains("restrictSearchableAttributes=url"));
     }
 }
