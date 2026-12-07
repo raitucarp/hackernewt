@@ -57,7 +57,7 @@ export const features: Feature[] = [
     icon: "user-check",
     tone: "text-ember",
     title: "Follow the people you like",
-    body: "Click Follow on a profile, a profile tile or a hover card, or choose Follow author on any post. The Following page then shows the newest stories and comments of everyone you follow, with one chip per person to read just them.",
+    body: "Click Follow on a profile, a profile tile or a hover card, or choose Follow author on any post. The Following page then shows the newest stories and comments of everyone you follow, with one chip per person to read just them. A count on the Following row, New tags and optional system notifications tell you when they post.",
     doc: "following",
     shot: "following.webp",
   },

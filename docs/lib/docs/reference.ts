@@ -106,11 +106,13 @@ export const reference: DocPage[] = [
       {
         id: "account",
         title: "Account",
-        body: ["Details in [Account](/docs/account/) and [Inbox](/docs/inbox/)."],
+        body: ["Details in [Account](/docs/account/), [Inbox](/docs/inbox/) and [Following](/docs/following/)."],
         controls: [
           { icon: "user", name: "Sign in / Sign out", does: "Your Hacker News session. Only the cookie is stored." },
           { icon: "inbox", name: "Inbox: Watching @name, Open Inbox", does: "Whose replies the Inbox collects; opens the Inbox." },
           { name: "Notify me about new replies", does: "On by default." },
+          { icon: "user-check", name: "Following: Following N people, Open Following", does: "How many people you [follow](/docs/following/); opens the Following page." },
+          { name: "Notify me when people I follow post", does: "On by default. See [System notifications](/docs/following/#notifications)." },
         ],
       },
       {
@@ -182,7 +184,7 @@ export const reference: DocPage[] = [
         id: "fixture",
         title: "The fixture file",
         body: [
-          "A JSON file with `app` (bookmarks to seed, people to follow, and whose replies the Inbox watches), `users`, `stories` with nested `comments`, link `previews`, site `icons`, and `json` for any other URL. Times are relative to launch (`45s`, `3h`, `2d`, `7y`). The full format is in `docs/demo/README.md` in the repository.",
+          "A JSON file with `app` (bookmarks to seed, people to follow and how many of each one's newest posts start out new, and whose replies the Inbox watches), `users`, `stories` with nested `comments`, link `previews`, site `icons`, and `json` for any other URL. Times are relative to launch (`45s`, `3h`, `2d`, `7y`). The full format is in `docs/demo/README.md` in the repository.",
         ],
         tip: "See [Take screenshots with demo mode](/docs/demo-screenshots/).",
       },
@@ -207,7 +209,7 @@ export const reference: DocPage[] = [
         controls: [
           { icon: "database", name: "hackernewt.redb", does: "The database: cached stories, comments and lists, settings, your sign-in cookie, reading history, saved jobs and the Inbox's state." },
           { icon: "bookmark", name: "collections.json", does: "Your bookmarks and collections. If it can't be read, it's kept as `collections.json.bad` instead of being overwritten." },
-          { icon: "user-check", name: "follows.json", does: "The people you [follow](/docs/following/), newest first, with the time you followed each one. If it can't be read, it's kept as `follows.json.bad` instead of being overwritten." },
+          { icon: "user-check", name: "follows.json", does: "The people you [follow](/docs/following/), newest first, with the time you followed each one and the newest post of theirs you've seen and been notified about. If it can't be read, it's kept as `follows.json.bad` instead of being overwritten." },
           { icon: "palette", name: "themes/", does: "Your theme files (`*.json`), checked for changes every two seconds." },
           { icon: "info", name: "logs/", does: "`hackernewt.log` for this session and `hackernewt.previous.log` for the one before. A log past 8 MB is rotated the same way." },
         ],

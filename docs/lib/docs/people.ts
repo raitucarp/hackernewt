@@ -169,7 +169,7 @@ export const people: DocPage[] = [
     tone: "text-ember",
     group: "People",
     intro:
-      "Follow someone and their newest stories and comments collect on one page, so you never have to visit their profiles one by one. Following happens only inside HackerNewt: Hacker News has no follow feature, so the people you follow aren't told and nothing is sent to Hacker News.",
+      "Follow someone and their newest stories and comments collect on one page, so you never have to visit their profiles one by one. HackerNewt counts their new posts for you and can send a system notification when they post. Following happens only inside HackerNewt: Hacker News has no follow feature, so the people you follow aren't told and nothing is sent to Hacker News.",
     hero: { file: "following.webp", alt: "The Following page: a row of chips for the people you follow, and their newest posts in columns" },
     blocks: [
       {
@@ -193,11 +193,44 @@ export const people: DocPage[] = [
           "The page shows the 12 newest stories and comments of each person you follow, all mixed together with the newest first (up to 120 cards). The cards are the same as in a [feed](/docs/feeds/#story), laid out in columns. A line at the top counts them, for example **3 people · 36 recent posts**. While HackerNewt fetches their posts the page says “Loading their newest posts…”. Each time you open the page it asks Hacker News again, so it's always current.",
         ],
         controls: [
-          { icon: "users", name: "Following (left panel)", how: "Click", does: "Opens the Following page. The icon turns into a ticked person while the page is open." },
+          { icon: "users", name: "Following (left panel)", how: "Click", does: "Opens the Following page. The icon turns into a ticked person while the page is open. When people you follow have posted, the row shows how many posts are new (see [New posts](#new-posts))." },
           { name: "Everyone", how: "Click", does: "Shows the posts of everyone you follow. This is where the page starts." },
           { icon: "user", name: "A person's chip (face and name)", how: "Click", does: "Shows only that person's posts. Click **Everyone** to see all of them again." },
           { name: "A card", how: "Click", does: "Opens the thread, as everywhere else." },
         ],
+      },
+      {
+        id: "new-posts",
+        title: "New posts",
+        body: [
+          "When someone you follow posts, the **Following** row in the left panel says so: its second line changes to, for example, **6 new posts**, and a badge shows the number. You don't have to keep HackerNewt in front: it notices within seconds while Hacker News reports their profile as changed, and checks everyone you follow every five minutes as well.",
+          "Open the Following page and the count goes back to zero. The posts that were new are still marked on the page until you leave it: each has a **New** tag next to its number and an orange edge, each person's chip shows how many of their posts are new (for example **+2**), and the line at the top adds the total, for example **3 people · 30 recent posts · 6 new**.",
+          "When you start following someone, the posts they had already written don't count as new. Only posts written after that do.",
+        ],
+        shot: { file: "following-new.webp", alt: "The left panel with the Following row showing 6 new posts and a badge" },
+        controls: [
+          { icon: "users", name: "Following row with a count (“6 new posts”)", how: "Click", does: "Opens the Following page and clears the count." },
+          { name: "New tag on a card", does: "A post you hadn't seen when you opened the page. It isn't clickable; click the card to open the post." },
+          { icon: "user", name: "+2 on a person's chip", how: "Click", does: "Shows only that person's posts, with the new ones marked." },
+        ],
+      },
+      {
+        id: "notifications",
+        title: "System notifications",
+        body: [
+          "When someone you follow posts and no HackerNewt window is in front, you get a notification. For a story its title says, for example, **oskarv posted a story** and its text is the story's title. For a comment it says **oskarv commented**, followed by the start of the comment. When more than three posts arrive at once, you get a single notification instead, for example **5 new posts from people you follow**, which names who posted.",
+          "Clicking a notification brings HackerNewt forward and opens that post, or the Following page for the summary. Each post is announced only once, also across restarts. While a HackerNewt window is in front, there's no notification: the count on the Following row shows it instead.",
+        ],
+        controls: [{ name: "Notify me when people I follow post", how: "Click", does: "In **Settings → Account → Following**. On by default." }],
+        tip: "If notifications never appear, check that HackerNewt is allowed in your system's notification settings.",
+      },
+      {
+        id: "stand-out",
+        title: "People you follow stand out",
+        body: [
+          "Everywhere a post appears (in feeds, threads, profiles, Saved and live activity), the name of someone you follow is orange and followed by a small ticked-person icon, and their avatar has an orange ring. The ring also shows on their face in the Profile Updates row and in hover cards. This makes their comments easy to find in a long thread.",
+        ],
+        controls: [{ icon: "user-check", name: "Ticked-person icon after a name", how: "Hover", does: "A tooltip says “You follow oskarv”." }],
       },
       {
         id: "empty",

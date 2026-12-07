@@ -41,8 +41,10 @@
 - **Follow people.** Click Follow on a profile, a profile tile or a hover
   card, or choose Follow author on any post. The Following page in the left
   panel shows the newest stories and comments of everyone you follow, and a
-  chip per person narrows it to one. The list is a plain `follows.json` on
-  your machine; Hacker News is never told.
+  chip per person narrows it to one. A count on the Following row, New tags
+  and optional system notifications tell you when they post, and their names
+  and avatars stand out in every thread. The list is a plain `follows.json`
+  on your machine; Hacker News is never told.
 - **Remembers what you read.** Read stories are dimmed, and a "+12 new" badge
   shows how much a thread has grown since your last visit.
 - **Who's active, right now.** The right panel shows faces whose profiles
