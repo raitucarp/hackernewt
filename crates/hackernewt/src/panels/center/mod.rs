@@ -25,6 +25,7 @@ mod profiles_bar;
 mod reply_chain;
 mod rising;
 mod rising_header;
+mod rising_nav;
 mod saved;
 mod saved_bar;
 mod settings;
@@ -58,6 +59,7 @@ use thread::ThreadView;
 enum Current {
     Feed(Entity<FeedView>),
     Thread(Entity<ThreadView>),
+    Rising(Entity<rising::RisingView>),
     Other,
 }
 
@@ -109,7 +111,10 @@ impl CenterPanel {
             Route::Profiles => (Current::Other, cx.new(ProfilesView::new).into(), "Profile Updates".into()),
             Route::Live => (Current::Other, cx.new(LiveView::new).into(), "Live activity".into()),
             Route::Following => (Current::Other, cx.new(following::FollowingView::new).into(), "Following".into()),
-            Route::Rising => (Current::Other, cx.new(rising::RisingView::new).into(), "Rising".into()),
+            Route::Rising => {
+                let rising = cx.new(rising::RisingView::new);
+                (Current::Rising(rising.clone()), rising.into(), "Rising".into())
+            }
             Route::Settings => (Current::Other, cx.new(|cx| SettingsView::new(window, cx)).into(), "Settings".into()),
         };
         self._feed = match &current {
@@ -129,6 +134,7 @@ impl CenterPanel {
         match &self.current {
             Current::Feed(feed) => feed.update(cx, |feed, cx| feed.select(delta, cx)),
             Current::Thread(thread) => thread.update(cx, |thread, cx| thread.select(delta, cx)),
+            Current::Rising(rising) => rising.update(cx, |rising, cx| rising.select(delta, cx)),
             Current::Other => {}
         }
     }
@@ -139,6 +145,8 @@ impl CenterPanel {
             Current::Feed(feed) => feed.update(cx, |feed, cx| feed.open_selected(cx)),
             Current::Thread(thread) if link => thread.update(cx, |thread, cx| thread.open_link(cx)),
             Current::Thread(thread) => thread.update(cx, |thread, cx| thread.open_selected(cx)),
+            Current::Rising(rising) if link => rising.update(cx, |rising, cx| rising.open_link(cx)),
+            Current::Rising(rising) => rising.update(cx, |rising, cx| rising.open_selected(cx)),
             Current::Other => {}
         }
     }

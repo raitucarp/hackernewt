@@ -39,6 +39,7 @@ FEED_MIDDLE = (790, 600)
 PEOPLE_KNOWN = (458, 166)
 SORT_KARMA = (1031, 166)
 LEFT_NAV = (140, 200)
+VK_J = 0x4A  # the j key: next story
 
 # name -> (flags, steps); a step is (action, x, y[, amount]).
 SHOTS = {
@@ -62,6 +63,7 @@ SHOTS = {
     "inbox": (["--open", "inbox"], []),
     "following": (["--open", "following"], []),
     "rising": (["--open", "rising"], [("wheel", *LEFT_NAV, -240)]),
+    "rising-keys": (["--open", "rising"], [("key", VK_J, 2)]),
     "following-new": (["--open", "feed:top"], [("wheel", *LEFT_NAV, -360)]),
     "ask": (["--open", "feed:ask"], []),
     "show": (["--open", "feed:show"], []),
@@ -91,6 +93,7 @@ gdi32.DeleteObject.argtypes = [HANDLE]
 gdi32.DeleteDC.argtypes = [HANDLE]
 HWND_BOTTOM, SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE = 1, 0x1, 0x2, 0x10
 WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_MOUSEWHEEL = 0x200, 0x201, 0x202, 0x204, 0x205, 0x20A
+WM_KEYDOWN, WM_KEYUP = 0x100, 0x101
 
 
 def lparam(x, y):
@@ -149,6 +152,14 @@ def capture(hwnd):
 
 def step(hwnd, action, x, y, amount=0):
     post = user32.PostMessageW
+    if action == "key":
+        # x is a virtual-key code, y how many presses.
+        for _ in range(y):
+            post(hwnd, WM_KEYDOWN, x, 1)
+            post(hwnd, WM_KEYUP, x, 0xC0000001)
+            time.sleep(0.4)
+        time.sleep(1.0)
+        return
     post(hwnd, WM_MOUSEMOVE, 0, lparam(x, y))
     time.sleep(0.1)
     if action == "hover":

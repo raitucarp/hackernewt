@@ -375,6 +375,21 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "keys",
+        title: "Reading from the keyboard",
+        body: [
+          "Click the page once, or open it with **7**, and the reading keys work as in a feed. The selected story gets an orange outline; the page scrolls when its top is out of view, and stays put while it's already on screen.",
+        ],
+        shot: { file: "rising-keys.webp", alt: "Rising with the second story, “Ask HN: What's a tool you built for yourself”, outlined in orange after pressing j twice" },
+        controls: [
+          { name: "Next story", how: "J  ↓", does: "Selects the next place: #1, then #2, #3 and on, across the columns." },
+          { name: "Previous story", how: "K  ↑", does: "Selects the place before." },
+          { name: "Open the story", how: "Enter", does: "Opens the selected story's page." },
+          { name: "Open the link", how: "O", does: "Opens the selected story's link in your browser and marks it read." },
+        ],
+        tip: "The selection follows the story, not the place: take a new order with **Rankings updated · show** and the same story stays selected wherever it moved.",
+      },
+      {
         id: "counts",
         title: "What counts",
         body: [
