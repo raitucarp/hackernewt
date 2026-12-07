@@ -18,6 +18,7 @@ export const cardControls: Control[] = [
   { icon: "bookmark", name: "Bookmark", how: "Click", does: "Saves to the **Saved** collection (“Saved”), or removes it from every collection when it's lit." },
   { icon: "copy", name: "Copy", how: "Click", does: "Copies the `news.ycombinator.com/item?id=…` link." },
   { icon: "globe", name: "Globe", how: "Click", does: "Opens the item on news.ycombinator.com in your browser." },
+  { icon: "trend", name: "Trend line and “+28”", how: "Hover", does: "At the right end of a story's buttons: a small orange line of its points since it was posted, and how many it gained in the last hour. Hover for the exact change. See [Score trends](/docs/score-trends/)." },
 ];
 
 export const reading: DocPage[] = [
@@ -282,6 +283,122 @@ export const reading: DocPage[] = [
           { name: "Latest", how: "Click", does: "Newest first." },
           { icon: "thread", name: "A result", how: "Click", does: "Opens its thread; a comment opens focused on that comment." },
           { name: "Outside the list", how: "Click", does: "Closes the results. Click back in the search box to reopen the last results; clear the text to close them for good." },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "score-trends",
+    kind: "feature",
+    title: "Score trends",
+    subtitle: "How a story's points and comments grew",
+    icon: "trend",
+    tone: "text-ember",
+    group: "Reading",
+    intro: "Every story shows a small line of its points since it was posted, and its page shows how its points and comments grew, hour by hour. You can see at a glance whether a story is still climbing or has levelled off.",
+    hero: { file: "thread.webp", alt: "A story page with the “How this story grew” card: points and comments as two lines from when it was posted until now" },
+    blocks: [
+      {
+        id: "line",
+        title: "The line beside the points",
+        body: [
+          "At the right end of each story's row of buttons a small orange line shows its points from when it was posted until now. The number next to it, for example **+28**, is how many points it gained in the last hour. A story that gained nothing in the last hour shows the line alone.",
+          "It appears wherever a story is shown as a card: the Top, New and Best feeds, a story's page, Saved, profiles, site views and Following. The Ask HN, Show HN and Jobs boards list stories in their own compact rows, without it.",
+        ],
+        shot: { file: "feed.webp", alt: "Top Stories, with a small orange trend line and “+28” at the right end of the first story's buttons" },
+        controls: [
+          { icon: "trend", name: "Trend line", how: "Hover", does: "Shows the change in words, for example “Points since it was posted: +28 in the last hour”." },
+          { name: "+28", does: "Points gained in the last hour." },
+        ],
+      },
+      {
+        id: "story-page",
+        title: "How this story grew",
+        body: [
+          "A story's page has a card under the post with two larger charts: **Points** in orange and **Comments** in teal. Each shows today's total in large type, the change in the last hour, and a line from **Posted 6h ago** on the left to **Now** on the right.",
+        ],
+        controls: [
+          { icon: "upvote", name: "Points", does: "The total, the change in the last hour (for example “+28 in the last hour”), and the line." },
+          { icon: "comment", name: "Comments", does: "The same for comments, counting every reply in the thread." },
+          { name: "Watched for 4h 11m · 23 updates", does: "How long HackerNewt has followed this story, and how many times its numbers changed in that time." },
+          { name: "Dashed start", does: "Until HackerNewt first saw the story, the line is a straight guess from 1 point and no comments at the moment it was posted. The note under the charts says how long that stretch is, for example “first saw this story 1h 47m after it was posted”." },
+        ],
+      },
+      {
+        id: "where",
+        title: "Where the numbers come from",
+        body: [
+          "Hacker News doesn't keep a history of scores, so HackerNewt writes its own. Every time a fresh copy of a story arrives (the live stream, opening a feed, or opening the story) and its points or comments have changed, it notes the time and both numbers. A story seen for the first time starts with one note, and its line fills in as more arrive.",
+          "Notes less than a minute apart are merged. Each story keeps up to 96 notes; past that, the two closest together are merged, so older stretches lose detail before recent ones. A story not seen for 14 days is forgotten, and **Clear cache** in Settings → Data & sync removes every story's history. It's kept in `hackernewt.redb` (see [Files and folders](/docs/files/)) and never leaves your computer.",
+        ],
+        tip: "Leave HackerNewt running with the live stream on and the lines get more detail: every change is noted as it happens.",
+      },
+      {
+        id: "off",
+        title: "Turning them off",
+        controls: [{ icon: "trend", name: "Score trends", how: "Click", does: "Settings → [Data & sync](/docs/data/): hides the small lines and the story page card. History is still written, so the lines are complete when you turn them back on." }],
+      },
+    ],
+  },
+  {
+    slug: "command-palette",
+    kind: "feature",
+    title: "Command palette",
+    subtitle: "Go anywhere and do anything from the keyboard",
+    icon: "command",
+    tone: "text-violet",
+    group: "Reading",
+    intro: "Press **Ctrl+P** (**⌘P** on macOS) and type a few letters to jump to any page, settings tab, collection, person you follow or story you've loaded, or to run an action such as switching the theme.",
+    hero: { file: "palette.webp", alt: "The command palette over Top Stories, listing pages with their shortcut keys" },
+    blocks: [
+      {
+        id: "open",
+        title: "Opening it",
+        controls: [
+          { icon: "command", name: "Command palette", how: "Ctrl P", does: "Opens the palette from anywhere in the app (**⌘P** on macOS). **Ctrl+Shift+P** works too. Pressing it again closes it." },
+          { icon: "command", name: "Palette button", how: "Click", does: "The square button with a prompt sign in the title bar, left of the settings gear (tooltip “Command palette (Ctrl+P)”)." },
+        ],
+      },
+      {
+        id: "list",
+        title: "What's in the list",
+        body: [
+          "With nothing typed, the list starts with what you ran recently (up to five, for this session), then every page and setting. Each row has an icon, a name, a line about it, its keyboard shortcut if it has one, and a tag on the right saying what it is.",
+        ],
+        controls: [
+          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Saved, Inbox, Following, Live, Profile updates and Settings." },
+          { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
+          { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Go back** when there's somewhere to go back to, and the search and open actions described below." },
+          { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },
+          { icon: "user-check", name: "Person", does: "Everyone you [follow](/docs/following/)." },
+          { icon: "nav-top", name: "Story", does: "Stories already loaded in this session whose title contains the words you type, with their points, comments and author. Up to eight." },
+        ],
+      },
+      {
+        id: "typing",
+        title: "Typing",
+        body: [
+          "Each word you type must appear in a row's name, either whole or as letters in order: **stg** finds **Settings**, and **new stor** finds **New stories**. Names that start with your word rank first. The line under a name, and story titles, must contain your words whole.",
+          "Some text is read as a place to go and gets a row of its own at the top:",
+        ],
+        shot: { file: "palette-search.webp", alt: "The command palette with “notes” typed: two loaded stories match, then “Search Hacker News for notes”" },
+        controls: [
+          { icon: "thread", name: "#8863 or 8863", does: "**Open item #8863**: a story or comment by its number." },
+          { icon: "link", name: "A news.ycombinator.com link", does: "**Open this Hacker News link**: the item or profile it points to." },
+          { icon: "user", name: "@name", does: "**Open name's profile**." },
+          { icon: "globe", name: "A site, like github.com", does: "**Stories from github.com**: the [site view](/docs/domains/)." },
+          { icon: "search", name: "Anything", does: "The last row is always **Search Hacker News for “…”**, which puts your words into the [search box](/docs/search/) and shows its results." },
+        ],
+      },
+      {
+        id: "keys",
+        title: "Moving and choosing",
+        controls: [
+          { name: "Move", how: "↑ ↓", does: "Moves the highlight; the list scrolls to keep it in view. **Tab** and **Shift+Tab** do the same." },
+          { name: "Open", how: "Enter", does: "Runs the highlighted row and closes the palette." },
+          { name: "A row", how: "Click", does: "Runs it. Moving the pointer over a row highlights it." },
+          { name: "Close", how: "Esc", does: "Closes without doing anything, as does clicking outside the palette. The cursor goes back where it was." },
+          { name: "×", how: "Click", does: "Clears what you typed." },
         ],
       },
     ],

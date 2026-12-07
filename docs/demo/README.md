@@ -22,6 +22,7 @@ replying are turned off.
 | `--open <where>` | `feed:top\|new\|best\|ask\|show\|jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `saved`, `following`, `inbox`, `profiles`, `live`, `settings:<tab>` |
 | `--theme <name>` | A theme by name, e.g. `"Ember Day"`. |
 | `--search <text>` | Type `text` into the search box and show the results. |
+| `--palette <text>` | Open the command palette with `text` typed in (`""` for empty). |
 | `--json <id>` | Open the JSON viewer on an item. |
 | `--size <w>x<h>` | Window size in logical pixels. |
 
@@ -45,6 +46,9 @@ replying are turned off.
 
 - Times are relative to launch: `45s`, `20m`, `3h`, `2d`, `5w`, `7y`. A
   reply is never older than what it answers.
+- Each story gets a made-up score history, climbing from 1 point when it
+  was posted to its `score` just now, so its trend lines have a shape on
+  the first launch. The same file always draws the same curves.
 - Comment ids, `kids`, comment counts and each user's `submitted` are
   worked out from the tree. Comments are numbered after the highest story
   id, depth first.

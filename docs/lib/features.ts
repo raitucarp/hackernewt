@@ -22,6 +22,22 @@ export const features: Feature[] = [
     shot: "thread.webp",
   },
   {
+    icon: "trend",
+    tone: "text-ember",
+    title: "See what's climbing",
+    body: "A small line beside every story's points shows how they grew since it was posted, with the last hour's gain. A story's page charts its points and comments over time.",
+    doc: "score-trends",
+    shot: "thread.webp",
+  },
+  {
+    icon: "command",
+    tone: "text-violet",
+    title: "Go anywhere with Ctrl+P",
+    body: "The command palette finds any page, setting, collection, person you follow or loaded story from a few letters. Type #8863, @name or a site to jump straight there.",
+    doc: "command-palette",
+    shot: "palette.webp",
+  },
+  {
     icon: "globe",
     tone: "text-lagoon",
     title: "Follow a site",

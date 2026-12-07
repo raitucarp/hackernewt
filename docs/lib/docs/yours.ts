@@ -109,13 +109,14 @@ export const yours: DocPage[] = [
           { icon: "thread", name: "Reply chain depth", how: "Click", does: "How far each chain follows replies, 1 to 6 (3)." },
           { name: "Comment columns", how: "Click", does: "How many columns the comment cards are laid out in: 1 to 4 (3 by default). Narrow windows use fewer, never narrower than 280 px." },
           { icon: "link", name: "Link previews", how: "Click", does: "Images and descriptions from linked pages (on)." },
+          { icon: "trend", name: "Score trends", how: "Click", does: "The small line beside each story's points and the “How this story grew” card on its page (on). See [Score trends](/docs/score-trends/)." },
         ],
       },
       {
         id: "cache",
         title: "Cache and logs",
         controls: [
-          { icon: "database", name: "Clear cache", how: "Click", does: "Deletes cached stories, comments and images; they reload as you browse. Settings, saved jobs, reading history and your sign-in are kept. The folder is shown below." },
+          { icon: "database", name: "Clear cache", how: "Click", does: "Deletes cached stories, comments and images, and each story's score history; they reload as you browse. Settings, saved jobs, reading history and your sign-in are kept. The folder is shown below." },
           { icon: "folder", name: "Show log file", how: "Click", does: "Shows `hackernewt.log` in your file manager; `hackernewt.previous.log` next to it is the session before. Attach them to bug reports." },
         ],
       },
