@@ -83,6 +83,11 @@ app_icons! {
     Sprout => "sprout",
     Leaf => "leaf",
     Inbox => "inbox",
+    Shield => "shield",
+    Medal => "medal",
+    Quill => "quill",
+    Flame => "flame",
+    Rocket => "rocket",
 }
 
 impl IconNamed for AppIcon {

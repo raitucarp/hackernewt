@@ -160,7 +160,9 @@ impl FeedView {
         let read = store.read(cx);
         let page = self.page_ids();
         let prefs = prefs::get(cx);
-        let (per_story, depth) = (prefs.comments_per_story, prefs.chain_depth);
+        // Boards (Ask, Show, Jobs) list posts without their comments.
+        let per_story = if super::boards::Board::of(self.kind).is_some() { 0 } else { prefs.comments_per_story };
+        let depth = prefs.chain_depth;
         let mut wanted: Vec<ItemId> = page.clone();
         for story in read.many(&page) {
             if per_story > 0 {

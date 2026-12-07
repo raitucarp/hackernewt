@@ -6,7 +6,8 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, List, div, px};
 use hn_api::Item;
 
-use super::feed::FeedView;
+use super::boards::{self, Board};
+use super::feed::{FeedView, PER_PAGE};
 use super::feed_story::{Layout, story_block};
 use super::reply_chain::chains;
 use crate::state::{AppState, Route};
@@ -26,6 +27,9 @@ pub fn row(view: &mut FeedView, ix: usize, cx: &mut Context<FeedView>) -> AnyEle
     let prefs = crate::state::prefs::get(cx);
     let (count, depth) = (prefs.comments_per_story, prefs.chain_depth);
     let layout = Layout { columns: prefs.columns, width: view.width.get(), previews: prefs.link_previews, heights: view.heights.clone() };
+    if let Some(board) = Board::of(view.kind) {
+        return board_row(view, board, ix, id, cx);
+    }
     let store = AppState::items(cx).read(cx);
     let block = match store.get(id) {
         Some(story) if story.is_visible() => story_block(story.clone(), chains(store, story, count, depth), view.selected == Some(id), layout, &p),
@@ -33,6 +37,19 @@ pub fn row(view: &mut FeedView, ix: usize, cx: &mut Context<FeedView>) -> AnyEle
         None => PostSkeleton::new(3).into_any_element(),
     };
     div().w_full().child(block).into_any_element()
+}
+
+/// Ask, Show and Jobs: a board entry, with the board's title above the
+/// first one.
+fn board_row(view: &FeedView, board: Board, ix: usize, id: hn_api::ItemId, cx: &mut Context<FeedView>) -> AnyElement {
+    let p = *Palette::get(cx);
+    let item = AppState::items(cx).read(cx).get(id).cloned();
+    let entry = match item {
+        Some(item) if item.is_visible() => boards::entry(board, &item, view.page * PER_PAGE + ix + 1, view.selected == Some(id), cx),
+        Some(_) => div().h(px(1.)).into_any_element(),
+        None => PostSkeleton::new(2).into_any_element(),
+    };
+    div().w_full().when(ix == 0, |el| el.child(boards::intro(board, view.ids.len(), &p))).child(entry).into_any_element()
 }
 
 /// The story being read, pinned while its comments scroll by.
