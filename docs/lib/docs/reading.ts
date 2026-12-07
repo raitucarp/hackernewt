@@ -109,6 +109,15 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "pinned",
+        title: "Pinned story bar",
+        body: [
+          "Scroll past the main post and a bar stays pinned at the top: the author's avatar, the story's title, and **by {author} · {n} points · {n} comments · {site} · {age}**. When you opened a comment, a second line says **Reading @{name}'s comment**.",
+        ],
+        shot: { file: "thread-sticky.webp", alt: "A thread scrolled into its replies, with the story pinned at the top" },
+        controls: [{ icon: "upvote", name: "The pinned bar (“Top”)", how: "Click", does: "Scrolls back to the top of the thread." }],
+      },
+      {
         id: "reply-box",
         title: "Replying",
         controls: [

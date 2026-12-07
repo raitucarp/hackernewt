@@ -8,6 +8,8 @@ Each shot starts `hackernewt --demo docs/demo/fixture.json` with the flags
 below, waits, does any clicks, then captures the window's client area into
 docs/public/shots/<name>.webp. The window is never brought forward and the
 mouse never moves: clicks are posted to the window, so you can keep working.
+The window is sent behind every other window as soon as it opens, so your
+own clicks land on your windows and cannot change what is captured.
 
 Windows only (PrintWindow and PostMessage). Needs Pillow. Only DiceBear
 avatars come from the network; everything else is the fixture.
@@ -31,8 +33,8 @@ WAIT = 7.0
 
 # Client-area points used by the clicks below. They follow from the fixture
 # and the window size, so they only change when the layout does.
-FIRST_REPLY_AVATAR = (303, 459)
-FIRST_REPLY_BODY = (450, 520)
+STORY_AVATAR = (330, 153)
+STORY_TITLE = (640, 171)
 FEED_MIDDLE = (790, 600)
 
 # name -> (flags, steps); a step is (action, x, y[, amount]).
@@ -40,10 +42,14 @@ SHOTS = {
     "feed": (["--open", "feed:top"], []),
     "feed-sticky": (["--open", "feed:top"], [("wheel", *FEED_MIDDLE, -720)]),
     "thread": (["--open", "item:47100001"], []),
-    "hovercard": (["--open", "item:47100001"], [("hover", *FIRST_REPLY_AVATAR)]),
-    "menu": (["--open", "item:47100001"], [("right", *FIRST_REPLY_BODY)]),
+    "hovercard": (["--open", "item:47100001"], [("hover", *STORY_AVATAR)]),
+    "menu": (["--open", "item:47100001"], [("right", *STORY_TITLE)]),
     "json": (["--open", "item:47100001", "--json", "47100001"], []),
+    "thread-sticky": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -960)]),
     "profile": (["--open", "user:mirelle"], []),
+    "profile-sticky": (["--open", "user:mirelle"], [("wheel", *FEED_MIDDLE, -600)]),
+    "profiles": (["--open", "profiles"], []),
+    "live": (["--open", "live"], []),
     "domain": (["--open", "domain:fernhollow.dev"], []),
     "search": (["--open", "feed:top", "--search", "rust"], []),
     "saved": (["--open", "saved"], []),
@@ -58,6 +64,7 @@ gdi32 = ctypes.windll.gdi32
 user32.SetProcessDPIAware()
 # 64-bit handles and message parameters must not be squeezed into C ints.
 HANDLE = ctypes.c_void_p
+user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, wintypes.UINT]
 user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
 user32.GetDC.restype = HANDLE
 user32.ReleaseDC.argtypes = [wintypes.HWND, HANDLE]
@@ -71,6 +78,7 @@ gdi32.SelectObject.restype = HANDLE
 gdi32.GetDIBits.argtypes = [HANDLE, HANDLE, wintypes.UINT, wintypes.UINT, ctypes.c_void_p, ctypes.c_void_p, wintypes.UINT]
 gdi32.DeleteObject.argtypes = [HANDLE]
 gdi32.DeleteDC.argtypes = [HANDLE]
+HWND_BOTTOM, SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE = 1, 0x1, 0x2, 0x10
 WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_MOUSEWHEEL = 0x200, 0x204, 0x205, 0x20A
 
 
@@ -97,6 +105,11 @@ def window_of(pid, timeout=20.0):
             return found[0]
         time.sleep(0.2)
     raise RuntimeError("the app opened no window")
+
+
+def hide(hwnd):
+    """Send the window to the back, under the windows you are using."""
+    user32.SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE)
 
 
 def capture(hwnd):
@@ -159,6 +172,7 @@ def attempt(flags, steps):
     app = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         hwnd = window_of(app.pid)
+        hide(hwnd)
         time.sleep(WAIT)
         for s in steps:
             step(hwnd, *s)

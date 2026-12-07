@@ -19,7 +19,7 @@ replying are turned off.
 | Flag | Does |
 | --- | --- |
 | `--demo <file>` | Start in demo mode with this fixture. |
-| `--open <where>` | `feed:top\|new\|best\|ask\|show\|jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `saved`, `inbox`, `settings:<tab>` |
+| `--open <where>` | `feed:top\|new\|best\|ask\|show\|jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `saved`, `inbox`, `profiles`, `live`, `settings:<tab>` |
 | `--theme <name>` | A theme by name, e.g. `"Ember Day"`. |
 | `--search <text>` | Type `text` into the search box and show the results. |
 | `--json <id>` | Open the JSON viewer on an item. |
@@ -51,7 +51,9 @@ replying are turned off.
   and an age that stay the same between runs.
 - Lists: Top is the stories in file order, New is newest first, Best is by
   score, Ask and Show go by title, Jobs are the `job` items. The live
-  columns get the 40 most recent items and their authors.
+  columns get the 40 most recent items and their authors: first without the
+  newest six, then everything three seconds later, so the "new updates"
+  pills show up the way they do on a live connection.
 - Search runs over every item, the way Algolia would answer the app.
 
 `media/` is drawn by `docs/scripts/demo-media.py`. The website's

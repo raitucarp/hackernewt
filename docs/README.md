@@ -45,11 +45,21 @@ recapture the screenshots it changes, in the same pull request.
 
 ## Screenshots
 
-Capture the app window at 1600 × 1000 (window borders cropped, 1584 × 984),
-in the dark Ember Night theme unless the shot is about themes, and save it as
-`.webp` in `public/shots/` under the name the docs use. Keep them free of
-anything private: local folder paths, the signed-in account, other people's
-email addresses in profiles. Blur those before committing.
+Every shot comes from the app's demo mode, which runs on made-up data in
+[`demo/fixture.json`](demo/fixture.json) (see [`demo/README.md`](demo/README.md)),
+so nothing private or live can end up in a picture. To retake them:
+
+```sh
+cargo build -p hackernewt
+python docs/scripts/capture-shots.py            # every shot
+python docs/scripts/capture-shots.py live jobs  # just these
+```
+
+The script (Windows, needs Pillow) opens each view at 1584 × 984 in the dark
+Ember Night theme, sends the window behind your others, posts any scrolls,
+hovers or right-clicks, and saves `public/shots/<name>.webp`. Your mouse is
+never moved. A new view gets a new entry in its `SHOTS` table; when the layout
+moves, update the click points at the top of the script.
 
 ## Downloads
 

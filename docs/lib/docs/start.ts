@@ -32,7 +32,7 @@ export const start: DocPage[] = [
         id: "layout",
         title: "The three panels",
         body: [
-          "**Left:** Discover (feeds, Saved, Inbox) above the Job board. **Middle:** whatever you're reading: a feed, a thread, a profile, a site, Saved, the Inbox or Settings. **Right:** Profile updates above Live activity.",
+          "**Left:** Discover (feeds, Saved, Inbox) above the Job board. **Middle:** whatever you're reading: a feed, a thread, a profile, a site, Saved, the Inbox, the Profile Updates and Live activity pages, or Settings. **Right:** Profile updates above Live activity; click either header to open it as a page.",
           "Drag any divider to resize. The left panel goes from 220 to 480 px (264 by default) and the right from 240 to 560 px (296 by default); the middle never gets narrower than 480 px. The splits inside the left and right panels drag too.",
         ],
         controls: [

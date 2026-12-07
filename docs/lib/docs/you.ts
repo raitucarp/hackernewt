@@ -130,7 +130,10 @@ export const you: DocPage[] = [
       {
         id: "card",
         title: "A job card",
-        body: ["Company initial and name, YC batch, **New** for the last 48 hours, the roles, then work mode, location, seniority and area, and the company's tagline."],
+        body: [
+          "Company initial and name, YC batch, **New** for the last 48 hours, the roles in a larger title, then work mode, location, seniority and area, and the company's tagline.",
+          "The batch is a small chip, e.g. **YC W25**, with a glyph for its season (a snowflake for Winter, a sprout for Spring, a sun for Summer, a leaf for Fall) and a faint colour of its own: blue, green, amber or rust, shifting slightly with the year. It's kept quiet, so the role stays the first thing you read.",
+        ],
         controls: [
           { name: "The card", how: "Click", does: "Opens the job post's thread. Right-click for the item menu." },
           { icon: "bookmark", name: "Bookmark", how: "Click", does: "Keeps the job in the **Saved** filter. This list is separate from your collections and survives clearing the cache." },
