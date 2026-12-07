@@ -39,7 +39,7 @@ export const learn: DocPage[] = [
         controls: [
           { icon: "back", name: "Back arrow", how: "Click", does: "Appears at the top left of the middle panel when there's somewhere to go back to. Feeds, Saved and the Inbox start a fresh history; threads, profiles, sites and Settings are stacked on top." },
           { name: "Panel dividers", how: "Drag", does: "Resize the panels. Sizes are kept while the app runs." },
-          { name: "Middle panel", how: "Click", does: "Gives it keyboard focus, so the reading keys (j, k, Enter, o, n, p, 1–7) work in feeds and threads." },
+          { name: "Middle panel", how: "Click", does: "Gives it keyboard focus, so the reading keys (j, k, Enter, o, n, p, 1–7) work in feeds, Rising and threads." },
         ],
       },
       {

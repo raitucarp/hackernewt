@@ -8,13 +8,13 @@ use std::cmp::Reverse;
 use std::collections::HashSet;
 use std::time::Duration;
 
-use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Context, Render, Subscription, Task, Window, div, px};
+use gpui_kit::{App, Context, Render, ScrollHandle, Subscription, Task, Window, div, px};
 use hn_api::ItemId;
 
 use super::cards::{self, Shape};
 use super::rising_header;
+use super::rising_nav::{self, Spots};
 use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, prefs};
 use crate::theme::Palette;
@@ -42,6 +42,10 @@ pub struct RisingView {
     /// on a new order waits behind the pill instead of replacing the page.
     settled: bool,
     watched: HashSet<ItemId>,
+    /// The keyboard selection (j/k), by id so a new ranking keeps it.
+    pub(super) selected: Option<ItemId>,
+    pub(super) scroll: ScrollHandle,
+    pub(super) spots: Spots,
     width: Width,
     heights: Heights,
     _scan: Task<()>,
@@ -96,6 +100,9 @@ impl RisingView {
             scanned: false,
             settled: false,
             watched: HashSet::new(),
+            selected: None,
+            scroll: ScrollHandle::new(),
+            spots: Spots::default(),
             width: Width::default(),
             heights,
             _scan: scan,
@@ -154,24 +161,22 @@ impl Render for RisingView {
             .iter()
             .enumerate()
             .filter_map(|(at, &id)| match store.get(id) {
-                Some(item) if item.is_visible() => {
-                    let gain = trend::rise(item, now, cx);
-                    let Tile { key, estimate, element } = cards::tile("rising", store, item.clone(), shape, &p);
-                    Some(Tile::new(key, estimate + 2, div().flex().flex_col().gap(px(6.)).child(rising_header::place(at + 1, gain, &p)).child(element)))
-                }
+                Some(item) if item.is_visible() => Some(rising_nav::tile(self, store, item.clone(), (at + 1, trend::rise(item, now, cx)), shape, &p)),
                 Some(_) => None,
                 None => Some(Tile::new(Key::Pending(id), 6, PostSkeleton::new(2))),
             })
             .collect();
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
         let empty = tiles.is_empty();
-        div()
-            .id("rising")
-            .size_full()
-            .overflow_y_scrollbar()
+        let body = div()
             .child(rising_header::header(self, &p, cx))
             .when(!self.scanned, |el| el.children((0..4).map(|_| PostSkeleton::new(2))))
             .when(self.scanned && empty, |el| el.child(rising_header::empty(&p)))
-            .child(div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).when(!empty, |el| el.child(masonry(columns, 10., &self.heights, tiles, true))))
+            .child(div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).when(!empty, |el| el.child(masonry(columns, 10., &self.heights, tiles, true))));
+        div()
+            .size_full()
+            .relative()
+            .child(div().id("rising").size_full().overflow_y_scroll().track_scroll(&self.scroll).child(body))
+            .child(crate::ui::scrollbar::overlay("rising-scrollbar", &self.scroll))
     }
 }

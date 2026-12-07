@@ -25,13 +25,13 @@ export const reference: DocPage[] = [
       },
       {
         id: "reading",
-        title: "Reading a feed or thread",
+        title: "Reading a feed, Rising or a thread",
         controls: [
           { name: "Next story or post", how: "J  ↓", does: "Selects the next one and scrolls it into view." },
           { name: "Previous story or post", how: "K  ↑", does: "Selects the previous one." },
           { name: "Open the selected thread", how: "Enter", does: "In a thread, opens the selected parent, or the main post's link." },
           { name: "Open the link in your browser", how: "O", does: "And marks the story read." },
-          { name: "Next / previous page", how: "N  P", does: "Feeds only." },
+          { name: "Next / previous page", how: "N  P", does: "Feeds only; Rising is one page." },
           { name: "Back", how: "Esc  Backspace", does: "Same as the back arrow." },
           { name: "Search", how: "/", does: "Puts the cursor in the search box." },
           { name: "Top, New, Best, Ask HN, Show HN, Jobs", how: "1 – 6", does: "Switches feed." },

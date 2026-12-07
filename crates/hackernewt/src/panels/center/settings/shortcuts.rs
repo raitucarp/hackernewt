@@ -25,7 +25,7 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 3] {
             vec![(m("P"), "Command palette"), (m("K"), "Search"), (m(","), "Settings"), (vec![MOD.into(), "Shift".into(), "L".into()], "Dark / light theme"), (back, "Back")],
         ),
         (
-            "Reading a feed or thread",
+            "Reading a feed, Rising or a thread",
             vec![
                 (k(&["J", "↓"]), "Next story or post"),
                 (k(&["K", "↑"]), "Previous story or post"),
