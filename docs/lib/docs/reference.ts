@@ -139,6 +139,8 @@ export const reference: DocPage[] = [
           { name: "Comment columns", does: "1 to 4, default 3." },
           { icon: "link", name: "Link previews", does: "On." },
           { icon: "trend", name: "Score trends", does: "On. See [Score trends](/docs/score-trends/)." },
+          { icon: "trend", name: "Notify me when a story climbs fast", does: "Off. See [Rising alerts](/docs/rising/#alerts)." },
+          { name: "Climbing fast means", does: "+25, +50, +100 or +200 points in the last hour; default +50." },
           { icon: "database", name: "Clear cache, Show log file", does: "Actions, not settings." },
         ],
       },

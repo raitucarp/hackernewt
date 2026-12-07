@@ -40,6 +40,10 @@ pub struct Prefs {
     pub notify_replies: bool,
     /// A system notification when someone you follow posts, while in the background.
     pub notify_follows: bool,
+    /// A system notification when a story climbs fast, while in the background.
+    pub notify_rising: bool,
+    /// Points in an hour that count as climbing fast.
+    pub rising_gain: i64,
     /// How the Profile Updates page sorts and filters.
     pub people: super::people::People,
 }
@@ -59,6 +63,8 @@ impl Default for Prefs {
             check_updates: true,
             notify_replies: true,
             notify_follows: true,
+            notify_rising: false,
+            rising_gain: 50,
             people: Default::default(),
         }
     }
@@ -71,6 +77,7 @@ impl Prefs {
         self.comments_per_story = self.comments_per_story.min(MAX_COMMENTS);
         self.chain_depth = self.chain_depth.clamp(1, MAX_DEPTH);
         self.columns = self.columns.clamp(1, MAX_COLUMNS);
+        self.rising_gain = self.rising_gain.clamp(5, 1000);
         if let SyncMode::Poll { secs } = &mut self.sync {
             *secs = (*secs).clamp(5, 3600);
         }

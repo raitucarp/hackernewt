@@ -390,6 +390,21 @@ export const reading: DocPage[] = [
         tip: "The selection follows the story, not the place: take a new order with **Rankings updated · show** and the same story stays selected wherever it moved.",
       },
       {
+        id: "alerts",
+        title: "Rising alerts",
+        body: [
+          "HackerNewt can tell you when a story starts climbing fast, so you don't have to keep the page open. Turn on **Notify me when a story climbs fast** in **Settings → Data & sync → Rising** and choose how fast counts: **+25**, **+50**, **+100** or **+200** points in the last hour.",
+          "Every 2 minutes HackerNewt measures the stories whose points moved in the last hour, the same way this page ranks them. When one passes your choice and no HackerNewt window is in front, a notification says, for example, **Climbing fast: +120 points in the last hour**, with the story's title under it. Clicking it brings HackerNewt forward and opens the story. When more than three pass at once, one notification says how many are climbing and names the fastest; clicking it opens Rising.",
+          "Each story is announced once, and not again for 12 hours. Stories already climbing when HackerNewt starts, or when you turn alerts on, aren't announced: you'd see them on this page anyway. While a HackerNewt window is in front nothing is announced; a story still climbing past your choice when you switch away is announced then.",
+        ],
+        shot: { file: "settings-rising.webp", alt: "Settings, Data & sync: the Rising card with “Notify me when a story climbs fast” on and +100 chosen under “Climbing fast means”" },
+        controls: [
+          { icon: "trend", name: "Notify me when a story climbs fast", how: "Click", does: "Off by default." },
+          { name: "Climbing fast means", how: "Click", does: "+25, +50 (default), +100 or +200 points gained in the last hour." },
+        ],
+        tip: "Alerts only know about stories HackerNewt has seen: the ones in feeds you've opened and stories that came in on the live stream. If notifications never appear, check that HackerNewt is allowed in your system's notification settings.",
+      },
+      {
         id: "counts",
         title: "What counts",
         body: [

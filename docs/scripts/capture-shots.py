@@ -70,6 +70,7 @@ SHOTS = {
     "jobs": (["--open", "feed:jobs"], []),
     "light": (["--open", "feed:top", "--theme", "Ember Day"], []),
     **{f"settings-{tab}": (["--open", f"settings:{tab}"], []) for tab in ("appearance", "account", "avatars", "data", "browser", "shortcuts", "about")},
+    "settings-rising": (["--open", "settings:data"], [("click", 1211, 784), ("click", 1157, 845)]),
 }
 
 user32 = ctypes.windll.user32
