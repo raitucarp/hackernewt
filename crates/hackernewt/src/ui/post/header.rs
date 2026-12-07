@@ -43,6 +43,25 @@ fn id_label(id: hn_api::ItemId, key: &SharedString, p: &Palette) -> impl IntoEle
         .child(format!("#{id}"))
 }
 
+/// The story's site; click for every story HN has from it.
+fn domain_link(domain: String, key: &SharedString, p: &Palette) -> impl IntoElement {
+    let tip: SharedString = format!("More from {domain}").into();
+    let go = domain.clone();
+    div()
+        .id(SharedString::from(format!("{key}-domain")))
+        .min_w_0()
+        .truncate()
+        .text_color(p.muted)
+        .cursor_pointer()
+        .hover(|el| el.underline())
+        .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+        .on_click(move |_, _, cx| {
+            cx.stop_propagation();
+            AppState::go(Route::Domain(go.clone()), cx);
+        })
+        .child(domain)
+}
+
 pub fn header(item: &Item, key: &SharedString, p: &Palette) -> AnyElement {
     let author = item.author().to_string();
     let full_time: SharedString = time::full(item.time).into();
@@ -76,7 +95,7 @@ pub fn header(item: &Item, key: &SharedString, p: &Palette) -> AnyElement {
                 .tooltip(move |window, cx| Tooltip::new(full_time.clone()).build(window, cx))
                 .child(time::ago(item.time)),
         )
-        .when_some(item.domain(), |el, domain| el.child(div().text_color(p.subtle).child("·")).child(div().text_color(p.muted).truncate().child(domain)))
+        .when_some(item.domain(), |el, domain| el.child(div().text_color(p.subtle).child("·")).child(domain_link(domain, key, p)))
         .child(div().flex_1())
         .child(id_label(item.id, key, p))
         .when_some(kind_badge(item), |el, chip| el.child(chip))

@@ -40,6 +40,11 @@ pub fn item_web(id: ItemId) -> String {
 }
 
 /// Link to the user profile on the Hacker News website.
+/// Every submission from a site, on news.ycombinator.com.
+pub fn site_web(domain: &str) -> String {
+    format!("{HN_WEB}/from?site={domain}")
+}
+
 pub fn user_web(name: &str) -> String {
     format!("{HN_WEB}/user?id={name}")
 }

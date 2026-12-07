@@ -1,25 +1,19 @@
-import { Download } from "@/components/Download";
-import { Features } from "@/components/Features";
-import { Footer } from "@/components/Footer";
-import { Hero } from "@/components/Hero";
-import { Nav } from "@/components/Nav";
-import { Shortcuts } from "@/components/Shortcuts";
-import { Speed } from "@/components/Speed";
-import { Support } from "@/components/Support";
+import { Download } from "@/components/landing/Download";
+import { Features } from "@/components/landing/Features";
+import { Hero } from "@/components/landing/Hero";
+import { Shortcuts } from "@/components/landing/Shortcuts";
+import { Speed } from "@/components/landing/Speed";
+import { Support } from "@/components/landing/Support";
 
 export default function Home() {
   return (
-    <>
-      <Nav />
-      <main>
-        <Hero />
-        <Features />
-        <Speed />
-        <Shortcuts />
-        <Download />
-        <Support />
-      </main>
-      <Footer />
-    </>
+    <main>
+      <Hero />
+      <Features />
+      <Speed />
+      <Shortcuts />
+      <Download />
+      <Support />
+    </main>
   );
 }

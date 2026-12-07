@@ -4,10 +4,10 @@
   "description": "Landing page for HackerNewt, published to GitHub Pages",
   "packageManager": "pnpm@11.5.0",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/icons.mjs && next dev",
+    "build": "node scripts/icons.mjs && next build",
     "start": "npx serve out",
-    "lint": "next typegen && tsc --noEmit"
+    "lint": "node scripts/icons.mjs && next typegen && tsc --noEmit"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

@@ -1,9 +1,12 @@
-//! Center column: the routed view (feed, thread, profile, saved, inbox or settings) under a header
+//! Center column: the routed view (feed, thread, profile, domain, saved, inbox or settings) under a header
 //! with back navigation. It owns keyboard focus for reading: j/k, Enter,
 //! o and n/p go to whichever feed or thread is showing.
 
 mod ancestry;
+mod cards;
 mod composer;
+mod domain;
+mod domain_header;
 mod feed;
 mod feed_header;
 mod feed_nav;
@@ -16,6 +19,7 @@ mod saved;
 mod saved_bar;
 mod settings;
 mod thread;
+mod thread_keys;
 mod thread_replies;
 
 use std::collections::HashMap;
@@ -28,6 +32,7 @@ use crate::keys::{self, NextPage, OpenLink, OpenSelected, PrevPage, SelectNext, 
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use domain::DomainView;
 use feed::FeedView;
 use inbox::InboxView;
 use profile::ProfileView;
@@ -79,6 +84,7 @@ impl CenterPanel {
                 (Current::Thread(thread.clone()), thread.into(), "Thread".into())
             }
             Route::User(name) => (Current::Other, cx.new(|cx| ProfileView::new(name.clone(), cx)).into(), format!("@{name}").into()),
+            Route::Domain(domain) => (Current::Other, cx.new(|cx| DomainView::new(domain.clone(), cx)).into(), domain.into()),
             Route::Saved(filter) => (Current::Other, cx.new(|cx| SavedView::new(filter.clone(), cx)).into(), "Saved".into()),
             Route::Inbox => (Current::Other, cx.new(InboxView::new).into(), "Inbox".into()),
             Route::Settings => (Current::Other, cx.new(|cx| SettingsView::new(window, cx)).into(), "Settings".into()),

@@ -8,6 +8,7 @@ use hn_api::{Item, ItemId};
 
 use crate::state::ItemStore;
 use crate::theme::{Palette, gradient};
+use crate::ui::masonry::{Key, Tile};
 use crate::ui::post::{Density, PostCard};
 use crate::util::html_cache;
 
@@ -44,6 +45,12 @@ pub fn chains(store: &ItemStore, story: &Item, count: usize, depth: usize) -> Ve
 /// Rough rendered height, for masonry placement.
 pub fn weight(chain: &[Item]) -> usize {
     chain.iter().map(|c| c.text.as_deref().map(|t| html_cache::prepared(t).weight).unwrap_or(1) + 2).sum()
+}
+
+/// `chain` as a masonry tile, keyed by its first post.
+pub fn tile(chain: Vec<Item>, p: &Palette) -> Tile {
+    let key = Key::Item(chain.first().map_or(0, |c| c.id));
+    Tile::new(key, weight(&chain), card(chain, p))
 }
 
 pub fn card(chain: Vec<Item>, p: &Palette) -> AnyElement {

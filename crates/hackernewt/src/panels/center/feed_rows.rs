@@ -25,7 +25,7 @@ pub fn row(view: &mut FeedView, ix: usize, cx: &mut Context<FeedView>) -> AnyEle
     };
     let prefs = crate::state::prefs::get(cx);
     let (count, depth) = (prefs.comments_per_story, prefs.chain_depth);
-    let layout = Layout { columns: prefs.columns, width: view.width.get(), previews: prefs.link_previews };
+    let layout = Layout { columns: prefs.columns, width: view.width.get(), previews: prefs.link_previews, heights: view.heights.clone() };
     let store = AppState::items(cx).read(cx);
     let block = match store.get(id) {
         Some(story) if story.is_visible() => story_block(story.clone(), chains(store, story, count, depth), view.selected == Some(id), layout, &p),

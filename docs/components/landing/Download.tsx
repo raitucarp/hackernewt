@@ -1,5 +1,5 @@
 import { site } from "@/lib/site";
-import { Icon } from "./Icon";
+import { AppIcon } from "@/components/ui/AppIcon";
 import { Section } from "./Section";
 
 type Platform = {
@@ -51,7 +51,7 @@ function Card({ platform }: { platform: Platform }) {
           href={`${site.latest}/${platform.primary.asset}`}
           className="bg-accent flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
         >
-          <Icon name="download" className="size-4" />
+          <AppIcon name="download" className="size-4" />
           {platform.primary.label}
         </a>
         <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">

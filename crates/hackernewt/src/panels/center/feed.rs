@@ -18,6 +18,7 @@ use super::reply_chain;
 use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, prefs};
 use crate::theme::Palette;
+use crate::ui::masonry::Heights;
 use crate::ui::measure::Width;
 
 pub const PER_PAGE: usize = 30;
@@ -38,6 +39,8 @@ pub struct FeedView {
     pub(super) sticky: Option<ItemId>,
     /// The feed's width, for how many masonry columns fit.
     pub(super) width: Width,
+    /// Measured tile heights; a change re-measures the rows.
+    pub(super) heights: Heights,
     /// Every item this page renders; other changes are ignored.
     watched: HashSet<ItemId>,
     _live: Task<()>,
@@ -96,6 +99,7 @@ impl FeedView {
             rows,
             sticky: None,
             width: Width::default(),
+            heights: Heights::new(cx, |this, _| this.rows.remeasure_items(0..this.rows.item_count())),
             watched: HashSet::new(),
             _live: live,
             _subs: subs,

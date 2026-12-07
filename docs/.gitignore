@@ -3,3 +3,7 @@ node_modules/
 out/
 next-env.d.ts
 *.tsbuildinfo
+public/icons/
+
+# Written by next dev for coding agents
+AGENTS.md

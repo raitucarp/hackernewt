@@ -12,16 +12,17 @@ use super::ancestry::ancestors;
 use super::composer::Composer;
 use super::thread_replies;
 use crate::state::batch::{Changed, on_media};
-use crate::state::{AppState, Route, prefs, reading};
+use crate::state::{AppState, prefs, reading};
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::masonry::Heights;
 use crate::ui::measure::Width;
 use crate::ui::post::{Density, PostCard};
 use crate::ui::scrollbar;
 use crate::ui::skeleton::PostSkeleton;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Row {
+pub(super) enum Row {
     Ancestor(ItemId),
     Focus,
     Composer,
@@ -34,14 +35,16 @@ enum Row {
 
 pub struct ThreadView {
     pub(super) id: ItemId,
-    list: ListState,
+    pub(super) list: ListState,
     /// Each row and how much of it was loaded when last laid out.
-    rows: Vec<(Row, usize)>,
-    selected: Option<usize>,
+    pub(super) rows: Vec<(Row, usize)>,
+    pub(super) selected: Option<usize>,
     /// Direct replies revealed so far.
     pub(super) shown: usize,
     /// The view's width, for how many masonry columns fit.
     pub(super) width: Width,
+    /// Measured reply-chain heights; a change re-measures the rows.
+    pub(super) heights: Heights,
     composer: Entity<Composer>,
     /// Items this thread shows; changes elsewhere are ignored.
     watched: HashSet<ItemId>,
@@ -63,8 +66,18 @@ impl ThreadView {
         }));
         let list = ListState::new(0, ListAlignment::Top, px(1200.));
         let composer = cx.new(|cx| Composer::new(id, window, cx));
-        let mut this =
-            Self { id, list, rows: Vec::new(), selected: None, shown: thread_replies::PAGE, width: Width::default(), composer, watched: HashSet::from([id]), _subs: subs };
+        let mut this = Self {
+            id,
+            list,
+            rows: Vec::new(),
+            selected: None,
+            shown: thread_replies::PAGE,
+            width: Width::default(),
+            heights: Heights::new(cx, |this, _| this.list.remeasure_items(0..this.rows.len())),
+            composer,
+            watched: HashSet::from([id]),
+            _subs: subs,
+        };
         this.sync(None, cx);
         this
     }
@@ -77,14 +90,14 @@ impl ThreadView {
         wanted.extend(missing);
         self.watched = wanted.iter().copied().collect();
         store.update(cx, |store, cx| store.ensure(wanted, cx));
-        let depth = prefs::get(cx).chain_depth;
+        let shape = super::cards::Shape::from_prefs(cx);
         let read = store.read(cx);
         let Some(item) = read.get(self.id).cloned() else { return };
         let mut next: Vec<(Row, usize)> = ancestors.into_iter().map(|id| (Row::Ancestor(id), read.get(id).is_some() as usize)).collect();
         next.extend([Row::Focus, Row::Composer, Row::Header].map(|r| (r, 1)));
         let mut edited: Vec<bool> = next.iter().map(|(r, _)| matches!(r, Row::Ancestor(id) if changed.is_some_and(|c| c.contains(id)))).collect();
         let shown = self.shown.min(item.kids.len());
-        let replies = thread_replies::state(read, &item.kids[..shown], depth);
+        let replies = thread_replies::state(read, &item.kids[..shown], shape);
         edited.push(changed.is_some_and(|c| replies.ids.iter().any(|id| c.contains(id))));
         self.watched.extend(replies.ids);
         next.push((Row::Replies, replies.loaded));
@@ -146,36 +159,6 @@ impl ThreadView {
             }
             Row::Replies => self.replies_row(cx),
             Row::More => self.more_row(cx),
-        }
-    }
-
-    /// Move the keyboard selection by `delta` over posts (not the header).
-    pub fn select(&mut self, delta: isize, cx: &mut Context<Self>) {
-        let selectable: Vec<usize> = self.rows.iter().enumerate().filter(|(_, (r, _))| matches!(r, Row::Ancestor(_) | Row::Focus)).map(|(ix, _)| ix).collect();
-        let focus = self.rows.iter().position(|(r, _)| *r == Row::Focus).unwrap_or(0);
-        let at = self.selected.and_then(|s| selectable.iter().position(|ix| *ix == s));
-        let next = match at {
-            Some(pos) => (pos as isize + delta).clamp(0, selectable.len() as isize - 1) as usize,
-            None => selectable.iter().position(|ix| *ix == focus).unwrap_or(0),
-        };
-        if let Some(&ix) = selectable.get(next) {
-            self.selected = Some(ix);
-            self.list.scroll_to_reveal_item(ix);
-            cx.notify();
-        }
-    }
-
-    pub fn open_selected(&mut self, cx: &mut Context<Self>) {
-        match self.selected.and_then(|ix| self.rows.get(ix)).map(|r| r.0) {
-            Some(Row::Ancestor(id)) => AppState::go(Route::Item(id), cx),
-            _ => self.open_link(cx),
-        }
-    }
-
-    pub fn open_link(&mut self, cx: &mut Context<Self>) {
-        if let Some(item) = self.item(self.id, cx) {
-            reading::mark_read(&item, cx);
-            crate::util::browser::open(&item.link(), cx);
         }
     }
 }

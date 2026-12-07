@@ -67,7 +67,7 @@ impl RenderOnce for LinkPreview {
             });
         let icon = card.as_ref().and_then(|c| c.icon.clone());
         let domain_row =
-            div().flex().items_center().gap(px(6.)).text_xs().text_color(p.muted).child(site_icon(icon, &p)).child(self.domain.clone()).child(div().flex_1()).child(glyph(
+            div().flex().items_center().gap(px(6.)).text_xs().text_color(p.muted).child(site_icon(icon, 14., &p)).child(self.domain.clone()).child(div().flex_1()).child(glyph(
                 AppIcon::External,
                 12.,
                 p.subtle,
@@ -97,10 +97,10 @@ impl RenderOnce for LinkPreview {
 }
 
 /// The site's favicon, or a link glyph when it has none (or won't decode).
-fn site_icon(path: Option<std::path::PathBuf>, p: &Palette) -> gpui_kit::AnyElement {
+pub fn site_icon(path: Option<std::path::PathBuf>, size: f32, p: &Palette) -> gpui_kit::AnyElement {
     let muted = p.muted;
     match path {
-        Some(path) => img(path).size(px(14.)).rounded(px(3.)).with_fallback(move || glyph(AppIcon::Link, 12., muted).into_any_element()).into_any_element(),
-        None => glyph(AppIcon::Link, 12., muted).into_any_element(),
+        Some(path) => img(path).size(px(size)).rounded(px(size / 4.)).with_fallback(move || glyph(AppIcon::Link, size - 2., muted).into_any_element()).into_any_element(),
+        None => glyph(AppIcon::Link, size - 2., muted).into_any_element(),
     }
 }

@@ -10,7 +10,7 @@ use super::reply_chain;
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::link_preview::LinkPreview;
-use crate::ui::masonry::{fit, masonry};
+use crate::ui::masonry::{Heights, Key, Tile, fit, masonry};
 use crate::ui::post::PostCard;
 
 /// Left inset so comments line up with the story text, past the avatar.
@@ -23,6 +23,8 @@ pub struct Layout {
     /// The feed's width; columns that would get too narrow are dropped.
     pub width: f32,
     pub previews: bool,
+    /// The feed's measured tile heights.
+    pub heights: Heights,
 }
 
 pub fn story_block(story: Item, chains: Vec<Vec<Item>>, selected: bool, layout: Layout, p: &Palette) -> AnyElement {
@@ -31,9 +33,9 @@ pub fn story_block(story: Item, chains: Vec<Vec<Item>>, selected: bool, layout: 
     // With no comments the preview stays inside the card, full width.
     let preview = (has_comments && layout.previews).then(|| story.url.clone()).flatten().map(|url| {
         let tile = LinkPreview::new(format!("feed-{}-tile", story.id), &url, story.domain()).visiting(story.clone()).tile();
-        (PREVIEW_WEIGHT, tile.into_any_element())
+        Tile::new(Key::Preview(story.id), PREVIEW_WEIGHT, tile)
     });
-    let tiles: Vec<(usize, AnyElement)> = preview.into_iter().chain(chains.into_iter().map(|chain| (reply_chain::weight(&chain), reply_chain::card(chain, p)))).collect();
+    let tiles: Vec<Tile> = preview.into_iter().chain(chains.into_iter().map(|chain| reply_chain::tile(chain, p))).collect();
     let card = PostCard::new("feed", story).no_divider().selected(selected);
     let card = if has_comments { card.no_preview() } else { card };
     div()
@@ -63,7 +65,7 @@ pub fn story_block(story: Item, chains: Vec<Vec<Item>>, selected: bool, layout: 
                             .child(glyph(AppIcon::Thread, 13., p.ember))
                             .child(format!("Top comments · {total} in thread")),
                     )
-                    .child(masonry(fit(layout.columns, layout.width - INDENT - 16., 10.), 10., tiles)),
+                    .child(masonry(fit(layout.columns, layout.width - INDENT - 16., 10.), 10., &layout.heights, tiles, true)),
             )
         })
         .into_any_element()

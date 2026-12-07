@@ -1,60 +1,158 @@
 @import "tailwindcss";
 
-/* HackerNewt's "Ember Night" theme, the app's default. */
+/*
+ * The app's two built-in themes, Ember Night (dark, default) and Ember Day
+ * (light), with the same names and values as crates/hackernewt/src/theme/
+ * palette.rs. `data-theme` on <html> switches them, like the sun/moon
+ * button in the app's title bar.
+ */
 @theme {
-  --color-ember: #f76b2a;
-  --color-amber: #ffb547;
-  --color-rose: #f43f6e;
-  --color-lagoon: #2dd4bf;
-  --color-violet: #8b7cf6;
-  --color-live: #34d399;
-  --color-ink: #0b0c10;
-  --color-ink-top: #111318;
-  --color-surface: #16181e;
-  --color-surface-hover: #1d2028;
-  --color-sunken: #101216;
-  --color-edge: #272a33;
-  --color-hairline: #1f222a;
-  --color-fg: #ecedf0;
-  --color-muted: #8d92a1;
-  --color-subtle: #5d6270;
+  --color-ember: var(--ember);
+  --color-amber: var(--amber);
+  --color-rose: var(--rose);
+  --color-lagoon: var(--lagoon);
+  --color-violet: var(--violet);
+  --color-live: var(--live);
+  --color-ink: var(--bg-bottom);
+  --color-ink-top: var(--bg-top);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-sunken: var(--surface-sunken);
+  --color-edge: var(--border);
+  --color-hairline: var(--hairline);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
 }
 
-html {
-  background: var(--color-ink);
-  color: var(--color-fg);
-  scroll-behavior: smooth;
+:root {
+  --ember: #f76b2a;
+  --amber: #ffb547;
+  --rose: #f43f6e;
+  --lagoon: #2dd4bf;
+  --violet: #8b7cf6;
+  --live: #34d399;
+  --bg-top: #111318;
+  --bg-bottom: #0b0c10;
+  --surface: #16181e;
+  --surface-hover: #1d2028;
+  --surface-sunken: #101216;
+  --border: #272a33;
+  --hairline: #1f222a;
+  --text: #ecedf0;
+  --muted: #8d92a1;
+  --subtle: #5d6270;
+  --glow: 0.16;
   color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --ember: #e85a1c;
+  --amber: #f29a1f;
+  --rose: #e11d5a;
+  --lagoon: #0f9f8f;
+  --violet: #6d5ae6;
+  --live: #10b981;
+  --bg-top: #fbf8f6;
+  --bg-bottom: #f2f3f6;
+  --surface: #ffffff;
+  --surface-hover: #f6f6f8;
+  --surface-sunken: #f1f2f5;
+  --border: #e4e5ea;
+  --hairline: #eeeff2;
+  --text: #101217;
+  --muted: #5c6170;
+  --subtle: #9095a3;
+  --glow: 0.1;
+  color-scheme: light;
+}
+
+html {
+  background: var(--bg-bottom);
+  color: var(--text);
+  scroll-behavior: smooth;
 }
 
 body {
   background:
-    radial-gradient(60rem 30rem at 15% -10%, rgb(247 107 42 / 0.16), transparent 60%),
-    radial-gradient(50rem 28rem at 95% 0%, rgb(244 63 110 / 0.1), transparent 60%),
-    linear-gradient(180deg, var(--color-ink-top), var(--color-ink) 40rem);
+    radial-gradient(60rem 30rem at 15% -10%, rgb(247 107 42 / var(--glow)), transparent 60%),
+    radial-gradient(50rem 28rem at 95% 0%, rgb(244 63 110 / calc(var(--glow) * 0.6)), transparent 60%),
+    linear-gradient(180deg, var(--bg-top), var(--bg-bottom) 40rem);
   min-height: 100vh;
 }
 
-.text-gradient {
-  background: linear-gradient(100deg, var(--color-amber), var(--color-ember) 45%, var(--color-rose));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+/* Component classes sit in a layer so Tailwind utilities can override them. */
+@layer components {
+  /* The app's panels: rounded, hairline edge, a faint top-down gradient. */
+  .panel {
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, var(--ember) 2%), var(--surface));
+  }
 
-.bg-accent {
-  background: linear-gradient(100deg, var(--color-amber), var(--color-ember) 50%, var(--color-rose));
+  /* Cards inside a panel, like the app's framed posts and reply chains. */
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: linear-gradient(160deg, var(--surface), color-mix(in srgb, var(--surface) 85%, var(--bg-bottom)));
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, var(--amber), var(--ember) 45%, var(--rose));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .bg-accent {
+    background: linear-gradient(100deg, var(--amber), var(--ember) 50%, var(--rose));
+  }
+
+  /* Masonry like the app: cards flow down columns with no gaps under them. */
+  .masonry {
+    column-gap: 12px;
+    columns: 1;
+  }
+  .masonry > * {
+    break-inside: avoid;
+    margin-bottom: 12px;
+  }
+  @media (min-width: 640px) {
+    .masonry { columns: 2; }
+  }
+  @media (min-width: 1100px) {
+    .masonry-3 { columns: 3; }
+  }
+
+  /* An app icon (public/icons/*.svg) painted in the current text colour. */
+  .app-icon {
+    display: inline-block;
+    flex: none;
+    background-color: currentColor;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+  }
 }
 
 @keyframes pulse-dot {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0.5); }
-  50% { box-shadow: 0 0 0 6px rgb(52 211 153 / 0); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 50%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
 }
 
 .live-dot {
   animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@layer components {
+  /* Prose inside docs pages. */
+  .prose-doc p { margin-top: 0.75rem; line-height: 1.7; color: var(--muted); }
+  .prose-doc strong { color: var(--text); font-weight: 600; }
+  .prose-doc code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.1rem 0.35rem; border-radius: 6px; background: var(--surface-sunken); border: 1px solid var(--hairline); color: var(--text); }
+  .prose-doc a { color: var(--ember); text-underline-offset: 3px; }
+  .prose-doc a:hover { text-decoration: underline; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { site } from "@/lib/site";
 
 export function Footer() {
@@ -10,6 +12,9 @@ export function Footer() {
             {site.author}
           </a>
         </p>
+        <Link href="/docs/" className="hover:text-fg">
+          Docs
+        </Link>
         <a href={site.website} className="hover:text-fg">
           Website
         </a>
