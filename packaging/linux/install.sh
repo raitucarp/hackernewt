@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Install HackerNewt from this folder for the current user (no root needed):
 #   ./install.sh            installs into ~/.local
-#   PREFIX=/usr/local sudo ./install.sh   installs system-wide
+#   sudo PREFIX=/usr/local ./install.sh   installs system-wide
 # Remove it again with: ./install.sh --uninstall
 set -eu
 

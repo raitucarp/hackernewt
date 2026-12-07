@@ -13,6 +13,8 @@ use super::{AppState, prefs};
 pub struct UserStore {
     users: HashMap<String, User>,
     avatars: HashMap<String, Option<PathBuf>>,
+    /// When each user last posted: the time of their newest submission.
+    active: HashMap<String, i64>,
     pending_users: HashSet<String>,
     batch: Batch<String>,
 }
@@ -29,6 +31,11 @@ impl Batched<String> for UserStore {
 impl UserStore {
     pub fn user(&self, name: &str) -> Option<&User> {
         self.users.get(name)
+    }
+
+    /// When `name` last posted, once their newest submission has loaded.
+    pub fn last_active(&self, name: &str) -> Option<i64> {
+        self.active.get(name).copied()
     }
 
     /// Local avatar file; `None` while loading or unavailable.
@@ -80,6 +87,20 @@ impl UserStore {
         }
     }
 
+    /// The time of `name`'s newest submission, for the activity badge.
+    fn fetch_active(&mut self, name: String, newest: hn_api::ItemId, cx: &mut Context<Self>) {
+        let hub = AppState::hub(cx).clone();
+        cx.spawn(async move |this, cx| {
+            let Some(item) = hub.items(vec![newest]).await.into_iter().next() else { return };
+            let _ = this.update(cx, |this, cx| {
+                if this.active.insert(name.clone(), item.time) != Some(item.time) {
+                    this.mark([name], cx);
+                }
+            });
+        })
+        .detach();
+    }
+
     fn fetch(&mut self, name: String, cx: &mut Context<Self>) {
         let hub = AppState::hub(cx).clone();
         cx.spawn(async move |this, cx| {
@@ -89,8 +110,12 @@ impl UserStore {
                 if let Some(user) = user
                     && this.users.get(&name) != Some(&user)
                 {
+                    let newest = user.submitted.first().copied();
                     this.users.insert(name.clone(), user);
-                    this.mark([name], cx);
+                    this.mark([name.clone()], cx);
+                    if let Some(id) = newest {
+                        this.fetch_active(name, id, cx);
+                    }
                 }
             });
         })

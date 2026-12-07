@@ -3,6 +3,7 @@
 //! o and n/p go to whichever feed or thread is showing.
 
 mod ancestry;
+mod boards;
 mod cards;
 mod composer;
 mod domain;

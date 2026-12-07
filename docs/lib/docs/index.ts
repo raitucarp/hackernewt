@@ -1,14 +1,37 @@
 import type { FindEntry } from "@/components/ui/QuickFind";
-import type { DocPage } from "@/lib/types";
-import { start } from "./start";
-import { reading } from "./reading";
+import type { DocKind, DocPage } from "@/lib/types";
+import { explanation } from "./explanation";
+import { howto } from "./howto";
+import { learn } from "./learn";
 import { people } from "./people";
+import { reading } from "./reading";
+import { reference } from "./reference";
 import { you } from "./you";
 import { yours } from "./yours";
-import { reference } from "./reference";
 
-/** Every docs page, in reading order. Group order follows this list. */
-export const pages: DocPage[] = [...start, ...reading, ...people, ...you, ...yours, ...reference];
+/** Every docs page, in reading order. Kind and group order follow this list. */
+export const pages: DocPage[] = [...learn, ...reading, ...people, ...you, ...yours, ...howto, ...reference, ...explanation];
+
+/** Diátaxis's four kinds of docs plus the feature tours, as the sidebar and index name them. */
+export const kinds: Record<DocKind, { title: string; blurb: string }> = {
+  learn: { title: "Learn", blurb: "Short lessons to follow from start to finish." },
+  feature: { title: "Features", blurb: "Every part of the app, and what each button in it does." },
+  howto: { title: "How-to guides", blurb: "One goal each, in as few steps as it takes." },
+  reference: { title: "Reference", blurb: "Keys, menus, settings, flags, files and badges, to look up." },
+  explanation: { title: "Explanation", blurb: "How HackerNewt works, and why it works that way." },
+};
+
+/** Pages by kind, each split into its groups, in order. */
+export function sections(): { kind: DocKind; groups: [string, DocPage[]][] }[] {
+  const out: { kind: DocKind; groups: [string, DocPage[]][] }[] = [];
+  for (const [group, list] of groups()) {
+    const kind = list[0].kind;
+    const last = out.at(-1);
+    if (last && last.kind === kind) last.groups.push([group, list]);
+    else out.push({ kind, groups: [[group, list]] });
+  }
+  return out;
+}
 
 export function page(slug: string): DocPage | undefined {
   return pages.find((p) => p.slug === slug);

@@ -134,12 +134,11 @@ impl RenderOnce for JobCard {
                     .justify_center()
                     .gap(px(6.))
                     .rounded(px(8.))
-                    .border_1()
-                    .border_color(gradient::with_alpha(p.ember, 0.5))
+                    .bg(gradient::with_alpha(p.ember, if p.dark { 0.13 } else { 0.09 }))
                     .text_xs()
                     .font_weight(gpui_kit::FontWeight::SEMIBOLD)
                     .text_color(p.ember)
-                    .hover(|el| el.bg(gradient::with_alpha(p.ember, 0.14)))
+                    .hover(|el| el.bg(gradient::with_alpha(p.ember, if p.dark { 0.2 } else { 0.15 })))
                     .on_click(move |_, _, cx| {
                         cx.stop_propagation();
                         crate::util::browser::open(&apply_url, cx);

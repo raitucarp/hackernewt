@@ -1,8 +1,8 @@
 //! Left column: navigation on top (compact), live job board below.
 
 mod job_card;
-mod job_cohort;
-mod job_filter;
+pub(crate) mod job_cohort;
+pub(crate) mod job_filter;
 mod jobs;
 mod nav;
 

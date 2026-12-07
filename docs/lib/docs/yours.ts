@@ -3,6 +3,7 @@ import type { DocPage } from "@/lib/types";
 export const yours: DocPage[] = [
   {
     slug: "appearance",
+    kind: "feature",
     title: "Themes and fonts",
     subtitle: "Nine themes, your own, any font",
     icon: "palette",
@@ -46,6 +47,7 @@ export const yours: DocPage[] = [
   },
   {
     slug: "avatars",
+    kind: "feature",
     title: "Avatars",
     subtitle: "A face for every name",
     icon: "smile",
@@ -80,6 +82,7 @@ export const yours: DocPage[] = [
   },
   {
     slug: "data",
+    kind: "feature",
     title: "Data & sync",
     subtitle: "Live, polling or paused; how much is shown",
     icon: "sync",
@@ -120,6 +123,7 @@ export const yours: DocPage[] = [
   },
   {
     slug: "links",
+    kind: "feature",
     title: "Browser",
     subtitle: "Where links open",
     icon: "browser",

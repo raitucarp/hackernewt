@@ -57,6 +57,8 @@ SHOTS = {
     "search": (["--open", "feed:top", "--search", "rust"], []),
     "saved": (["--open", "saved"], []),
     "inbox": (["--open", "inbox"], []),
+    "ask": (["--open", "feed:ask"], []),
+    "show": (["--open", "feed:show"], []),
     "jobs": (["--open", "feed:jobs"], []),
     "light": (["--open", "feed:top", "--theme", "Ember Day"], []),
     **{f"settings-{tab}": (["--open", f"settings:{tab}"], []) for tab in ("appearance", "account", "avatars", "data", "browser", "shortcuts", "about")},

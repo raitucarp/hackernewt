@@ -1,5 +1,5 @@
-//! The top of a profile: the full header (banner, avatar, name, about,
-//! joined, stats) and the compact bar that stays pinned once that header
+//! The top of a profile: the full header (banner, avatar, name, badges,
+//! about, joined, stats) and the compact bar that stays pinned once that header
 //! has scrolled away, so who you are reading is never lost.
 
 use gpui_kit::component::menu::ContextMenuExt as _;
@@ -67,6 +67,7 @@ pub(super) fn full(name: &SharedString, user: Option<&User>, p: &Palette, cx: &m
                         .child(div().text_xl().font_weight(gpui_kit::FontWeight::EXTRA_BOLD).text_color(p.text).child(name.clone()))
                         .child(div().text_sm().text_color(p.muted).child(format!("@{name}"))),
                 )
+                .children(crate::ui::badges::row("profile", name, &p, cx))
                 .when_some(user.and_then(|u| u.about.clone()).filter(|a| !a.trim().is_empty()), |el, about| {
                     el.child(div().text_sm().text_color(p.text).child(crate::ui::rich_text::markdown_view(
                         format!("profile-about-{name}"),
