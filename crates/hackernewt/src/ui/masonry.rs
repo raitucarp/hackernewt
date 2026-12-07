@@ -38,6 +38,15 @@ pub enum Key {
     Preview(ItemId),
     /// A placeholder for an item still loading.
     Pending(ItemId),
+    /// A profile card, by a hash of the name (see [`Key::user`]).
+    User(u64),
+}
+
+impl Key {
+    pub fn user(name: &str) -> Self {
+        use std::hash::{BuildHasher, BuildHasherDefault, DefaultHasher};
+        Key::User(BuildHasherDefault::<DefaultHasher>::default().hash_one(name))
+    }
 }
 
 pub struct Tile {

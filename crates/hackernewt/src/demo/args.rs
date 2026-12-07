@@ -45,6 +45,8 @@ fn open(what: &str) -> Result<Open, String> {
         ("domain", host) if !host.is_empty() => Route::Domain(host.to_string()),
         ("saved", "") => Route::Saved(None),
         ("inbox", "") => Route::Inbox,
+        ("profiles", "") => Route::Profiles,
+        ("live", "") => Route::Live,
         ("settings", tab) => return tab_named(tab).map(Open::Settings).ok_or_else(|| format!("unknown settings tab {tab:?}")),
         _ => return Err(format!("cannot open {what:?}")),
     };
@@ -113,6 +115,7 @@ mod tests {
         assert_eq!(open("feed:jobs"), Ok(Open::Route(Route::Feed(StoryList::Job))));
         assert_eq!(open("settings:data"), Ok(Open::Settings(SettingsTab::Data)));
         assert_eq!(open("inbox"), Ok(Open::Route(Route::Inbox)));
+        assert_eq!(open("live"), Ok(Open::Route(Route::Live)));
         assert!(open("settings:nope").is_err());
         assert!(open("item:x").is_err());
         assert!(demo("--demo f.json --size big").unwrap().is_err());

@@ -1,4 +1,5 @@
-//! Profile summary shown in avatar hover cards.
+//! Profile summary: in avatar hover cards, and as the tiles of the
+//! Profile Updates page (full width there, see [`UserCard::fill`]).
 
 use gpui_kit::component::skeleton::Skeleton;
 use gpui_kit::prelude::*;
@@ -7,17 +8,25 @@ use gpui_kit::{App, SharedString, Window, div, px};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::avatar::face;
+use crate::ui::banner::banner;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::util::{format, time};
 
 #[derive(IntoElement)]
 pub struct UserCard {
     name: SharedString,
+    fill: bool,
 }
 
 impl UserCard {
     pub fn new(name: SharedString) -> Self {
-        Self { name }
+        Self { name, fill: false }
+    }
+
+    /// As wide as its parent, flat (no shadow), for a grid of cards.
+    pub fn fill(mut self) -> Self {
+        self.fill = true;
+        self
     }
 }
 
@@ -57,7 +66,7 @@ impl RenderOnce for UserCard {
                 }),
         };
         div()
-            .w(px(300.))
+            .map(|el| if self.fill { el.w_full() } else { el.w(px(300.)).shadow(gradient::elevation(&p)) })
             .flex()
             .flex_col()
             .rounded(px(16.))
@@ -65,8 +74,7 @@ impl RenderOnce for UserCard {
             .bg(p.surface)
             .border_1()
             .border_color(p.border)
-            .shadow(gradient::elevation(&p))
-            .child(div().h(px(54.)).bg(gradient::accent(&p, 120.)))
+            .child(banner(&self.name, if self.fill { 64. } else { 54. }, &p))
             .child(
                 div()
                     .px(px(16.))

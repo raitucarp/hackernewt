@@ -7,6 +7,9 @@ use hn_sync::{Hub, Snapshot, StreamStatus};
 
 use super::{ItemStore, UserStore};
 
+/// Most recent changed items kept, newest first.
+const RECENT: usize = 120;
+
 #[derive(Debug, Clone)]
 pub enum LiveEvent {
     Items(Vec<ItemId>),
@@ -16,6 +19,8 @@ pub enum LiveEvent {
 
 pub struct LiveHub {
     pub profiles: Vec<String>,
+    /// Items changed lately, newest first, each once.
+    pub recent: Vec<ItemId>,
     pub items_status: StreamStatus,
     pub profiles_status: StreamStatus,
     _tasks: Vec<Task<()>>,
@@ -36,6 +41,7 @@ impl LiveHub {
                     }
                     Snapshot::Data(ids) => {
                         items.update(cx, |store, cx| store.refresh(&ids, cx));
+                        this.remember(&ids);
                         cx.emit(LiveEvent::Items(ids));
                     }
                 });
@@ -64,6 +70,17 @@ impl LiveHub {
                 }
             }
         });
-        Self { profiles: Vec::new(), items_status: StreamStatus::Connecting, profiles_status: StreamStatus::Connecting, _tasks: vec![item_task, profile_task] }
+        Self { profiles: Vec::new(), recent: Vec::new(), items_status: StreamStatus::Connecting, profiles_status: StreamStatus::Connecting, _tasks: vec![item_task, profile_task] }
+    }
+
+    /// Put `ids` at the front of [`Self::recent`], newest first.
+    fn remember(&mut self, ids: &[ItemId]) {
+        let mut fresh: Vec<ItemId> = ids.to_vec();
+        fresh.sort_unstable_by(|a, b| b.cmp(a));
+        fresh.dedup();
+        self.recent.retain(|id| !fresh.contains(id));
+        fresh.append(&mut self.recent);
+        fresh.truncate(RECENT);
+        self.recent = fresh;
     }
 }

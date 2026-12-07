@@ -1,5 +1,6 @@
 //! "Profile Updates": profiles changed right now (`/v0/updates/profiles`).
-//! A titled header with the count and live state, then one row of
+//! A titled header with the count and live state (clicking it opens every
+//! profile as cards in the center), then one row of
 //! overlapping avatars. The row never wraps: faces past the panel's edge
 //! are clipped. New arrivals fade in.
 
@@ -9,7 +10,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Animation, AnimationExt as _, Context, Render, SharedString, Subscription, Window, div, ease_out_quint, px};
 
 use crate::state::batch::on_media;
-use crate::state::{AppState, LiveEvent};
+use crate::state::{AppState, LiveEvent, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::avatar::UserAvatar;
 use crate::ui::icons::AppIcon;
@@ -60,11 +61,10 @@ impl Render for ProfilesStrip {
                 })
                 .into_any_element()
         });
-        let header = PanelHeader::new(AppIcon::Users, "Profile Updates").trailing(div().text_xs().text_color(p.subtle).child(format!("{} now", names.len()))).trailing(live_dot(
-            "profiles-live",
-            status,
-            &p,
-        ));
+        let header = PanelHeader::new(AppIcon::Users, "Profile Updates")
+            .opens(Route::Profiles)
+            .trailing(div().text_xs().text_color(p.subtle).child(format!("{} now", names.len())))
+            .trailing(live_dot("profiles-live", status, &p));
         div().size_full().flex().flex_col().overflow_hidden().rounded(px(18.)).bg(gradient::panel(&p, 160.)).border_1().border_color(p.hairline).child(header).child(
             div()
                 .flex()

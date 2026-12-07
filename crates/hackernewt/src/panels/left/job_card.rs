@@ -1,6 +1,6 @@
 //! One job, stacked for scanning in a narrow column: who is hiring (logo,
-//! company, age, bookmark) on one line, then the role, then where and how
-//! you would work. One accent colour marks what you can act on (apply,
+//! company, YC batch, age, bookmark) on one line, then the role, then where
+//! and how you would work. One accent colour marks what you can act on (apply,
 //! saved, new); everything else stays quiet.
 
 use gpui_kit::component::menu::ContextMenuExt as _;
@@ -9,6 +9,7 @@ use gpui_kit::{App, SharedString, WeakEntity, Window, div, px};
 use hn_jobs::WorkMode;
 use hn_sync::JobEntry;
 
+use super::job_cohort;
 use super::job_filter::category_label;
 use super::jobs::JobsPanel;
 use crate::state::{AppState, Route};
@@ -29,10 +30,6 @@ impl JobCard {
     pub fn new(entry: JobEntry, panel: WeakEntity<JobsPanel>) -> Self {
         Self { entry, panel }
     }
-}
-
-fn dot(p: &Palette) -> gpui_kit::Div {
-    div().text_color(p.subtle).child("·")
 }
 
 impl RenderOnce for JobCard {
@@ -94,7 +91,7 @@ impl RenderOnce for JobCard {
             .text_color(p.muted)
             .child(logo)
             .child(div().min_w_0().truncate().font_weight(gpui_kit::FontWeight::SEMIBOLD).child(company))
-            .when_some(posting.cohort, |el, c| el.child(dot(&p)).child(div().flex_none().child(format!("YC {c}"))))
+            .when_some(posting.cohort, |el, c| el.child(job_cohort::chip(c, &p)))
             .child(div().flex_1())
             .when(fresh, |el| el.child(div().flex_none().text_color(p.ember).font_weight(gpui_kit::FontWeight::SEMIBOLD).child("New")))
             .child(div().flex_none().text_color(p.subtle).child(time::ago(item.time)))
@@ -112,7 +109,7 @@ impl RenderOnce for JobCard {
             .hover(|el| el.bg(p.surface_hover))
             .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
             .child(company_row)
-            .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).line_clamp(2).child(role))
+            .child(div().text_base().line_height(px(21.)).font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).line_clamp(2).child(role))
             .when(!facts.is_empty(), |el| {
                 el.child(
                     div()

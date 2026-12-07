@@ -22,6 +22,11 @@ use crate::model::{Item, ItemId, ItemKind, User};
 /// How many recent items and people the live columns are given.
 const LIVE_ITEMS: usize = 40;
 const LIVE_PROFILES: usize = 20;
+/// Update feeds asked for with [`EARLY`] leave out this many of the newest
+/// entries, so a demo can show updates arriving after the first batch.
+const HELD_BACK: usize = 6;
+/// Suffix asking an update feed for its earlier state (see [`HELD_BACK`]).
+pub const EARLY: &str = "?early";
 /// Hosts still reached over the network in demo mode.
 const PASS_THROUGH: &[&str] = &["api.dicebear.com"];
 
@@ -81,7 +86,11 @@ impl Fixture {
     /// The JSON body for `url`; `None` answers `null` (unknown or missing).
     pub fn get_json(&self, url: &str) -> Option<Value> {
         if let Some(path) = url.strip_prefix(FIREBASE_BASE) {
-            return self.firebase(path);
+            return match path.strip_suffix(EARLY) {
+                Some(path) if path.contains("/updates/") => self.firebase(path).map(|v| json!(v.as_array().map(|a| &a[HELD_BACK.min(a.len())..]).unwrap_or_default())),
+                Some(_) => None,
+                None => self.firebase(path),
+            };
         }
         if url.starts_with(ALGOLIA_BASE) {
             return serde_json::to_value(search::answer(url, &self.items, &self.by_id)).ok();

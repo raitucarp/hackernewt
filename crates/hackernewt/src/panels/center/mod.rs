@@ -1,4 +1,4 @@
-//! Center column: the routed view (feed, thread, profile, domain, saved, inbox or settings) under a header
+//! Center column: the routed view (feed, thread, profile, domain, saved, inbox, live pages or settings) under a header
 //! with back navigation. It owns keyboard focus for reading: j/k, Enter,
 //! o and n/p go to whichever feed or thread is showing.
 
@@ -14,7 +14,10 @@ mod feed_rows;
 mod feed_story;
 mod header;
 mod inbox;
+mod live;
 mod profile;
+mod profile_header;
+mod profiles;
 mod reply_chain;
 mod saved;
 mod saved_bar;
@@ -22,6 +25,7 @@ mod settings;
 mod thread;
 mod thread_keys;
 mod thread_replies;
+mod thread_sticky;
 
 use std::collections::HashMap;
 
@@ -35,7 +39,9 @@ use crate::theme::{Palette, gradient};
 use domain::DomainView;
 use feed::FeedView;
 use inbox::InboxView;
+use live::LiveView;
 use profile::ProfileView;
+use profiles::ProfilesView;
 use saved::SavedView;
 use settings::SettingsView;
 use thread::ThreadView;
@@ -92,6 +98,8 @@ impl CenterPanel {
             Route::Domain(domain) => (Current::Other, cx.new(|cx| DomainView::new(domain.clone(), cx)).into(), domain.into()),
             Route::Saved(filter) => (Current::Other, cx.new(|cx| SavedView::new(filter.clone(), cx)).into(), "Saved".into()),
             Route::Inbox => (Current::Other, cx.new(InboxView::new).into(), "Inbox".into()),
+            Route::Profiles => (Current::Other, cx.new(ProfilesView::new).into(), "Profile Updates".into()),
+            Route::Live => (Current::Other, cx.new(LiveView::new).into(), "Live activity".into()),
             Route::Settings => (Current::Other, cx.new(|cx| SettingsView::new(window, cx)).into(), "Settings".into()),
         };
         self._feed = match &current {

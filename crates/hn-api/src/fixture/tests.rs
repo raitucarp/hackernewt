@@ -103,3 +103,14 @@ fn bad_times_are_reported() {
     let err = Fixture::parse(&TEXT.replace(r#""ago": "1d""#, r#""ago": "soon""#), Path::new("."), NOW).unwrap_err();
     assert!(err.to_string().contains("soon"));
 }
+
+#[test]
+fn early_updates_hold_back_the_newest() {
+    let fx = fixture();
+    let url = |path: &str| format!("{FIREBASE_BASE}/{path}.json");
+    let all = fx.get_json(&url("updates/items")).unwrap();
+    let early = fx.get_json(&format!("{}{EARLY}", url("updates/items"))).unwrap();
+    let (all, early) = (all.as_array().unwrap().len(), early.as_array().unwrap().len());
+    assert_eq!(early, all.saturating_sub(HELD_BACK));
+    assert!(fx.get_json(&format!("{}{EARLY}", url("topstories"))).is_none());
+}
