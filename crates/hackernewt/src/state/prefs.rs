@@ -34,6 +34,8 @@ pub struct Prefs {
     pub avatar: AvatarSpec,
     /// Ask GitHub once a day whether a newer HackerNewt is out.
     pub check_updates: bool,
+    /// A system notification for new inbox replies while in the background.
+    pub notify_replies: bool,
 }
 
 impl Default for Prefs {
@@ -48,6 +50,7 @@ impl Default for Prefs {
             avatars: true,
             avatar: AvatarSpec::default(),
             check_updates: true,
+            notify_replies: true,
         }
     }
 }

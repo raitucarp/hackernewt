@@ -13,6 +13,7 @@ mod controls;
 mod data;
 mod data_rows;
 mod fonts;
+mod inbox;
 mod shortcuts;
 mod tabs;
 mod themes;
@@ -111,7 +112,7 @@ impl SettingsView {
                 .child(div().child(controls::heading("Theme", p)).child(themes::gallery(self, cx)))
                 .child(div().child(controls::heading("Typography", p)).child(fonts::typography(&self.ui_font, &self.mono_font, p, cx)))
                 .into_any_element(),
-            SettingsTab::Account => self.account.clone().into_any_element(),
+            SettingsTab::Account => div().flex().flex_col().gap(px(28.)).child(self.account.clone()).child(inbox::section(p, cx)).into_any_element(),
             SettingsTab::Avatars => self.avatars.clone().into_any_element(),
             SettingsTab::Data => self.data.clone().into_any_element(),
             SettingsTab::Browser => self.browser.clone().into_any_element(),

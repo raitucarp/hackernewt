@@ -84,12 +84,16 @@ pub fn remember_bounds<T: 'static>(window: &mut Window, cx: &mut Context<T>) -> 
     })
 }
 
+/// The app's identity with the operating system: the Windows AppUserModelID,
+/// the Linux desktop file and the macOS bundle identifier.
+pub const APP_ID: &str = "dev.hackernewt.HackerNewt";
+
 pub fn open_main(cx: &mut App) {
     let restore = Bounds::centered(None, size(px(RESTORE_SIZE.0), px(RESTORE_SIZE.1)), cx);
     let options = WindowOptions {
         window_bounds: Some(restored(cx).unwrap_or(WindowBounds::Maximized(restore))),
         window_min_size: Some(size(px(MIN_SIZE.0), px(MIN_SIZE.1))),
-        app_id: Some("dev.hackernewt.HackerNewt".into()),
+        app_id: Some(APP_ID.into()),
         ..TitleBar::window_options()
     };
     let opened = open_window(options, cx, |window, cx| {
