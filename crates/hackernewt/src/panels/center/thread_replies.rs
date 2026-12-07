@@ -1,5 +1,6 @@
 //! A thread's direct replies as one continuous masonry, like the feed: each
-//! reply grows into a reply chain card and drops into the shortest column.
+//! reply becomes a conversation card (the reply, up to three replies under
+//! it, one per level below that; see `cards`) in the shortest column.
 //! Replies are revealed a page at a time as the reader nears the end, so
 //! columns never restart (no gaps between blocks) and long threads only lay
 //! out what has been reached.
@@ -8,7 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, div, px};
 use hn_api::ItemId;
 
-use super::reply_chain;
+use super::cards::{self, Shape};
 use super::thread::ThreadView;
 use crate::state::{AppState, ItemStore, prefs};
 use crate::theme::Palette;
@@ -33,8 +34,8 @@ pub struct RepliesState {
     pub ids: Vec<ItemId>,
 }
 
-pub fn state(store: &ItemStore, kids: &[ItemId], depth: usize) -> RepliesState {
-    let mut state = RepliesState { loaded: 0, ids: Vec::with_capacity(kids.len() * depth) };
+pub fn state(store: &ItemStore, kids: &[ItemId], shape: Shape) -> RepliesState {
+    let mut state = RepliesState { loaded: 0, ids: Vec::with_capacity(kids.len() * shape.depth) };
     for &id in kids {
         state.ids.push(id);
         let Some(reply) = store.get(id) else { continue };
@@ -42,19 +43,18 @@ pub fn state(store: &ItemStore, kids: &[ItemId], depth: usize) -> RepliesState {
         if !reply.is_visible() {
             continue;
         }
-        let chain = reply_chain::build(store, reply.clone(), depth);
-        state.loaded += chain.len();
-        state.ids.extend(chain.iter().skip(1).map(|c| c.id));
-        state.ids.extend(reply_chain::frontier(&chain, depth));
+        let under = cards::wanted(store, reply, shape);
+        state.loaded += under.iter().filter(|id| store.get(**id).is_some()).count();
+        state.ids.extend(under);
     }
     state
 }
 
-fn render(store: &ItemStore, kids: &[ItemId], depth: usize, columns: usize, heights: &Heights, complete: bool, p: &Palette) -> AnyElement {
+fn render(store: &ItemStore, kids: &[ItemId], shape: Shape, columns: usize, heights: &Heights, complete: bool, p: &Palette) -> AnyElement {
     let tiles: Vec<Tile> = kids
         .iter()
         .filter_map(|&id| match store.get(id) {
-            Some(reply) if reply.is_visible() => Some(reply_chain::tile(reply_chain::build(store, reply.clone(), depth), p)),
+            Some(reply) if reply.is_visible() => Some(cards::tile("reply", store, reply.clone(), shape, p)),
             Some(_) => None,
             None => Some(Tile::new(Key::Pending(id), PENDING_WEIGHT, PostSkeleton::new(2))),
         })
@@ -79,14 +79,14 @@ impl ThreadView {
         let p = *Palette::get(cx);
         let Some(item) = self.item(self.id, cx) else { return div().into_any_element() };
         let end = self.shown.min(item.kids.len());
-        let depth = prefs::get(cx).chain_depth;
+        let shape = Shape::from_prefs(cx);
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
         let store = AppState::items(cx);
         // What is shown, and the next page's replies ahead of time.
-        let mut wanted = state(store.read(cx), &item.kids[..end], depth).ids;
+        let mut wanted = state(store.read(cx), &item.kids[..end], shape).ids;
         wanted.extend(item.kids.iter().skip(end).take(PAGE));
         store.update(cx, |store, cx| store.ensure(wanted, cx));
-        render(store.read(cx), &item.kids[..end], depth, columns, &self.heights, end == item.kids.len(), &p)
+        render(store.read(cx), &item.kids[..end], shape, columns, &self.heights, end == item.kids.len(), &p)
     }
 
     pub(super) fn more_row(&mut self, cx: &mut Context<Self>) -> AnyElement {

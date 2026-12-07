@@ -9,7 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Render, SharedString, Subscription, Window, div, px};
 use hn_api::ItemId;
 
-use super::cards::tile;
+use super::cards::{self, Shape};
 use super::saved_bar;
 use crate::state::batch::{Changed, on_media};
 use crate::state::collections::{self, Bookmark, Collections};
@@ -21,7 +21,8 @@ use crate::ui::measure::Width;
 pub struct SavedView {
     /// The collection shown; `None` for every bookmark.
     pub(super) filter: Option<String>,
-    shown: HashSet<ItemId>,
+    /// The bookmarks and the replies drawn under them.
+    watched: HashSet<ItemId>,
     width: Width,
     heights: Heights,
     _subs: Vec<Subscription>,
@@ -31,12 +32,13 @@ impl SavedView {
     pub fn new(filter: Option<String>, cx: &mut Context<Self>) -> Self {
         let mut subs = Vec::from(on_media(cx));
         subs.push(cx.observe_global::<Collections>(|this, cx| this.ensure(cx)));
+        subs.push(cx.observe_global::<prefs::Prefs>(|this, cx| this.ensure(cx)));
         subs.push(cx.subscribe(&AppState::items(cx), |this, _, changed: &Changed<ItemId>, cx| {
-            if changed.touches(&this.shown) {
-                cx.notify();
+            if changed.touches(&this.watched) {
+                this.ensure(cx);
             }
         }));
-        let mut this = Self { filter, shown: HashSet::new(), width: Width::default(), heights: Heights::new(cx, |_, _| {}), _subs: subs };
+        let mut this = Self { filter, watched: HashSet::new(), width: Width::default(), heights: Heights::new(cx, |_, _| {}), _subs: subs };
         this.ensure(cx);
         this
     }
@@ -57,8 +59,7 @@ impl SavedView {
 
     fn ensure(&mut self, cx: &mut Context<Self>) {
         let ids: Vec<ItemId> = self.marks(cx).iter().map(|b| b.id).collect();
-        self.shown = ids.iter().copied().collect();
-        AppState::items(cx).update(cx, |store, cx| store.ensure(ids, cx));
+        self.watched = cards::ensure(&ids, cx);
         cx.notify();
     }
 }
@@ -89,11 +90,12 @@ impl Render for SavedView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
         let marks = self.marks(cx);
+        let shape = Shape::from_prefs(cx);
         let store = AppState::items(cx).read(cx);
         let tiles: Vec<Tile> = marks
             .iter()
             .map(|mark| match store.get(mark.id).filter(|i| i.is_visible()) {
-                Some(item) => tile("saved", item.clone()),
+                Some(item) => cards::tile("saved", store, item.clone(), shape, &p),
                 None => stand_in(mark, &p),
             })
             .collect();

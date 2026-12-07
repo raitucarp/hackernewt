@@ -90,14 +90,14 @@ impl ThreadView {
         wanted.extend(missing);
         self.watched = wanted.iter().copied().collect();
         store.update(cx, |store, cx| store.ensure(wanted, cx));
-        let depth = prefs::get(cx).chain_depth;
+        let shape = super::cards::Shape::from_prefs(cx);
         let read = store.read(cx);
         let Some(item) = read.get(self.id).cloned() else { return };
         let mut next: Vec<(Row, usize)> = ancestors.into_iter().map(|id| (Row::Ancestor(id), read.get(id).is_some() as usize)).collect();
         next.extend([Row::Focus, Row::Composer, Row::Header].map(|r| (r, 1)));
         let mut edited: Vec<bool> = next.iter().map(|(r, _)| matches!(r, Row::Ancestor(id) if changed.is_some_and(|c| c.contains(id)))).collect();
         let shown = self.shown.min(item.kids.len());
-        let replies = thread_replies::state(read, &item.kids[..shown], depth);
+        let replies = thread_replies::state(read, &item.kids[..shown], shape);
         edited.push(changed.is_some_and(|c| replies.ids.iter().any(|id| c.contains(id))));
         self.watched.extend(replies.ids);
         next.push((Row::Replies, replies.loaded));

@@ -8,7 +8,7 @@ use gpui_kit::{Context, Render, SharedString, Subscription, Task, Window, div, p
 use hn_api::ItemId;
 use hn_api::algolia::{SearchHit, SearchQuery, SearchSort, SearchTag};
 
-use super::cards::tile;
+use super::cards::{self, Shape};
 use super::domain_header;
 use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, prefs};
@@ -16,6 +16,7 @@ use crate::theme::Palette;
 use crate::ui::masonry::{Heights, Key, Tile, fit, masonry};
 use crate::ui::measure::Width;
 use crate::ui::skeleton::PostSkeleton;
+use std::collections::HashSet;
 
 const PER_PAGE: u32 = 30;
 
@@ -31,6 +32,8 @@ pub struct DomainView {
     pub(super) sort: SearchSort,
     /// Stories found so far, in the order Algolia gave them.
     ids: Vec<ItemId>,
+    /// Those and the replies drawn under them.
+    watched: HashSet<ItemId>,
     /// Stories from the site on HN, as Algolia counts them.
     pub(super) total: u64,
     page: u32,
@@ -55,15 +58,18 @@ impl DomainView {
     pub fn new(domain: String, cx: &mut Context<Self>) -> Self {
         let mut subs = Vec::from(on_media(cx));
         subs.push(cx.subscribe(&AppState::items(cx), |this, _, changed: &Changed<ItemId>, cx| {
-            if changed.touches(&this.ids) {
+            if changed.touches(&this.watched) {
+                this.watched = cards::ensure(&this.ids, cx);
                 cx.notify();
             }
         }));
+        subs.push(cx.observe_global::<prefs::Prefs>(|this, cx| this.watched = cards::ensure(&this.ids, cx)));
         let heights = Heights::new(cx, |_, _| {});
         let mut this = Self {
             domain: domain.into(),
             sort: SearchSort::Date,
             ids: Vec::new(),
+            watched: HashSet::new(),
             total: 0,
             page: 0,
             pages: 0,
@@ -101,9 +107,9 @@ impl DomainView {
             self.ids.clear();
         }
         let fresh: Vec<ItemId> = found.hits.iter().filter(|h| from_site(h, &self.domain)).filter_map(SearchHit::id).filter(|id| !self.ids.contains(id)).collect();
-        self.ids.extend(&fresh);
+        self.ids.extend(fresh);
         (self.total, self.page, self.pages, self.status) = (found.total, page, found.pages, Status::Ready);
-        AppState::items(cx).update(cx, |store, cx| store.ensure(fresh, cx));
+        self.watched = cards::ensure(&self.ids, cx);
         cx.notify();
     }
 
@@ -122,12 +128,13 @@ impl DomainView {
 impl Render for DomainView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
+        let shape = Shape::from_prefs(cx);
         let store = AppState::items(cx).read(cx);
         let tiles: Vec<Tile> = self
             .ids
             .iter()
             .filter_map(|&id| match store.get(id) {
-                Some(item) if item.is_visible() => Some(tile("domain", item.clone())),
+                Some(item) if item.is_visible() => Some(cards::tile("domain", store, item.clone(), shape, &p)),
                 Some(_) => None,
                 None => Some(Tile::new(Key::Pending(id), 6, PostSkeleton::new(2))),
             })

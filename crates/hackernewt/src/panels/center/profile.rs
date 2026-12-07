@@ -1,5 +1,5 @@
 //! A user's profile: banner, avatar, stats, about, and recent activity as
-//! masonry cards (columns follow the Comment columns setting).
+//! masonry conversation cards (see `cards`).
 
 use gpui_kit::component::menu::ContextMenuExt as _;
 use gpui_kit::component::scroll::ScrollableElement as _;
@@ -7,7 +7,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Render, SharedString, Subscription, Window, div, px};
 use hn_api::{Item, ItemId, endpoints};
 
-use super::cards::tile;
+use super::cards::{self, Shape};
 use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, prefs};
 use crate::theme::Palette;
@@ -17,6 +17,7 @@ use crate::ui::masonry::{Heights, fit, masonry};
 use crate::ui::measure::Width;
 use crate::ui::skeleton::PostSkeleton;
 use crate::util::{format, time};
+use std::collections::HashSet;
 
 const RECENT: usize = 30;
 
@@ -24,6 +25,8 @@ pub struct ProfileView {
     name: SharedString,
     /// Submissions on screen; other item changes are ignored.
     shown: Vec<ItemId>,
+    /// Those and the replies drawn under them.
+    watched: HashSet<ItemId>,
     width: Width,
     heights: Heights,
     _subs: Vec<Subscription>,
@@ -40,11 +43,13 @@ impl ProfileView {
             }
         }));
         subs.push(cx.subscribe(&AppState::items(cx), |this, _, changed: &Changed<ItemId>, cx| {
-            if changed.touches(&this.shown) {
+            if changed.touches(&this.watched) {
+                this.watched = cards::ensure(&this.shown, cx);
                 cx.notify();
             }
         }));
-        let mut this = Self { name: name.into(), shown: Vec::new(), width: Width::default(), heights: Heights::new(cx, |_, _| {}), _subs: subs };
+        subs.push(cx.observe_global::<prefs::Prefs>(|this, cx| this.watched = cards::ensure(&this.shown, cx)));
+        let mut this = Self { name: name.into(), shown: Vec::new(), watched: HashSet::new(), width: Width::default(), heights: Heights::new(cx, |_, _| {}), _subs: subs };
         this.ensure_submissions(cx);
         this
     }
@@ -52,8 +57,8 @@ impl ProfileView {
     fn ensure_submissions(&mut self, cx: &mut Context<Self>) {
         let ids = AppState::users(cx).read(cx).user(&self.name).map(|u| u.submitted.iter().take(RECENT).copied().collect::<Vec<_>>());
         if let Some(ids) = ids {
-            self.shown = ids.clone();
-            AppState::items(cx).update(cx, |store, cx| store.ensure(ids, cx));
+            self.watched = cards::ensure(&ids, cx);
+            self.shown = ids;
         }
         cx.notify();
     }
@@ -138,6 +143,8 @@ impl Render for ProfileView {
             .filter(Item::is_visible)
             .collect();
         let loading = user.is_none() || recent.is_empty();
+        let shape = Shape::from_prefs(cx);
+        let store = AppState::items(cx).read(cx);
         div()
             .id(SharedString::from(format!("profile-{}", self.name)))
             .size_full()
@@ -159,7 +166,7 @@ impl Render for ProfileView {
                 fit(prefs::get(cx).columns, self.width.get() - 24., 10.),
                 10.,
                 &self.heights,
-                recent.into_iter().map(|item| tile("profile", item)).collect(),
+                recent.into_iter().map(|item| cards::tile("profile", store, item, shape, &p)).collect(),
                 true,
             )))
     }
