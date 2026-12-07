@@ -1,12 +1,15 @@
 //! "Profile Updates" as a page: every recently changed profile as a card
 //! (banner, avatar, karma, submissions, joined, about) in a masonry. The
-//! list changes all the time, so newer profiles wait behind a pill.
+//! list changes all the time, so newer profiles wait behind a pill. A bar
+//! filters them (people you know, with an about, new accounts) and sorts
+//! them (latest, karma, account age).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Render, ScrollHandle, Subscription, Window, div, px};
 
+use super::profiles_bar;
 use crate::state::batch::on_media;
-use crate::state::{AppState, Held, LiveEvent, prefs};
+use crate::state::{AppState, Held, LiveEvent, people, prefs};
 use crate::theme::Palette;
 use crate::ui::live_dot::{live_dot, status_label};
 use crate::ui::masonry::{Heights, Key, Tile, fit, masonry};
@@ -67,10 +70,19 @@ impl Render for ProfilesView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
         let status = AppState::live(cx).read(cx).profiles_status;
-        let names = self.held.shown().to_vec();
+        let all = self.held.shown().to_vec();
+        let (known, now, chosen) = (people::known(cx), hn_cache::now(), prefs::get(cx).people);
+        let users = AppState::users(cx).read(cx);
+        let names = people::arrange(&all, |n| users.user(n), &known, chosen, now);
+        let bar = profiles_bar::bar(&all, |n| users.user(n), &known, now, &p, cx);
         let tiles: Vec<Tile> = names.iter().map(|name| Tile::new(Key::user(name), estimate(name, cx), UserCard::new(name.clone().into()).fill())).collect();
         let columns = fit(prefs::get(cx).columns.max(3), self.width.get() - 24., 10.);
         let waiting = self.held.waiting();
+        let count = if names.len() == all.len() {
+            format!("{} profiles changed lately", all.len())
+        } else {
+            format!("{} of {} profiles changed lately", names.len(), all.len())
+        };
         let summary = div()
             .flex()
             .flex_none()
@@ -83,15 +95,17 @@ impl Render for ProfilesView {
             .text_xs()
             .text_color(p.subtle)
             .child(live_dot("profiles-page-live", status, &p))
-            .child(format!("{} · {} profiles changed lately", status_label(status), names.len()));
+            .child(format!("{} · {count}", status_label(status)));
         let body = div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).map(|el| {
             if names.is_empty() {
-                el.child(div().p(px(8.)).text_sm().text_color(p.muted).child("Waiting for profiles to change…"))
+                let show = if all.is_empty() { people::Show::Everyone } else { chosen.show };
+                el.child(div().p(px(8.)).max_w(px(560.)).text_sm().text_color(p.muted).child(show.empty()))
             } else {
-                el.child(masonry(columns, 10., &self.heights, tiles, true))
+                // Leveling places the tallest cards first; a chosen order must read in order.
+                el.child(masonry(columns, 10., &self.heights, tiles, chosen.sort == people::Sort::Latest))
             }
         });
-        div().size_full().flex().flex_col().child(summary).child(
+        div().size_full().flex().flex_col().child(summary).child(bar).child(
             div()
                 .flex_1()
                 .min_h_0()

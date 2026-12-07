@@ -37,8 +37,9 @@
   shows how much a thread has grown since your last visit.
 - **Who's active, right now.** The right panel shows faces whose profiles
   just changed and every new story and comment. Open either as a full page of
-  profile cards (each with its own patterned banner) or conversation cards;
-  new arrivals wait behind a pill instead of moving what you read.
+  profile cards (each with its own patterned banner, filtered to people you
+  know or sorted by karma or account age) or conversation cards; new
+  arrivals wait behind a pill instead of moving what you read.
 - **A calm job board.** Who's Hiring and YC jobs as clean cards with role,
   seniority, location and remote filters, and a quiet season mark for each
   YC batch.

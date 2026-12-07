@@ -5,7 +5,7 @@
     python docs/scripts/capture-shots.py thread json  # just these
 
 Each shot starts `hackernewt --demo docs/demo/fixture.json` with the flags
-below, waits, does any clicks, then captures the window's client area into
+below, waits, does any hovers, clicks or scrolls, then captures the window's client area into
 docs/public/shots/<name>.webp. The window is never brought forward and the
 mouse never moves: clicks are posted to the window, so you can keep working.
 The window is sent behind every other window as soon as it opens, so your
@@ -36,6 +36,8 @@ WAIT = 7.0
 STORY_AVATAR = (330, 153)
 STORY_TITLE = (640, 171)
 FEED_MIDDLE = (790, 600)
+PEOPLE_KNOWN = (458, 166)
+SORT_KARMA = (1031, 166)
 
 # name -> (flags, steps); a step is (action, x, y[, amount]).
 SHOTS = {
@@ -49,6 +51,7 @@ SHOTS = {
     "profile": (["--open", "user:mirelle"], []),
     "profile-sticky": (["--open", "user:mirelle"], [("wheel", *FEED_MIDDLE, -600)]),
     "profiles": (["--open", "profiles"], []),
+    "profiles-filtered": (["--open", "profiles"], [("click", *PEOPLE_KNOWN), ("click", *SORT_KARMA)]),
     "live": (["--open", "live"], []),
     "domain": (["--open", "domain:fernhollow.dev"], []),
     "search": (["--open", "feed:top", "--search", "rust"], []),
@@ -79,7 +82,7 @@ gdi32.GetDIBits.argtypes = [HANDLE, HANDLE, wintypes.UINT, wintypes.UINT, ctypes
 gdi32.DeleteObject.argtypes = [HANDLE]
 gdi32.DeleteDC.argtypes = [HANDLE]
 HWND_BOTTOM, SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE = 1, 0x1, 0x2, 0x10
-WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_MOUSEWHEEL = 0x200, 0x204, 0x205, 0x20A
+WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_MOUSEWHEEL = 0x200, 0x201, 0x202, 0x204, 0x205, 0x20A
 
 
 def lparam(x, y):
@@ -145,6 +148,9 @@ def step(hwnd, action, x, y, amount=0):
         for i in range(30):
             post(hwnd, WM_MOUSEMOVE, 0, lparam(x + i % 2, y))
             time.sleep(0.1)
+    elif action == "click":
+        post(hwnd, WM_LBUTTONDOWN, 1, lparam(x, y))
+        post(hwnd, WM_LBUTTONUP, 0, lparam(x, y))
     elif action == "right":
         post(hwnd, WM_RBUTTONDOWN, 2, lparam(x, y))
         post(hwnd, WM_RBUTTONUP, 0, lparam(x, y))

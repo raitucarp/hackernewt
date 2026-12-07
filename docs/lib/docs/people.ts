@@ -72,7 +72,7 @@ export const people: DocPage[] = [
         id: "profiles-page",
         title: "The Profile Updates page",
         body: [
-          "Every recently changed profile as a card in a masonry: banner, avatar, name and **@name**, karma, submissions, join date and the start of their about. A line on top says **Live · {n} profiles changed lately**.",
+          "Every recently changed profile as a card in a masonry: banner, avatar, name and **@name**, karma, submissions, join date and the start of their about. A line on top says **Live · {n} profiles changed lately**, and a bar under it [filters and sorts](#profiles-filters) them.",
           "Profiles that change after you opened the page wait behind **{n} new profiles · show**.",
         ],
         shot: { file: "profiles.webp", alt: "The Profile Updates page: profile cards with patterned banners in three columns" },
@@ -80,6 +80,27 @@ export const people: DocPage[] = [
           { name: "{n} new profiles · show", how: "Click", does: "Adds the waiting profiles and goes back to the top." },
           { name: "A name", how: "Click", does: "Opens that profile." },
           { icon: "user", name: "An avatar", how: "Hover", does: "Shows their profile card." },
+        ],
+      },
+      {
+        id: "profiles-filters",
+        title: "Filter and sort profiles",
+        body: [
+          "A bar above the cards picks who to show and in what order. Each filter shows how many of the profiles on the page it matches, and the line on top becomes **Live · {n} of {total} profiles changed lately** while one is on.",
+          "**People you know** are you, people who replied to you (from the [Inbox](/docs/inbox/)), and authors of posts you [saved](/docs/saved/). Profiles still loading wait at the end of a sorted list.",
+          "Your choice is remembered, and applies to the waiting profiles too when you show them.",
+        ],
+        shot: { file: "profiles-filtered.webp", alt: "The Profile Updates page filtered to People you know and sorted by karma: three profile cards" },
+        controls: [
+          { name: "Everyone", how: "Click", does: "Shows every profile that changed lately." },
+          { name: "People you know", how: "Click", does: "Shows only you, people who replied to you and authors of posts you saved." },
+          { name: "Wrote an about", how: "Click", does: "Shows only profiles with an about text." },
+          { name: "New accounts", how: "Click", does: "Shows only accounts made in the last year." },
+          { name: "A filter", how: "Hover", does: "Says what it matches." },
+          { name: "Latest", how: "Click", does: "Sorts as Hacker News reports them, most recently changed first." },
+          { name: "Karma", how: "Click", does: "Sorts by karma, highest first." },
+          { name: "Newest accounts", how: "Click", does: "Sorts by join date, youngest accounts first." },
+          { name: "Oldest accounts", how: "Click", does: "Sorts by join date, oldest accounts first." },
         ],
       },
       {

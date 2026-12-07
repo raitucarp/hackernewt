@@ -49,7 +49,7 @@ export const features: Feature[] = [
     icon: "users",
     tone: "text-live",
     title: "Who's active, right now",
-    body: "The right panel shows faces whose profiles just changed and everything new on HN. Open either as a full page: profile cards, or every new post as a conversation. New arrivals wait behind a pill, so nothing jumps.",
+    body: "The right panel shows faces whose profiles just changed and everything new on HN. Open either as a full page: profile cards you can filter to people you know or sort by karma, or every new post as a conversation. New arrivals wait behind a pill, so nothing jumps.",
     doc: "live",
     shot: "profiles.webp",
   },

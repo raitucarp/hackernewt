@@ -15,6 +15,11 @@ pub fn compact(n: i64) -> String {
     }
 }
 
+/// `"submission"` for one, `"submissions"` otherwise.
+pub fn noun(n: usize, one: &'static str, many: &'static str) -> &'static str {
+    if n == 1 { one } else { many }
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -23,5 +28,6 @@ mod tests {
         assert_eq!(super::compact(1_250), "1.2k");
         assert_eq!(super::compact(2_000), "2k");
         assert_eq!(super::compact(157_316), "157k");
+        assert_eq!((super::noun(1, "post", "posts"), super::noun(0, "post", "posts")), ("post", "posts"));
     }
 }
