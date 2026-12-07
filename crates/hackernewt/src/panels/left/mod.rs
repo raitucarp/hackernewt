@@ -51,7 +51,7 @@ impl Render for LeftPanel {
             _ => None,
         };
         let saved = nav::saved(collections::library(cx).all().len());
-        let following = nav::following(crate::state::follows::list(cx).people.len());
+        let following = nav::following(crate::state::follows::list(cx).people.len(), crate::state::follows::unseen_count(cx));
         let replies = nav::inbox(inbox::name(cx).as_deref(), inbox::unread(cx));
         let navigation = div()
             .size_full()

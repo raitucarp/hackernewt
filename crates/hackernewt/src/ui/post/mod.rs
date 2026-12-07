@@ -11,7 +11,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{App, SharedString, Window, div, px};
 use hn_api::{Item, ItemKind};
 
-use crate::state::{AppState, Route, account};
+use crate::state::{AppState, Route, account, follows};
 use crate::theme::{Palette, gradient};
 use crate::ui::avatar::UserAvatar;
 use crate::ui::item_menu;
@@ -41,13 +41,27 @@ pub struct PostCard {
     follows: bool,
     selected: bool,
     preview: bool,
+    fresh: bool,
 }
 
 impl PostCard {
     /// `scope` keeps element ids unique when an item appears in several places.
     pub fn new(scope: &str, item: Item) -> Self {
         let key = format!("{scope}-{}", item.id).into();
-        Self { item, key, density: Density::Feed, reply_to: None, framed: false, divider: true, full: false, connector: false, follows: false, selected: false, preview: true }
+        Self {
+            item,
+            key,
+            density: Density::Feed,
+            reply_to: None,
+            framed: false,
+            divider: true,
+            full: false,
+            connector: false,
+            follows: false,
+            selected: false,
+            preview: true,
+            fresh: false,
+        }
     }
 
     pub fn density(mut self, density: Density) -> Self {
@@ -96,6 +110,12 @@ impl PostCard {
         self
     }
 
+    /// Mark it **New** (a post you haven't seen from someone you follow).
+    pub fn fresh(mut self, on: bool) -> Self {
+        self.fresh = on;
+        self
+    }
+
     /// Draw as a standalone rounded card instead of a flat feed row.
     pub fn framed(mut self) -> Self {
         self.framed = true;
@@ -124,7 +144,7 @@ impl RenderOnce for PostCard {
             .flex()
             .flex_col()
             .gap(px(4.))
-            .child(header::header(&item, &self.key, &p))
+            .child(header::header(&item, &self.key, header::Marks { followed: follows::follows(item.author(), cx), fresh: self.fresh }, &p))
             .when_some(self.reply_to, |el, author| {
                 el.child(div().text_sm().text_color(p.muted).flex().gap(px(4.)).child("Replying to").child(div().text_color(p.ember).child(format!("@{author}"))))
             })

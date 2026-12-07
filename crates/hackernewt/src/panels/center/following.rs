@@ -28,6 +28,8 @@ pub struct FollowingView {
     /// Who was followed when the posts were last asked for.
     names: Vec<String>,
     watched: HashSet<ItemId>,
+    /// Posts that were new to you when they reached this page, marked New.
+    fresh: HashSet<ItemId>,
     scroll: ScrollHandle,
     width: Width,
     heights: Heights,
@@ -39,6 +41,7 @@ impl FollowingView {
         let mut subs = Vec::from(on_media(cx));
         subs.push(cx.subscribe(&AppState::users(cx), |this, _, changed: &Changed<String>, cx| {
             if changed.touches(&this.names) {
+                this.take_unseen(cx);
                 this.ensure(cx);
             }
         }));
@@ -51,13 +54,25 @@ impl FollowingView {
             only: None,
             names: Vec::new(),
             watched: HashSet::new(),
+            fresh: HashSet::new(),
             scroll: ScrollHandle::new(),
             width: Width::default(),
             heights: Heights::new(cx, |_, _| {}),
             _subs: subs,
         };
+        this.take_unseen(cx);
         this.refresh(cx);
         this
+    }
+
+    /// Posts you hadn't seen are on screen now: mark them New here, and
+    /// clear the count on the Following row.
+    fn take_unseen(&mut self, cx: &mut Context<Self>) {
+        let unseen = follows::unseen(cx);
+        if !unseen.is_empty() {
+            self.fresh.extend(unseen);
+            follows::mark_all_seen(cx);
+        }
     }
 
     /// Fetch everyone's profile again for their newest posts.
@@ -109,16 +124,27 @@ impl Render for FollowingView {
         posts.sort_by_key(|item| std::cmp::Reverse(item.time));
         posts.truncate(MOST);
         let count = posts.len();
-        let tiles: Vec<Tile> = posts.into_iter().map(|item| cards::tile("following", store, item, shape, &p)).collect();
+        let fresh = posts.iter().filter(|item| self.fresh.contains(&item.id)).count();
+        let users = AppState::users(cx).read(cx);
+        let new_of = |name: &str| users.user(name).map_or(0, |u| u.submitted.iter().take(PER_PERSON).filter(|id| self.fresh.contains(id)).count());
+        let news: Vec<usize> = self.names.iter().map(|name| new_of(name)).collect();
+        let tiles: Vec<Tile> = posts
+            .into_iter()
+            .map(|item| {
+                let marked = self.fresh.contains(&item.id);
+                cards::tile_marked("following", store, item, shape, marked, &p)
+            })
+            .collect();
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
         let names = self.names.clone();
-        let mut chips =
-            vec![chip("following-all".into(), "Everyone".into(), None, self.only.is_none(), &p, cx).on_click(cx.listener(|this, _, _, cx| this.pick(None, cx))).into_any_element()];
-        for name in &names {
+        let mut chips = vec![
+            chip("following-all".into(), "Everyone".into(), None, 0, self.only.is_none(), &p, cx).on_click(cx.listener(|this, _, _, cx| this.pick(None, cx))).into_any_element(),
+        ];
+        for (name, new) in names.iter().zip(news) {
             let pick = name.clone();
             let active = self.only.as_deref() == Some(name.as_str());
             chips.push(
-                chip(format!("following-{name}"), name.clone().into(), Some(name), active, &p, cx)
+                chip(format!("following-{name}"), name.clone().into(), Some(name), new, active, &p, cx)
                     .on_click(cx.listener(move |this, _, _, cx| this.pick(Some(pick.clone()), cx)))
                     .into_any_element(),
             );
@@ -134,7 +160,10 @@ impl Render for FollowingView {
             .py(px(10.))
             .border_b_1()
             .border_color(p.hairline)
-            .child(div().mr(px(6.)).text_xs().text_color(p.subtle).child(format!("{people} · {count} recent posts")))
+            .child(div().mr(px(6.)).text_xs().text_color(p.subtle).child(match fresh {
+                0 => format!("{people} · {count} recent posts"),
+                n => format!("{people} · {count} recent posts · {n} new"),
+            }))
             .children(chips);
         let body = div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).map(|el| {
             if names.is_empty() {

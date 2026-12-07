@@ -38,6 +38,7 @@ STORY_TITLE = (640, 171)
 FEED_MIDDLE = (790, 600)
 PEOPLE_KNOWN = (458, 166)
 SORT_KARMA = (1031, 166)
+LEFT_NAV = (140, 200)
 
 # name -> (flags, steps); a step is (action, x, y[, amount]).
 SHOTS = {
@@ -58,6 +59,7 @@ SHOTS = {
     "saved": (["--open", "saved"], []),
     "inbox": (["--open", "inbox"], []),
     "following": (["--open", "following"], []),
+    "following-new": (["--open", "feed:top"], [("wheel", *LEFT_NAV, -360)]),
     "ask": (["--open", "feed:ask"], []),
     "show": (["--open", "feed:show"], []),
     "jobs": (["--open", "feed:jobs"], []),

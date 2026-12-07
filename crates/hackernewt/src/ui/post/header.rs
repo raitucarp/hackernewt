@@ -9,6 +9,7 @@ use hn_api::{Item, ItemKind};
 use crate::state::{AppState, Route};
 use crate::theme::Palette;
 use crate::ui::chip::{Chip, Tone};
+use crate::ui::icons::{AppIcon, glyph};
 use crate::util::time;
 
 /// Badge for Ask/Show/Launch HN, jobs and polls.
@@ -62,7 +63,25 @@ fn domain_link(domain: String, key: &SharedString, p: &Palette) -> impl IntoElem
         .child(domain)
 }
 
-pub fn header(item: &Item, key: &SharedString, p: &Palette) -> AnyElement {
+/// What sets this post apart for you.
+pub struct Marks {
+    /// You follow its author: their name is tinted, with a small tick.
+    pub followed: bool,
+    /// A post from someone you follow that you hadn't seen.
+    pub fresh: bool,
+}
+
+/// A small tick after the name of someone you follow.
+fn followed_tick(author: &str, key: &SharedString, p: &Palette) -> impl IntoElement {
+    let tip: SharedString = format!("You follow {author}").into();
+    div().id(SharedString::from(format!("{key}-followed"))).flex_none().tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx)).child(glyph(
+        AppIcon::UserCheck,
+        13.,
+        p.ember,
+    ))
+}
+
+pub fn header(item: &Item, key: &SharedString, marks: Marks, p: &Palette) -> AnyElement {
     let author = item.author().to_string();
     let full_time: SharedString = time::full(item.time).into();
     let go_author = author.clone();
@@ -76,7 +95,7 @@ pub fn header(item: &Item, key: &SharedString, p: &Palette) -> AnyElement {
             div()
                 .id(SharedString::from(format!("{key}-author")))
                 .font_weight(gpui_kit::FontWeight::BOLD)
-                .text_color(p.text)
+                .text_color(if marks.followed { p.ember } else { p.text })
                 .cursor_pointer()
                 .hover(|el| el.underline())
                 .on_click(move |_, _, cx| {
@@ -85,6 +104,7 @@ pub fn header(item: &Item, key: &SharedString, p: &Palette) -> AnyElement {
                 })
                 .child(author.clone()),
         )
+        .when(marks.followed, |el| el.child(followed_tick(&author, key, p)))
         .child(div().text_color(p.subtle).truncate().child(format!("@{author}")))
         .child(div().text_color(p.subtle).child("·"))
         .child(
@@ -97,6 +117,7 @@ pub fn header(item: &Item, key: &SharedString, p: &Palette) -> AnyElement {
         )
         .when_some(item.domain(), |el, domain| el.child(div().text_color(p.subtle).child("·")).child(domain_link(domain, key, p)))
         .child(div().flex_1())
+        .when(marks.fresh, |el| el.child(Chip::new("New", Tone::Accent)))
         .child(id_label(item.id, key, p))
         .when_some(kind_badge(item), |el, chip| el.child(chip))
         .into_any_element()

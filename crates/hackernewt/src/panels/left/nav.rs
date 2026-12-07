@@ -161,13 +161,15 @@ pub fn saved(count: usize) -> Page {
 }
 
 /// The Following row: recent posts by the people you follow.
-pub fn following(count: usize) -> Page {
-    let hint = match count {
-        0 => "People you follow".to_string(),
-        1 => "1 person".to_string(),
-        n => format!("{n} people"),
+pub fn following(count: usize, unseen: usize) -> Page {
+    let hint = match (count, unseen) {
+        (_, 1) => "1 new post".to_string(),
+        (_, n) if n > 1 => format!("{n} new posts"),
+        (0, _) => "People you follow".to_string(),
+        (1, _) => "1 person".to_string(),
+        (n, _) => format!("{n} people"),
     };
-    Page { id: "nav-following", label: "Following", hint, icon: AppIcon::Users, active_icon: AppIcon::UserCheck, route: Route::Following, badge: 0 }
+    Page { id: "nav-following", label: "Following", hint, icon: AppIcon::Users, active_icon: AppIcon::UserCheck, route: Route::Following, badge: unseen }
 }
 
 /// The Inbox row: replies to the watched user, with the unread count.

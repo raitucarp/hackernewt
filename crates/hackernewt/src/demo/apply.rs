@@ -17,6 +17,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     for item in &demo.saved {
         collections::toggle_bookmark(item, cx);
     }
+    follows::set_demo_new(demo.following_new, cx);
     // Oldest first, so the first name in the fixture ends up on top.
     for name in demo.following.iter().rev() {
         follows::toggle(name, cx);
