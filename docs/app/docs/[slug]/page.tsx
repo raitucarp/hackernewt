@@ -43,8 +43,8 @@ export default async function DocPageView({ params }: { params: Promise<{ slug: 
             {doc.group}
           </span>
         </div>
-        <header className="px-5 pt-8 pb-8 sm:px-8">
-          <span className={`flex size-12 items-center justify-center rounded-2xl bg-sunken ring-1 ring-edge ${doc.tone}`}>
+        <header className="doc-hero px-5 pt-8 pb-8 sm:px-8">
+          <span className={`doc-icon flex size-12 items-center justify-center rounded-2xl bg-sunken ${doc.tone}`}>
             <AppIcon name={doc.icon} className="size-6" />
           </span>
           <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-4xl">{doc.title}</h1>

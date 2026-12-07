@@ -12,7 +12,7 @@ export function Speed() {
     <Section eyebrow="Under the hood" title="Fast on purpose." intro="HackerNewt is built so a busy stream of updates never makes reading feel slow.">
       <div className="grid gap-px overflow-hidden rounded-2xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
         {facts.map((f) => (
-          <div key={f.label} className="bg-ink-top p-6">
+          <div key={f.label} className="glow-tile bg-ink-top p-6">
             <p className="text-gradient text-2xl font-extrabold">{f.stat}</p>
             <p className="mt-3 text-sm font-semibold">{f.label}</p>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.body}</p>

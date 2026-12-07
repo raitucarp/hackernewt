@@ -22,9 +22,10 @@ export default function DocsHome() {
           <DocsNav />
         </div>
       </aside>
-      <main className="panel min-w-0 p-5 sm:p-8">
-        <p className="text-xs font-bold tracking-[0.2em] text-ember uppercase">Documentation</p>
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Everything HackerNewt does, and every button that does it.</h1>
+      <main className="panel min-w-0 overflow-hidden p-5 sm:p-8">
+        <div className="doc-hero -mx-5 -mt-5 px-5 pt-5 pb-2 sm:-mx-8 sm:-mt-8 sm:px-8 sm:pt-8">
+        <p className="eyebrow text-xs font-bold tracking-[0.2em] text-ember uppercase">Documentation</p>
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Everything HackerNewt does, and <span className="text-gradient">every button</span> that does it.</h1>
         <p className="mt-3 max-w-2xl text-muted">
           Each page shows the feature in the real app, then goes through what you can click, hover, right-click or type there. Press{" "}
           <kbd className="rounded-md border border-edge px-1.5 font-mono text-xs">Ctrl K</kbd> to search them all.
@@ -39,6 +40,7 @@ export default function DocsHome() {
             Download
           </Link>
         </nav>
+        </div>
         {sections().map(({ kind, groups }) => (
           <section key={kind} id={kind} className="mt-12 scroll-mt-20">
             <h2 className="text-2xl font-extrabold tracking-tight">{kinds[kind].title}</h2>

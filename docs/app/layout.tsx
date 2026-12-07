@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { Footer } from "@/components/landing/Footer";
+import { Spotlight } from "@/components/ui/Spotlight";
 import { TitleBar } from "@/components/ui/TitleBar";
 import { themeScript } from "@/components/ui/ThemeToggle";
 import { site } from "@/lib/site";
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <TitleBar />
         {children}
         <Footer />
+        <Spotlight />
       </body>
     </html>
   );

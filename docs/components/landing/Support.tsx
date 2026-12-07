@@ -4,7 +4,8 @@ import { AppIcon } from "@/components/ui/AppIcon";
 export function Support() {
   return (
     <section className="mx-auto max-w-6xl px-5 py-20">
-      <div className="relative overflow-hidden rounded-3xl border border-edge bg-surface p-10 text-center sm:p-14">
+      <div className="reveal glow-frame rounded-3xl">
+      <div className="relative overflow-hidden rounded-3xl bg-surface p-10 text-center sm:p-14">
         <div className="bg-accent absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full opacity-20 blur-3xl" />
         <div className="relative">
           <AppIcon name="heart" className="mx-auto size-10 text-rose" />
@@ -29,6 +30,7 @@ export function Support() {
             </a>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

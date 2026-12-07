@@ -8,8 +8,9 @@ import { site } from "@/lib/site";
 // window frame.
 export function Hero() {
   return (
-    <section id="top" className="mx-auto max-w-6xl px-5 pt-16 pb-14 text-center sm:pt-24">
-      <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-edge bg-surface/70 px-3.5 py-1 text-xs text-muted">
+    <section id="top" className="relative isolate mx-auto max-w-6xl px-5 pt-16 pb-14 text-center sm:pt-24">
+      <div aria-hidden className="hero-backdrop" />
+      <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-edge bg-surface/70 px-3.5 py-1 text-xs text-muted shadow-[0_0_30px_-8px_rgb(52_211_153/0.5)] backdrop-blur">
         <span className="live-dot size-2 rounded-full bg-live" />
         Streaming live from the official Hacker News API
       </p>
@@ -32,8 +33,16 @@ export function Hero() {
       </div>
       <p className="mt-4 text-xs text-subtle">Free and open source · MIT · Windows, macOS and Linux</p>
       <div className="relative mx-auto mt-14 max-w-6xl">
-        <div className="bg-accent absolute -inset-6 -z-10 rounded-[2.5rem] opacity-20 blur-3xl" />
-        <div className="overflow-hidden rounded-2xl border border-edge bg-sunken shadow-2xl shadow-black/50">
+        <span aria-hidden className="float-chip absolute -top-4 -left-3 z-10 hidden items-center gap-1.5 rounded-full border border-edge bg-surface/90 px-3 py-1.5 text-xs font-semibold shadow-xl backdrop-blur sm:flex">
+          <span className="live-dot size-2 rounded-full bg-live" />
+          Live updates
+        </span>
+        <span aria-hidden className="float-chip later absolute -right-3 -bottom-4 z-10 hidden items-center gap-1.5 rounded-full border border-edge bg-surface/90 px-3 py-1.5 text-xs font-semibold shadow-xl backdrop-blur sm:flex">
+          <AppIcon name="comment" className="size-3.5 text-ember" />
+          +3 new replies
+        </span>
+        <div className="glow-frame">
+        <div className="overflow-hidden rounded-2xl bg-sunken shadow-2xl shadow-black/50">
           <div className="flex h-8 items-center gap-1.5 border-b border-hairline px-3.5">
             <span className="size-2.5 rounded-full bg-rose/70" />
             <span className="size-2.5 rounded-full bg-amber/70" />
@@ -43,9 +52,10 @@ export function Hero() {
           {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
           <img
             src={asset("/shots/feed.webp")}
-            alt="HackerNewt: Top Stories with conversation cards in a masonry, the job board on the left and live activity on the right"
+            alt="HackerNewt: Top Stories with conversation cards in columns, the job board on the left and live activity on the right"
             className="block w-full"
           />
+        </div>
         </div>
       </div>
     </section>

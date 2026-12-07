@@ -139,9 +139,9 @@ export default function DownloadPage() {
             <AppIcon name="external" className="size-3.5" />
           </a>
         </div>
-        <header className="px-5 pt-8 pb-8 sm:px-8">
+        <header className="doc-hero px-5 pt-8 pb-8 sm:px-8">
           <p className="text-xs font-bold tracking-[0.2em] text-ember uppercase">Download</p>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Get HackerNewt.</h1>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Get <span className="text-gradient">HackerNewt</span>.</h1>
           <p className="mt-3 max-w-2xl text-muted">
             Free and open source, for Windows, macOS and Linux. These links always fetch the newest release; older versions and release notes are on{" "}
             <a href={site.releases} className="text-fg underline underline-offset-4">
@@ -224,10 +224,10 @@ export default function DownloadPage() {
         </Part>
 
         <Part part={part("updates")}>
-          <P text="HackerNewt asks GitHub for the newest release when it starts and once a day after that. When there's a newer one, **Update to x.y.z** appears in the title bar, beside the settings button." />
+          <P text="HackerNewt asks GitHub for the newest release when it starts and once a day after that. When there's a newer one, a button naming it appears in the title bar, beside the settings button, for example **Update to 0.1.9**." />
           <Steps
             steps={[
-              "Click **Update to x.y.z**. It opens the release page in your browser; nothing is downloaded or installed for you.",
+              "Click that **Update to …** button. It opens the release page in your browser; nothing is downloaded or installed for you.",
               "Download the file for your system and install it the same way as the first time. Your settings, saved items and cache stay.",
               "Not now? Click the cross beside it to skip that version. A newer one brings the button back.",
             ]}
