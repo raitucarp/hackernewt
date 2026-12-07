@@ -15,6 +15,7 @@ mod data_rows;
 mod following;
 mod fonts;
 mod inbox;
+mod rising;
 mod shortcuts;
 mod tabs;
 

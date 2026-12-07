@@ -113,6 +113,16 @@ export const yours: DocPage[] = [
         ],
       },
       {
+        id: "rising",
+        title: "Rising",
+        shot: { file: "settings-rising.webp", alt: "Settings, Data & sync: the Rising card with “Notify me when a story climbs fast” on and +100 chosen under “Climbing fast means”" },
+        controls: [
+          { icon: "trend", name: "Notify me when a story climbs fast", how: "Click", does: "A system notification while HackerNewt is in the background (off). See [Rising alerts](/docs/rising/#alerts)." },
+          { name: "Climbing fast means", how: "Click", does: "**+25**, **+50** (default), **+100** or **+200** points gained in the last hour. The line under it says the choice in words." },
+          { icon: "trend", name: "Open Rising", how: "Click", does: "Opens the [Rising](/docs/rising/) page." },
+        ],
+      },
+      {
         id: "cache",
         title: "Cache and logs",
         controls: [

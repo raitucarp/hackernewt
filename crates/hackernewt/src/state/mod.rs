@@ -14,6 +14,7 @@ pub mod people;
 pub mod prefs;
 mod previews;
 pub mod reading;
+pub mod rising;
 pub mod settings_tab;
 pub mod update;
 mod users;
@@ -53,6 +54,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     account::init(cx);
     inbox::init(cx);
     follows::init(cx);
+    rising::init(cx);
 }
 
 impl AppState {

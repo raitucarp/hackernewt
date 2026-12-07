@@ -113,6 +113,7 @@ impl Render for DataPane {
             .child(sync)
             .child(heading("Reading", &p))
             .child(reading)
+            .child(super::rising::section(&p, cx))
             .child(heading("Cache", &p))
             .child(cache)
             .child(div().pt(px(6.)).text_xs().text_color(p.subtle).child(format!("{kept} Folder: {folder}")))

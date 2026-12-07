@@ -50,7 +50,9 @@
   charts its points and comments over time. Hacker News keeps no score
   history, so HackerNewt records its own, locally.
 - **Rising.** A page that ranks stories by the points they gained in the
-  last hour, so you catch a story while it is taking off. Press 7.
+  last hour, so you catch a story while it is taking off. Press 7, and
+  turn on Rising alerts to be notified when a story climbs past +25, +50,
+  +100 or +200 points in an hour.
 - **Command palette.** Ctrl+P (⌘P) jumps to any page, setting, collection,
   person you follow or loaded story from a few letters, and reads `#8863`,
   `@name`, a site or an HN link as a place to go.
