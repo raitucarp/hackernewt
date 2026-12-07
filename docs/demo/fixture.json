@@ -217,6 +217,6 @@
     "wrenfield.ai": "media/wrenfield.ai.png"
   },
   "json": {
-    "https://api.github.com/repos/raitucarp/hackernewt/releases/latest": { "tag_name": "v0.1.7", "html_url": "https://github.com/raitucarp/hackernewt/releases/tag/v0.1.7", "name": "HackerNewt 0.1.7", "draft": false }
+    "https://api.github.com/repos/raitucarp/hackernewt/releases/latest": { "tag_name": "v0.1.8", "html_url": "https://github.com/raitucarp/hackernewt/releases/tag/v0.1.8", "name": "HackerNewt 0.1.8", "draft": false }
   }
 }
