@@ -83,6 +83,15 @@ impl Trend {
         self.end > self.start && self.points.0.len() > 1
     }
 
+    /// Points gained over the `secs` before `now`, when that stretch is
+    /// known: the story went up within it (it started at 1 point), or
+    /// HackerNewt had seen it by its start. `None` while the only line over
+    /// that stretch is the guess before the story was first seen.
+    pub fn rise(&self, secs: i64, now: i64) -> Option<i64> {
+        let from = now - secs;
+        (self.start >= from || self.first_seen <= from).then(|| self.points.gain(secs, now))
+    }
+
     /// The part before HackerNewt saw the story, as a share of the width.
     pub fn guessed_share(&self) -> f32 {
         let span = (self.end - self.start).max(1) as f32;
@@ -132,6 +141,19 @@ mod tests {
         assert_eq!(t.points.gain(3600, 7200), 100);
         assert_eq!(t.comments.gain(1800, 7200), 25);
         assert_eq!(t.points.peak(), 201.);
+    }
+
+    #[test]
+    fn rises_only_over_known_stretches() {
+        // Posted within the hour: from 1 point at the post, exactly.
+        let young = Trend::of(&story(9000), &[s(10_000, 41, 3)]).unwrap();
+        assert_eq!(young.rise(3600, 10_800), Some(40));
+        // Seen for over an hour: read off the observed line.
+        let watched = Trend::of(&story(0), &[s(3600, 100, 0), s(7200, 160, 0)]).unwrap();
+        assert_eq!(watched.rise(3600, 7200), Some(60));
+        // Posted hours ago, first seen ten minutes ago: only a guess.
+        let late = Trend::of(&story(1000), &[s(20_000, 300, 9)]).unwrap();
+        assert_eq!(late.rise(3600, 20_600), None);
     }
 
     #[test]

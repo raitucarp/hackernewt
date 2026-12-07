@@ -4,7 +4,7 @@
 //!   dark/light · Ctrl+K search · Alt+← back (Cmd on macOS).
 //! * In the reading pane ("Reader" context, so typing in inputs is safe):
 //!   j/k next/previous · Enter open · o open link · n/p next/previous page ·
-//!   1–6 switch feed · / search · Backspace or Esc back.
+//!   1–6 switch feed · 7 Rising · / search · Backspace or Esc back.
 
 use gpui_kit::{App, KeyBinding, actions};
 use hn_api::StoryList;
@@ -12,7 +12,7 @@ use hn_api::StoryList;
 use crate::state::{AppState, Route};
 
 actions!(hackernewt, [OpenSettings, ToggleTheme, FocusSearch, GoBack, OpenPalette]);
-actions!(reader, [SelectNext, SelectPrev, OpenSelected, OpenLink, NextPage, PrevPage, FeedTop, FeedNew, FeedBest, FeedAsk, FeedShow, FeedJobs]);
+actions!(reader, [SelectNext, SelectPrev, OpenSelected, OpenLink, NextPage, PrevPage, FeedTop, FeedNew, FeedBest, FeedAsk, FeedShow, FeedJobs, FeedRising]);
 
 pub const READER: &str = "Reader";
 
@@ -47,6 +47,7 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("4", FeedAsk, r),
         KeyBinding::new("5", FeedShow, r),
         KeyBinding::new("6", FeedJobs, r),
+        KeyBinding::new("7", FeedRising, r),
     ]);
     cx.on_action(|_: &OpenSettings, cx| AppState::go(Route::Settings, cx));
     cx.on_action(|_: &ToggleTheme, cx| crate::theme::toggle(cx));
@@ -59,4 +60,5 @@ pub fn init(cx: &mut App) {
     cx.on_action(move |_: &FeedAsk, cx| ask(cx));
     cx.on_action(move |_: &FeedShow, cx| show(cx));
     cx.on_action(move |_: &FeedJobs, cx| jobs(cx));
+    cx.on_action(|_: &FeedRising, cx| AppState::go(Route::Rising, cx));
 }

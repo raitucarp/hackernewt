@@ -44,6 +44,7 @@ export const reading: DocPage[] = [
           { icon: "nav-ask", name: "Ask HN", how: "4", does: "“Questions to the community”. Opens the [Ask HN board](/docs/ask-hn/)." },
           { icon: "nav-show", name: "Show HN", how: "5", does: "“Things people built”. Opens the [Show HN board](/docs/show-hn/)." },
           { icon: "nav-jobs", name: "Jobs", how: "6", does: "“YC companies hiring”. Opens the [Jobs board](/docs/jobs/)." },
+          { icon: "trend", name: "Rising", how: "7", does: "“Climbing fastest right now”: the stories that gained the most points in the last hour. See [Rising](/docs/rising/)." },
         ],
         tip: "The feed you came from stays highlighted while you read one of its threads. Clicking a feed starts a fresh back history.",
       },
@@ -303,12 +304,13 @@ export const reading: DocPage[] = [
         title: "The line beside the points",
         body: [
           "At the right end of each story's row of buttons a small orange line shows its points from when it was posted until now. The number next to it, for example **+28**, is how many points it gained in the last hour. A story that gained nothing in the last hour shows the line alone.",
+          "The number counts only what HackerNewt saw: it appears once HackerNewt has watched the story for an hour, or straight away for a story posted less than an hour ago (every story starts at 1 point). Until then the line shows alone and the tooltip says HackerNewt hasn't watched it for an hour yet.",
           "It appears wherever a story is shown as a card: the Top, New and Best feeds, a story's page, Saved, profiles, site views and Following. The Ask HN, Show HN and Jobs boards list stories in their own compact rows, without it.",
         ],
         shot: { file: "feed.webp", alt: "Top Stories, with a small orange trend line and “+28” at the right end of the first story's buttons" },
         controls: [
           { icon: "trend", name: "Trend line", how: "Hover", does: "Shows the change in words, for example “Points since it was posted: +28 in the last hour”." },
-          { name: "+28", does: "Points gained in the last hour." },
+          { name: "+28", does: "Points gained in the last hour. The same number ranks stories on the [Rising](/docs/rising/) page." },
         ],
       },
       {
@@ -341,6 +343,50 @@ export const reading: DocPage[] = [
     ],
   },
   {
+    slug: "rising",
+    kind: "feature",
+    title: "Rising",
+    subtitle: "The stories climbing fastest right now",
+    icon: "trend",
+    tone: "text-ember",
+    group: "Reading",
+    intro: "Rising ranks stories by how many points they gained in the last hour, so you can catch a story while it's taking off instead of after it reaches the top. Hacker News has no such list; HackerNewt builds it from the [score history](/docs/score-trends/#where) it keeps.",
+    hero: { file: "rising.webp", alt: "The Rising page: “Climbing fastest”, 16 stories climbing, each card topped with its place and points gained, for example “#1 +30 points in the last hour”" },
+    blocks: [
+      {
+        id: "open",
+        title: "Opening it",
+        controls: [
+          { icon: "trend", name: "Rising", how: "Click", does: "The row under Jobs in the left panel, “Climbing fastest right now”. Like a feed, it starts a fresh back history." },
+          { name: "7", how: "Key", does: "Opens Rising while the middle panel has focus, next to 1–6 for the feeds. See [Keyboard shortcuts](/docs/shortcuts/)." },
+          { icon: "command", name: "Command palette", how: "Ctrl+P", does: "Type “rising”. See [Command palette](/docs/command-palette/)." },
+        ],
+      },
+      {
+        id: "page",
+        title: "What it shows",
+        body: [
+          "Up to 30 stories, the one that gained the most points first, as cards in columns with their top replies under them, like a site page or Saved. Each card is topped with its place and gain, for example **#1 · +30 points in the last hour**, and its own trend line shows the shape of the climb.",
+        ],
+        controls: [
+          { icon: "trend", name: "Climbing fastest", does: "The header: how many stories are climbing (“16 stories climbing”, or “The 30 stories climbing fastest” when there are more than fit), and what they're ranked by." },
+          { name: "#1 · +30 points in the last hour", does: "The story's place and the points it gained in the last hour. Click anywhere on the card below it to open the story." },
+          { icon: "refresh", name: "Rankings updated · show", how: "Click", does: "The order is checked again every 2 minutes. A new order waits behind this pill in the header, so cards don't move while you read; click it to take it." },
+        ],
+      },
+      {
+        id: "counts",
+        title: "What counts",
+        body: [
+          "Only gains HackerNewt saw count. A story posted less than an hour ago counts in full, because every story starts at 1 point. An older story counts once HackerNewt has watched it for at least an hour; the dashed guess before it first saw a story never counts.",
+          "Stories and polls are ranked; jobs have no points and never appear. Deleted and dead stories are left out.",
+          "So the page fills in as HackerNewt runs. Right after the first launch it may show only new stories, or say that **no story has gained points in the last hour yet**. Open a feed or two and leave HackerNewt running: stories you've seen in the last hour, in any feed, are all candidates.",
+        ],
+        tip: "Rising works even with Score trends turned off in Settings: the history is always written, only the lines are hidden.",
+      },
+    ],
+  },
+  {
     slug: "command-palette",
     kind: "feature",
     title: "Command palette",
@@ -366,7 +412,7 @@ export const reading: DocPage[] = [
           "With nothing typed, the list starts with what you ran recently (up to five, for this session), then every page and setting. Each row has an icon, a name, a line about it, its keyboard shortcut if it has one, and a tag on the right saying what it is.",
         ],
         controls: [
-          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Saved, Inbox, Following, Live, Profile updates and Settings." },
+          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Saved, Inbox, Following, Live, Profile updates and Settings." },
           { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
           { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Go back** when there's somewhere to go back to, and the search and open actions described below." },
           { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },

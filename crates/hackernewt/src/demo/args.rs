@@ -48,6 +48,7 @@ fn open(what: &str) -> Result<Open, String> {
         ("profiles", "") => Route::Profiles,
         ("live", "") => Route::Live,
         ("following", "") => Route::Following,
+        ("rising", "") => Route::Rising,
         ("settings", tab) => return tab_named(tab).map(Open::Settings).ok_or_else(|| format!("unknown settings tab {tab:?}")),
         _ => return Err(format!("cannot open {what:?}")),
     };

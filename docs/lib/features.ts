@@ -25,7 +25,7 @@ export const features: Feature[] = [
     icon: "trend",
     tone: "text-ember",
     title: "See what's climbing",
-    body: "A small line beside every story's points shows how they grew since it was posted, with the last hour's gain. A story's page charts its points and comments over time.",
+    body: "A small line beside every story's points shows how they grew since it was posted, with the last hour's gain. The Rising page ranks the stories gaining points fastest, and a story's page charts its points and comments over time.",
     doc: "score-trends",
     shot: "thread.webp",
   },

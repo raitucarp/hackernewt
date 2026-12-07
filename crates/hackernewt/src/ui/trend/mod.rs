@@ -18,7 +18,7 @@ use hn_api::Item;
 use crate::state::{AppState, prefs};
 use crate::theme::Palette;
 
-const HOUR: i64 = 3600;
+pub const HOUR: i64 = 3600;
 
 /// The story's trend, when trends are on and there is a line to draw.
 pub fn of(item: &Item, cx: &App) -> Option<Trend> {
@@ -29,13 +29,24 @@ pub fn of(item: &Item, cx: &App) -> Option<Trend> {
     Trend::of(item, &samples).filter(Trend::drawable)
 }
 
+/// Points `item` gained in the last hour, when known (see [`Trend::rise`]);
+/// whether or not trend lines are shown.
+pub fn rise(item: &Item, now: i64, cx: &App) -> Option<i64> {
+    let samples = AppState::items(cx).read(cx).trend(item.id)?;
+    Trend::of(item, &samples)?.rise(HOUR, now)
+}
+
 /// The small points line with the last hour's gain, for a story's action row.
 pub fn mini(item: &Item, key: &SharedString, cx: &App) -> Option<AnyElement> {
     let trend = of(item, cx)?;
     let p = *Palette::get(cx);
     let now = hn_cache::now();
-    let gain = trend.points.gain(HOUR, now);
-    let tip: SharedString = format!("Points since it was posted: {} in the last hour", model::signed(gain)).into();
+    let gain = trend.rise(HOUR, now);
+    let tip: SharedString = match gain {
+        Some(gain) => format!("Points since it was posted: {} in the last hour", model::signed(gain)),
+        None => "Points since it was posted. HackerNewt hasn't watched it for an hour yet.".into(),
+    }
+    .into();
     let spark = Spark::new(trend.points.clone(), (trend.start, trend.end), trend.first_seen, p.ember).size(Some(58.), 18.);
     Some(
         div()
@@ -50,7 +61,7 @@ pub fn mini(item: &Item, key: &SharedString, cx: &App) -> Option<AnyElement> {
             .hover(|el| el.bg(p.surface_hover))
             .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
             .child(spark)
-            .when(gain > 0, |el| {
+            .when_some(gain.filter(|g| *g > 0), |el, gain| {
                 el.child(div().text_xs().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.ember).child(format!("+{}", crate::util::format::compact(gain))))
             })
             .into_any_element(),

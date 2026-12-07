@@ -19,7 +19,7 @@ replying are turned off.
 | Flag | Does |
 | --- | --- |
 | `--demo <file>` | Start in demo mode with this fixture. |
-| `--open <where>` | `feed:top\|new\|best\|ask\|show\|jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `saved`, `following`, `inbox`, `profiles`, `live`, `settings:<tab>` |
+| `--open <where>` | `feed:top\|new\|best\|ask\|show\|jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `rising`, `saved`, `following`, `inbox`, `profiles`, `live`, `settings:<tab>` |
 | `--theme <name>` | A theme by name, e.g. `"Ember Day"`. |
 | `--search <text>` | Type `text` into the search box and show the results. |
 | `--palette <text>` | Open the command palette with `text` typed in (`""` for empty). |

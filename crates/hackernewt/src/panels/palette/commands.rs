@@ -79,6 +79,7 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
         feed("Ask HN", "Questions to the community", AppIcon::NavAsk, StoryList::Ask, "4"),
         feed("Show HN", "Things people made", AppIcon::NavShow, StoryList::Show, "5"),
         feed("Jobs", "Hiring posts", AppIcon::NavJobs, StoryList::Job, "6"),
+        page("Rising", "Stories gaining points fastest", AppIcon::Trend, Route::Rising).keys("7"),
         page("Saved", "Your bookmarks and collections", AppIcon::Bookmark, Route::Saved(None)),
         page("Inbox", "Replies to your posts", AppIcon::Inbox, Route::Inbox),
         page("Following", "New posts from people you follow", AppIcon::UserCheck, Route::Following),

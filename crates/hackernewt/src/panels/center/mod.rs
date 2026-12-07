@@ -1,4 +1,4 @@
-//! Center column: the routed view (feed, thread, profile, domain, saved, inbox, live pages or settings) under a header
+//! Center column: the routed view (feed, Rising, thread, profile, domain, saved, inbox, live pages or settings) under a header
 //! with back navigation. It owns keyboard focus for reading: j/k, Enter,
 //! o and n/p go to whichever feed or thread is showing.
 
@@ -23,6 +23,8 @@ mod profile_header;
 mod profiles;
 mod profiles_bar;
 mod reply_chain;
+mod rising;
+mod rising_header;
 mod saved;
 mod saved_bar;
 mod settings;
@@ -107,6 +109,7 @@ impl CenterPanel {
             Route::Profiles => (Current::Other, cx.new(ProfilesView::new).into(), "Profile Updates".into()),
             Route::Live => (Current::Other, cx.new(LiveView::new).into(), "Live activity".into()),
             Route::Following => (Current::Other, cx.new(following::FollowingView::new).into(), "Following".into()),
+            Route::Rising => (Current::Other, cx.new(rising::RisingView::new).into(), "Rising".into()),
             Route::Settings => (Current::Other, cx.new(|cx| SettingsView::new(window, cx)).into(), "Settings".into()),
         };
         self._feed = match &current {
