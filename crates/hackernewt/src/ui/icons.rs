@@ -88,6 +88,8 @@ app_icons! {
     Quill => "quill",
     Flame => "flame",
     Rocket => "rocket",
+    UserPlus => "user-plus",
+    UserCheck => "user-check",
 }
 
 impl IconNamed for AppIcon {

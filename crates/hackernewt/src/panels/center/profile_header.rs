@@ -51,7 +51,16 @@ pub(super) fn full(name: &SharedString, user: Option<&User>, p: &Palette, cx: &m
         .flex()
         .flex_col()
         .child(banner(name, 120., &p).border_b_1().border_color(p.hairline))
-        .child(div().px(px(20.)).mt(px(-48.)).flex().items_end().justify_between().child(avatar).child(div().mb(px(8.)).child(web_button("profile-web", name, &p))))
+        .child(
+            div()
+                .px(px(20.))
+                .mt(px(-48.))
+                .flex()
+                .items_end()
+                .justify_between()
+                .child(avatar)
+                .child(div().mb(px(8.)).flex().gap(px(8.)).child(crate::ui::follow::button("profile-follow", name, false, &p, cx)).child(web_button("profile-web", name, &p))),
+        )
         .child(
             div()
                 .px(px(20.))
@@ -86,7 +95,7 @@ pub(super) fn full(name: &SharedString, user: Option<&User>, p: &Palette, cx: &m
         )
         .context_menu({
             let (name, user) = (name.to_string(), user.cloned());
-            move |menu, _, _| crate::ui::item_menu::for_user(menu, &name, user.as_ref())
+            move |menu, _, cx| crate::ui::item_menu::for_user(menu, &name, user.as_ref(), crate::state::follows::follows(&name, cx))
         })
         .into_any_element()
 }
@@ -134,6 +143,7 @@ pub(super) fn pinned(name: &SharedString, user: Option<&User>, p: &Palette, cx: 
                         .child(div().text_sm().font_weight(gpui_kit::FontWeight::BOLD).text_color(p.text).truncate().child(format!("{name}  ·  @{name}")))
                         .when_some(facts, |el, facts| el.child(div().text_xs().text_color(p.muted).truncate().child(facts))),
                 )
+                .child(crate::ui::follow::button("profile-follow-pinned", name, false, &p, cx))
                 .child(web_button("profile-web-pinned", name, &p)),
         )
 }

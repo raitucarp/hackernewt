@@ -13,6 +13,8 @@ mod feed_header;
 mod feed_nav;
 mod feed_rows;
 mod feed_story;
+mod following;
+mod following_parts;
 mod header;
 mod inbox;
 mod live;
@@ -102,6 +104,7 @@ impl CenterPanel {
             Route::Inbox => (Current::Other, cx.new(InboxView::new).into(), "Inbox".into()),
             Route::Profiles => (Current::Other, cx.new(ProfilesView::new).into(), "Profile Updates".into()),
             Route::Live => (Current::Other, cx.new(LiveView::new).into(), "Live activity".into()),
+            Route::Following => (Current::Other, cx.new(following::FollowingView::new).into(), "Following".into()),
             Route::Settings => (Current::Other, cx.new(|cx| SettingsView::new(window, cx)).into(), "Settings".into()),
         };
         self._feed = match &current {

@@ -5,6 +5,7 @@ pub mod badges;
 pub mod banner;
 pub mod chip;
 pub mod credits;
+pub mod follow;
 pub mod icons;
 pub mod item_menu;
 pub mod json_view;

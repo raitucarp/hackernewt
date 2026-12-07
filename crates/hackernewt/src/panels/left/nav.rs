@@ -160,6 +160,16 @@ pub fn saved(count: usize) -> Page {
     Page { id: "nav-saved", label: "Saved", hint, icon: AppIcon::Bookmark, active_icon: AppIcon::BookmarkFilled, route: Route::Saved(None), badge: 0 }
 }
 
+/// The Following row: recent posts by the people you follow.
+pub fn following(count: usize) -> Page {
+    let hint = match count {
+        0 => "People you follow".to_string(),
+        1 => "1 person".to_string(),
+        n => format!("{n} people"),
+    };
+    Page { id: "nav-following", label: "Following", hint, icon: AppIcon::Users, active_icon: AppIcon::UserCheck, route: Route::Following, badge: 0 }
+}
+
 /// The Inbox row: replies to the watched user, with the unread count.
 pub fn inbox(name: Option<&str>, unread: usize) -> Page {
     let hint = match (name, unread) {

@@ -51,6 +51,7 @@ impl Render for LeftPanel {
             _ => None,
         };
         let saved = nav::saved(collections::library(cx).all().len());
+        let following = nav::following(crate::state::follows::list(cx).people.len());
         let replies = nav::inbox(inbox::name(cx).as_deref(), inbox::unread(cx));
         let navigation = div()
             .size_full()
@@ -76,6 +77,7 @@ impl Render for LeftPanel {
                     .children(StoryList::ALL.iter().map(|list| nav::item(*list, active, self.hovered, &p, cx)))
                     .child(div().mx(px(12.)).my(px(6.)).h(px(1.)).bg(p.hairline))
                     .child(nav::page(saved, matches!(root, Route::Saved(_)), &p))
+                    .child(nav::page(following, root == Route::Following, &p))
                     .child(nav::page(replies, root == Route::Inbox, &p)),
             )
             .child(div().px(px(16.)).py(px(10.)).border_t_1().border_color(p.hairline).child(crate::ui::credits::byline("nav-byline", &p)));
