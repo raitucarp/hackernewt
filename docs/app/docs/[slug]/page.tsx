@@ -8,7 +8,6 @@ import { Shot } from "@/components/docs/Shot";
 import { AppIcon } from "@/components/ui/AppIcon";
 import { Rich } from "@/components/ui/Rich";
 import { neighbours, page, pages } from "@/lib/docs";
-import { site } from "@/lib/site";
 
 export function generateStaticParams() {
   return pages.map((p) => ({ slug: p.slug }));
@@ -91,7 +90,7 @@ export default async function DocPageView({ params }: { params: Promise<{ slug: 
               ))}
             </ul>
           </nav>
-          <a href={`${site.releases}`} className="panel flex items-center gap-3 p-4 hover:border-ember/40">
+          <Link href="/download/" className="panel flex items-center gap-3 p-4 hover:border-ember/40">
             <span className="bg-accent flex size-9 items-center justify-center rounded-xl text-white">
               <AppIcon name="download" className="size-4" />
             </span>
@@ -99,7 +98,7 @@ export default async function DocPageView({ params }: { params: Promise<{ slug: 
               <span className="block text-sm font-semibold">Get HackerNewt</span>
               <span className="block text-xs text-muted">Windows, macOS, Linux</span>
             </span>
-          </a>
+          </Link>
         </div>
       </aside>
     </div>

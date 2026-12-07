@@ -8,7 +8,9 @@
   A fast, native desktop reader for Hacker News, written in Rust with GPUI.<br>
   <a href="https://hackernewt.raitucarp.name"><b>hackernewt.raitucarp.name</b></a>
   ·
-  <a href="https://github.com/raitucarp/hackernewt/releases/latest">Download</a>
+  <a href="https://hackernewt.raitucarp.name/download/">Download</a>
+  ·
+  <a href="https://hackernewt.raitucarp.name/docs/">Docs</a>
 </p>
 
 <p align="center">
@@ -36,13 +38,19 @@
 - **Remembers what you read.** Read stories are dimmed, and a "+12 new" badge
   shows how much a thread has grown since your last visit.
 - **Who's active, right now.** The right panel shows faces whose profiles
-  just changed and every new story and comment. Open either as a full page of
-  profile cards (each with its own patterned banner, filtered to people you
-  know or sorted by karma or account age) or conversation cards; new
+  just changed and the stories and comments HN reports as just posted or
+  changed. Open either as a full page of profile tiles (filtered to people
+  you know or sorted by karma or account age) or conversation cards; new
   arrivals wait behind a pill instead of moving what you read.
-- **A calm job board.** Who's Hiring and YC jobs as clean cards with role,
-  seniority, location and remote filters, and a quiet season mark for each
-  YC batch.
+- **Badges.** Profiles, hover cards and profile tiles show badges for
+  tenure, karma, posts and recent activity, from Newcomer to Pioneer.
+- **Boards for Ask, Show and Jobs.** Ask HN reads like a Q&A site (votes,
+  answers, the question and who asked), Show HN like a launch board (logo,
+  name and tagline from the title, upvote box), and Jobs as a board of
+  company, role, place, seniority and remote, with Apply on every row.
+- **A calm job board.** Hacker News job posts in the left panel as clean
+  cards with role, seniority, location and remote filters, and a quiet
+  season mark for each YC batch.
 - **Vote and reply.** Sign in to upvote and reply. Your password goes straight
   to news.ycombinator.com; only the session cookie is kept.
 - **Hear back.** Hacker News never tells you about replies; the Inbox does.
@@ -57,7 +65,7 @@
 ## Install
 
 Grab the latest build for your platform from
-[the website](https://hackernewt.raitucarp.name/#download) or
+[the download page](https://hackernewt.raitucarp.name/download/) or
 [GitHub Releases](https://github.com/raitucarp/hackernewt/releases/latest):
 
 | Platform | Files |

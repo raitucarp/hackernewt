@@ -23,17 +23,20 @@ app's own SVG icons from `crates/hackernewt/assets/icons` into `public/icons`
 | --- | --- |
 | `app/globals.css` | The app's palettes as CSS variables: Ember Night (dark, default) and Ember Day (`[data-theme="light"]`), plus the panel, card and masonry classes. |
 | `app/page.tsx`, `components/landing/` | The landing page: hero, features, speed, shortcuts, download, support, footer. |
-| `app/docs/` | The docs: `/docs/` lists every page, `/docs/<slug>/` renders one with the sidebar, "On this page" and previous/next. |
+| `app/download/` | `/download/`: the platform cards, install steps and first-launch warnings per OS, checksums, updating, data folders, uninstalling, building from source. |
+| `app/docs/` | The docs: `/docs/` lists every page by kind, `/docs/<slug>/` renders one with the sidebar, "On this page" and previous/next. |
 | `components/docs/` | Docs rendering: sidebar, screenshot frame, control tables, blocks. |
 | `components/ui/` | Shared pieces: the title bar, app icons, theme toggle, the Ctrl K search, rich text. |
-| `lib/docs/*.ts` | **The docs content**, one file per group (start, reading, people, you, yours, reference); `lib/docs/index.ts` sets the order. |
+| `lib/docs/*.ts` | **The docs content**, sorted the [Diátaxis](https://diataxis.fr/) way into five kinds: Learn (`learn.ts`), Features (`reading.ts`, `people.ts`, `you.ts`, `yours.ts`, one page per feature), How-to guides (`howto.ts`), Reference (`reference.ts`) and Explanation (`explanation.ts`). `lib/docs/index.ts` sets the order and names the kinds. |
+| `lib/downloads.ts` | Release asset names per platform, shared by the landing page and `/download/`. |
 | `lib/features.ts` | Landing-page feature cards, each linking to its docs page and screenshot. |
 | `lib/site.ts` | Links: site, repository, releases, author, Ko-fi. |
 | `public/shots/` | Screenshots of the desktop app, as `.webp`. |
 
 ## Writing docs
 
-A page is a `DocPage` (`lib/types.ts`): a title, an intro, an optional hero
+A page is a `DocPage` (`lib/types.ts`): a `kind` (learn, feature, howto,
+reference or explanation), a title, an intro, an optional hero
 screenshot and a list of blocks. A block has body paragraphs, an optional
 `shot`, and `controls`: one row for every clickable thing in that part of
 the app, saying how to use it (Click, Right-click, Hover, a key) and what it

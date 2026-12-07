@@ -1,45 +1,9 @@
+import Link from "next/link";
+
+import { build, latest, platforms, type Platform } from "@/lib/downloads";
 import { site } from "@/lib/site";
 import { AppIcon } from "@/components/ui/AppIcon";
 import { Section } from "./Section";
-
-type Platform = {
-  name: string;
-  about: string;
-  primary: { label: string; asset: string };
-  more: { label: string; asset: string }[];
-  needs: string;
-};
-
-// Asset names match .github/workflows/release.yml.
-const platforms: Platform[] = [
-  {
-    name: "Windows",
-    about: "One installer, no administrator rights. Adds Start menu and desktop shortcuts; your cache and themes are kept if you uninstall.",
-    primary: { label: "Download the installer", asset: "HackerNewt-windows-x64-setup.exe" },
-    more: [{ label: "Portable .zip", asset: "HackerNewt-windows-x64.zip" }],
-    needs: "Windows 10 and 11, 64-bit.",
-  },
-  {
-    name: "macOS",
-    about: "One universal app for Apple silicon and Intel Macs. Open the disk image and drag HackerNewt to Applications.",
-    primary: { label: "Download the disk image", asset: "HackerNewt-macos-universal.dmg" },
-    more: [{ label: "Zipped .app", asset: "HackerNewt-macos-universal.zip" }],
-    needs: "macOS 11 Big Sur or later.",
-  },
-  {
-    name: "Linux",
-    about: "A .deb for Debian and Ubuntu, or a tarball for anything else: unpack it and run ./install.sh to add it to your app menu.",
-    primary: { label: "Download the .deb", asset: "HackerNewt-linux-x86_64.deb" },
-    more: [
-      { label: "x86_64 .tar.gz", asset: "HackerNewt-linux-x86_64.tar.gz" },
-      { label: "ARM64 .deb", asset: "HackerNewt-linux-aarch64.deb" },
-      { label: "ARM64 .tar.gz", asset: "HackerNewt-linux-aarch64.tar.gz" },
-    ],
-    needs: "X11 or Wayland with Vulkan; glibc 2.35 or newer.",
-  },
-];
-
-const build = [`git clone ${site.repo}`, "cd hackernewt", "cargo run --release -p hackernewt"];
 
 function Card({ platform }: { platform: Platform }) {
   return (
@@ -48,7 +12,7 @@ function Card({ platform }: { platform: Platform }) {
       <p className="mt-2 text-sm text-muted">{platform.about}</p>
       <div className="mt-auto pt-6">
         <a
-          href={`${site.latest}/${platform.primary.asset}`}
+          href={latest(platform.primary.file)}
           className="bg-accent flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
         >
           <AppIcon name="download" className="size-4" />
@@ -56,7 +20,7 @@ function Card({ platform }: { platform: Platform }) {
         </a>
         <p className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
           {platform.more.map((m) => (
-            <a key={m.asset} href={`${site.latest}/${m.asset}`} className="text-muted underline-offset-4 hover:text-fg hover:underline">
+            <a key={m.file} href={latest(m.file)} className="text-muted underline-offset-4 hover:text-fg hover:underline">
               {m.label}
             </a>
           ))}
@@ -70,6 +34,13 @@ function Card({ platform }: { platform: Platform }) {
 export function Download() {
   return (
     <Section id="download" eyebrow="Download" title="Get HackerNewt.">
+      <p className="-mt-6 mb-8 text-sm text-muted">
+        First time? The{" "}
+        <Link href="/download/" className="text-fg underline underline-offset-4">
+          install guide
+        </Link>{" "}
+        covers the first-launch warnings, checking a download, updates and uninstalling.
+      </p>
       <div className="grid gap-4 lg:grid-cols-3">
         {platforms.map((p) => (
           <Card key={p.name} platform={p} />

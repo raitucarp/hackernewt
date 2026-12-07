@@ -23,14 +23,23 @@ export type Block = {
   tip?: string;
 };
 
+/**
+ * What kind of page it is, after Diátaxis: a tutorial to follow, a feature
+ * tour, a how-to for one goal, reference to look things up, or an
+ * explanation of how something works.
+ */
+export type DocKind = "learn" | "feature" | "howto" | "reference" | "explanation";
+
 export type DocPage = {
   slug: string;
+  kind: DocKind;
   title: string;
   /** One line under the title, like the app's navigation rows. */
   subtitle: string;
   icon: AppIconName;
   /** Tailwind text colour for the icon, e.g. "text-ember". */
   tone: string;
+  /** The sidebar heading it sits under (feature pages are grouped by area). */
   group: string;
   intro: string;
   hero?: Shot;

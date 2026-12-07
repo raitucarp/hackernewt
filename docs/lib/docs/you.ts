@@ -3,6 +3,7 @@ import type { DocPage } from "@/lib/types";
 export const you: DocPage[] = [
   {
     slug: "account",
+    kind: "feature",
     title: "Account",
     subtitle: "Sign in, upvote and reply",
     icon: "upvote",
@@ -34,6 +35,7 @@ export const you: DocPage[] = [
   },
   {
     slug: "saved",
+    kind: "feature",
     title: "Saved",
     subtitle: "Bookmarks and collections",
     icon: "bookmark",
@@ -68,6 +70,7 @@ export const you: DocPage[] = [
   },
   {
     slug: "inbox",
+    kind: "feature",
     title: "Inbox and notifications",
     subtitle: "Know when someone replies",
     icon: "inbox",
@@ -110,13 +113,49 @@ export const you: DocPage[] = [
   },
   {
     slug: "jobs",
-    title: "Job board",
-    subtitle: "Who's Hiring and YC jobs",
+    kind: "feature",
+    title: "Jobs board",
+    subtitle: "Openings with company, role and Apply",
     icon: "nav-jobs",
     tone: "text-lagoon",
     group: "You",
-    intro: "The lower left panel turns Who's Hiring threads and YC job posts into tidy cards you can search and filter, with **{n} open** and a live dot in its header.",
-    hero: { file: "jobs.webp", alt: "The job board: search, filters, role chips and job cards" },
+    intro:
+      "**Jobs** (key **6**) shows Hacker News job posts in the middle panel, laid out like a job board: the company's logo, the company and its YC batch, the role in large type, where and how you'd work, and an **Apply** button.",
+    hero: { file: "jobs.webp", alt: "The Jobs board: company logos, roles, tags and Apply buttons" },
+    blocks: [
+      {
+        id: "title",
+        title: "The board's title",
+        body: ["Above the first opening: **Startup jobs**, a line on what the board is, and how many posts the list holds. The order is Hacker News's own (newest first), and it updates live; scrolled down, a new order waits behind **Rankings updated · show**."],
+      },
+      {
+        id: "opening",
+        title: "An opening",
+        body: [
+          "Everything is read from the post's title, e.g. “Lumenkit (YC W25) Is Hiring Founding Rust Engineers (Remote)”: the company, its [YC batch chip](/docs/job-board/#card), the roles, and tags for work mode (**Remote** in green, **Hybrid**, **On-site**), location, seniority and area. A short tagline from the title shows under them when there is one. [How the boards read titles](/docs/reading-titles/) has the details.",
+          "The logo is the company site's icon, or the company's first letter on a tile patterned from its name. On the right: **New** for posts from the last 48 hours, the age, and **Apply**.",
+        ],
+        controls: [
+          { name: "The opening", how: "Click", does: "Opens the job post's thread." },
+          { name: "The opening", how: "Right-click", does: "The [item menu](/docs/menus/)." },
+          { icon: "external", name: "Apply", how: "Click", does: "Opens the application link in your browser, or the HN post when it has none." },
+          { name: "j / k, Enter, o", how: "Key", does: "Select an opening, open its thread, or open its link." },
+        ],
+        tip: "To search, filter by Remote or role, or bookmark jobs, use the [Job board](/docs/job-board/) in the left panel: it lists the same posts.",
+      },
+    ],
+  },
+  {
+    slug: "job-board",
+    kind: "feature",
+    title: "Job board",
+    subtitle: "Search, filter and save jobs on the left",
+    icon: "nav-jobs",
+    tone: "text-lagoon",
+    group: "You",
+    intro:
+      "The lower left panel lists the same Hacker News job posts as the [Jobs board](/docs/jobs/), as compact cards you can search, filter and bookmark, with **{n} open** and a live dot in its header.",
+    hero: { file: "feed.webp", alt: "The main window, with the Job board in the lower left panel" },
     blocks: [
       {
         id: "filter",
@@ -133,6 +172,7 @@ export const you: DocPage[] = [
         body: [
           "Company initial and name, YC batch, **New** for the last 48 hours, the roles in a larger title, then work mode, location, seniority and area, and the company's tagline.",
           "The batch is a small chip, e.g. **YC W25**, with a glyph for its season (a snowflake for Winter, a sprout for Spring, a sun for Summer, a leaf for Fall) and a faint colour of its own: blue, green, amber or rust, shifting slightly with the year. It's kept quiet, so the role stays the first thing you read.",
+          "**Apply** is a soft, lightly filled button in the accent colour, so it's easy to find without pulling your eye from the role.",
         ],
         controls: [
           { name: "The card", how: "Click", does: "Opens the job post's thread. Right-click for the item menu." },

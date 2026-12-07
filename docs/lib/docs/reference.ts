@@ -3,6 +3,7 @@ import type { DocPage } from "@/lib/types";
 export const reference: DocPage[] = [
   {
     slug: "shortcuts",
+    kind: "reference",
     title: "Keyboard shortcuts",
     subtitle: "Read without the mouse",
     icon: "keyboard",
@@ -39,6 +40,7 @@ export const reference: DocPage[] = [
   },
   {
     slug: "menus",
+    kind: "reference",
     title: "Menus and previews",
     subtitle: "Right-click, hover, JSON",
     icon: "copy",
@@ -79,13 +81,218 @@ export const reference: DocPage[] = [
     ],
   },
   {
+    slug: "settings",
+    kind: "reference",
+    title: "Settings",
+    subtitle: "Every setting, its default and where it lives",
+    icon: "settings",
+    tone: "text-ember",
+    group: "Reference",
+    intro: "Settings open with the gear in the title bar or **Ctrl+,**, on the tab you used last. Everything applies as you change it and is remembered across launches.",
+    hero: { file: "settings-data.webp", alt: "Settings, Data & sync tab" },
+    blocks: [
+      {
+        id: "appearance",
+        title: "Appearance",
+        body: ["Details in [Themes and fonts](/docs/appearance/)."],
+        controls: [
+          { icon: "palette", name: "Theme", does: "Default **Ember Night** (dark) and **Ember Day** (light); nine built in, plus your own JSON themes." },
+          { icon: "type", name: "Interface font", does: "Default System UI." },
+          { icon: "code", name: "Code font", does: "Default: the system monospace." },
+          { name: "Text size", does: "11 to 20 px, default 14." },
+        ],
+      },
+      {
+        id: "account",
+        title: "Account",
+        body: ["Details in [Account](/docs/account/) and [Inbox](/docs/inbox/)."],
+        controls: [
+          { icon: "user", name: "Sign in / Sign out", does: "Your Hacker News session. Only the cookie is stored." },
+          { icon: "inbox", name: "Inbox: Watching @name, Open Inbox", does: "Whose replies the Inbox collects; opens the Inbox." },
+          { name: "Notify me about new replies", does: "On by default." },
+        ],
+      },
+      {
+        id: "avatars",
+        title: "Avatars",
+        body: ["Details in [Avatars](/docs/avatars/)."],
+        controls: [
+          { icon: "smile", name: "Show avatars", does: "On. Off shows initials and downloads nothing." },
+          { name: "Style", does: "30 DiceBear styles; default **thumbs**." },
+          { name: "Parts, Background, Colours, Corner radius, Size, Rotation, Offset, Mirror, Clip, Advanced query", does: "Default background is a gradient; everything else as the style draws it." },
+        ],
+      },
+      {
+        id: "data",
+        title: "Data & sync",
+        body: ["Details in [Data & sync](/docs/data/)."],
+        controls: [
+          { icon: "pulse", name: "Real-time", does: "**Live stream** (default), **Polling** (every 10 s to 1 hour, 1 min when first chosen) or **Paused**." },
+          { icon: "pulse", name: "Live activity column", does: "On." },
+          { icon: "comment", name: "Comments under each story", does: "0 to 10, default 5." },
+          { icon: "thread", name: "Reply chain depth", does: "1 to 6, default 3." },
+          { name: "Comment columns", does: "1 to 4, default 3." },
+          { icon: "link", name: "Link previews", does: "On." },
+          { icon: "database", name: "Clear cache, Show log file", does: "Actions, not settings." },
+        ],
+      },
+      {
+        id: "browser",
+        title: "Browser",
+        body: ["Details in [Browser](/docs/links/)."],
+        controls: [
+          { icon: "browser", name: "Open links with", does: "Default **System default**; or a detected browser, or any program." },
+          { name: "Private window", does: "Off." },
+        ],
+      },
+      {
+        id: "elsewhere",
+        title: "Remembered elsewhere",
+        body: [
+          "Some choices are kept without a Settings row: the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, and which posts you've read.",
+          "**Shortcuts** lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "flags",
+    kind: "reference",
+    title: "Command-line flags",
+    subtitle: "Demo mode and its options",
+    icon: "code",
+    tone: "text-violet",
+    group: "Reference",
+    intro: "HackerNewt needs no flags. The flags below start **demo mode**, which runs on a made-up Hacker News from a file; they only take effect together with `--demo`.",
+    blocks: [
+      {
+        id: "flags",
+        title: "Flags",
+        controls: [
+          { name: "--demo <file>", does: "Start in demo mode with this fixture, e.g. `docs/demo/fixture.json`. A fresh data folder in the system temp folder is used and wiped each run. Signing in, voting and replying are off." },
+          { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `saved`, `inbox`, `profiles`, `live`, or `settings:<tab>` (appearance, account, avatars, data, browser, shortcuts, about)." },
+          { name: "--theme <name>", does: "A theme by name, e.g. `\"Ember Day\"`." },
+          { name: "--search <text>", does: "Types the text into the search box and shows the results." },
+          { name: "--json <id>", does: "Opens the JSON viewer on an item." },
+          { name: "--size <w>x<h>", does: "Window size in logical pixels, e.g. `1584x984`." },
+        ],
+      },
+      {
+        id: "fixture",
+        title: "The fixture file",
+        body: [
+          "A JSON file with `app` (bookmarks to seed and whose replies the Inbox watches), `users`, `stories` with nested `comments`, link `previews`, site `icons`, and `json` for any other URL. Times are relative to launch (`45s`, `3h`, `2d`, `7y`). The full format is in `docs/demo/README.md` in the repository.",
+        ],
+        tip: "See [Take screenshots with demo mode](/docs/demo-screenshots/).",
+      },
+    ],
+  },
+  {
+    slug: "files",
+    kind: "reference",
+    title: "Files and folders",
+    subtitle: "Where everything is kept",
+    icon: "folder",
+    tone: "text-lagoon",
+    group: "Reference",
+    intro: "HackerNewt keeps everything in two folders of your user account: one for data, one for the image cache. Nothing is written anywhere else.",
+    blocks: [
+      {
+        id: "data",
+        title: "The data folder",
+        body: [
+          "Windows: `%LOCALAPPDATA%\\HackerNewt\\HackerNewt\\data`. macOS: `~/Library/Application Support/dev.HackerNewt.HackerNewt`. Linux: `$XDG_DATA_HOME/hackernewt` (usually `~/.local/share/hackernewt`).",
+        ],
+        controls: [
+          { icon: "database", name: "hackernewt.redb", does: "The database: cached stories, comments and lists, settings, your sign-in cookie, reading history, saved jobs and the Inbox's state." },
+          { icon: "bookmark", name: "collections.json", does: "Your bookmarks and collections. If it can't be read, it's kept as `collections.json.bad` instead of being overwritten." },
+          { icon: "palette", name: "themes/", does: "Your theme files (`*.json`), checked for changes every two seconds." },
+          { icon: "info", name: "logs/", does: "`hackernewt.log` for this session and `hackernewt.previous.log` for the one before. A log past 8 MB is rotated the same way." },
+        ],
+      },
+      {
+        id: "cache",
+        title: "The cache folder",
+        body: [
+          "Windows: `%LOCALAPPDATA%\\HackerNewt\\HackerNewt\\cache`. macOS: `~/Library/Caches/dev.HackerNewt.HackerNewt`. Linux: `$XDG_CACHE_HOME/hackernewt` (usually `~/.cache/hackernewt`). Inside, `media/` holds avatars, link preview images and site icons.",
+        ],
+      },
+      {
+        id: "buttons",
+        title: "Opening them from the app",
+        controls: [
+          { icon: "folder", name: "Show log file", how: "Click", does: "Settings → Data & sync." },
+          { icon: "folder", name: "Open folder", how: "Click", does: "Settings → Appearance: the themes folder." },
+          { icon: "folder", name: "Folder button on Saved", how: "Click", does: "Shows `collections.json`." },
+        ],
+        tip: "To back up or start over, see [Back up or reset your data](/docs/back-up-and-reset/).",
+      },
+    ],
+  },
+  {
+    slug: "badge-ladders",
+    kind: "reference",
+    title: "Badges reference",
+    subtitle: "Every badge and what earns it",
+    icon: "medal",
+    tone: "text-amber",
+    group: "Reference",
+    intro: "Each family is a ladder: a person gets the highest step they reach, and at most one badge per family. Tiers are bronze, silver, gold and platinum. See [Badges](/docs/badges/) for where they show.",
+    blocks: [
+      {
+        id: "tenure",
+        title: "Tenure (time since the account was made)",
+        controls: [
+          { icon: "sprout", name: "Newcomer", does: "Joined less than a year ago." },
+          { icon: "shield", name: "Regular · bronze", does: "Member for 2 years or more." },
+          { icon: "shield", name: "Veteran · silver", does: "Member for 5 years or more." },
+          { icon: "shield", name: "Old guard · gold", does: "Member for 10 years or more." },
+          { icon: "shield", name: "Pioneer · platinum", does: "Member for 15 years or more." },
+        ],
+        tip: "Between one and two years there's no tenure badge. A year is counted as 365 days.",
+      },
+      {
+        id: "karma",
+        title: "Karma",
+        controls: [
+          { icon: "medal", name: "Rising · bronze", does: "500 karma or more." },
+          { icon: "medal", name: "Respected · silver", does: "2,500 karma or more." },
+          { icon: "medal", name: "Notable · gold", does: "10,000 karma or more." },
+          { icon: "medal", name: "Luminary · platinum", does: "50,000 karma or more." },
+        ],
+      },
+      {
+        id: "posts",
+        title: "Posts (stories and comments)",
+        controls: [
+          { icon: "quill", name: "Contributor · bronze", does: "50 or more." },
+          { icon: "quill", name: "Prolific · silver", does: "500 or more." },
+          { icon: "quill", name: "Tireless · gold", does: "2,500 or more." },
+          { icon: "quill", name: "Archivist · platinum", does: "10,000 or more." },
+        ],
+      },
+      {
+        id: "activity",
+        title: "Activity (time since their newest post)",
+        controls: [
+          { icon: "flame", name: "Active now", does: "Posted in the last hour." },
+          { icon: "flame", name: "Active today", does: "Posted in the last day." },
+          { icon: "flame", name: "Active this week", does: "Posted in the last week." },
+          { icon: "moon", name: "Dormant", does: "Nothing posted for over a year." },
+        ],
+        tip: "Between a week and a year there's no activity badge.",
+      },
+    ],
+  },
+  {
     slug: "about",
-    title: "Updates and files",
-    subtitle: "Versions, logs, where things are kept",
+    kind: "reference",
+    title: "About and updates",
+    subtitle: "Version, update checks, credits",
     icon: "info",
     tone: "text-lagoon",
     group: "Reference",
-    intro: "Settings → **About** shows the version and checks for new ones. Nothing is ever downloaded or installed for you.",
+    intro: "Settings → **About** shows the version and checks for new ones. Nothing is ever downloaded or installed for you: a new version is a [download](/download/) like the first.",
     hero: { file: "settings-about.webp", alt: "Settings, About: version, updates and credits" },
     blocks: [
       {
@@ -98,18 +305,14 @@ export const reference: DocPage[] = [
         ],
       },
       {
-        id: "files",
-        title: "Where things are kept",
-        body: [
-          "Everything lives in one folder: `%LOCALAPPDATA%\\HackerNewt\\HackerNewt\\data` on Windows, `~/Library/Application Support/dev.HackerNewt.HackerNewt` on macOS, `$XDG_DATA_HOME/hackernewt` on Linux. Inside: the database (cache, settings, sign-in), `collections.json` (bookmarks), `themes/` and `logs/`.",
-          "If `collections.json` can't be read, it's kept as `collections.json.bad` instead of being overwritten.",
-        ],
-      },
-      {
-        id: "privacy",
-        title: "Privacy",
-        body: [
-          "HackerNewt talks to the official Hacker News API, Hacker News search (Algolia), news.ycombinator.com when you sign in, vote or reply, DiceBear for avatars, the pages you preview, and GitHub once a day for updates. There's no account of its own and no analytics.",
+        id: "made-by",
+        title: "Made by",
+        body: ["The About tab also shows the version, a Ko-fi button, the author's links and what HackerNewt is built on. HackerNewt is MIT licensed and not affiliated with Y Combinator."],
+        controls: [
+          { icon: "heart", name: "Ko-fi button", how: "Click", does: "Opens ko-fi.com/raitucarp to support the project." },
+          { icon: "code", name: "GitHub", how: "Click", does: "Opens the author's GitHub." },
+          { icon: "globe", name: "Website", how: "Click", does: "Opens raitucarp.name." },
+          { icon: "heart", name: "Ko-fi", how: "Click", does: "Opens ko-fi.com/raitucarp." },
         ],
       },
     ],

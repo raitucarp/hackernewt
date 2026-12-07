@@ -23,13 +23,14 @@ export const cardControls: Control[] = [
 export const reading: DocPage[] = [
   {
     slug: "feeds",
+    kind: "feature",
     title: "Feeds",
     subtitle: "Top, New, Best, Ask, Show, Jobs",
     icon: "nav-top",
     tone: "text-ember",
     group: "Reading",
     intro:
-      "Six live story lists, 30 stories a page. Under every story, its top comments grow into reply chains laid out as a masonry, so you can follow the conversation without opening anything.",
+      "Six live story lists, 30 stories a page. In Top, New and Best, every story's top comments grow into reply chains laid out as a masonry, so you can follow the conversation without opening anything. Ask HN, Show HN and Jobs each open a board of their own.",
     hero: { file: "feed.webp", alt: "Top Stories with the first story's comments as reply chains in three columns" },
     blocks: [
       {
@@ -39,9 +40,9 @@ export const reading: DocPage[] = [
           { icon: "nav-top", name: "Top Stories", how: "1", does: "“Trending now”: the front page." },
           { icon: "nav-new", name: "New Stories", how: "2", does: "“Fresh off the press”: newest submissions." },
           { icon: "nav-best", name: "Best Stories", how: "3", does: "“All-time favourites”." },
-          { icon: "nav-ask", name: "Ask HN", how: "4", does: "“Questions to the community”." },
-          { icon: "nav-show", name: "Show HN", how: "5", does: "“Things people built”." },
-          { icon: "nav-jobs", name: "Jobs", how: "6", does: "“YC companies hiring”." },
+          { icon: "nav-ask", name: "Ask HN", how: "4", does: "“Questions to the community”. Opens the [Ask HN board](/docs/ask-hn/)." },
+          { icon: "nav-show", name: "Show HN", how: "5", does: "“Things people built”. Opens the [Show HN board](/docs/show-hn/)." },
+          { icon: "nav-jobs", name: "Jobs", how: "6", does: "“YC companies hiring”. Opens the [Jobs board](/docs/jobs/)." },
         ],
         tip: "The feed you came from stays highlighted while you read one of its threads. Clicking a feed starts a fresh back history.",
       },
@@ -92,6 +93,7 @@ export const reading: DocPage[] = [
   },
   {
     slug: "threads",
+    kind: "feature",
     title: "Threads",
     subtitle: "A post, its parents and every reply",
     icon: "thread",
@@ -148,7 +150,81 @@ export const reading: DocPage[] = [
     ],
   },
   {
+    slug: "ask-hn",
+    kind: "feature",
+    title: "Ask HN board",
+    subtitle: "Questions with votes and answers",
+    icon: "nav-ask",
+    tone: "text-amber",
+    group: "Reading",
+    intro:
+      "**Ask HN** (key **4**) is laid out like a Q&A site: each question with its votes, answers and replies stacked on the left, then the question, the start of its text and who asked. The order is Hacker News's own ranking, and it updates live like any feed.",
+    hero: { file: "ask.webp", alt: "The Ask HN board: questions with vote, answer and reply counts on the left" },
+    blocks: [
+      {
+        id: "title",
+        title: "The board's title",
+        body: ["Above the first question: **Questions**, a line on how to read the board, and how many posts the list holds. The page header keeps the live status (**Live · {n} stories**) and the **Rankings updated · show** pill, as in every [feed](/docs/feeds/#live)."],
+      },
+      {
+        id: "question",
+        title: "A question",
+        body: [
+          "On the left: **{n} votes** (its points), **{n} answers** and **{n} replies**. Answers are the question's direct replies; replies count the whole discussion. With no answers the count is plain; with some it gets a green outline, and with ten or more the box is filled in green.",
+          "On the right: the question without its “Ask HN:” prefix, the first two lines of its text, and under them the asker's face, name and karma with **asked {time} ago**.",
+        ],
+        controls: [
+          { name: "The question", how: "Click", does: "Opens its thread." },
+          { name: "The question", how: "Right-click", does: "The [item menu](/docs/menus/): copy, open on HN, save to a collection, view as JSON and more." },
+          { icon: "user", name: "Asker's name", how: "Click", does: "Opens their profile." },
+          { name: "j / k, Enter, o", how: "Key", does: "Select the next or previous question (tinted ember), open its thread, or open it on Hacker News." },
+        ],
+      },
+      {
+        id: "pages",
+        title: "Pages",
+        body: ["30 questions a page, with the same pager as the feeds (**n** and **p** from the keyboard). The rank and counts come straight from Hacker News; HackerNewt adds nothing to them."],
+      },
+    ],
+  },
+  {
+    slug: "show-hn",
+    kind: "feature",
+    title: "Show HN board",
+    subtitle: "Launches with a logo and an upvote box",
+    icon: "rocket",
+    tone: "text-rose",
+    group: "Reading",
+    intro:
+      "**Show HN** (key **5**) is laid out like a launch board: each project with its rank, a logo, its name and tagline, where it lives and who made it, and on the right a comment box and a tall upvote box.",
+    hero: { file: "show.webp", alt: "The Show HN board: ranked launches with logos, comment and upvote boxes" },
+    blocks: [
+      {
+        id: "title",
+        title: "The board's title",
+        body: ["Above the first launch: **Launches**, a line on what the board is, and how many posts the list holds. Live status and the **Rankings updated · show** pill work as in every [feed](/docs/feeds/#live)."],
+      },
+      {
+        id: "launch",
+        title: "A launch",
+        body: [
+          "**{rank}.** and the product's name, then its tagline. Both come from the title: “Show HN: Driftwood – a local-first notes app” becomes **Driftwood** and “A local-first notes app”. When the title has no clear split, the whole title is the name. [How the boards read titles](/docs/reading-titles/) has the rules.",
+          "The logo is the site's own icon. Text-only posts, and sites without an icon, get the name's first letter on a tile patterned from the name, so every launch looks different. Under the tagline: the site (or news.ycombinator.com for text posts), and the maker's face, name and karma with **launched {time} ago**.",
+        ],
+        controls: [
+          { name: "The launch", how: "Click", does: "Opens its thread." },
+          { name: "The launch", how: "Right-click", does: "The [item menu](/docs/menus/), including **Open article** to visit the project." },
+          { icon: "user", name: "Maker's name", how: "Click", does: "Opens their profile." },
+          { icon: "comment", name: "Comment box", how: "Click", does: "Opens the discussion (tooltip “Open the discussion”). Shows the number of comments." },
+          { icon: "upvote", name: "Upvote box", how: "Click", does: "Signed in: upvotes, or takes your vote back (“Upvote” / “Take back your upvote”); it fills in once you've voted. Signed out: opens Settings → Account (“Sign in to vote”)." },
+          { name: "j / k, Enter, o", how: "Key", does: "Select a launch, open its thread, or open its link." },
+        ],
+      },
+    ],
+  },
+  {
     slug: "domains",
+    kind: "feature",
     title: "Sites",
     subtitle: "Every story from one domain",
     icon: "globe",
@@ -182,6 +258,7 @@ export const reading: DocPage[] = [
   },
   {
     slug: "search",
+    kind: "feature",
     title: "Search",
     subtitle: "Every story and comment, as you type",
     icon: "search",
