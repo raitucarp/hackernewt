@@ -33,7 +33,7 @@ export const learn: DocPage[] = [
         id: "layout",
         title: "The three panels",
         body: [
-          "**Left:** Discover (feeds, Saved, Inbox) above the [Job board](/docs/job-board/). **Middle:** whatever you're reading: a feed or board, a thread, a profile, a site, Saved, the Inbox, the Profile Updates and Live activity pages, or Settings. **Right:** [Profile updates](/docs/profile-updates/) above [Live activity](/docs/live/); click either header to open it as a page.",
+          "**Left:** Discover (feeds, Saved, Following, Inbox) above the [Job board](/docs/job-board/). **Middle:** whatever you're reading: a feed or board, a thread, a profile, a site, Saved, Following, the Inbox, the Profile Updates and Live activity pages, or Settings. **Right:** [Profile updates](/docs/profile-updates/) above [Live activity](/docs/live/); click either header to open it as a page.",
           "Drag any divider to resize. The left panel goes from 220 to 480 px (264 by default) and the right from 240 to 560 px (296 by default); the middle never gets narrower than 480 px. The splits inside the left and right panels drag too.",
         ],
         controls: [
@@ -49,7 +49,7 @@ export const learn: DocPage[] = [
         controls: [
           { icon: "nav-top", name: "Logo and “HackerNewt”", how: "Click", does: "Goes to **Top Stories** and clears the back history." },
           { icon: "search", name: "Search stories, comments, people…", how: "Type", does: "Searches all of Hacker News as you type. See [Search](/docs/search/). **Ctrl+K** jumps here from anywhere." },
-          { icon: "download", name: "Update to {version}", how: "Click", does: "Only shown when a newer release is out. Opens its release page; the **×** inside skips that version until a newer one appears." },
+          { icon: "download", name: "Update button (“Update to 0.1.9”)", how: "Click", does: "Only shown when a newer release is out, and names that release, for example **Update to 0.1.9**. Opens its release page; the **×** inside skips that version until a newer one appears." },
           { icon: "settings", name: "Settings gear", how: "Click", does: "Opens Settings on the tab you used last (**Ctrl+,**)." },
           { icon: "sun", name: "Sun / moon", how: "Click", does: "Switches between your last dark and last light theme, Ember Night and Ember Day at first (**Ctrl+Shift+L**)." },
           { icon: "win-minimize", name: "Minimize, maximize, close", how: "Click", does: "The usual window buttons (hidden on macOS). On Windows, hovering maximize shows Snap Layouts. Empty parts of the bar drag the window." },
@@ -91,7 +91,7 @@ export const learn: DocPage[] = [
         id: "thread",
         title: "2. Open a thread",
         body: [
-          "Press **Enter** (or click a story) to open its thread. Every direct reply is a conversation card with its own replies under a rail. Scroll down: the story stays pinned at the top so you never lose your place.",
+          "Press **Enter** (or click a story) to open its thread. Every direct reply is a conversation card with its own replies under a rail. Scroll down: once the story has moved out of view, a bar with its title sticks to the top, so you always know which story the replies belong to.",
           "Press **Esc** to go back to the feed. See [Threads](/docs/threads/) for everything on that page.",
         ],
         shot: { file: "thread.webp", alt: "A thread: the main post, then conversation cards in columns" },
@@ -116,7 +116,7 @@ export const learn: DocPage[] = [
         id: "live",
         title: "5. Watch it live",
         body: [
-          "The right panel shows who is active and every new story and comment. New items wait behind a **{n} new updates · show** pill instead of moving what you read. Click the **Live activity** header to open it as a full page.",
+          "The right panel shows who is active and every new story and comment. New items don't push the list down while you read. Instead a pill at the top counts them, for example **6 new updates · show**; click it to add them to the list. Click the **Live activity** header to open it as a full page.",
         ],
         shot: { file: "live.webp", alt: "The Live activity page with a new updates pill" },
       },
@@ -144,7 +144,7 @@ export const learn: DocPage[] = [
         id: "pick",
         title: "1. Pick a story with a busy discussion",
         body: [
-          "In any feed, the story's reply count and **Top comments · {n} in thread** tell you how lively it is. A **+N new** next to the title counts comments since your last visit.",
+          "In any feed, two labels tell you how lively a discussion is: the comment count on the story, and the line above its comments, for example **Top comments · 42 in thread** (42 is every comment in the thread). If you've opened the thread before, a chip such as **+3 new** next to the title counts the comments posted since then.",
         ],
       },
       {
@@ -159,7 +159,7 @@ export const learn: DocPage[] = [
         id: "dig",
         title: "3. Dig into one comment",
         body: [
-          "Click any comment card to open that comment as its own thread. Its parents come first, oldest at the top, and the pinned bar says **Reading @{name}'s comment**. Press **j** and **k** to move through the parents; **Enter** opens the selected one.",
+          "Click any comment card to open that comment as its own thread. Its parents come first, oldest at the top, and the pinned bar names whose comment you opened, for example **Reading @tamsin_k's comment**. Press **j** and **k** to move through the parents; **Enter** opens the selected one.",
         ],
         shot: { file: "thread-sticky.webp", alt: "The pinned bar while reading a comment's replies" },
       },

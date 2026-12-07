@@ -24,17 +24,25 @@
 ## What it does
 
 - **Live, not refreshed.** Rankings, scores and new comments stream in over
-  Server-Sent Events from the official Firebase API. A re-rank never moves
-  the page under you; a "Rankings updated" pill in the header waits instead.
+  Server-Sent Events from the official Firebase API. When the ranking order
+  changes after you've scrolled, the page doesn't move under you; a
+  "Rankings updated" pill in the header waits until you click it.
 - **Context that stays put.** Each story's top comments sit under it as reply
-  chains in a responsive masonry grid. Scroll into one and the story pins to
-  the top; the same goes for a thread's story and a profile's name and karma.
+  chains, laid out in columns that re-flow as the window resizes. Scroll past
+  a story into its comments and a bar with its title sticks to the top of the
+  feed. Threads do the same with the story, and profiles with the person's
+  name and karma.
 - **Readable comments.** Hacker News HTML is converted to GitHub-flavoured
   Markdown: quotes, code blocks, italics and links render properly. Hover a
   link to preview it; links to other HN items open in the app.
 - **Bookmarks and collections.** Save any story or comment, sort them into
   your own collections, and find them on the Saved page. They live in a plain
   `collections.json` on your machine.
+- **Follow people.** Click Follow on a profile, a profile tile or a hover
+  card, or choose Follow author on any post. The Following page in the left
+  panel shows the newest stories and comments of everyone you follow, and a
+  chip per person narrows it to one. The list is a plain `follows.json` on
+  your machine; Hacker News is never told.
 - **Remembers what you read.** Read stories are dimmed, and a "+12 new" badge
   shows how much a thread has grown since your last visit.
 - **Who's active, right now.** The right panel shows faces whose profiles
@@ -72,7 +80,7 @@ Grab the latest build for your platform from
 |---|---|
 | Windows 10/11 x64 | `HackerNewt-windows-x64-setup.exe` (per-user installer) or `HackerNewt-windows-x64.zip` (portable) |
 | macOS 11+ (Apple silicon and Intel) | `HackerNewt-macos-universal.dmg` or `.zip` |
-| Linux x86_64 / aarch64 | `HackerNewt-linux-<arch>.deb` or `.tar.gz` (run `./install.sh`) |
+| Linux x86_64 / aarch64 | `HackerNewt-linux-x86_64.deb` or `HackerNewt-linux-x86_64.tar.gz` (ARM64: `-aarch64` instead of `-x86_64`). In the extracted `.tar.gz`, run `./install.sh`. |
 
 Every release ships `SHA256SUMS.txt`, and each file has a build-provenance
 attestation: `gh attestation verify <file> --repo raitucarp/hackernewt`.

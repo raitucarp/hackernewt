@@ -2,17 +2,17 @@ import type { Control, DocPage } from "@/lib/types";
 
 /** The parts every post card shares, wherever it appears. */
 export const cardControls: Control[] = [
-  { name: "The card", how: "Click", does: "Opens the thread. Right-click for the [item menu](/docs/menus/); j/k selection tints it with an ember edge." },
-  { icon: "user", name: "Avatar", how: "Hover", does: "After a moment, a profile card with karma, submissions, join date and about. Click the avatar or the name in it to open the profile." },
+  { name: "The card", how: "Click", does: "Opens the thread. Right-click it for the [item menu](/docs/menus/). When you select it with the **j** and **k** keys, it gets an orange edge." },
+  { icon: "user", name: "Avatar", how: "Hover", does: "Rest the pointer on it for under half a second and a profile card appears: badges, karma, submissions, join date and about text. Click the avatar, or the name in the card, to open the profile." },
   { name: "Author name", how: "Click", does: "Opens the author's profile." },
   { icon: "clock", name: "Time (“3h”)", how: "Hover", does: "Shows the full time, e.g. `2026-12-07 05:39 UTC`." },
-  { icon: "globe", name: "Domain", how: "Click", does: "Opens the [site view](/docs/domains/): every story HN has from that site. Tooltip “More from {domain}”." },
+  { icon: "globe", name: "Domain", how: "Click", does: "Opens the [site view](/docs/domains/): every story HN has from that site. Its tooltip names the site, for example “More from fernhollow.dev”." },
   { icon: "copy", name: "#id", how: "Click", does: "Copies the item's number; a toast says “Copied ID …”." },
   { name: "Badge", does: "**Ask HN**, **Show HN**, **Launch HN**, **Job** or **Poll**, when it applies." },
-  { name: "+N new", does: "On a story's title: how many comments arrived since you last opened it. Read stories have a dimmed title." },
-  { name: "Show more / Show less", how: "Click", does: "Long bodies are clamped in feeds (7 lines, 5 on small cards); this expands them. Conversation cards and a thread's main post always show the full text." },
-  { icon: "link", name: "Links in the text", how: "Hover", does: "A preview pops up: the linked page's card, or the HN story or comment itself. Click: HN item and user links open in the app, others in your browser." },
-  { icon: "comment", name: "Reply count", how: "Click", does: "Opens the thread (“Open thread”). Stories count all comments, comments their direct replies." },
+  { name: "New-comments chip (“+3 new”)", does: "Appears beside a story's title when comments were posted since you last opened it. “+3 new” means three new comments. Stories you've already read have a dimmed title." },
+  { name: "Show more / Show less", how: "Click", does: "In feeds, long text is cut off after 7 lines (5 on small cards). Click **Show more** to read the rest, and **Show less** to fold it again. Conversation cards and a thread's main post always show the full text." },
+  { icon: "link", name: "Links in the text", how: "Hover", does: "A preview pops up: the linked page's card, or the Hacker News story or comment it points to. Clicking a link to a Hacker News item or user opens it in the app; other links open in your browser." },
+  { icon: "comment", name: "Reply count", how: "Click", does: "Opens the thread (tooltip “Open thread”). On a story, the number counts every comment; on a comment, only its direct replies." },
   { icon: "upvote", name: "Points", how: "Click", does: "Upvotes, or takes your vote back. Signed out, it opens Settings → Account (“Sign in to vote”)." },
   { icon: "external", name: "Open link", how: "Click", does: "Opens the article in your browser and marks the story read. Only on items with a link." },
   { icon: "bookmark", name: "Bookmark", how: "Click", does: "Saves to the **Saved** collection (“Saved”), or removes it from every collection when it's lit." },
@@ -30,7 +30,7 @@ export const reading: DocPage[] = [
     tone: "text-ember",
     group: "Reading",
     intro:
-      "Six live story lists, 30 stories a page. In Top, New and Best, every story's top comments grow into reply chains laid out as a masonry, so you can follow the conversation without opening anything. Ask HN, Show HN and Jobs each open a board of their own.",
+      "Six live story lists, 30 stories a page. In Top, New and Best, every story's top comments grow into reply chains laid out in columns, so you can follow the conversation without opening anything. Ask HN, Show HN and Jobs each open a board of their own.",
     hero: { file: "feed.webp", alt: "Top Stories with the first story's comments as reply chains in three columns" },
     blocks: [
       {
@@ -64,30 +64,33 @@ export const reading: DocPage[] = [
         id: "comments",
         title: "Comments under each story",
         body: [
-          "Below the story, **Top comments · {n} in thread** introduces its first comments (5 by default). Each grows into a reply chain: the comment, its first reply, that reply's first reply, up to the **Reply chain depth** (3), joined by a thread line like X. Deleted and dead replies are skipped.",
-          "Chains and the link preview flow into columns (3 by default, fewer when the window is narrow). Each card goes into the shortest column, using its real height, so columns end level with no holes.",
+          "Below the story, a line such as **Top comments · 42 in thread** (42 is the story's total number of comments) introduces its first 5 comments. Change how many in [Data & sync](/docs/data/). Each comment grows into a reply chain: the comment, its first reply, that reply's first reply, and so on, up to the **Reply chain depth** setting (3 by default). A vertical line joins the chain, as on X (Twitter). Deleted and flagged-dead replies are skipped.",
+          "The chains and the story's link preview are laid out in columns: 3 by default, fewer when the window is too narrow. Each card goes into whichever column is shortest at that moment, using the card's real height, so the columns end at about the same level with no gaps.",
         ],
         shot: { file: "feed.webp", alt: "Reply chains in three level columns", caption: "Reply chains and the link preview tile, laid out in columns." },
       },
       {
         id: "sticky",
         title: "The pinned story bar",
-        body: ["Scroll more than a little way into a story's comments and a bar pins to the top with its title and **{points} points · {comments} comments · {domain}**."],
+        body: [
+          "Keep scrolling down a story in a feed until its title has scrolled off the top. A bar then sticks to the top of the feed, so you still know which story the comments belong to. It shows the story's title and a line such as “742 points · 16 comments · driftwoodnotes.app”.",
+          "The bar goes away when you scroll back up to the story, or on to the next story.",
+        ],
         shot: { file: "feed-sticky.webp", alt: "The pinned bar at the top of the feed while reading a story's comments" },
         controls: [
-          { icon: "thread", name: "The bar", how: "Click", does: "Scrolls back to the top of that story." },
+          { icon: "thread", name: "The bar", how: "Click", does: "Scrolls back up to that story's title." },
           { icon: "thread", name: "Open thread", how: "Click", does: "Opens the story's full thread." },
         ],
       },
       {
         id: "pages",
         title: "Pages",
-        body: ["After the 30th story, a pager: arrows, one dot per page and **Page x of y**. **n** and **p** do the same from the keyboard. Changing page clears the selection."],
+        body: ["A feed shows 30 stories per page. Below the 30th story is a pager: back and forward arrows, one dot per page, and a label such as **Page 2 of 17**. Click a dot or an arrow to change page, or press **n** for the next page and **p** for the previous one. Changing page also clears the story you selected with the keyboard."],
       },
       {
         id: "read",
         title: "What counts as read",
-        body: ["Opening a story's thread, its link (button, preview or **o**) marks it read: its title dims, and next time **+N new** counts only the comments that came after."],
+        body: ["A story counts as read once you open its thread, or open its link with the **Open link** button, its link preview or the **o** key. Its title then dims. The next time you see it, a chip such as **+3 new** counts only the comments posted since then."],
       },
     ],
   },
@@ -100,39 +103,40 @@ export const reading: DocPage[] = [
     tone: "text-ember",
     group: "Reading",
     intro:
-      "A thread shows the post you opened with its parents above it, a reply box, and every direct reply as a **conversation card** in a masonry: the reply, up to three replies under it, and one reply per level below that.",
+      "A thread shows the post you opened with its parents above it, a reply box, and every direct reply as a **conversation card**, laid out in columns: the reply, up to three replies under it, and one reply per level below that.",
     hero: { file: "thread.webp", alt: "A thread with conversation cards in three columns" },
     blocks: [
       {
         id: "parents",
         title: "Parents and the main post",
         body: [
-          "If you opened a comment, its parents (up to 16) come first, oldest at the top, each saying **Replying to @…**. Then the post itself in a framed card, never clamped. Opening a story's thread marks it read.",
+          "If you opened a comment rather than a story, the comments it answers come first (up to 16 of them), oldest at the top. Each says who it replies to, for example **Replying to @mirelle**. Then comes the post you opened, in a framed card that always shows its full text. Opening a story's thread marks the story as read.",
         ],
       },
       {
         id: "pinned",
         title: "Pinned story bar",
         body: [
-          "Scroll past the main post and a bar stays pinned at the top: the author's avatar, the story's title, and **by {author} · {n} points · {n} comments · {site} · {age}**. When you opened a comment, a second line says **Reading @{name}'s comment**.",
+          "Scroll down until the post you opened has moved out of view, and a bar sticks to the top of the thread. It shows the story author's avatar, the story's title, and a line such as “by mirelle · 742 points · 16 comments · driftwoodnotes.app · 6h”.",
+          "If you opened a comment rather than the story, the bar still shows the story it belongs to, plus a second line saying whose comment you are reading, for example “Reading @tamsin_k's comment”.",
         ],
         shot: { file: "thread-sticky.webp", alt: "A thread scrolled into its replies, with the story pinned at the top" },
-        controls: [{ icon: "upvote", name: "The pinned bar (“Top”)", how: "Click", does: "Scrolls back to the top of the thread." }],
+        controls: [{ icon: "upvote", name: "The pinned bar (marked “Top” on the right)", how: "Click", does: "Scrolls back to the top of the thread." }],
       },
       {
         id: "reply-box",
         title: "Replying",
         controls: [
           { icon: "comment", name: "Sign in", how: "Click", does: "Signed out, the box reads “Sign in to Hacker News to reply and vote.”; this opens Settings → Account." },
-          { icon: "send", name: "Post your reply → Reply", how: "Click", does: "Signed in: type (the box grows to 12 lines) and click **Reply**. It shows “Posting…”, then “Reply posted. It shows up here within a few seconds.” Errors appear in red." },
+          { icon: "send", name: "Post your reply → Reply", how: "Click", does: "Signed in: type your reply (the box grows up to 12 lines tall) and click **Reply**. The box shows “Posting…”, then “Reply posted. It shows up here within a few seconds.” If posting fails, the reason appears in red under the box." },
         ],
       },
       {
         id: "conversations",
         title: "Conversation cards",
         body: [
-          "Under **{n} replies**, each direct reply is one card. Inside it, a rail runs down from the avatar with **1 reply** or **{n} replies**, then up to three of its replies, each continuing one reply per level (to the **Reply chain depth**), drawn flat and joined by a thread line.",
-          "Cards drop into the shortest column by their real height, and the last few are arranged so the columns end level. Reaching **Loading 24 more replies…** reveals the next 24 without moving what you're reading.",
+          "Under a heading such as **16 replies**, each direct reply to the post gets one card. Inside the card, a line runs down from the reply's avatar, labelled with its own reply count (for example **3 replies**). Under it come up to three of its replies. Each of those continues with its first reply, one per level, down to the **Reply chain depth** setting. All of them are drawn at the same indent and joined by the line.",
+          "Each card goes into whichever column is shortest, by the card's real height, and the last few are arranged so the columns end at about the same level. A long thread shows 24 replies at first. Scroll to the end and **Loading 24 more replies…** appears while the next 24 load, without moving what you're reading.",
         ],
         shot: { file: "thread.webp", alt: "Conversation cards: a reply with its replies nested under a rail" },
         controls: cardControls.slice(0, 3),
@@ -141,10 +145,10 @@ export const reading: DocPage[] = [
         id: "keys",
         title: "Keyboard",
         controls: [
-          { name: "j / ↓, k / ↑", how: "Key", does: "Move between the parents and the main post. The first press selects the main post." },
-          { name: "Enter", how: "Key", does: "Opens the selected parent's thread, or the main post's link." },
-          { name: "o", how: "Key", does: "Opens the main post's link (or its HN page) and marks it read." },
-          { name: "Esc, Backspace, Alt+←", how: "Key", does: "Back." },
+          { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection between the comments above the post and the post itself. The first press selects the post you opened." },
+          { name: "Enter", how: "Key", does: "On a comment above the post, opens that comment's thread. On the post you opened, opens its link." },
+          { name: "o", how: "Key", does: "Opens the post's link in your browser (or its Hacker News page, if it has no link) and marks it read." },
+          { name: "Esc, Backspace, Alt+←", how: "Key", does: "Goes back to where you were before." },
         ],
       },
     ],
@@ -164,26 +168,26 @@ export const reading: DocPage[] = [
       {
         id: "title",
         title: "The board's title",
-        body: ["Above the first question: **Questions**, a line on how to read the board, and how many posts the list holds. The page header keeps the live status (**Live · {n} stories**) and the **Rankings updated · show** pill, as in every [feed](/docs/feeds/#live)."],
+        body: ["Above the first question is the board's title, **Questions**, with one line on how to read the board and, on the right, how many posts the list holds (for example **5 posts**). The page header keeps the live status, such as **Live · 5 stories**, and the **Rankings updated · show** pill, as in every [feed](/docs/feeds/#live)."],
       },
       {
         id: "question",
         title: "A question",
         body: [
-          "On the left: **{n} votes** (its points), **{n} answers** and **{n} replies**. Answers are the question's direct replies; replies count the whole discussion. With no answers the count is plain; with some it gets a green outline, and with ten or more the box is filled in green.",
-          "On the right: the question without its “Ask HN:” prefix, the first two lines of its text, and under them the asker's face, name and karma with **asked {time} ago**.",
+          "On the left are three counts, for example **388 votes**, **4 answers** and **6 replies**. Votes are the question's points. Answers are the replies made directly to the question; replies count every comment in the discussion. With no answers, the answer count is plain text. With one to nine answers it gets a green outline, and with ten or more the box is filled in green.",
+          "On the right is the question without its “Ask HN:” prefix, the first two lines of its text, and under them who asked: their face, name and karma, then how long ago, for example “quietlamp 8k asked 5h ago”.",
         ],
         controls: [
           { name: "The question", how: "Click", does: "Opens its thread." },
           { name: "The question", how: "Right-click", does: "The [item menu](/docs/menus/): copy, open on HN, save to a collection, view as JSON and more." },
           { icon: "user", name: "Asker's name", how: "Click", does: "Opens their profile." },
-          { name: "j / k, Enter, o", how: "Key", does: "Select the next or previous question (tinted ember), open its thread, or open it on Hacker News." },
+          { name: "j / k, Enter, o", how: "Key", does: "**j** and **k** select the next or previous question (it gets an orange tint). **Enter** opens its thread. **o** opens it on Hacker News." },
         ],
       },
       {
         id: "pages",
         title: "Pages",
-        body: ["30 questions a page, with the same pager as the feeds (**n** and **p** from the keyboard). The rank and counts come straight from Hacker News; HackerNewt adds nothing to them."],
+        body: ["30 questions per page, with the same pager as the feeds: click a dot or an arrow, or press **n** for the next page and **p** for the previous one. The order and the counts come straight from Hacker News; HackerNewt doesn't change them."],
       },
     ],
   },
@@ -202,14 +206,14 @@ export const reading: DocPage[] = [
       {
         id: "title",
         title: "The board's title",
-        body: ["Above the first launch: **Launches**, a line on what the board is, and how many posts the list holds. Live status and the **Rankings updated · show** pill work as in every [feed](/docs/feeds/#live)."],
+        body: ["Above the first launch is the board's title, **Launches**, with one line on what the board is and, on the right, how many posts the list holds (for example **6 posts**). The live status and the **Rankings updated · show** pill work as in every [feed](/docs/feeds/#live)."],
       },
       {
         id: "launch",
         title: "A launch",
         body: [
-          "**{rank}.** and the product's name, then its tagline. Both come from the title: “Show HN: Driftwood – a local-first notes app” becomes **Driftwood** and “A local-first notes app”. When the title has no clear split, the whole title is the name. [How the boards read titles](/docs/reading-titles/) has the rules.",
-          "The logo is the site's own icon. Text-only posts, and sites without an icon, get the name's first letter on a tile patterned from the name, so every launch looks different. Under the tagline: the site (or news.ycombinator.com for text posts), and the maker's face, name and karma with **launched {time} ago**.",
+          "Each launch starts with its rank (**1.**, **2.**, and so on), the product's name, and its tagline underneath. Both come from the post's title: “Show HN: Driftwood – a local-first notes app” becomes the name **Driftwood** and the tagline “A local-first notes app”. When the title has no clear split, the whole title becomes the name. [How the boards read titles](/docs/reading-titles/) has the rules.",
+          "The logo is the site's own icon. Posts without a link, and sites without an icon, get the name's first letter on a coloured, patterned tile; the colours and pattern come from the name, so each launch looks different. Under the tagline are the site (news.ycombinator.com for posts without a link), and the maker's face, name and karma with how long ago it was posted, for example “mirelle 8.4k launched 6h ago”.",
         ],
         controls: [
           { name: "The launch", how: "Click", does: "Opens its thread." },
@@ -217,7 +221,7 @@ export const reading: DocPage[] = [
           { icon: "user", name: "Maker's name", how: "Click", does: "Opens their profile." },
           { icon: "comment", name: "Comment box", how: "Click", does: "Opens the discussion (tooltip “Open the discussion”). Shows the number of comments." },
           { icon: "upvote", name: "Upvote box", how: "Click", does: "Signed in: upvotes, or takes your vote back (“Upvote” / “Take back your upvote”); it fills in once you've voted. Signed out: opens Settings → Account (“Sign in to vote”)." },
-          { name: "j / k, Enter, o", how: "Key", does: "Select a launch, open its thread, or open its link." },
+          { name: "j / k, Enter, o", how: "Key", does: "**j** and **k** select the next or previous launch. **Enter** opens its thread. **o** opens the project's link in your browser." },
         ],
       },
     ],
@@ -237,10 +241,10 @@ export const reading: DocPage[] = [
       {
         id: "header",
         title: "The header",
-        body: ["The site's icon and name, and how many stories HN has from it (“Looking for stories…” while the first page loads). Subdomains count too: `github.com` includes `gist.github.com`."],
+        body: ["The site's icon and name, and how many stories Hacker News has from it, for example “214 stories on Hacker News”. While the first page loads it says “Looking for stories…”. Subdomains count too: `github.com` includes `gist.github.com`."],
         controls: [
-          { icon: "external", name: "Open site", how: "Click", does: "Opens `https://{domain}/` in your browser." },
-          { icon: "globe", name: "View on HN", how: "Click", does: "Opens `news.ycombinator.com/from?site={domain}`." },
+          { icon: "external", name: "Open site", how: "Click", does: "Opens the site's home page in your browser, for example `https://fernhollow.dev/`." },
+          { icon: "globe", name: "View on HN", how: "Click", does: "Opens the site's page on Hacker News, for example `news.ycombinator.com/from?site=fernhollow.dev`." },
           { name: "Newest", how: "Click", does: "Newest first (the default)." },
           { name: "Popular", how: "Click", does: "Most relevant and popular first. Switching reloads from the first page." },
         ],
@@ -248,7 +252,7 @@ export const reading: DocPage[] = [
       {
         id: "stories",
         title: "Stories",
-        body: ["Each story is a conversation card with its top replies under it, 30 a page."],
+        body: ["Each story is a conversation card with its top replies under it, 30 stories at a time."],
         controls: [
           { icon: "refresh", name: "Show more", how: "Click", does: "Loads the next 30." },
           { icon: "refresh", name: "Try again", how: "Click", does: "Shown with “Couldn't reach Hacker News search…”; retries the page that failed." },
@@ -271,13 +275,13 @@ export const reading: DocPage[] = [
         id: "results",
         title: "Results",
         body: [
-          "Results appear a quarter of a second after you stop typing: 24 at a time, with **{n} results · {ms} ms** on top. Each shows **Story** or **Comment**, the author, age and points, and an excerpt with your words highlighted. Comments also say which story they're on.",
+          "Results appear a quarter of a second after you stop typing, 24 at a time. A line on top says how many matched and how long the search took, for example **1.2k results · 18 ms**. Each result is labelled **Story** or **Comment** and shows the author, how long ago it was posted, its points, and a short excerpt with your words highlighted. Comments also say which story they're on.",
         ],
         controls: [
           { name: "Top", how: "Click", does: "Best matches first (the default)." },
           { name: "Latest", how: "Click", does: "Newest first." },
           { icon: "thread", name: "A result", how: "Click", does: "Opens its thread; a comment opens focused on that comment." },
-          { name: "Outside the list", how: "Click", does: "Closes it. Clicking back in the box reopens the last results; clearing the text closes them." },
+          { name: "Outside the list", how: "Click", does: "Closes the results. Click back in the search box to reopen the last results; clear the text to close them for good." },
         ],
       },
     ],

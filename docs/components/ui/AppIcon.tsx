@@ -58,6 +58,8 @@ export const appIcons = [
   "type",
   "upvote",
   "user",
+  "user-check",
+  "user-plus",
   "users",
   "win-close",
   "win-maximize",
