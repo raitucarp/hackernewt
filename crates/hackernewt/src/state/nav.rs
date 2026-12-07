@@ -20,6 +20,8 @@ pub enum Route {
     Live,
     /// Recent posts by the people you follow.
     Following,
+    /// Stories that gained the most points in the last hour.
+    Rising,
     Settings,
 }
 
@@ -46,8 +48,8 @@ impl Navigator {
         if self.current() == &route {
             return;
         }
-        // Feeds, Saved, Inbox and Following are roots: going to one resets the history.
-        if matches!(route, Route::Feed(_) | Route::Saved(_) | Route::Inbox | Route::Following) {
+        // Feeds, Rising, Saved, Inbox and Following are roots: going to one resets the history.
+        if matches!(route, Route::Feed(_) | Route::Rising | Route::Saved(_) | Route::Inbox | Route::Following) {
             self.stack.clear();
         }
         self.stack.push(route);

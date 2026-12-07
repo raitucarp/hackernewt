@@ -61,6 +61,7 @@ SHOTS = {
     "saved": (["--open", "saved"], []),
     "inbox": (["--open", "inbox"], []),
     "following": (["--open", "following"], []),
+    "rising": (["--open", "rising"], [("wheel", *LEFT_NAV, -240)]),
     "following-new": (["--open", "feed:top"], [("wheel", *LEFT_NAV, -360)]),
     "ask": (["--open", "feed:ask"], []),
     "show": (["--open", "feed:show"], []),

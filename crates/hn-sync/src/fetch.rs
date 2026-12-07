@@ -73,6 +73,13 @@ impl Hub {
         async move { task.await.unwrap_or_default() }
     }
 
+    /// Stories whose score moved at or after `since`, newest change first.
+    pub fn active_since(&self, since: i64, limit: usize) -> impl Future<Output = Vec<ItemId>> + use<> {
+        let store = self.store.clone();
+        let task = self.spawn_blocking(move || store.active_since(since, limit));
+        async move { task.await.unwrap_or_default() }
+    }
+
     /// The first `limit` visible direct replies of `parent`.
     pub fn replies(&self, parent: &Item, limit: usize) -> impl Future<Output = Vec<Item>> + use<> {
         // Over-fetch a little: some kids are deleted or dead.

@@ -35,6 +35,7 @@ export const reference: DocPage[] = [
           { name: "Back", how: "Esc  Backspace", does: "Same as the back arrow." },
           { name: "Search", how: "/", does: "Puts the cursor in the search box." },
           { name: "Top, New, Best, Ask HN, Show HN, Jobs", how: "1 – 6", does: "Switches feed." },
+          { name: "Rising", how: "7", does: "Opens [Rising](/docs/rising/)." },
         ],
       },
     ],
@@ -175,7 +176,7 @@ export const reference: DocPage[] = [
         title: "Flags",
         controls: [
           { name: "--demo <file>", does: "Start in demo mode with this fixture, e.g. `docs/demo/fixture.json`. A fresh data folder in the system temp folder is used and wiped each run. Signing in, voting and replying are off." },
-          { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `saved`, `following`, `inbox`, `profiles`, `live`, or `settings:<tab>` (appearance, account, avatars, data, browser, shortcuts, about). For example `--open item:8863`, `--open user:mirelle` or `--open settings:avatars`." },
+          { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `rising`, `saved`, `following`, `inbox`, `profiles`, `live`, or `settings:<tab>` (appearance, account, avatars, data, browser, shortcuts, about). For example `--open item:8863`, `--open user:mirelle` or `--open settings:avatars`." },
           { name: "--theme <name>", does: "A theme by name, e.g. `\"Ember Day\"`." },
           { name: "--search <text>", does: "Types the text into the search box and shows the results." },
           { name: "--palette <text>", does: "Opens the [command palette](/docs/command-palette/) with the text typed in; `\"\"` opens it empty." },

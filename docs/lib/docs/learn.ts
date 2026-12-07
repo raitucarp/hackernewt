@@ -33,13 +33,13 @@ export const learn: DocPage[] = [
         id: "layout",
         title: "The three panels",
         body: [
-          "**Left:** Discover (feeds, Saved, Following, Inbox) above the [Job board](/docs/job-board/). **Middle:** whatever you're reading: a feed or board, a thread, a profile, a site, Saved, Following, the Inbox, the Profile Updates and Live activity pages, or Settings. **Right:** [Profile updates](/docs/profile-updates/) above [Live activity](/docs/live/); click either header to open it as a page.",
+          "**Left:** Discover (feeds, Rising, Saved, Following, Inbox) above the [Job board](/docs/job-board/). **Middle:** whatever you're reading: a feed or board, Rising, a thread, a profile, a site, Saved, Following, the Inbox, the Profile Updates and Live activity pages, or Settings. **Right:** [Profile updates](/docs/profile-updates/) above [Live activity](/docs/live/); click either header to open it as a page.",
           "Drag any divider to resize. The left panel goes from 220 to 480 px (264 by default) and the right from 240 to 560 px (296 by default); the middle never gets narrower than 480 px. The splits inside the left and right panels drag too.",
         ],
         controls: [
           { icon: "back", name: "Back arrow", how: "Click", does: "Appears at the top left of the middle panel when there's somewhere to go back to. Feeds, Saved and the Inbox start a fresh history; threads, profiles, sites and Settings are stacked on top." },
           { name: "Panel dividers", how: "Drag", does: "Resize the panels. Sizes are kept while the app runs." },
-          { name: "Middle panel", how: "Click", does: "Gives it keyboard focus, so the reading keys (j, k, Enter, o, n, p, 1–6) work in feeds and threads." },
+          { name: "Middle panel", how: "Click", does: "Gives it keyboard focus, so the reading keys (j, k, Enter, o, n, p, 1–7) work in feeds and threads." },
         ],
       },
       {

@@ -160,6 +160,11 @@ pub fn saved(count: usize) -> Page {
     Page { id: "nav-saved", label: "Saved", hint, icon: AppIcon::Bookmark, active_icon: AppIcon::BookmarkFilled, route: Route::Saved(None), badge: 0 }
 }
 
+/// The Rising row, under the feeds.
+pub fn rising() -> Page {
+    Page { id: "nav-rising", label: "Rising", hint: "Climbing fastest right now".into(), icon: AppIcon::Trend, active_icon: AppIcon::Trend, route: Route::Rising, badge: 0 }
+}
+
 /// The Following row: recent posts by the people you follow.
 pub fn following(count: usize, unseen: usize) -> Page {
     let hint = match (count, unseen) {

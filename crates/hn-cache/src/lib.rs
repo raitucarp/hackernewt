@@ -15,6 +15,7 @@
 // so boxing them would cost an allocation for no measurable gain.
 #![allow(clippy::result_large_err)]
 
+mod active;
 pub mod clear;
 mod entry;
 mod error;

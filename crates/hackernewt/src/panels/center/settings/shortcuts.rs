@@ -36,7 +36,10 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 3] {
                 (k(&["/"]), "Search"),
             ],
         ),
-        ("Switch feed", vec![(k(&["1"]), "Top"), (k(&["2"]), "New"), (k(&["3"]), "Best"), (k(&["4"]), "Ask HN"), (k(&["5"]), "Show HN"), (k(&["6"]), "Jobs")]),
+        (
+            "Switch feed",
+            vec![(k(&["1"]), "Top"), (k(&["2"]), "New"), (k(&["3"]), "Best"), (k(&["4"]), "Ask HN"), (k(&["5"]), "Show HN"), (k(&["6"]), "Jobs"), (k(&["7"]), "Rising")],
+        ),
     ]
 }
 
