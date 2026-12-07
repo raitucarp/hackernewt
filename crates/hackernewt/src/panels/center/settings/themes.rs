@@ -120,7 +120,7 @@ fn folder_row(view: &SettingsView, p: &Palette, cx: &mut Context<SettingsView>) 
                         .flex()
                         .flex_col()
                         .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child("Your themes"))
-                        .child(div().text_xs().text_color(p.muted).truncate().child(folder.display().to_string())),
+                        .child(div().text_xs().text_color(p.muted).truncate().child(crate::demo::shown(&folder, cx))),
                 )
                 .child(pill("themes-open", "Open folder", AppIcon::Folder, false, p).on_click(move |_, _, cx| cx.open_with_system(&open)))
                 .child(pill("themes-reload", "Reload", AppIcon::Refresh, false, p).on_click(cx.listener(|this, _, _, cx| {

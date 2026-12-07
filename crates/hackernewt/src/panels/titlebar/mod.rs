@@ -31,6 +31,11 @@ impl AppTitleBar {
     pub fn focus_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.search.update(cx, |search, cx| search.focus(window, cx));
     }
+
+    /// Search for `text` as if it were typed (demo mode).
+    pub fn search_for(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.search.update(cx, |search, cx| search.show(text, window, cx));
+    }
 }
 
 /// Inside the drag region a press arrives as a non-client click and Windows

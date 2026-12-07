@@ -47,6 +47,22 @@ impl Hub {
                 }
                 tx.send(snapshot).is_ok()
             };
+            if api.fixture().is_some() {
+                // Demo data: update feeds first without their newest
+                // entries, then whole; held until nobody listens.
+                send(Snapshot::Status(StreamStatus::Live));
+                if let Ok(Some(early)) = api.get_json::<T>(&format!("{url}{}", hn_api::fixture::EARLY)).await {
+                    send(Snapshot::Data(early));
+                    tokio::time::sleep(Duration::from_secs(3)).await;
+                }
+                if let Ok(Some(data)) = api.get_json::<T>(&url).await {
+                    send(Snapshot::Data(data));
+                }
+                while !tx.is_disconnected() {
+                    tokio::time::sleep(Duration::from_secs(5)).await;
+                }
+                return;
+            }
             loop {
                 let current = *mode.borrow_and_update();
                 match current {

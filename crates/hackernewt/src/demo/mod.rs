@@ -1,0 +1,101 @@
+//! Demo mode: the app on made-up data, for screenshots and demos.
+//!
+//! `hackernewt --demo docs/demo/fixture.json` starts with a fresh data
+//! folder of its own and answers every request from the fixture, so the
+//! same command always draws the same screen. More flags pick what shows:
+//!
+//! * `--open <where>`: `feed:top|new|best|ask|show|jobs`, `item:<id>`,
+//!   `user:<name>`, `domain:<host>`, `saved`, `inbox`, `settings:<tab>`
+//! * `--theme <name>`: e.g. `"Ember Day"`
+//! * `--search <text>`: types `text` into the search box
+//! * `--json <id>`: opens the JSON viewer on an item
+//! * `--size <w>x<h>`: the window's size, in logical pixels
+//!
+//! The fixture may also say what to bookmark and whose replies the Inbox
+//! watches (`"app": { "saved": [ids], "inbox": "name" }`).
+
+mod apply;
+mod args;
+
+use std::path::{Path, PathBuf};
+
+use gpui_kit::{App, Global};
+use hn_api::fixture::Fixture;
+use hn_api::{Item, ItemId};
+use hn_cache::AppPaths;
+
+pub use apply::{apply, in_window};
+pub use args::Open;
+
+/// What demo mode was asked to show, kept as a global once the app runs.
+#[derive(Debug, Clone, Default)]
+pub struct Demo {
+    pub fixture: PathBuf,
+    pub open: Option<Open>,
+    pub theme: Option<String>,
+    pub search: Option<String>,
+    pub json: Option<ItemId>,
+    pub size: Option<(f32, f32)>,
+    /// Filled in from the fixture before it moves into the hub.
+    pub saved: Vec<Item>,
+    pub inbox: Option<String>,
+    pub json_text: Option<String>,
+    /// The demo's own data folder.
+    pub paths: Option<AppPaths>,
+}
+
+impl Global for Demo {}
+
+impl Demo {
+    /// Demo settings from the command line; `None` without `--demo`.
+    pub fn from_args() -> Option<Result<Self, String>> {
+        args::parse(std::env::args().skip(1))
+    }
+
+    /// Load the fixture and make a fresh data folder for this run.
+    pub fn start(&mut self) -> Result<(AppPaths, Fixture), String> {
+        let fixture = Fixture::load(&self.fixture).map_err(|err| format!("{}: {err}", self.fixture.display()))?;
+        let seed = args::seed(&self.fixture)?;
+        let item = |id: ItemId| fixture.get_json(&hn_api::endpoints::item(id)).and_then(|v| serde_json::from_value::<Item>(v).ok());
+        self.saved = seed.saved.into_iter().filter_map(item).collect();
+        self.inbox = seed.inbox;
+        self.json_text = self.json.and_then(item).and_then(|i| serde_json::to_string_pretty(&i).ok());
+        let paths = fresh_folder()?;
+        self.paths = Some(paths.clone());
+        Ok((paths, fixture))
+    }
+}
+
+/// An empty data folder: the last demo's is wiped first.
+fn fresh_folder() -> Result<AppPaths, String> {
+    let root = std::env::temp_dir().join("hackernewt-demo");
+    // Fails only when another demo still has it open; use a folder of our own.
+    let root = match std::fs::remove_dir_all(&root) {
+        Ok(()) => root,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => root,
+        Err(_) => std::env::temp_dir().join(format!("hackernewt-demo-{}", std::process::id())),
+    };
+    let paths = AppPaths::under(&root);
+    paths.ensure().map_err(|err| format!("cannot create {}: {err}", root.display()))?;
+    Ok(paths)
+}
+
+pub fn get(cx: &App) -> Option<&Demo> {
+    cx.try_global::<Demo>()
+}
+
+/// How a path in the data folder is shown. In demo mode, as a normal
+/// install would have it, without this computer's user folder.
+pub fn shown(path: &Path, cx: &App) -> String {
+    let Some(rest) = get(cx).and_then(|d| d.paths.as_ref()).and_then(|p| path.strip_prefix(&p.data).ok()) else {
+        return path.display().to_string();
+    };
+    let base = if cfg!(windows) {
+        r"%LOCALAPPDATA%\HackerNewt\HackerNewt\data"
+    } else if cfg!(target_os = "macos") {
+        "~/Library/Application Support/dev.HackerNewt.HackerNewt"
+    } else {
+        "~/.local/share/hackernewt"
+    };
+    Path::new(base).join(rest).display().to_string()
+}

@@ -55,6 +55,8 @@ impl Session {
 #[derive(Clone)]
 pub struct HnWeb {
     http: reqwest::Client,
+    /// Demo mode: nothing is sent to Hacker News.
+    offline: bool,
 }
 
 impl Default for HnWeb {
@@ -71,10 +73,20 @@ impl HnWeb {
             .timeout(Duration::from_secs(20))
             .build()
             .expect("TLS backend available");
-        Self { http }
+        Self { http, offline: false }
+    }
+
+    /// A client that refuses to sign in, vote or reply (demo mode).
+    pub fn offline() -> Self {
+        Self { offline: true, ..Self::new() }
+    }
+
+    fn online(&self) -> Result<(), WebError> {
+        if self.offline { Err(WebError::Login("Signing in is turned off in demo mode")) } else { Ok(()) }
     }
 
     pub async fn login(&self, acct: &str, pw: &str) -> Result<Session, WebError> {
+        self.online()?;
         let form = [("acct", acct), ("pw", pw), ("goto", "news")];
         let response = self.http.post(format!("{HN_WEB}/login")).form(&form).send().await?;
         let cookie = response
@@ -101,12 +113,14 @@ impl HnWeb {
 
     /// Check the session still works; returns the signed-in name.
     pub async fn whoami(&self, session: &Session) -> Result<String, WebError> {
+        self.online()?;
         let html = self.page(session, "news").await?;
         parse::signed_in_user(&html).ok_or(WebError::SignedOut)
     }
 
     /// Flip the upvote on `id`; returns whether it is now upvoted.
     pub async fn toggle_vote(&self, session: &Session, id: ItemId) -> Result<bool, WebError> {
+        self.online()?;
         let html = self.page(session, &format!("item?id={id}")).await?;
         let (how, auth) = parse::vote_link(&html, id).ok_or(WebError::Unavailable("voting"))?;
         let url = format!("{HN_WEB}/vote?id={id}&how={}&auth={auth}&goto=item%3Fid%3D{id}", how.key());
@@ -119,6 +133,7 @@ impl HnWeb {
 
     /// Post `text` as a reply to `parent` (a story or a comment).
     pub async fn reply(&self, session: &Session, parent: ItemId, text: &str) -> Result<(), WebError> {
+        self.online()?;
         let html = self.page(session, &format!("reply?id={parent}&goto=item%3Fid%3D{parent}")).await?;
         let hmac = parse::hmac(&html).ok_or(WebError::Unavailable("replies"))?;
         let goto = format!("item?id={parent}");

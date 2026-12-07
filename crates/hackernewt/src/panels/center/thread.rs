@@ -1,6 +1,7 @@
 //! A thread: parents above, the focused post, the composer, then every
 //! direct reply grown into a reply chain and laid out as masonry (see
 //! `thread_replies`). Rows are virtualized and fetched as they scroll in.
+//! Past the post, a bar with the story stays pinned (see `thread_sticky`).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, Entity, ListAlignment, ListState, Render, Subscription, Window, div, list, px};
@@ -175,6 +176,7 @@ impl Render for ThreadView {
         })
         .size_full();
         let probe = self.width.probe(cx.weak_entity(), |this, _| this.list.remeasure_items(0..this.rows.len()));
-        div().size_full().relative().child(probe).child(rows).child(scrollbar::overlay("thread-scrollbar", &self.list)).into_any_element()
+        let pinned = self.pinned(cx);
+        div().size_full().relative().child(probe).child(rows).child(scrollbar::overlay("thread-scrollbar", &self.list)).children(pinned).into_any_element()
     }
 }

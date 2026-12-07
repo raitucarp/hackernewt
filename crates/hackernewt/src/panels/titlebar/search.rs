@@ -45,6 +45,12 @@ impl SearchBox {
         self.input.read(cx).focus_handle(cx).focus(window, cx);
     }
 
+    /// Fill in `text` and show its results.
+    pub fn show(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.input.update(cx, |input, cx| input.set_value(text.to_string(), window, cx));
+        self.schedule(cx);
+    }
+
     fn query(&self, cx: &Context<Self>) -> String {
         self.input.read(cx).value().trim().to_string()
     }

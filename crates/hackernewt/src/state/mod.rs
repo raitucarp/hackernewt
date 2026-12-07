@@ -4,6 +4,7 @@
 pub mod account;
 pub mod batch;
 pub mod collections;
+mod held;
 pub mod inbox;
 mod items;
 mod live;
@@ -15,6 +16,7 @@ pub mod settings_tab;
 pub mod update;
 mod users;
 
+pub use held::Held;
 pub use items::ItemStore;
 pub use live::{LiveEvent, LiveHub};
 pub use nav::{Navigator, Route};

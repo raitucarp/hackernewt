@@ -14,6 +14,10 @@ pub enum Route {
     Saved(Option<String>),
     /// Replies to the watched user's posts.
     Inbox,
+    /// Profiles that changed lately, as cards.
+    Profiles,
+    /// Stories and comments as they are posted.
+    Live,
     Settings,
 }
 

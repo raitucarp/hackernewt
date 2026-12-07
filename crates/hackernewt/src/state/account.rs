@@ -25,7 +25,9 @@ impl Global for Account {}
 
 pub fn init(cx: &mut App) {
     let session = AppState::hub(cx).store().setting::<String>(SESSION_KEY).and_then(Session::from_cookie);
-    cx.set_global(Account { session, ..Default::default() });
+    // Demo mode never talks to Hacker News, signed in or not.
+    let web = if AppState::hub(cx).is_demo() { HnWeb::offline() } else { HnWeb::default() };
+    cx.set_global(Account { web, session, ..Default::default() });
 }
 
 pub fn get(cx: &App) -> &Account {

@@ -26,7 +26,7 @@
   the page under you; a "Rankings updated" pill in the header waits instead.
 - **Context that stays put.** Each story's top comments sit under it as reply
   chains in a responsive masonry grid. Scroll into one and the story pins to
-  the top.
+  the top; the same goes for a thread's story and a profile's name and karma.
 - **Readable comments.** Hacker News HTML is converted to GitHub-flavoured
   Markdown: quotes, code blocks, italics and links render properly. Hover a
   link to preview it; links to other HN items open in the app.
@@ -35,8 +35,13 @@
   `collections.json` on your machine.
 - **Remembers what you read.** Read stories are dimmed, and a "+12 new" badge
   shows how much a thread has grown since your last visit.
+- **Who's active, right now.** The right panel shows faces whose profiles
+  just changed and every new story and comment. Open either as a full page of
+  profile cards (each with its own patterned banner) or conversation cards;
+  new arrivals wait behind a pill instead of moving what you read.
 - **A calm job board.** Who's Hiring and YC jobs as clean cards with role,
-  seniority, location and remote filters.
+  seniority, location and remote filters, and a quiet season mark for each
+  YC batch.
 - **Vote and reply.** Sign in to upvote and reply. Your password goes straight
   to news.ycombinator.com; only the session cookie is kept.
 - **Hear back.** Hacker News never tells you about replies; the Inbox does.

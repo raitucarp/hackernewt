@@ -1,23 +1,21 @@
-//! A user's profile: banner, avatar, stats, about, and recent activity as
-//! masonry conversation cards (see `cards`).
+//! A user's profile: the header (see `profile_header`), then recent
+//! activity as masonry conversation cards (see `cards`). Once the header
+//! scrolls away a compact bar with the same facts stays pinned on top.
 
-use gpui_kit::component::menu::ContextMenuExt as _;
-use gpui_kit::component::scroll::ScrollableElement as _;
+use std::collections::HashSet;
+
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Render, SharedString, Subscription, Window, div, px};
-use hn_api::{Item, ItemId, endpoints};
+use gpui_kit::{Context, Render, ScrollHandle, SharedString, Subscription, Window, div, px};
+use hn_api::{Item, ItemId};
 
 use super::cards::{self, Shape};
+use super::profile_header;
 use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, prefs};
 use crate::theme::Palette;
-use crate::ui::avatar::face;
-use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::masonry::{Heights, fit, masonry};
 use crate::ui::measure::Width;
 use crate::ui::skeleton::PostSkeleton;
-use crate::util::{format, time};
-use std::collections::HashSet;
 
 const RECENT: usize = 30;
 
@@ -27,6 +25,7 @@ pub struct ProfileView {
     shown: Vec<ItemId>,
     /// Those and the replies drawn under them.
     watched: HashSet<ItemId>,
+    scroll: ScrollHandle,
     width: Width,
     heights: Heights,
     _subs: Vec<Subscription>,
@@ -49,7 +48,15 @@ impl ProfileView {
             }
         }));
         subs.push(cx.observe_global::<prefs::Prefs>(|this, cx| this.watched = cards::ensure(&this.shown, cx)));
-        let mut this = Self { name: name.into(), shown: Vec::new(), watched: HashSet::new(), width: Width::default(), heights: Heights::new(cx, |_, _| {}), _subs: subs };
+        let mut this = Self {
+            name: name.into(),
+            shown: Vec::new(),
+            watched: HashSet::new(),
+            scroll: ScrollHandle::new(),
+            width: Width::default(),
+            heights: Heights::new(cx, |_, _| {}),
+            _subs: subs,
+        };
         this.ensure_submissions(cx);
         this
     }
@@ -64,77 +71,12 @@ impl ProfileView {
     }
 }
 
-fn stat(value: String, label: &'static str, p: &Palette) -> impl IntoElement {
-    div().flex().gap(px(4.)).text_sm().child(div().font_weight(gpui_kit::FontWeight::BOLD).text_color(p.text).child(value)).child(div().text_color(p.muted).child(label))
-}
-
 impl Render for ProfileView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
         let user = AppState::users(cx).read(cx).user(&self.name).cloned();
-        let avatar = face(&self.name, 96., cx).border_4().border_color(p.surface);
-        let name = self.name.clone();
-        let header = div()
-            .flex()
-            .flex_col()
-            .child(div().h(px(110.)).bg(p.surface_sunken).border_b_1().border_color(p.hairline))
-            .child(
-                div().px(px(20.)).mt(px(-48.)).flex().items_end().justify_between().child(avatar).child(
-                    div()
-                        .id("profile-web")
-                        .mb(px(8.))
-                        .flex()
-                        .items_center()
-                        .gap(px(6.))
-                        .px(px(14.))
-                        .h(px(32.))
-                        .rounded_full()
-                        .border_1()
-                        .border_color(p.border)
-                        .text_sm()
-                        .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                        .cursor_pointer()
-                        .hover(|el| el.bg(p.surface_hover))
-                        .on_click(move |_, _, cx| crate::util::browser::open(&endpoints::user_web(&name), cx))
-                        .child(glyph(AppIcon::Globe, 14., p.text))
-                        .child("View on HN"),
-                ),
-            )
-            .child(
-                div()
-                    .px(px(20.))
-                    .pt(px(12.))
-                    .pb(px(16.))
-                    .flex()
-                    .flex_col()
-                    .gap(px(10.))
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .child(div().text_xl().font_weight(gpui_kit::FontWeight::EXTRA_BOLD).text_color(p.text).child(self.name.clone()))
-                            .child(div().text_sm().text_color(p.muted).child(format!("@{}", self.name))),
-                    )
-                    .when_some(user.as_ref().and_then(|u| u.about.clone()).filter(|a| !a.trim().is_empty()), |el, about| {
-                        el.child(div().text_sm().text_color(p.text).child(crate::ui::rich_text::markdown_view(
-                            format!("profile-about-{}", self.name),
-                            crate::util::html_cache::prepared(&about).markdown,
-                            &p,
-                        )))
-                    })
-                    .when_some(user.as_ref(), |el, u| {
-                        el.child(div().flex().items_center().gap(px(6.)).text_sm().text_color(p.muted).child(glyph(AppIcon::Calendar, 14., p.muted)).child(time::joined(u.created)))
-                            .child(div().flex().gap(px(18.)).child(stat(format::compact(u.karma), "karma", &p)).child(stat(
-                                format::compact(u.submitted.len() as i64),
-                                "submissions",
-                                &p,
-                            )))
-                    }),
-            )
-            .context_menu({
-                let (name, user) = (self.name.to_string(), user.clone());
-                move |menu, _, _| crate::ui::item_menu::for_user(menu, &name, user.as_ref())
-            });
+        let header = profile_header::full(&self.name, user.as_ref(), &p, cx);
+        let pinned = (f32::from(-self.scroll.offset().y) > profile_header::PIN_AFTER).then(|| profile_header::pinned(&self.name, user.as_ref(), &p, cx));
         let recent: Vec<Item> = user
             .as_ref()
             .map(|u| AppState::items(cx).read(cx).many(&u.submitted[..u.submitted.len().min(RECENT)]))
@@ -145,10 +87,11 @@ impl Render for ProfileView {
         let loading = user.is_none() || recent.is_empty();
         let shape = Shape::from_prefs(cx);
         let store = AppState::items(cx).read(cx);
-        div()
+        let page = div()
             .id(SharedString::from(format!("profile-{}", self.name)))
             .size_full()
-            .overflow_y_scrollbar()
+            .overflow_y_scroll()
+            .track_scroll(&self.scroll)
             .child(header)
             .child(
                 div()
@@ -168,6 +111,7 @@ impl Render for ProfileView {
                 &self.heights,
                 recent.into_iter().map(|item| cards::tile("profile", store, item, shape, &p)).collect(),
                 true,
-            )))
+            )));
+        div().size_full().relative().child(page).child(crate::ui::scrollbar::overlay("profile-scrollbar", &self.scroll)).children(pinned)
     }
 }

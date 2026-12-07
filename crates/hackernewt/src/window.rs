@@ -90,12 +90,14 @@ pub const APP_ID: &str = "dev.hackernewt.HackerNewt";
 
 pub fn open_main(cx: &mut App) {
     let restore = Bounds::centered(None, size(px(RESTORE_SIZE.0), px(RESTORE_SIZE.1)), cx);
-    let options = WindowOptions {
-        window_bounds: Some(restored(cx).unwrap_or(WindowBounds::Maximized(restore))),
-        window_min_size: Some(size(px(MIN_SIZE.0), px(MIN_SIZE.1))),
-        app_id: Some(APP_ID.into()),
-        ..TitleBar::window_options()
+    // Demo mode: always the same size, never the saved placement.
+    let demo = crate::demo::get(cx).map(|demo| demo.size.map(|(w, h)| WindowBounds::Windowed(Bounds::new(point(px(40.), px(40.)), size(px(w), px(h))))));
+    let bounds = match demo {
+        Some(sized) => sized.unwrap_or(WindowBounds::Maximized(restore)),
+        None => restored(cx).unwrap_or(WindowBounds::Maximized(restore)),
     };
+    let options =
+        WindowOptions { window_bounds: Some(bounds), window_min_size: Some(size(px(MIN_SIZE.0), px(MIN_SIZE.1))), app_id: Some(APP_ID.into()), ..TitleBar::window_options() };
     let opened = open_window(options, cx, |window, cx| {
         window.set_window_title("HackerNewt");
         cx.new(|cx| Workspace::new(window, cx))

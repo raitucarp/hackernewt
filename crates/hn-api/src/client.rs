@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use std::time::Duration;
 
 use futures::{StreamExt, stream};
@@ -5,6 +6,7 @@ use serde::de::DeserializeOwned;
 
 use crate::endpoints;
 use crate::error::{ApiError, Result};
+use crate::fixture::Fixture;
 use crate::model::{Item, ItemId, StoryList, Updates, User};
 
 /// How many item requests run at once when fetching a batch.
@@ -18,6 +20,8 @@ const PAGE_AGENT: &str = concat!("Mozilla/5.0 (compatible; HackerNewt/", env!("C
 #[derive(Clone)]
 pub struct HnClient {
     http: reqwest::Client,
+    /// Demo data answered in place of the network, when set.
+    fixture: Option<Arc<Fixture>>,
 }
 
 impl Default for HnClient {
@@ -34,7 +38,17 @@ impl HnClient {
             .pool_idle_timeout(Duration::from_secs(90))
             .build()
             .expect("TLS backend available");
-        Self { http }
+        Self { http, fixture: None }
+    }
+
+    /// A client that answers from `fixture` instead of the network.
+    pub fn with_fixture(fixture: Fixture) -> Self {
+        Self { fixture: Some(Arc::new(fixture)), ..Self::new() }
+    }
+
+    /// The demo data this client answers from, if any.
+    pub fn fixture(&self) -> Option<&Fixture> {
+        self.fixture.as_deref()
     }
 
     /// The underlying HTTP client, shared with streams and downloads.
@@ -44,6 +58,9 @@ impl HnClient {
 
     /// GET `url` and decode JSON. `null` bodies map to `None`.
     pub async fn get_json<T: DeserializeOwned>(&self, url: &str) -> Result<Option<T>> {
+        if let Some(fixture) = &self.fixture {
+            return Ok(fixture.get_json(url).map(serde_json::from_value).transpose()?);
+        }
         let response = self.http.get(url).timeout(Duration::from_secs(20)).send().await?.error_for_status()?;
         let bytes = response.bytes().await?;
         Ok(serde_json::from_slice::<Option<T>>(&bytes)?)
@@ -93,6 +110,13 @@ impl HnClient {
 
     /// Download at most `limit` bytes from `url`.
     pub async fn bytes(&self, url: &str, limit: usize) -> Result<Vec<u8>> {
+        if let Some(fixture) = self.fixture.as_ref().filter(|_| !Fixture::passes_through(url)) {
+            let path = fixture.file(url).ok_or_else(|| ApiError::NotFound(format!("demo file for {url}")))?.to_path_buf();
+            // Small local files, demo only: reading them inline is fine.
+            let mut bytes = std::fs::read(path).map_err(|err| ApiError::NotFound(format!("{url}: {err}")))?;
+            bytes.truncate(limit);
+            return Ok(bytes);
+        }
         read_limited(self.http.get(url), limit).await
     }
 
@@ -100,6 +124,9 @@ impl HnClient {
     /// a Mozilla-compatible agent that still names HackerNewt). Many sites
     /// refuse requests that look like bare API clients.
     pub async fn page(&self, url: &str, limit: usize) -> Result<Vec<u8>> {
+        if let Some(fixture) = &self.fixture {
+            return fixture.page(url).map(|html| html.as_bytes().iter().take(limit).copied().collect()).ok_or_else(|| ApiError::NotFound(format!("demo page {url}")));
+        }
         let request = self
             .http
             .get(url)

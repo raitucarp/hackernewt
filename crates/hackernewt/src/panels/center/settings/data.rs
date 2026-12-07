@@ -77,7 +77,7 @@ impl Render for DataPane {
             Some(u) => format!("Stories and comments {} · images {}", mb(u.database), mb(u.media)),
             None => "Measuring…".into(),
         };
-        let folder = AppState::hub(cx).paths().database().parent().map(|d| d.display().to_string()).unwrap_or_default();
+        let folder = AppState::hub(cx).paths().database().parent().map(|d| crate::demo::shown(d, cx)).unwrap_or_default();
         let signed_in = account::user(cx).is_some();
         let cache = card(
             [row(

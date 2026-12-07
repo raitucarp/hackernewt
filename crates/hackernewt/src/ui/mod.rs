@@ -1,6 +1,7 @@
 //! Stateless building blocks shared by the panels.
 
 pub mod avatar;
+pub mod banner;
 pub mod chip;
 pub mod credits;
 pub mod icons;

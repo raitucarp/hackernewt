@@ -25,13 +25,9 @@ impl Workspace {
         // Data changes never repaint the whole window: each view subscribes
         // to the batched changes it shows (see `state::batch`).
         let stores = vec![crate::window::remember_bounds(window, cx)];
-        Self {
-            title_bar: cx.new(|cx| AppTitleBar::new(window, cx)),
-            left: cx.new(|cx| LeftPanel::new(window, cx)),
-            center: cx.new(|cx| CenterPanel::new(window, cx)),
-            right: cx.new(RightPanel::new),
-            _stores: stores,
-        }
+        let title_bar = cx.new(|cx| AppTitleBar::new(window, cx));
+        crate::demo::in_window(&title_bar, window, cx);
+        Self { title_bar, left: cx.new(|cx| LeftPanel::new(window, cx)), center: cx.new(|cx| CenterPanel::new(window, cx)), right: cx.new(RightPanel::new), _stores: stores }
     }
 }
 
