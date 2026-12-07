@@ -16,40 +16,46 @@ export const people: DocPage[] = [
         id: "header",
         title: "The header",
         body: [
-          "A banner, a large avatar, the name and **@name**, a row of [badges](/docs/badges/), the about text (links preview on hover), **Joined {month year}**, karma and number of submissions.",
+          "At the top: a banner, a large avatar, the name and **@name**, and a row of [badges](/docs/badges/). Under them: the person's about text (rest the pointer on a link in it to preview the page), when they joined (for example **Joined December 2017**), their karma and how many stories and comments they have posted.",
           "Every person gets their own banner: two soft colours and a quiet pattern (stripes, dots, rings, waves, peaks or crosses), both picked from the username. The same name always gets the same banner, here and in hover cards.",
         ],
         controls: [
           { icon: "globe", name: "View on HN", how: "Click", does: "Opens the profile on news.ycombinator.com." },
-          { icon: "medal", name: "A badge", how: "Hover", does: "Says what earned it, e.g. “10,000 karma or more”." },
-          { name: "The header", how: "Right-click", does: "**Copy username**, **Copy profile link**, **Open on Hacker News**, and **View as JSON** once loaded." },
+          { icon: "user-plus", name: "Follow", how: "Click", does: "Follows this person: their newest posts start showing on the [Following](/docs/following/) page, and a toast confirms it. The button then reads **Following**." },
+          { icon: "user-check", name: "Following", how: "Click", does: "Stops following this person (tooltip “Stop following mirelle”). The button goes back to **Follow**." },
+          { icon: "medal", name: "A badge", how: "Hover", does: "A tooltip says what earned it, for example “10,000 karma or more”." },
+          { name: "The header", how: "Right-click", does: "Opens a menu: **Follow** (or **Stop following**), **Copy username**, **Copy profile link**, **Open on Hacker News**, and, once the profile has loaded, **View as JSON**." },
         ],
       },
       {
         id: "pinned",
         title: "Pinned while you scroll",
         body: [
-          "Once the header scrolls away, a slim bar stays at the top: the banner's colours behind a small avatar, the name, and karma, submissions and join date in one line, so you always know whose posts you're reading.",
+          "Scroll down until the name in the header has moved out of view, and a slim bar sticks to the top of the page. It shows a small avatar over the banner's colours, the name, and one line such as “8.4k karma · 14 submissions · Joined December 2017”, so you always know whose posts you're reading. Scroll back up and the bar goes away.",
         ],
         shot: { file: "profile-sticky.webp", alt: "A profile scrolled down, with the pinned bar showing the name, karma and join date" },
-        controls: [{ icon: "globe", name: "View on HN", how: "Click", does: "Same as in the header: opens the profile on news.ycombinator.com." }],
+        controls: [
+          { icon: "globe", name: "View on HN", how: "Click", does: "Same as in the header: opens the profile on news.ycombinator.com." },
+          { icon: "user-plus", name: "Follow / Following", how: "Click", does: "Same as in the header: follows this person, or stops following them." },
+        ],
       },
       {
         id: "activity",
         title: "Recent activity",
         body: [
-          "Their newest 30 stories and comments, each as a conversation card: the post, then up to three of the replies it got, each followed one reply per level. Cards fill the columns by height, so nothing leaves a hole. Every card works like it does in a [feed](/docs/feeds/#story).",
+          "Under the header are their 30 newest stories and comments, each as a conversation card: the post, then up to three of the replies it got, each followed by its first reply, one per level. Each card goes into whichever column is shortest, so the columns stay even. Every card works the same as in a [feed](/docs/feeds/#story).",
         ],
       },
       {
         id: "hover-card",
         title: "Profile cards on hover",
         body: [
-          "Rest the pointer on any avatar (in a post, the Profile updates strip or your account row) and a card opens with their banner, badges, karma, submissions, join date and the start of their about.",
+          "Rest the pointer on any avatar for under half a second: on a post, in the row of faces under **Profile Updates**, or on your account row. A card opens with their banner, badges, karma, number of submissions, join date and the start of their about text. Move the pointer away and it closes.",
         ],
         shot: { file: "hovercard.webp", alt: "A profile card shown while hovering an avatar" },
         controls: [
           { name: "Name and @name", how: "Click", does: "Opens the profile." },
+          { icon: "user-plus", name: "Follow / Following", how: "Click", does: "Follows this person, or stops following them, without leaving the page. See [Following](/docs/following/)." },
           { icon: "medal", name: "A badge", how: "Hover", does: "Says what earned it." },
         ],
       },
@@ -64,25 +70,25 @@ export const people: DocPage[] = [
     tone: "text-amber",
     group: "People",
     intro:
-      "Small chips under a person's name sum up their account at a glance: how long they've been around, their karma, how much they post, and whether they're active. Hacker News has no badges; these are HackerNewt's own, worked out from public profile facts.",
+      "Badges are small labels under a person's name that sum up their account at a glance: how long they've had it, their karma, how much they post, and whether they've posted recently. Hacker News has no badges; these are HackerNewt's own, worked out from what anyone can see on a profile.",
     hero: { file: "profiles.webp", alt: "Profile tiles with badge rows such as Old guard, Notable and Active today" },
     blocks: [
       {
         id: "where",
         title: "Where they show",
         body: [
-          "In the [profile header](/docs/profiles/#header), in [hover cards](/docs/profiles/#hover-card), and on every tile of the [Profile Updates page](/docs/profile-updates/). A person earns at most one badge per family, in this order: tenure, karma, posts, activity. Someone new with little karma may have none.",
+          "Badges appear in the [profile header](/docs/profiles/#header), in [hover cards](/docs/profiles/#hover-card), and on every tile of the [Profile Updates page](/docs/profile-updates/). There are four kinds (families, below). A person gets at most one badge from each family, shown in this order: tenure, karma, posts, activity. Someone with a young account and little karma may have none at all.",
         ],
       },
       {
         id: "families",
         title: "The four families",
         controls: [
-          { icon: "shield", name: "Tenure", does: "How long ago the account was made: **Regular**, **Veteran**, **Old guard**, **Pioneer**. Accounts under a year old get **Newcomer** (a sprout) instead." },
-          { icon: "medal", name: "Karma", does: "**Rising**, **Respected**, **Notable**, **Luminary**." },
-          { icon: "quill", name: "Posts", does: "Stories and comments together: **Contributor**, **Prolific**, **Tireless**, **Archivist**." },
-          { icon: "flame", name: "Activity", does: "When they last posted: **Active now**, **Active today**, **Active this week**, or **Dormant** (a moon) after a year of silence. It appears once their newest post has loaded." },
-          { icon: "medal", name: "A badge", how: "Hover", does: "Says exactly what earned it." },
+          { icon: "shield", name: "Tenure", does: "How long ago the account was made. From 2 years up: **Regular**, **Veteran**, **Old guard**, then **Pioneer**. Accounts under a year old get **Newcomer** (with a sprout icon) instead. Accounts between one and two years old get no tenure badge." },
+          { icon: "medal", name: "Karma", does: "From lowest to highest: **Rising** (500 karma), **Respected**, **Notable**, **Luminary**." },
+          { icon: "quill", name: "Posts", does: "How many stories and comments they have posted in total. From lowest to highest: **Contributor** (50 posts), **Prolific**, **Tireless**, **Archivist**." },
+          { icon: "flame", name: "Activity", does: "When they last posted: **Active now** (in the last hour), **Active today**, **Active this week**, or **Dormant** (with a moon icon) when they haven't posted for over a year. Between a week and a year, there's no activity badge. It appears a moment after the rest, once their newest post has loaded." },
+          { icon: "medal", name: "A badge", how: "Hover", does: "A tooltip says exactly what earned it, for example “Member for 10 years or more”." },
         ],
         tip: "The exact thresholds are in [Badges reference](/docs/badge-ladders/), and [Why badges look like this](/docs/about-badges/) explains how they're worked out.",
       },
@@ -90,7 +96,7 @@ export const people: DocPage[] = [
         id: "tiers",
         title: "Tiers and colours",
         body: [
-          "The four steps of each ladder are tinted bronze, silver, gold and platinum (a soft violet), kept faint so a row of badges never shouts. Newcomer is a soft green, activity a mint green, and Dormant grey.",
+          "Tenure, karma and posts each have four levels. From lowest to highest they are tinted bronze, silver, gold and platinum (a soft violet). The tints are kept faint so a row of badges doesn't distract from the page. **Newcomer** is soft green, the activity badges are mint green, and **Dormant** is grey.",
         ],
       },
     ],
@@ -104,13 +110,13 @@ export const people: DocPage[] = [
     tone: "text-live",
     group: "People",
     intro:
-      "Hacker News reports which profiles change, every second. The top of the right panel shows them as faces, and its header opens a full page of profile tiles you can filter and sort.",
+      "Every second, Hacker News reports which profiles just changed (usually because the person posted something). The top of the right panel shows them as a row of faces. Click its header to open a full page of profile tiles you can filter and sort.",
     hero: { file: "profiles.webp", alt: "The Profile Updates page: profile tiles with badges in three columns" },
     blocks: [
       {
         id: "strip",
         title: "In the right panel",
-        body: ["Up to 24 faces of people who just posted or changed their profile, newest first, with **{n} now** and a live dot in the header."],
+        body: ["A row of up to 24 faces of people who just posted or changed their profile, most recent first. The header says how many are in the row, for example **17 now**, next to a dot that is green while the connection is live."],
         controls: [
           { icon: "users", name: "Profile Updates header", how: "Click", does: "Opens the **Profile Updates** page in the middle (tooltip “Open as a page”)." },
           { icon: "user", name: "A face", how: "Hover", does: "Shows their profile card." },
@@ -121,34 +127,84 @@ export const people: DocPage[] = [
         id: "page",
         title: "The page",
         body: [
-          "Every recently changed profile as a tile in a masonry. A tile has no banner: the face sits beside the name and **@name**, then the [badges](/docs/badges/), karma, submissions, join date and the start of their about. A line on top says **Live · {n} profiles changed lately**.",
-          "Profiles that change after you opened the page wait behind **{n} new profiles · show**, so the tiles never move while you read.",
+          "Every recently changed profile as a tile, laid out in columns. Each tile shows the face beside the name and **@name**, then the person's [badges](/docs/badges/), karma, number of submissions, join date and the start of their about text. A line at the top says how many profiles are on the page, for example **Live · 11 profiles changed lately**.",
+          "Profiles that change after you opened the page aren't added straight away, so the tiles don't move while you read. Instead, a pill at the top counts them, for example **6 new profiles · show**.",
         ],
         controls: [
-          { name: "A tile", how: "Click", does: "Opens that profile. The whole tile is clickable; its border lights up on hover." },
-          { icon: "medal", name: "A badge", how: "Hover", does: "Says what earned it." },
-          { icon: "upvote", name: "{n} new profiles · show", how: "Click", does: "Adds the waiting profiles and goes back to the top." },
+          { name: "A tile", how: "Click", does: "Opens that profile. You can click anywhere on the tile; its border lights up when the pointer is over it." },
+          { icon: "user-plus", name: "Follow / Following on a tile", how: "Click", does: "Follows this person, or stops following them, without opening the profile. See [Following](/docs/following/)." },
+          { icon: "medal", name: "A badge", how: "Hover", does: "A tooltip says what earned it." },
+          { icon: "upvote", name: "New-profiles pill (“6 new profiles · show”)", how: "Click", does: "Adds the waiting profiles to the page and scrolls back to the top." },
         ],
       },
       {
         id: "filters",
         title: "Filter and sort",
         body: [
-          "A bar above the tiles picks who to show and in what order. Each filter shows how many of the profiles on the page it matches, and the line on top becomes **Live · {n} of {total} profiles changed lately** while one is on. When nothing matches, the page says why.",
-          "**People you know** are you, people who replied to you (from the [Inbox](/docs/inbox/)), and authors of posts you [saved](/docs/saved/). Profiles still loading wait at the end of a sorted list. Your choice is remembered, and applies to the waiting profiles too when you show them.",
+          "A bar above the tiles chooses who to show (the filters on the left) and in what order (**Sort** on the right). Each filter shows how many profiles on the page it matches. While a filter other than **Everyone** is on, the line at the top says how many of the profiles are shown, for example **Live · 3 of 11 profiles changed lately**. When nothing matches, the page explains why instead of showing an empty space.",
+          "**People you follow** shows only the people you [follow](/docs/following/). **People you know** means: you, people who replied to you (from the [Inbox](/docs/inbox/)), and the authors of posts you [saved](/docs/saved/). When sorting, profiles that haven't finished loading go at the end of the list. HackerNewt remembers your filter and sort, also after a restart, and applies them to waiting profiles when you show them.",
         ],
         shot: { file: "profiles-filtered.webp", alt: "The Profile Updates page filtered to People you know and sorted by karma" },
         controls: [
           { name: "Everyone", how: "Click", does: "Shows every profile that changed lately." },
+          { name: "People you follow", how: "Click", does: "Shows only people you follow. If none of them changed their profile lately, the page says so and tells you how to follow someone." },
           { name: "People you know", how: "Click", does: "Shows only you, people who replied to you and authors of posts you saved." },
           { name: "Wrote an about", how: "Click", does: "Shows only profiles with an about text." },
           { name: "New accounts", how: "Click", does: "Shows only accounts made in the last year." },
-          { name: "A filter", how: "Hover", does: "Says what it matches." },
+          { name: "A filter", how: "Hover", does: "A tooltip says what it matches." },
           { name: "Latest", how: "Click", does: "Sorts as Hacker News reports them, most recently changed first." },
           { name: "Karma", how: "Click", does: "Sorts by karma, highest first." },
           { name: "Newest accounts", how: "Click", does: "Sorts by join date, youngest accounts first." },
           { name: "Oldest accounts", how: "Click", does: "Sorts by join date, oldest accounts first." },
         ],
+      },
+    ],
+  },
+  {
+    slug: "following",
+    kind: "feature",
+    title: "Following",
+    subtitle: "The newest posts from people you choose",
+    icon: "user-check",
+    tone: "text-ember",
+    group: "People",
+    intro:
+      "Follow someone and their newest stories and comments collect on one page, so you never have to visit their profiles one by one. Following happens only inside HackerNewt: Hacker News has no follow feature, so the people you follow aren't told and nothing is sent to Hacker News.",
+    hero: { file: "following.webp", alt: "The Following page: a row of chips for the people you follow, and their newest posts in columns" },
+    blocks: [
+      {
+        id: "follow",
+        title: "Follow someone",
+        body: [
+          "There's a **Follow** button in four places: next to **View on HN** on a [profile](/docs/profiles/), on the bar that stays at the top while you scroll a profile, on each tile of the [Profile Updates](/docs/profile-updates/) page, and on the profile card that opens when you rest the pointer on an avatar. You can also right-click any story or comment and choose **Follow author**.",
+          "Once you follow someone, every one of those buttons reads **Following** instead, and the right-click menu says **Stop following author**. A small message at the bottom of the window confirms each change, for example “Following mirelle. Their posts are on the Following page.”",
+        ],
+        controls: [
+          { icon: "user-plus", name: "Follow", how: "Click", does: "Follows this person: their newest posts start showing on the [Following](/docs/following/) page, and a toast confirms it. The button then reads **Following**." },
+          { icon: "user-check", name: "Following", how: "Click", does: "Stops following this person (tooltip “Stop following mirelle”). The button goes back to **Follow**." },
+          { icon: "user-plus", name: "Follow author / Stop following author", how: "Right-click a post", does: "The same as the button, from any story or comment card. On a profile's header the entry is called **Follow** or **Stop following**." },
+        ],
+      },
+      {
+        id: "page",
+        title: "The Following page",
+        body: [
+          "Open it from the **Following** row in the left panel, between **Saved** and **Inbox**. Under its name the row says how many people you follow, for example **3 people**.",
+          "The page shows the 12 newest stories and comments of each person you follow, all mixed together with the newest first (up to 120 cards). The cards are the same as in a [feed](/docs/feeds/#story), laid out in columns. A line at the top counts them, for example **3 people · 36 recent posts**. While HackerNewt fetches their posts the page says “Loading their newest posts…”. Each time you open the page it asks Hacker News again, so it's always current.",
+        ],
+        controls: [
+          { icon: "users", name: "Following (left panel)", how: "Click", does: "Opens the Following page. The icon turns into a ticked person while the page is open." },
+          { name: "Everyone", how: "Click", does: "Shows the posts of everyone you follow. This is where the page starts." },
+          { icon: "user", name: "A person's chip (face and name)", how: "Click", does: "Shows only that person's posts. Click **Everyone** to see all of them again." },
+          { name: "A card", how: "Click", does: "Opens the thread, as everywhere else." },
+        ],
+      },
+      {
+        id: "empty",
+        title: "Before you follow anyone",
+        body: ["The page says “You don't follow anyone yet” and explains the two ways to follow someone."],
+        controls: [{ icon: "users", name: "Browse Profile Updates", how: "Click", does: "Opens the [Profile Updates](/docs/profile-updates/) page, where every tile has a Follow button." }],
+        tip: "The list of people you follow is a small file, `follows.json`, in the app's data folder ([where it is](/docs/files/)). Clearing the cache never touches it.",
       },
     ],
   },
@@ -161,30 +217,30 @@ export const people: DocPage[] = [
     tone: "text-live",
     group: "People",
     intro:
-      "The lower right panel follows the stories and comments Hacker News reports as just posted or changed. Its header opens the same stream as a full page. Updates arrive every second, so nothing moves while you read: new ones wait behind a pill.",
+      "The lower part of the right panel lists the stories and comments Hacker News reports as just posted or changed. Click its header to open the same list as a full page. New items arrive every second; so that the list doesn't move while you read, they wait behind a pill until you choose to show them.",
     hero: { file: "live.webp", alt: "The Live activity page: new stories and comments as conversation cards, with a “6 new updates · show” pill" },
     blocks: [
       {
         id: "column",
         title: "In the right panel",
         body: [
-          "The latest 80 of those stories and comments, newest at the top, with **{n} updates** in the header. A reply to a comment shows the comment above it, joined by a thread line.",
-          "The first batch shows at once. After that, new items wait behind **{n} new updates · show** floating over the list, so what you're reading never moves. [How live updates work](/docs/live-updates/) explains why.",
-          "Every card works like it does in a [feed](/docs/feeds/#story). Turn the column off in [Data & sync](/docs/data/) (“Live activity column”); it then says “Live activity is off”.",
+          "The panel keeps the latest 80 of those stories and comments, newest at the top. Its header says how many it holds, for example **34 updates**. When an item is a reply, the comment it answers is shown above it, joined by a line.",
+          "The first batch shows as soon as it arrives. After that, new items wait behind a pill floating over the top of the list, for example **6 new updates · show**, so what you're reading never moves. [How live updates work](/docs/live-updates/) explains why.",
+          "Every card works the same as in a [feed](/docs/feeds/#story). To turn this list off, switch off **Live activity column** in [Data & sync](/docs/data/); the panel then says “Live activity is off”.",
         ],
         controls: [
           { icon: "pulse", name: "Live activity header", how: "Click", does: "Opens the **Live activity** page in the middle (tooltip “Open as a page”)." },
-          { icon: "upvote", name: "{n} new updates · show", how: "Click", does: "Shows the waiting items and scrolls to the top." },
+          { icon: "upvote", name: "New-updates pill (“6 new updates · show”)", how: "Click", does: "Adds the waiting items to the list and scrolls to the top." },
         ],
       },
       {
         id: "page",
         title: "The page",
         body: [
-          "The same stream, full width: every new story and comment as a conversation card in a masonry, without the post a comment answers, under **Live · {n} new stories and comments**. Replies that come in later show up under their card.",
-          "It has its own **{n} new updates · show** pill, independent of the side panel's.",
+          "The same items across the whole middle panel, each as a conversation card, laid out in columns. Here a comment's card doesn't repeat the post it answers. A line at the top says how many items the page holds, for example **Live · 40 new stories and comments**. Replies that arrive later show up under their card.",
+          "The page has its own new-updates pill (for example **6 new updates · show**), separate from the one in the right panel: showing items in one doesn't show them in the other.",
         ],
-        controls: [{ icon: "upvote", name: "{n} new updates · show", how: "Click", does: "Shows the waiting items and goes back to the top." }],
+        controls: [{ icon: "upvote", name: "New-updates pill (“6 new updates · show”)", how: "Click", does: "Adds the waiting items to the page and scrolls back to the top." }],
       },
     ],
   },

@@ -19,7 +19,7 @@ replying are turned off.
 | Flag | Does |
 | --- | --- |
 | `--demo <file>` | Start in demo mode with this fixture. |
-| `--open <where>` | `feed:top\|new\|best\|ask\|show\|jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `saved`, `inbox`, `profiles`, `live`, `settings:<tab>` |
+| `--open <where>` | `feed:top\|new\|best\|ask\|show\|jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `saved`, `following`, `inbox`, `profiles`, `live`, `settings:<tab>` |
 | `--theme <name>` | A theme by name, e.g. `"Ember Day"`. |
 | `--search <text>` | Type `text` into the search box and show the results. |
 | `--json <id>` | Open the JSON viewer on an item. |
@@ -29,7 +29,7 @@ replying are turned off.
 
 ```jsonc
 {
-  "app": { "saved": [47100001], "inbox": "mirelle" },   // bookmarks; whose replies the Inbox watches
+  "app": { "saved": [47100001], "following": ["oskarv"], "inbox": "mirelle" },   // bookmarks; people to follow; whose replies the Inbox watches
   "users": [{ "id": "mirelle", "karma": 8421, "joined": "9y", "about": "HTML" }],
   "stories": [
     { "id": 47100001, "by": "mirelle", "ago": "6h", "score": 742, "title": "…", "url": "…", "text": "HTML",

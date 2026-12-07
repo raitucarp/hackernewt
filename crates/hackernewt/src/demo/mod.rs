@@ -39,6 +39,7 @@ pub struct Demo {
     /// Filled in from the fixture before it moves into the hub.
     pub saved: Vec<Item>,
     pub inbox: Option<String>,
+    pub following: Vec<String>,
     pub json_text: Option<String>,
     /// The demo's own data folder.
     pub paths: Option<AppPaths>,
@@ -59,6 +60,7 @@ impl Demo {
         let item = |id: ItemId| fixture.get_json(&hn_api::endpoints::item(id)).and_then(|v| serde_json::from_value::<Item>(v).ok());
         self.saved = seed.saved.into_iter().filter_map(item).collect();
         self.inbox = seed.inbox;
+        self.following = seed.following;
         self.json_text = self.json.and_then(item).and_then(|i| serde_json::to_string_pretty(&i).ok());
         let paths = fresh_folder()?;
         self.paths = Some(paths.clone());

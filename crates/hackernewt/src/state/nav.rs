@@ -18,6 +18,8 @@ pub enum Route {
     Profiles,
     /// Stories and comments as they are posted.
     Live,
+    /// Recent posts by the people you follow.
+    Following,
     Settings,
 }
 
@@ -44,8 +46,8 @@ impl Navigator {
         if self.current() == &route {
             return;
         }
-        // Feeds, Saved and Inbox are roots: going to one resets the history.
-        if matches!(route, Route::Feed(_) | Route::Saved(_) | Route::Inbox) {
+        // Feeds, Saved, Inbox and Following are roots: going to one resets the history.
+        if matches!(route, Route::Feed(_) | Route::Saved(_) | Route::Inbox | Route::Following) {
             self.stack.clear();
         }
         self.stack.push(route);

@@ -47,6 +47,7 @@ fn open(what: &str) -> Result<Open, String> {
         ("inbox", "") => Route::Inbox,
         ("profiles", "") => Route::Profiles,
         ("live", "") => Route::Live,
+        ("following", "") => Route::Following,
         ("settings", tab) => return tab_named(tab).map(Open::Settings).ok_or_else(|| format!("unknown settings tab {tab:?}")),
         _ => return Err(format!("cannot open {what:?}")),
     };
@@ -81,6 +82,9 @@ pub(super) struct Seed {
     #[serde(default)]
     pub saved: Vec<ItemId>,
     pub inbox: Option<String>,
+    /// People to follow.
+    #[serde(default)]
+    pub following: Vec<String>,
 }
 
 pub(super) fn seed(fixture: &Path) -> Result<Seed, String> {

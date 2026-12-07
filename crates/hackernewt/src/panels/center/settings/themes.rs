@@ -126,7 +126,7 @@ fn folder_row(view: &SettingsView, p: &Palette, cx: &mut Context<SettingsView>) 
                 .child(pill("themes-reload", "Reload", AppIcon::Refresh, false, p).on_click(cx.listener(|this, _, _, cx| {
                     theme::reload(cx);
                     let count = ThemeRegistry::global(cx).themes.iter().filter(|t| t.user).count();
-                    this.notice = Some(format!("Reloaded · {count} custom theme(s)").into());
+                    this.notice = Some(format!("Reloaded · {count} custom {}", if count == 1 { "theme" } else { "themes" }).into());
                     cx.notify();
                 })))
                 .child(pill("themes-export", "New from current", AppIcon::Plus, true, p).on_click(cx.listener(|this, _, _, cx| {

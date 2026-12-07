@@ -1,0 +1,306 @@
+/*
+ * Decorative effects for the site: a drifting aurora and film grain behind
+ * every page, glowing gradient borders and a pointer spotlight on cards, a
+ * rotating glow around the hero screenshot, a grid behind the hero, section
+ * dividers, shimmer on gradient text, and cards that fade up as they scroll
+ * into view. Everything stills under prefers-reduced-motion.
+ */
+
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* --- Page backdrop: aurora blobs and grain, fixed behind everything --- */
+body {
+  position: relative;
+  isolation: isolate;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20vmax;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(32vmax 26vmax at 18% 22%, rgb(247 107 42 / calc(var(--glow) * 1.1)), transparent 70%),
+    radial-gradient(30vmax 24vmax at 82% 18%, rgb(244 63 110 / calc(var(--glow) * 0.85)), transparent 70%),
+    radial-gradient(34vmax 28vmax at 70% 78%, rgb(139 124 246 / calc(var(--glow) * 0.7)), transparent 70%),
+    radial-gradient(26vmax 22vmax at 20% 85%, rgb(45 212 191 / calc(var(--glow) * 0.45)), transparent 70%);
+  filter: blur(40px) saturate(120%);
+  animation: aurora 38s ease-in-out infinite alternate;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+:root { --grain: 0.35; }
+[data-theme="light"] { --grain: 0.18; }
+
+@keyframes aurora {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(4vmax, -3vmax, 0) rotate(8deg) scale(1.08); }
+  100% { transform: translate3d(-3vmax, 4vmax, 0) rotate(-6deg) scale(1.02); }
+}
+
+@layer components {
+  /* --- Cards: lift, gradient border on hover, pointer spotlight --- */
+  .card {
+    position: relative;
+    isolation: isolate;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s, border-color 0.35s;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--amber), var(--ember) 40%, var(--rose) 70%, var(--violet));
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 0.35s;
+    pointer-events: none;
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(26rem circle at var(--mx, 50%) var(--my, -30%), rgb(247 107 42 / calc(var(--glow) * 0.9)), transparent 45%);
+    opacity: 0;
+    transition: opacity 0.35s;
+    pointer-events: none;
+  }
+  a.card:hover,
+  .card.lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 60px -28px rgb(247 107 42 / 0.45), 0 10px 30px -20px rgb(0 0 0 / 0.6);
+  }
+  a.card:hover::before,
+  .card.lift:hover::before,
+  a.card:hover::after,
+  .card.lift:hover::after {
+    opacity: 1;
+  }
+  /* Screenshots inside cards zoom a touch on hover. */
+  .card img {
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  a.card:hover img {
+    transform: scale(1.03);
+  }
+
+  /* --- Panels: a lit top edge --- */
+  .panel {
+    position: relative;
+    box-shadow: 0 1px 0 0 color-mix(in srgb, var(--text) 4%, transparent) inset, 0 30px 80px -50px rgb(0 0 0 / 0.55);
+  }
+  .panel::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ember) 70%, transparent), color-mix(in srgb, var(--rose) 60%, transparent), transparent);
+    pointer-events: none;
+  }
+
+  /* --- Gradient text and buttons: a slow shimmer --- */
+  .text-gradient {
+    background-image: linear-gradient(100deg, var(--amber), var(--ember) 30%, var(--rose) 55%, var(--violet) 75%, var(--amber));
+    background-size: 220% 100%;
+    animation: text-shimmer 9s linear infinite;
+  }
+  .bg-accent {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  a.bg-accent::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.7s ease;
+  }
+  a.bg-accent:hover::after {
+    transform: translateX(120%);
+  }
+
+  /* --- Hero: grid backdrop, spotlight and the glowing app window --- */
+  .hero-backdrop {
+    position: absolute;
+    inset: -4rem 0 auto;
+    height: 46rem;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 30%, #000 30%, transparent 75%);
+  }
+  .hero-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(40rem 22rem at 50% 18%, rgb(247 107 42 / calc(var(--glow) * 1.4)), transparent 70%);
+  }
+  .glow-frame {
+    position: relative;
+    border-radius: 1.1rem;
+    padding: 1px;
+    background: conic-gradient(from var(--spin), transparent 0deg, var(--ember) 60deg, var(--rose) 120deg, transparent 180deg, var(--violet) 260deg, transparent 320deg);
+    animation: glow-spin 10s linear infinite;
+  }
+  .glow-frame::before {
+    content: "";
+    position: absolute;
+    inset: -1.5rem;
+    z-index: -1;
+    border-radius: 2.5rem;
+    background: inherit;
+    filter: blur(48px);
+    opacity: 0.45;
+  }
+  .float-chip {
+    animation: float-y 6s ease-in-out infinite;
+  }
+  .float-chip.later {
+    animation-delay: -3s;
+  }
+
+  /* --- Sections: a soft gradient rule above each one --- */
+  .section-rule {
+    position: relative;
+  }
+  .section-rule::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 1.25rem;
+    right: 1.25rem;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border) 20%, color-mix(in srgb, var(--ember) 55%, var(--border)) 50%, var(--border) 80%, transparent);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid color-mix(in srgb, var(--ember) 35%, transparent);
+    background: color-mix(in srgb, var(--ember) 9%, transparent);
+    box-shadow: 0 0 24px -6px rgb(247 107 42 / 0.5);
+  }
+
+  /* --- Docs page headers: a warm wash and a faint grid in the corner --- */
+  .doc-hero {
+    position: relative;
+    isolation: isolate;
+  }
+  .doc-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(28rem 14rem at 0% 0%, rgb(247 107 42 / calc(var(--glow) * 1.1)), transparent 70%),
+      radial-gradient(22rem 12rem at 100% 0%, rgb(139 124 246 / calc(var(--glow) * 0.8)), transparent 70%);
+    pointer-events: none;
+  }
+  .doc-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse 50% 90% at 100% 0%, #000, transparent 70%);
+    pointer-events: none;
+  }
+  .doc-icon {
+    box-shadow: 0 0 0 1px var(--border), 0 10px 30px -10px rgb(247 107 42 / 0.55);
+  }
+
+  /* --- Tiles in a grid (the speed facts): spotlight on hover --- */
+  .glow-tile {
+    position: relative;
+    transition: background-color 0.3s;
+  }
+  .glow-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(18rem circle at var(--mx, 50%) var(--my, 0%), rgb(247 107 42 / calc(var(--glow) * 0.8)), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .glow-tile:hover::after {
+    opacity: 1;
+  }
+}
+
+@keyframes text-shimmer {
+  to { background-position: -220% 0; }
+}
+@keyframes glow-spin {
+  to { --spin: 360deg; }
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* --- Cards and sections fade up as they scroll into view --- */
+@supports (animation-timeline: view()) {
+  .masonry > *,
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+@keyframes reveal {
+  from { opacity: 0; translate: 0 28px; scale: 0.98; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .text-gradient,
+  .glow-frame,
+  .float-chip {
+    animation: none;
+  }
+  .masonry > *,
+  .reveal {
+    animation: none;
+  }
+  .card,
+  .card img,
+  a.bg-accent::after {
+    transition: none;
+  }
+  a.card:hover,
+  .card.lift:hover,
+  a.card:hover img {
+    transform: none;
+  }
+}

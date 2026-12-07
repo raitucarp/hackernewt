@@ -29,8 +29,8 @@ export const yours: DocPage[] = [
         ],
         controls: [
           { icon: "folder", name: "Open folder", how: "Click", does: "Opens the themes folder." },
-          { icon: "refresh", name: "Reload", how: "Click", does: "Reads the folder again (“Reloaded · n custom themes”). Problems with a file are listed in red." },
-          { icon: "plus", name: "New from current", how: "Click", does: "Writes a copy of the current theme as “{name} Custom”, selects it, and tells you where it is, so you can edit it." },
+          { icon: "refresh", name: "Reload", how: "Click", does: "Reads the folder again and says how many of your themes it found, for example “Reloaded · 3 custom themes”. Problems with a file are listed in red." },
+          { icon: "plus", name: "New from current", how: "Click", does: "Writes a copy of the current theme with “Custom” added to its name (for example “Ember Night Custom”), selects it, and tells you where it is, so you can edit it." },
         ],
       },
       {
@@ -63,7 +63,7 @@ export const yours: DocPage[] = [
           { icon: "smile", name: "Show avatars", how: "Click", does: "Off shows initials and downloads nothing." },
           { name: "Style tiles", how: "Click", does: "30 styles from adventurer to thumbs (the default). The preview shows familiar names." },
           { name: "Part chips (Eyes, Hair…)", how: "Click", does: "Pick which variants of that part may appear. **Any** allows them all. Colour, chance (%) and number options appear when the style has them." },
-          { icon: "refresh", name: "Reset {style} parts", how: "Click", does: "Clears every part choice for that style." },
+          { icon: "refresh", name: "Reset parts to default", how: "Click", does: "Clears every part choice you made for the selected style, so it draws its default parts again." },
         ],
       },
       {
@@ -107,7 +107,7 @@ export const yours: DocPage[] = [
         controls: [
           { icon: "comment", name: "Comments under each story", how: "Click", does: "0 (Off) to 10, 5 by default. Conversation cards elsewhere show at most 3." },
           { icon: "thread", name: "Reply chain depth", how: "Click", does: "How far each chain follows replies, 1 to 6 (3)." },
-          { name: "Comment columns", how: "Click", does: "1 to 4 masonry columns (3). Narrow windows use fewer, never narrower than 280 px." },
+          { name: "Comment columns", how: "Click", does: "How many columns the comment cards are laid out in: 1 to 4 (3 by default). Narrow windows use fewer, never narrower than 280 px." },
           { icon: "link", name: "Link previews", how: "Click", does: "Images and descriptions from linked pages (on)." },
         ],
       },

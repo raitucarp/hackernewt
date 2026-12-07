@@ -71,10 +71,10 @@ impl Render for ProfilesView {
         let p = *Palette::get(cx);
         let status = AppState::live(cx).read(cx).profiles_status;
         let all = self.held.shown().to_vec();
-        let (known, now, chosen) = (people::known(cx), hn_cache::now(), prefs::get(cx).people);
+        let (circles, now, chosen) = (people::Circles::of(cx), hn_cache::now(), prefs::get(cx).people);
         let users = AppState::users(cx).read(cx);
-        let names = people::arrange(&all, |n| users.user(n), &known, chosen, now);
-        let bar = profiles_bar::bar(&all, |n| users.user(n), &known, now, &p, cx);
+        let names = people::arrange(&all, |n| users.user(n), &circles, chosen, now);
+        let bar = profiles_bar::bar(&all, |n| users.user(n), &circles, now, &p, cx);
         let tiles: Vec<Tile> = names.iter().map(|name| Tile::new(Key::user(name), estimate(name, cx), UserCard::new(name.clone().into()).fill())).collect();
         let columns = fit(prefs::get(cx).columns.max(3), self.width.get() - 24., 10.);
         let waiting = self.held.waiting();

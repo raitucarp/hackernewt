@@ -57,6 +57,7 @@ SHOTS = {
     "search": (["--open", "feed:top", "--search", "rust"], []),
     "saved": (["--open", "saved"], []),
     "inbox": (["--open", "inbox"], []),
+    "following": (["--open", "following"], []),
     "ask": (["--open", "feed:ask"], []),
     "show": (["--open", "feed:show"], []),
     "jobs": (["--open", "feed:jobs"], []),

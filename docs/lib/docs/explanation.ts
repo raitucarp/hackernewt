@@ -24,7 +24,7 @@ export const explanation: DocPage[] = [
         id: "held",
         title: "Lists that hold still",
         body: [
-          "On a busy day the update feeds change every second. If every change were drawn at once, the card you're reading would slide away. So the live lists show the first batch as soon as it arrives, then only count what's new: anything not already shown, and not shown before, adds to the **{n} new updates · show** (or **{n} new profiles · show**) pill. Nothing moves until you click it.",
+          "On a busy day the update feeds change every second. If every change were drawn at once, the card you're reading would slide away. So the live lists show the first batch as soon as it arrives, After that they only count what's new. Each item that isn't on screen and hasn't been shown before adds one to a pill at the top, for example **6 new updates · show** in Live activity or **6 new profiles · show** in Profile updates. Nothing moves until you click the pill.",
           "Feeds do the same with rankings: at the top of a feed a new order applies at once, but once you've scrolled, it waits behind **Rankings updated · show**. Scores, comment counts and replies on the cards you can see still update in place, because they don't move anything.",
         ],
       },
@@ -45,7 +45,7 @@ export const explanation: DocPage[] = [
     icon: "medal",
     tone: "text-amber",
     group: "Explanation",
-    intro: "Hacker News deliberately has no badges or ranks beyond karma. HackerNewt adds a few, only as a reading aid on your screen: nobody else sees them, and they don't change anything on Hacker News.",
+    intro: "Hacker News deliberately has no badges or ranks beyond karma. HackerNewt adds its own, in four families (how long the account has existed, karma, number of posts, and recent activity), only as a reading aid on your screen: nobody else sees them, and they don't change anything on Hacker News.",
     blocks: [
       {
         id: "facts",
@@ -73,7 +73,7 @@ export const explanation: DocPage[] = [
     icon: "type",
     tone: "text-violet",
     group: "Explanation",
-    intro: "Ask HN, Show HN and job posts are just titles on Hacker News. The boards get their layout by reading those titles, with a few simple rules that leave a title alone when they're unsure.",
+    intro: "Ask HN, Show HN and job posts are just titles on Hacker News. The boards get their layout by reading those titles, with the rules below. When a title doesn't fit a rule, it is shown exactly as written.",
     blocks: [
       {
         id: "ask",

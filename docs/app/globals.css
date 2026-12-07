@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./effects.css";
 
 /*
  * The app's two built-in themes, Ember Night (dark, default) and Ember Day

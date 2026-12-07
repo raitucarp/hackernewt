@@ -7,7 +7,7 @@ import { Section } from "./Section";
 
 function Card({ platform }: { platform: Platform }) {
   return (
-    <div className="flex flex-col rounded-2xl border border-edge bg-surface p-7">
+    <div className="card lift flex flex-col p-7">
       <h3 className="text-lg font-semibold">{platform.name}</h3>
       <p className="mt-2 text-sm text-muted">{platform.about}</p>
       <div className="mt-auto pt-6">

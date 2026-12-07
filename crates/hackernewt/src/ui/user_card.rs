@@ -91,7 +91,8 @@ impl RenderOnce for UserCard {
         };
         let shell = div().flex().flex_col().rounded(px(16.)).overflow_hidden().bg(p.surface).border_1().border_color(p.border);
         if self.fill {
-            let head = div().flex().items_center().gap(px(12.)).child(face(&name, 48., cx)).child(names(&name, &p).flex_1());
+            let follow = crate::ui::follow::button(format!("tile-follow-{name}"), &name, true, &p, cx);
+            let head = div().flex().items_center().gap(px(12.)).child(face(&name, 48., cx)).child(names(&name, &p).flex_1()).child(follow);
             return shell
                 .id(SharedString::from(format!("user-tile-{name}")))
                 .w_full()
@@ -118,7 +119,14 @@ impl RenderOnce for UserCard {
                     .flex_col()
                     .gap(px(10.))
                     .child(avatar)
-                    .child(names(&name, &p).id(SharedString::from(format!("card-name-{name}"))).cursor_pointer().on_click(open))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(8.))
+                            .child(names(&name, &p).flex_1().id(SharedString::from(format!("card-name-{name}"))).cursor_pointer().on_click(open))
+                            .child(crate::ui::follow::button(format!("card-follow-{name}"), &name, true, &p, cx)),
+                    )
                     .child(details(&name, "card", &p, cx)),
             )
             .into_any_element()

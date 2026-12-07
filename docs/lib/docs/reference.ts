@@ -59,6 +59,7 @@ export const reference: DocPage[] = [
           { icon: "thread", name: "Open thread", how: "Click", does: "Opens it in the app." },
           { icon: "globe", name: "Open on Hacker News / Open article", how: "Click", does: "In your browser." },
           { icon: "user", name: "View author", how: "Click", does: "Opens the author's profile." },
+          { icon: "user-plus", name: "Follow author / Stop following author", how: "Click", does: "Adds the author to the people you [follow](/docs/following/), or removes them." },
           { icon: "globe", name: "More from this site", how: "Click", does: "Opens the [site view](/docs/domains/) for the story's domain." },
           { icon: "bookmark", name: "Save to ▸", how: "Click", does: "Tick collections on or off, or **New collection…**." },
           { icon: "code", name: "View as JSON", how: "Click", does: "The raw item from the API in a viewer you can select and copy from (**Copy JSON**)." },
@@ -170,7 +171,7 @@ export const reference: DocPage[] = [
         title: "Flags",
         controls: [
           { name: "--demo <file>", does: "Start in demo mode with this fixture, e.g. `docs/demo/fixture.json`. A fresh data folder in the system temp folder is used and wiped each run. Signing in, voting and replying are off." },
-          { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `saved`, `inbox`, `profiles`, `live`, or `settings:<tab>` (appearance, account, avatars, data, browser, shortcuts, about)." },
+          { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `saved`, `following`, `inbox`, `profiles`, `live`, or `settings:<tab>` (appearance, account, avatars, data, browser, shortcuts, about). For example `--open item:8863`, `--open user:mirelle` or `--open settings:avatars`." },
           { name: "--theme <name>", does: "A theme by name, e.g. `\"Ember Day\"`." },
           { name: "--search <text>", does: "Types the text into the search box and shows the results." },
           { name: "--json <id>", does: "Opens the JSON viewer on an item." },
@@ -181,7 +182,7 @@ export const reference: DocPage[] = [
         id: "fixture",
         title: "The fixture file",
         body: [
-          "A JSON file with `app` (bookmarks to seed and whose replies the Inbox watches), `users`, `stories` with nested `comments`, link `previews`, site `icons`, and `json` for any other URL. Times are relative to launch (`45s`, `3h`, `2d`, `7y`). The full format is in `docs/demo/README.md` in the repository.",
+          "A JSON file with `app` (bookmarks to seed, people to follow, and whose replies the Inbox watches), `users`, `stories` with nested `comments`, link `previews`, site `icons`, and `json` for any other URL. Times are relative to launch (`45s`, `3h`, `2d`, `7y`). The full format is in `docs/demo/README.md` in the repository.",
         ],
         tip: "See [Take screenshots with demo mode](/docs/demo-screenshots/).",
       },
@@ -206,6 +207,7 @@ export const reference: DocPage[] = [
         controls: [
           { icon: "database", name: "hackernewt.redb", does: "The database: cached stories, comments and lists, settings, your sign-in cookie, reading history, saved jobs and the Inbox's state." },
           { icon: "bookmark", name: "collections.json", does: "Your bookmarks and collections. If it can't be read, it's kept as `collections.json.bad` instead of being overwritten." },
+          { icon: "user-check", name: "follows.json", does: "The people you [follow](/docs/following/), newest first, with the time you followed each one. If it can't be read, it's kept as `follows.json.bad` instead of being overwritten." },
           { icon: "palette", name: "themes/", does: "Your theme files (`*.json`), checked for changes every two seconds." },
           { icon: "info", name: "logs/", does: "`hackernewt.log` for this session and `hackernewt.previous.log` for the one before. A log past 8 MB is rotated the same way." },
         ],

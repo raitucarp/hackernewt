@@ -103,7 +103,7 @@ export const you: DocPage[] = [
         id: "notifications",
         title: "System notifications",
         body: [
-          "When new replies arrive and no HackerNewt window is in front, you get one notification per reply: **{author} replied to your comment** and the start of the reply. More than three at once become one: **{n} new replies**.",
+          "When new replies arrive and no HackerNewt window is in front, you get one notification per reply. Its title names who answered and what they answered, for example **mirelle replied to your comment** or **mirelle replied to your story**, and its text is the start of the reply. When more than three replies arrive at once, you get a single notification instead, for example **5 new replies**.",
           "Clicking a notification brings HackerNewt forward and opens that reply, or the Inbox for the summary. Each reply is announced once, never after you've read it, and not again after a restart.",
         ],
         controls: [{ name: "Notify me about new replies", how: "Click", does: "In **Settings → Account → Inbox**. On by default." }],
@@ -154,7 +154,7 @@ export const you: DocPage[] = [
     tone: "text-lagoon",
     group: "You",
     intro:
-      "The lower left panel lists the same Hacker News job posts as the [Jobs board](/docs/jobs/), as compact cards you can search, filter and bookmark, with **{n} open** and a live dot in its header.",
+      "The lower left panel lists the same Hacker News job posts as the [Jobs board](/docs/jobs/), as compact cards you can search, filter and bookmark. Its header shows how many jobs are listed, for example **8 open**, and a dot that shows whether the list is live.",
     hero: { file: "feed.webp", alt: "The main window, with the Job board in the lower left panel" },
     blocks: [
       {

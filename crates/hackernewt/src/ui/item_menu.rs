@@ -16,6 +16,21 @@ fn entry(label: &'static str, icon: AppIcon, run: impl Fn(&mut Window, &mut App)
     PopupMenuItem::new(label).icon(Icon::default().path(icon.path())).on_click(move |_, window, cx| run(window, cx))
 }
 
+/// Follow `name`, or stop; `author` words it for a post's menu.
+fn follow_entry(name: &str, followed: bool, author: bool) -> PopupMenuItem {
+    let label = match (followed, author) {
+        (false, false) => "Follow",
+        (true, false) => "Stop following",
+        (false, true) => "Follow author",
+        (true, true) => "Stop following author",
+    };
+    let name = name.to_string();
+    entry(label, if followed { AppIcon::UserCheck } else { AppIcon::UserPlus }, move |w, cx| {
+        let said = crate::state::follows::toggle(&name, cx);
+        w.push_notification(said, cx);
+    })
+}
+
 /// Put `text` on the clipboard and say what was copied.
 pub fn copy(text: String, what: &str, window: &mut Window, cx: &mut App) {
     cx.write_to_clipboard(ClipboardItem::new_string(text));
@@ -50,7 +65,9 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
     if let Some(url) = url {
         menu = menu.item(entry("Open article", AppIcon::External, move |_, cx| browser::open(&url, cx)));
     }
-    let mut menu = menu.item(entry("View author", AppIcon::User, move |_, cx| AppState::go(Route::User(author.clone()), cx)));
+    let followed = crate::state::follows::follows(&author, cx);
+    let follow = follow_entry(&author, followed, true);
+    let mut menu = menu.item(entry("View author", AppIcon::User, move |_, cx| AppState::go(Route::User(author.clone()), cx))).item(follow);
     if let Some(domain) = item.domain() {
         menu = menu.item(entry("More from this site", AppIcon::Globe, move |_, cx| AppState::go(Route::Domain(domain.clone()), cx)));
     }
@@ -58,8 +75,9 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
 }
 
 /// Menu for a profile.
-pub fn for_user(menu: PopupMenu, name: &str, user: Option<&User>) -> PopupMenu {
+pub fn for_user(menu: PopupMenu, name: &str, user: Option<&User>, followed: bool) -> PopupMenu {
     let (copy_name, web_name, open_name) = (name.to_string(), name.to_string(), name.to_string());
+    let menu = menu.item(follow_entry(name, followed, false)).separator();
     let json = user.and_then(|u| serde_json::to_string_pretty(u).ok());
     let menu = menu
         .item(entry("Copy username", AppIcon::Copy, move |w, cx| copy(copy_name.clone(), "username", w, cx)))

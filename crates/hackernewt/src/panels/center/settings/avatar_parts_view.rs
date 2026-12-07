@@ -145,7 +145,7 @@ impl Render for AvatarParts {
             body = body.child(card(rows, &p));
         }
         let reset = style.clone();
-        body.child(div().flex().child(pill("parts-reset", format!("Reset {style} parts"), AppIcon::Refresh, false, &p).on_click(cx.listener(move |this, _, _, cx| {
+        body.child(div().flex().child(pill("parts-reset", "Reset parts to default", AppIcon::Refresh, false, &p).on_click(cx.listener(move |this, _, _, cx| {
             this.clear_inputs(&reset);
             prefs::update(cx, |p| {
                 p.avatar.options.remove(&reset);

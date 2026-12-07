@@ -1,14 +1,12 @@
 //! The bar on the Profile Updates page: who to show (a chip per filter with
 //! how many profiles match) and how to sort them. Both stay as chosen.
 
-use std::collections::HashSet;
-
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, Div, SharedString, Stateful, div, px};
 use hn_api::User;
 
-use crate::state::people::{People, Show, Sort, matches};
+use crate::state::people::{Circles, People, Show, Sort, matches};
 use crate::state::prefs;
 use crate::theme::{Palette, gradient};
 
@@ -60,10 +58,10 @@ fn set(cx: &mut App, change: impl FnOnce(&mut People)) {
 }
 
 /// The filters with their counts over `names`, and the sort switch.
-pub fn bar<'a>(names: &[String], user: impl Fn(&str) -> Option<&'a User>, known: &HashSet<String>, now: i64, p: &Palette, cx: &App) -> AnyElement {
+pub fn bar<'a>(names: &[String], user: impl Fn(&str) -> Option<&'a User>, circles: &Circles, now: i64, p: &Palette, cx: &App) -> AnyElement {
     let people = prefs::get(cx).people;
     let filters = Show::ALL.map(|show| {
-        let count = names.iter().filter(|n| matches(show, n, user(n), known, now)).count();
+        let count = names.iter().filter(|n| matches(show, n, user(n), circles, now)).count();
         chip(format!("people-show-{show:?}"), show.label(), count, people.show == show, p)
             .tooltip(move |window, cx| Tooltip::new(show.hint()).build(window, cx))
             .on_click(move |_, _, cx| set(cx, |people| people.show = show))

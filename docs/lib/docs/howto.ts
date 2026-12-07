@@ -71,6 +71,30 @@ export const howto: DocPage[] = [
     ],
   },
   {
+    slug: "follow-people",
+    kind: "howto",
+    title: "Follow people",
+    subtitle: "Keep up with the writers you like",
+    icon: "user-plus",
+    tone: "text-ember",
+    group: "How-to guides",
+    intro: "Collect the newest posts of the people you like reading on one page.",
+    hero: { file: "following.webp", alt: "The Following page with posts from three people" },
+    blocks: [
+      {
+        id: "steps",
+        title: "Steps",
+        body: [
+          "1. Find someone whose posts you like. Right-click one of their stories or comments and choose **Follow author**, or open their profile and click **Follow**.",
+          "2. Click **Following** in the left panel. Their 12 newest stories and comments are there, newest first, mixed with those of everyone else you follow.",
+          "3. To read only one person, click their chip at the top of the page. Click **Everyone** to go back.",
+          "4. To stop following someone, click **Following** on their profile (the button changes back to **Follow**), or right-click one of their posts and choose **Stop following author**.",
+        ],
+        tip: "On the [Profile Updates](/docs/profile-updates/#filters) page, the **People you follow** filter shows only the people you follow who just posted or changed their profile.",
+      },
+    ],
+  },
+  {
     slug: "change-theme",
     kind: "howto",
     title: "Change the theme and avatars",
@@ -144,7 +168,7 @@ export const howto: DocPage[] = [
         id: "attestation",
         title: "With the build attestation",
         body: [
-          "Every file also carries a signed build-provenance attestation. With the GitHub CLI: `gh attestation verify <file> --repo raitucarp/hackernewt`. It confirms the file was built by the project's release workflow.",
+          "Every file also carries a signed build-provenance attestation. With the GitHub CLI: `gh attestation verify <file> --repo raitucarp/hackernewt`, with the downloaded file's name in place of `<file>`, for example `gh attestation verify HackerNewt-windows-x64.zip --repo raitucarp/hackernewt`. It confirms the file was built by the project's release workflow.",
         ],
         tip: "All downloads are on the [Download page](/download/).",
       },
@@ -172,7 +196,7 @@ export const howto: DocPage[] = [
         id: "capture",
         title: "Capture the website's shots",
         body: [
-          "On Windows, with Pillow installed: `cargo build -p hackernewt`, then `python docs/scripts/capture-shots.py` for every shot, or name a few: `python docs/scripts/capture-shots.py ask show`. Each lands in `docs/public/shots/` as `.webp`. Your mouse is never moved.",
+          "On Windows, with Pillow installed: `cargo build -p hackernewt`, then `python docs/scripts/capture-shots.py` for every shot, or add the names of only the shots you want: `python docs/scripts/capture-shots.py ask show`. Each lands in `docs/public/shots/` as `.webp`. Your mouse is never moved.",
         ],
       },
     ],
@@ -191,7 +215,7 @@ export const howto: DocPage[] = [
         id: "backup",
         title: "Back up",
         body: [
-          "Quit HackerNewt, then copy the data folder ([where it is](/docs/files/)). `collections.json` holds your bookmarks, `themes/` your themes, and the database `hackernewt.redb` your settings, sign-in, reading history, saved jobs and the cache. To keep only bookmarks, copy `collections.json`.",
+          "Quit HackerNewt, then copy the data folder ([where it is](/docs/files/)). `collections.json` holds your bookmarks, `follows.json` the people you follow, `themes/` your themes, and the database `hackernewt.redb` your settings, sign-in, reading history, saved jobs and the cache. To keep only bookmarks, copy `collections.json`.",
         ],
       },
       {

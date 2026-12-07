@@ -1,0 +1,58 @@
+//! The pieces of the Following page that hold no state: a person's chip
+//! and the page shown before you follow anyone.
+
+use gpui_kit::prelude::*;
+use gpui_kit::{AnyElement, SharedString, div, px};
+
+use crate::state::{AppState, Route};
+use crate::theme::{Palette, gradient};
+use crate::ui::avatar::face;
+use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::pill::pill;
+
+pub fn chip(id: String, label: SharedString, face_of: Option<&str>, active: bool, p: &Palette, cx: &mut gpui_kit::App) -> gpui_kit::Stateful<gpui_kit::Div> {
+    div()
+        .id(SharedString::from(id))
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(px(6.))
+        .pl(px(if face_of.is_some() { 4. } else { 12. }))
+        .pr(px(12.))
+        .h(px(30.))
+        .rounded_full()
+        .text_sm()
+        .cursor_pointer()
+        .border_1()
+        .map(|el| {
+            if active {
+                el.bg(gradient::with_alpha(p.ember, 0.12)).border_color(p.ember).text_color(p.text)
+            } else {
+                el.border_color(p.border).text_color(p.muted).hover(|el| el.bg(p.surface_hover))
+            }
+        })
+        .when_some(face_of, |el, name| el.child(face(&name.to_string().into(), 22., cx)))
+        .child(label)
+}
+
+pub fn empty(p: &Palette) -> AnyElement {
+    div()
+        .flex()
+        .flex_col()
+        .items_center()
+        .gap(px(12.))
+        .py(px(72.))
+        .px(px(24.))
+        .child(div().size(px(56.)).flex().items_center().justify_center().rounded(px(16.)).bg(gradient::with_alpha(p.ember, 0.12)).child(glyph(AppIcon::UserPlus, 26., p.ember)))
+        .child(div().text_lg().font_weight(gpui_kit::FontWeight::BOLD).text_color(p.text).child("You don't follow anyone yet"))
+        .child(
+            div()
+                .max_w(px(460.))
+                .text_sm()
+                .text_color(p.muted)
+                .text_center()
+                .child("Open someone's profile and click Follow, or right-click a post and choose Follow author. Their newest stories and comments collect here."),
+        )
+        .child(pill("following-browse", "Browse Profile Updates", AppIcon::Users, false, p).on_click(|_, _, cx| AppState::go(Route::Profiles, cx)))
+        .into_any_element()
+}
