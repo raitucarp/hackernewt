@@ -11,6 +11,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod assets;
+mod demo;
 mod keys;
 mod logging;
 mod panels;
@@ -24,9 +25,16 @@ mod workspace;
 use gpui_kit::application;
 
 fn main() {
-    logging::init(&hn_cache::AppPaths::resolve().logs());
+    let mut demo = demo::Demo::from_args().map(|demo| demo.unwrap_or_else(|err| quit(&err)));
+    let started = demo.as_mut().map(|demo| demo.start().unwrap_or_else(|err| quit(&err)));
+    let paths = started.as_ref().map_or_else(hn_cache::AppPaths::resolve, |(paths, _)| paths.clone());
+    logging::init(&paths.logs());
     log::info!("HackerNewt {} starting on {} {}", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
-    let hub = match hn_sync::Hub::start() {
+    let hub = match started {
+        Some((paths, fixture)) => hn_sync::Hub::start_demo(paths, fixture),
+        None => hn_sync::Hub::start(),
+    };
+    let hub = match hub {
         Ok(hub) => hub,
         Err(err) => {
             log::error!("HackerNewt cannot start its data engine: {err}");
@@ -41,6 +49,15 @@ fn main() {
         theme::init(cx);
         keys::init(cx);
         util::browser::init(cx);
+        if let Some(demo) = demo.take() {
+            demo::apply(demo, cx);
+        }
         window::open_main(cx);
     });
+}
+
+/// Stop before the app starts, saying why (bad demo flags or fixture).
+fn quit(why: &str) -> ! {
+    eprintln!("HackerNewt: {why}");
+    std::process::exit(2);
 }

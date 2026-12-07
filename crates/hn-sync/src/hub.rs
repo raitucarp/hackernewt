@@ -41,11 +41,21 @@ impl Hub {
     }
 
     pub fn start_at(paths: AppPaths) -> Result<Self, HubError> {
+        Self::start_with(paths, HnClient::new())
+    }
+
+    /// Start in demo mode: every answer comes from `fixture`, and nothing
+    /// but avatars goes to the network.
+    pub fn start_demo(paths: AppPaths, fixture: hn_api::fixture::Fixture) -> Result<Self, HubError> {
+        Self::start_with(paths, HnClient::with_fixture(fixture))
+    }
+
+    fn start_with(paths: AppPaths, api: HnClient) -> Result<Self, HubError> {
         paths.ensure()?;
         let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(WORKER_THREADS).thread_name("hn-sync").enable_all().build()?;
         let hub = Self {
             rt: Arc::new(rt),
-            api: HnClient::new(),
+            api,
             store: CacheStore::open(&paths.database())?,
             media: MediaCache::new(paths.media()),
             paths,
@@ -62,6 +72,11 @@ impl Hub {
 
     pub fn paths(&self) -> &AppPaths {
         &self.paths
+    }
+
+    /// Whether this hub serves demo data instead of Hacker News.
+    pub fn is_demo(&self) -> bool {
+        self.api.fixture().is_some()
     }
 
     /// Run `fut` on the sync runtime; the returned future can be awaited

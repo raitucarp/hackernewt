@@ -12,6 +12,7 @@ mod feed_header;
 mod feed_nav;
 mod feed_rows;
 mod feed_story;
+mod header;
 mod inbox;
 mod profile;
 mod reply_chain;
@@ -31,7 +32,6 @@ use hn_api::StoryList;
 use crate::keys::{self, NextPage, OpenLink, OpenSelected, PrevPage, SelectNext, SelectPrev};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
-use crate::ui::icons::{AppIcon, glyph};
 use domain::DomainView;
 use feed::FeedView;
 use inbox::InboxView;
@@ -69,7 +69,12 @@ impl CenterPanel {
         focus.focus(window, cx);
         let current = Current::Feed(feed.clone());
         let watch = cx.observe(&feed, |_, _, cx| cx.notify());
-        Self { feeds, view: feed.into(), current, focus, title: StoryList::Top.label().into(), _feed: Some(watch), _nav: sub }
+        let mut this = Self { feeds, view: feed.into(), current, focus, title: StoryList::Top.label().into(), _feed: Some(watch), _nav: sub };
+        // The route may already point elsewhere (demo mode opens one).
+        if AppState::nav(cx).read(cx).current() != &Route::Feed(StoryList::Top) {
+            this.sync(window, cx);
+        }
+        this
     }
 
     fn sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -130,39 +135,11 @@ impl CenterPanel {
 impl Render for CenterPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
-        let can_back = AppState::nav(cx).read(cx).can_go_back();
-        let header = div()
-            .flex()
-            .flex_none()
-            .items_center()
-            .gap(px(10.))
-            .h(px(52.))
-            .px(px(14.))
-            .border_b_1()
-            .border_color(p.hairline)
-            .when(can_back, |el| {
-                el.child(
-                    div()
-                        .id("center-back")
-                        .size(px(32.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .rounded_full()
-                        .cursor_pointer()
-                        .hover(|el| el.bg(p.surface_hover))
-                        .on_click(|_, _, cx| AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)))
-                        .child(glyph(AppIcon::Back, 16., p.text)),
-                )
-            })
-            .child(div().text_lg().font_weight(gpui_kit::FontWeight::BOLD).text_color(p.text).child(self.title.clone()))
-            .map(|el| match &self.current {
-                Current::Feed(feed) => {
-                    let (pill, status) = feed_header::extras(feed, &p, cx);
-                    el.child(div().flex_1().flex().justify_center().children(pill)).child(status)
-                }
-                _ => el,
-            });
+        let feed = match &self.current {
+            Current::Feed(feed) => Some(feed.clone()),
+            _ => None,
+        };
+        let header = header::bar(self.title.clone(), feed.as_ref(), &p, cx);
         // Reading keys only while the panel itself has focus, so typing in
         // a reply box or a settings field is never hijacked.
         let reading = !matches!(self.current, Current::Other) && self.focus.is_focused(window);

@@ -1,0 +1,121 @@
+//! Demo mode's command line and the fixture's `app` section.
+
+use std::path::{Path, PathBuf};
+
+use hn_api::{ItemId, StoryList};
+use serde::Deserialize;
+
+use super::Demo;
+use crate::state::Route;
+use crate::state::settings_tab::SettingsTab;
+
+/// Where the demo opens.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Open {
+    Route(Route),
+    Settings(SettingsTab),
+}
+
+pub(super) fn parse(args: impl Iterator<Item = String>) -> Option<Result<Demo, String>> {
+    let args: Vec<String> = args.collect();
+    let at = args.iter().position(|a| a == "--demo")?;
+    Some(read(&args, at))
+}
+
+fn read(args: &[String], at: usize) -> Result<Demo, String> {
+    let value = |flag: &str| -> Result<Option<String>, String> {
+        match args.iter().position(|a| a == flag) {
+            Some(i) => args.get(i + 1).cloned().map(Some).ok_or_else(|| format!("{flag} needs a value")),
+            None => Ok(None),
+        }
+    };
+    let fixture = args.get(at + 1).map(PathBuf::from).ok_or("--demo needs the fixture file")?;
+    let open = value("--open")?.map(|w| open(&w)).transpose()?;
+    let json = value("--json")?.map(|id| id.parse::<ItemId>().map_err(|_| format!("--json needs an item id, not {id:?}"))).transpose()?;
+    let size = value("--size")?.map(|s| size(&s)).transpose()?;
+    Ok(Demo { fixture, open, theme: value("--theme")?, search: value("--search")?, json, size, ..Demo::default() })
+}
+
+fn open(what: &str) -> Result<Open, String> {
+    let (kind, arg) = what.split_once(':').unwrap_or((what, ""));
+    let route = match (kind, arg) {
+        ("feed", list) => Route::Feed(feed(list).ok_or_else(|| format!("unknown feed {list:?}"))?),
+        ("item", id) => Route::Item(id.parse().map_err(|_| format!("item:{id} is not an id"))?),
+        ("user", name) if !name.is_empty() => Route::User(name.to_string()),
+        ("domain", host) if !host.is_empty() => Route::Domain(host.to_string()),
+        ("saved", "") => Route::Saved(None),
+        ("inbox", "") => Route::Inbox,
+        ("settings", tab) => return tab_named(tab).map(Open::Settings).ok_or_else(|| format!("unknown settings tab {tab:?}")),
+        _ => return Err(format!("cannot open {what:?}")),
+    };
+    Ok(Open::Route(route))
+}
+
+fn feed(name: &str) -> Option<StoryList> {
+    Some(match name {
+        "top" | "" => StoryList::Top,
+        "new" => StoryList::New,
+        "best" => StoryList::Best,
+        "ask" => StoryList::Ask,
+        "show" => StoryList::Show,
+        "jobs" => StoryList::Job,
+        _ => return None,
+    })
+}
+
+fn tab_named(name: &str) -> Option<SettingsTab> {
+    SettingsTab::ALL.into_iter().find(|tab| format!("{tab:?}").eq_ignore_ascii_case(name) || (name.is_empty() && *tab == SettingsTab::default()))
+}
+
+fn size(text: &str) -> Result<(f32, f32), String> {
+    let (w, h) = text.split_once('x').ok_or_else(|| format!("--size wants WxH, not {text:?}"))?;
+    let px = |n: &str| n.trim().parse::<f32>().map_err(|_| format!("--size wants WxH, not {text:?}"));
+    Ok((px(w)?, px(h)?))
+}
+
+/// The fixture's `app` section: what to bookmark, whose replies to watch.
+#[derive(Debug, Default, Deserialize)]
+pub(super) struct Seed {
+    #[serde(default)]
+    pub saved: Vec<ItemId>,
+    pub inbox: Option<String>,
+}
+
+pub(super) fn seed(fixture: &Path) -> Result<Seed, String> {
+    #[derive(Deserialize)]
+    struct File {
+        #[serde(default)]
+        app: Seed,
+    }
+    let text = std::fs::read_to_string(fixture).map_err(|err| format!("{}: {err}", fixture.display()))?;
+    serde_json::from_str::<File>(&text).map(|f| f.app).map_err(|err| format!("{}: {err}", fixture.display()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn demo(line: &str) -> Option<Result<Demo, String>> {
+        parse(line.split_whitespace().map(String::from))
+    }
+
+    #[test]
+    fn only_with_demo() {
+        assert!(demo("--open saved").is_none());
+        let d = demo("--demo f.json --open domain:example.com --json 42 --size 1584x984").unwrap().unwrap();
+        assert_eq!(d.fixture, PathBuf::from("f.json"));
+        assert_eq!(d.open, Some(Open::Route(Route::Domain("example.com".into()))));
+        assert_eq!((d.json, d.size), (Some(42), Some((1584., 984.))));
+    }
+
+    #[test]
+    fn where_to_open() {
+        assert_eq!(open("feed:jobs"), Ok(Open::Route(Route::Feed(StoryList::Job))));
+        assert_eq!(open("settings:data"), Ok(Open::Settings(SettingsTab::Data)));
+        assert_eq!(open("inbox"), Ok(Open::Route(Route::Inbox)));
+        assert!(open("settings:nope").is_err());
+        assert!(open("item:x").is_err());
+        assert!(demo("--demo f.json --size big").unwrap().is_err());
+        assert!(demo("--demo").unwrap().is_err());
+    }
+}

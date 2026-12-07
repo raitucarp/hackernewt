@@ -1,0 +1,91 @@
+//! Algolia search over the fixture's items: the same URL the app sends,
+//! answered with the same JSON shape, so search and the site view work
+//! offline.
+
+use std::cmp::Reverse;
+use std::collections::HashMap;
+
+use crate::algolia::{SearchHit, SearchResponse};
+use crate::model::{Item, ItemId, ItemKind};
+
+/// Answer an Algolia search URL from `items` (in fixture order).
+pub(super) fn answer(url: &str, items: &[Item], by_id: &HashMap<ItemId, Item>) -> SearchResponse {
+    let parsed = url::Url::parse(url).ok();
+    let param = |key: &str| parsed.as_ref().and_then(|u| u.query_pairs().find(|(k, _)| k == key).map(|(_, v)| v.into_owned()));
+    let by_date = parsed.as_ref().is_some_and(|u| u.path().ends_with("search_by_date"));
+    let query = param("query").unwrap_or_default();
+    let words: Vec<String> = query.to_lowercase().split_whitespace().map(String::from).collect();
+    let in_urls = param("restrictSearchableAttributes").as_deref() == Some("url");
+    let wanted: Vec<String> = param("tags").map(|t| t.trim_matches(['(', ')']).split(',').map(String::from).collect()).unwrap_or_default();
+    let page: usize = param("page").and_then(|p| p.parse().ok()).unwrap_or(0);
+    let per_page: usize = param("hitsPerPage").and_then(|p| p.parse().ok()).unwrap_or(20).max(1);
+
+    let mut found: Vec<&Item> = items
+        .iter()
+        .filter(|item| item.is_visible())
+        .filter(|item| wanted.is_empty() || tags(item).iter().any(|t| wanted.contains(t)))
+        .filter(|item| {
+            let haystack = if in_urls { item.url.clone().unwrap_or_default() } else { searchable(item) }.to_lowercase();
+            words.iter().all(|w| haystack.contains(w.as_str()))
+        })
+        .collect();
+    if by_date {
+        found.sort_by_key(|item| Reverse(item.time));
+    } else {
+        let in_title = |item: &Item| words.iter().all(|w| item.title().to_lowercase().contains(w.as_str()));
+        found.sort_by_key(|item| (!in_title(item), Reverse(item.score), Reverse(item.time)));
+    }
+    let total = found.len();
+    let hits = found.into_iter().skip(page * per_page).take(per_page).map(|item| hit(item, by_id)).collect();
+    SearchResponse { hits, total: total as u64, page: page as u32, pages: total.div_ceil(per_page) as u32, processing_ms: 1, query }
+}
+
+fn searchable(item: &Item) -> String {
+    [item.title(), item.text.as_deref().unwrap_or_default(), item.url.as_deref().unwrap_or_default(), item.author()].join(" ")
+}
+
+/// Algolia's `_tags` for an item.
+fn tags(item: &Item) -> Vec<String> {
+    let kind = match item.kind {
+        ItemKind::Story => "story",
+        ItemKind::Comment => "comment",
+        ItemKind::Job => "job",
+        ItemKind::Poll => "poll",
+        ItemKind::Pollopt => "pollopt",
+    };
+    let mut tags = vec![kind.to_string(), format!("author_{}", item.author())];
+    if item.title().starts_with("Ask HN") {
+        tags.push("ask_hn".into());
+    }
+    if item.title().starts_with("Show HN") {
+        tags.push("show_hn".into());
+    }
+    tags
+}
+
+fn hit(item: &Item, by_id: &HashMap<ItemId, Item>) -> SearchHit {
+    let story = root(item, by_id);
+    let comment = item.is_comment();
+    SearchHit {
+        object_id: item.id.to_string(),
+        title: (!comment).then(|| item.title().to_string()),
+        url: if comment { None } else { item.url.clone() },
+        author: item.by.clone(),
+        points: (!comment).then_some(item.score),
+        story_text: if comment { None } else { item.text.clone() },
+        comment_text: if comment { item.text.clone() } else { None },
+        num_comments: (!comment).then_some(item.descendants),
+        story_id: Some(story.id),
+        story_title: comment.then(|| story.title().to_string()),
+        created_at_i: item.time,
+        tags: tags(item),
+    }
+}
+
+/// The story `item` belongs to (itself for a story).
+fn root<'a>(mut item: &'a Item, by_id: &'a HashMap<ItemId, Item>) -> &'a Item {
+    while let Some(parent) = item.parent.and_then(|id| by_id.get(&id)) {
+        item = parent;
+    }
+    item
+}

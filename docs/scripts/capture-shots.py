@@ -1,0 +1,189 @@
+"""Capture the website's screenshots from the app's demo mode.
+
+    cargo build -p hackernewt
+    python docs/scripts/capture-shots.py            # every shot
+    python docs/scripts/capture-shots.py thread json  # just these
+
+Each shot starts `hackernewt --demo docs/demo/fixture.json` with the flags
+below, waits, does any clicks, then captures the window's client area into
+docs/public/shots/<name>.webp. The window is never brought forward and the
+mouse never moves: clicks are posted to the window, so you can keep working.
+
+Windows only (PrintWindow and PostMessage). Needs Pillow. Only DiceBear
+avatars come from the network; everything else is the fixture.
+"""
+
+import ctypes
+import subprocess
+import sys
+import time
+from ctypes import wintypes
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+EXE = ROOT / "target" / "debug" / "hackernewt.exe"
+FIXTURE = ROOT / "docs" / "demo" / "fixture.json"
+OUT = ROOT / "docs" / "public" / "shots"
+SIZE = (1584, 984)
+WAIT = 7.0
+
+# Client-area points used by the clicks below. They follow from the fixture
+# and the window size, so they only change when the layout does.
+FIRST_REPLY_AVATAR = (303, 459)
+FIRST_REPLY_BODY = (450, 520)
+FEED_MIDDLE = (790, 600)
+
+# name -> (flags, steps); a step is (action, x, y[, amount]).
+SHOTS = {
+    "feed": (["--open", "feed:top"], []),
+    "feed-sticky": (["--open", "feed:top"], [("wheel", *FEED_MIDDLE, -720)]),
+    "thread": (["--open", "item:47100001"], []),
+    "hovercard": (["--open", "item:47100001"], [("hover", *FIRST_REPLY_AVATAR)]),
+    "menu": (["--open", "item:47100001"], [("right", *FIRST_REPLY_BODY)]),
+    "json": (["--open", "item:47100001", "--json", "47100001"], []),
+    "profile": (["--open", "user:mirelle"], []),
+    "domain": (["--open", "domain:fernhollow.dev"], []),
+    "search": (["--open", "feed:top", "--search", "rust"], []),
+    "saved": (["--open", "saved"], []),
+    "inbox": (["--open", "inbox"], []),
+    "jobs": (["--open", "feed:jobs"], []),
+    "light": (["--open", "feed:top", "--theme", "Ember Day"], []),
+    **{f"settings-{tab}": (["--open", f"settings:{tab}"], []) for tab in ("appearance", "account", "avatars", "data", "browser", "shortcuts", "about")},
+}
+
+user32 = ctypes.windll.user32
+gdi32 = ctypes.windll.gdi32
+user32.SetProcessDPIAware()
+# 64-bit handles and message parameters must not be squeezed into C ints.
+HANDLE = ctypes.c_void_p
+user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+user32.GetDC.restype = HANDLE
+user32.ReleaseDC.argtypes = [wintypes.HWND, HANDLE]
+user32.PrintWindow.argtypes = [wintypes.HWND, HANDLE, wintypes.UINT]
+gdi32.CreateCompatibleDC.argtypes = [HANDLE]
+gdi32.CreateCompatibleDC.restype = HANDLE
+gdi32.CreateCompatibleBitmap.argtypes = [HANDLE, ctypes.c_int, ctypes.c_int]
+gdi32.CreateCompatibleBitmap.restype = HANDLE
+gdi32.SelectObject.argtypes = [HANDLE, HANDLE]
+gdi32.SelectObject.restype = HANDLE
+gdi32.GetDIBits.argtypes = [HANDLE, HANDLE, wintypes.UINT, wintypes.UINT, ctypes.c_void_p, ctypes.c_void_p, wintypes.UINT]
+gdi32.DeleteObject.argtypes = [HANDLE]
+gdi32.DeleteDC.argtypes = [HANDLE]
+WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_MOUSEWHEEL = 0x200, 0x204, 0x205, 0x20A
+
+
+def lparam(x, y):
+    return (y & 0xFFFF) << 16 | (x & 0xFFFF)
+
+
+def window_of(pid, timeout=20.0):
+    """The visible top-level window of process `pid`."""
+    found = []
+    proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def each(hwnd, _):
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value == pid and user32.IsWindowVisible(hwnd):
+            found.append(hwnd)
+        return True
+
+    end = time.time() + timeout
+    while time.time() < end:
+        user32.EnumWindows(proc(each), 0)
+        if found:
+            return found[0]
+        time.sleep(0.2)
+    raise RuntimeError("the app opened no window")
+
+
+def capture(hwnd):
+    """The client area, drawn by the window itself (works when covered)."""
+    win, client = wintypes.RECT(), wintypes.RECT()
+    user32.GetWindowRect(hwnd, ctypes.byref(win))
+    user32.GetClientRect(hwnd, ctypes.byref(client))
+    origin = wintypes.POINT(0, 0)
+    user32.ClientToScreen(hwnd, ctypes.byref(origin))
+    w, h = win.right - win.left, win.bottom - win.top
+    screen = user32.GetDC(0)
+    dc = gdi32.CreateCompatibleDC(screen)
+    bitmap = gdi32.CreateCompatibleBitmap(screen, w, h)
+    gdi32.SelectObject(dc, bitmap)
+    user32.PrintWindow(hwnd, dc, 2)
+    header = (ctypes.c_uint32 * 10)(40, w, (-h) & 0xFFFFFFFF, 1 | 32 << 16, 0, 0, 0, 0, 0, 0)
+    pixels = ctypes.create_string_buffer(w * h * 4)
+    gdi32.GetDIBits(dc, bitmap, 0, h, pixels, header, 0)
+    gdi32.DeleteObject(bitmap)
+    gdi32.DeleteDC(dc)
+    user32.ReleaseDC(0, screen)
+    image = Image.frombuffer("RGB", (w, h), pixels, "raw", "BGRX", 0, 1)
+    left, top = origin.x - win.left, origin.y - win.top
+    return image.crop((left, top, left + client.right, top + client.bottom))
+
+
+def step(hwnd, action, x, y, amount=0):
+    post = user32.PostMessageW
+    post(hwnd, WM_MOUSEMOVE, 0, lparam(x, y))
+    time.sleep(0.1)
+    if action == "hover":
+        # Hover cards wait for the pointer to rest; keep it there.
+        for i in range(30):
+            post(hwnd, WM_MOUSEMOVE, 0, lparam(x + i % 2, y))
+            time.sleep(0.1)
+    elif action == "right":
+        post(hwnd, WM_RBUTTONDOWN, 2, lparam(x, y))
+        post(hwnd, WM_RBUTTONUP, 0, lparam(x, y))
+    elif action == "wheel":
+        point = wintypes.POINT(x, y)
+        user32.ClientToScreen(hwnd, ctypes.byref(point))
+        post(hwnd, WM_MOUSEWHEEL, (amount & 0xFFFF) << 16, lparam(point.x, point.y))
+    time.sleep(1.5)
+
+
+def shoot(name, flags, steps, tries=3):
+    """Capture one shot; a window that opened at the wrong size is retried."""
+    for _ in range(tries):
+        image = attempt(flags, steps)
+        if image.size == SIZE:
+            image.save(OUT / f"{name}.webp", "WEBP", quality=86, method=6)
+            print(f"{name}: {image.width}x{image.height}")
+            return
+        print(f"{name}: window was {image.width}x{image.height}, trying again")
+    sys.exit(f"{name}: the window never opened at {SIZE[0]}x{SIZE[1]}")
+
+
+def attempt(flags, steps):
+    args = [str(EXE), "--demo", str(FIXTURE), "--size", f"{SIZE[0]}x{SIZE[1]}", *flags]
+    app = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        hwnd = window_of(app.pid)
+        time.sleep(WAIT)
+        for s in steps:
+            step(hwnd, *s)
+        if not steps:
+            # Park the pointer outside the window so nothing looks hovered.
+            user32.PostMessageW(hwnd, WM_MOUSEMOVE, 0, lparam(SIZE[0] - 2, SIZE[1] - 2))
+            time.sleep(0.3)
+        image = capture(hwnd)
+    finally:
+        app.terminate()
+        app.wait()
+    return image
+
+
+def main():
+    if not EXE.exists():
+        sys.exit(f"build the app first: cargo build -p hackernewt ({EXE} is missing)")
+    wanted = sys.argv[1:] or list(SHOTS)
+    unknown = [n for n in wanted if n not in SHOTS]
+    if unknown:
+        sys.exit(f"unknown shots: {', '.join(unknown)}; known: {', '.join(SHOTS)}")
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name in wanted:
+        shoot(name, *SHOTS[name])
+
+
+if __name__ == "__main__":
+    main()

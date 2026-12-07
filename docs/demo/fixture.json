@@ -1,0 +1,215 @@
+{
+  "app": {
+    "saved": [47100001, 47100005, 47100007, 47100004],
+    "inbox": "mirelle"
+  },
+  "users": [
+    { "id": "mirelle", "karma": 8421, "joined": "9y", "about": "Making small tools for writing and thinking.<p>Currently building Driftwood, a local-first notes app that keeps everything in plain Markdown files." },
+    { "id": "tamsin_k", "karma": 5310, "joined": "6y", "about": "Build systems, caches and other things that should be boring. Writes at fernhollow.dev." },
+    { "id": "jun_ito", "karma": 2967, "joined": "4y", "about": "Profilers and performance work. Maintainer of Pebble." },
+    { "id": "oskarv", "karma": 12044, "joined": "12y", "about": "Ran a small software company for ten years. Now writing about it." },
+    { "id": "brannoch", "karma": 6890, "joined": "8y", "about": "Databases, embedded systems, old physics engines." },
+    { "id": "rhea_m", "karma": 1534, "joined": "3y", "about": "Visualising things that were never meant to be visualised." }
+  ],
+  "stories": [
+    {
+      "id": 47100001, "by": "mirelle", "ago": "6h", "score": 742,
+      "title": "Show HN: Driftwood – a local-first notes app that syncs over plain files",
+      "url": "https://driftwoodnotes.app/",
+      "comments": [
+        { "by": "brannoch", "ago": "5h", "text": "The plain-files approach is the right call. I've lost notes to two different sync services shutting down; a folder of Markdown outlives all of them.<p>How do you handle two devices editing the same note while offline?",
+          "replies": [
+            { "by": "mirelle", "ago": "5h", "text": "Each device writes a small operation log next to the note, and a merge replays both logs. If two edits touch the same line you get both versions with a marker, like a Git conflict but friendlier.",
+              "replies": [
+                { "by": "brannoch", "ago": "4h", "text": "That's a nice middle ground. Conflict markers in prose are much less scary than in code.",
+                  "replies": [ { "by": "quietlamp", "ago": "3h", "text": "Until your grocery list has a merge conflict between <i>oat milk</i> and <i>more oat milk</i>." } ] }
+              ] },
+            { "by": "jun_ito", "ago": "4h", "text": "Second this. A synced folder has been my setup for years; an app that respects that is rare." }
+          ] },
+        { "by": "pellucid", "ago": "5h", "text": "Tried it this morning. Startup is instant and search over about 4,000 notes felt immediate. What's the index built on?",
+          "replies": [
+            { "by": "mirelle", "ago": "4h", "text": "A small trigram index stored in a hidden folder. It rebuilds in the background if you edit files outside the app.",
+              "replies": [ { "by": "pellucid", "ago": "3h", "text": "Clever. Being able to edit in vim and have the app just notice is exactly what I wanted." } ] }
+          ] },
+        { "by": "ferro", "ago": "4h", "text": "Feature request: backlinks. Half the value of my notes is finding what points at what.",
+          "replies": [ { "by": "mirelle", "ago": "3h", "text": "They're in the next release, behind a toggle while I make sure they stay fast on big folders." } ] },
+        { "by": "oskarv", "ago": "3h", "text": "Lovely UI. Is there a reason it's not open source? The local-first pitch would land even better if I could read the sync code.",
+          "replies": [
+            { "by": "mirelle", "ago": "2h", "text": "Fair question. The file format and the merge rules are documented and MIT-licensed, so anyone can write a compatible tool. The app itself has to pay for itself first.",
+              "replies": [ { "by": "oskarv", "ago": "2h", "text": "That's reasonable, and the open format is the part that matters for longevity." } ] }
+          ] },
+        { "by": "rhea_m", "ago": "1h", "text": "The onboarding that asks you to pick an existing folder instead of importing is such a small thing, but it made me trust the app immediately." },
+        { "by": "tamsin_k", "ago": "40s", "text": "Does it handle images and PDFs in the folder, or just Markdown?",
+          "replies": [ { "by": "mirelle", "ago": "15s", "text": "Images show inline and PDFs as attachments you can preview. Anything else appears as a link to the file." } ] }
+      ]
+    },
+    {
+      "id": 47100002, "by": "tamsin_k", "ago": "9h", "score": 512,
+      "title": "Our build cache got 40× faster when we stopped hashing timestamps",
+      "url": "https://fernhollow.dev/posts/build-cache",
+      "comments": [
+        { "by": "jun_ito", "ago": "8h", "text": "We hit the same thing: the CI checkout sets every file's mtime to the clone time, so a timestamp-keyed cache misses on every run. Content hashing fixed it for us too.",
+          "replies": [ { "by": "tamsin_k", "ago": "7h", "text": "Exactly the trap we fell into. The post has the two-line patch if anyone wants it." } ] },
+        { "by": "ferro", "ago": "6h", "text": "40× sounds like a lot until you realise the baseline was <i>rebuild everything</i>.",
+          "replies": [ { "by": "brannoch", "ago": "5h", "text": "Most cache wins are like that. Still nice to see one written up with real numbers." } ] },
+        { "by": "quietlamp", "ago": "2m", "text": "Bookmarking this for the next time someone tells me caching is easy." }
+      ]
+    },
+    {
+      "id": 47100003, "by": "quietlamp", "ago": "5h", "score": 388,
+      "title": "Ask HN: What's a tool you built for yourself that you still use daily?",
+      "text": "Mine is a little script that turns my calendar into a plain-text plan for the day. Curious what others have built that stuck.",
+      "comments": [
+        { "by": "rhea_m", "ago": "4h", "text": "A script that renames my screenshots after the window they came from. Ten lines, and it saves me minutes every day.",
+          "replies": [
+            { "by": "pellucid", "ago": "3h", "text": "Would you share it? My screenshots folder is a graveyard of <code>Screenshot (412).png</code>.",
+              "replies": [ { "by": "rhea_m", "ago": "3h", "text": "It's linked from my profile. Windows only for now, sorry." } ] }
+          ] },
+        { "by": "brannoch", "ago": "4h", "text": "A tiny command that lists which of my projects have uncommitted changes. I run it every evening before closing the laptop." },
+        { "by": "oskarv", "ago": "3h", "text": "A kitchen timer page with huge buttons I can hit with a floury elbow." },
+        { "by": "ferro", "ago": "1m", "text": "A unit converter that understands <i>cups of flour</i> properly. Baking from American recipes is no longer a gamble." }
+      ]
+    },
+    {
+      "id": 47100004, "by": "oskarv", "ago": "11h", "score": 301,
+      "title": "The quiet return of server-rendered HTML",
+      "url": "https://fernhollow.dev/posts/server-rendered",
+      "comments": [
+        { "by": "pellucid", "ago": "10h", "text": "The pendulum swings, but each swing keeps something. We kept components and lost the megabytes of JavaScript.",
+          "replies": [ { "by": "oskarv", "ago": "9h", "text": "That's the line I wish I'd written." } ] },
+        { "by": "mirelle", "ago": "9h", "text": "Our help pages went from 2.1 MB to 180 KB and people stopped leaving before they loaded. Nobody missed the spinner.",
+          "replies": [ { "by": "tamsin_k", "ago": "8h", "text": "Same experience here. The fastest request is the one you never make." } ] }
+      ]
+    },
+    {
+      "id": 47100005, "by": "jun_ito", "ago": "4h", "score": 276,
+      "title": "Show HN: Pebble – a tiny Rust profiler that fits in one file",
+      "url": "https://pebble-prof.dev/",
+      "text": "Pebble is a sampling profiler in a single Rust file you can drop into any project. It prints a flame graph to the terminal when your program exits.<p>I built it because I wanted something I could add in thirty seconds and remove just as fast.",
+      "comments": [
+        { "by": "brannoch", "ago": "3h", "text": "Dropped it into a toy ray tracer and immediately found a hot path in my vector normalisation. Lovely.",
+          "replies": [ { "by": "jun_ito", "ago": "3h", "text": "That's exactly the use case. Glad it paid off on the first run." } ] },
+        { "by": "mirelle", "ago": "2h", "text": "The terminal flame graph is a great touch. Does it work on Windows?",
+          "replies": [ { "by": "jun_ito", "ago": "1h", "text": "Yes: it samples threads with each platform's own APIs on Windows, macOS and Linux." } ] },
+        { "by": "ferro", "ago": "3m", "text": "How much overhead does it add at the default sample rate?",
+          "replies": [ { "by": "jun_ito", "ago": "1m", "text": "About 1–2% on the workloads I tried. You can lower the rate for long runs." } ] }
+      ]
+    },
+    {
+      "id": 47100006, "by": "brannoch", "ago": "14h", "score": 233,
+      "title": "A field guide to SQLite's WAL mode",
+      "url": "https://lowtide.io/wal-field-guide",
+      "comments": [
+        { "by": "quietlamp", "ago": "13h", "text": "The section on checkpoint starvation is the clearest explanation I've seen. We once had a WAL file grow to 30 GB because one reader never finished.",
+          "replies": [ { "by": "brannoch", "ago": "12h", "text": "That one bites everybody once. Glad the diagrams helped." } ] },
+        { "by": "rhea_m", "ago": "30s", "text": "Saving this. I always forget which pragmas matter for a single-writer app." }
+      ]
+    },
+    {
+      "id": 47100007, "by": "tamsin_k", "ago": "1d", "score": 198,
+      "title": "Notes on writing a GPU-accelerated text editor in Rust",
+      "url": "https://fernhollow.dev/posts/gpu-text",
+      "comments": [
+        { "by": "jun_ito", "ago": "22h", "text": "The glyph atlas section is great. Did you try signed distance fields for zooming?",
+          "replies": [ { "by": "tamsin_k", "ago": "21h", "text": "Briefly. They blur at small sizes, so we rasterise each size once and cache it instead." } ] },
+        { "by": "mirelle", "ago": "20h", "text": "Line layout is where most editors I've profiled spend their time. Nice to see it treated as the main problem.",
+          "replies": [ { "by": "pellucid", "ago": "18h", "text": "Agreed. Rendering is the easy part once layout is cheap." } ] }
+      ]
+    },
+    {
+      "id": 47100008, "by": "pellucid", "ago": "7h", "score": 164,
+      "title": "Ask HN: How do you keep a side project alive past the first month?",
+      "text": "I start a lot of things and finish few. For those of you with long-running side projects: what keeps them going once the excitement wears off?",
+      "comments": [
+        { "by": "oskarv", "ago": "6h", "text": "Ship something tiny every week, even if it's a typo fix. The streak matters more than the size.",
+          "replies": [ { "by": "rhea_m", "ago": "5h", "text": "This. I keep a changelog mostly so I can see the streak." } ] },
+        { "by": "mirelle", "ago": "6h", "text": "Pick a project you'll use yourself every day. Then the bugs annoy you enough to fix them.",
+          "replies": [
+            { "by": "quietlamp", "ago": "4h", "text": "Using your own tool as motivation is underrated.",
+              "replies": [ { "by": "mirelle", "ago": "4h", "text": "It's also the cheapest user research there is." } ] }
+          ] },
+        { "by": "ferro", "ago": "50s", "text": "Lower the bar for what counts as progress. Ten minutes on a Tuesday still counts." }
+      ]
+    },
+    {
+      "id": 47100009, "by": "ferro", "ago": "3h", "score": 141,
+      "title": "Typesetting math in the terminal with Unicode and patience",
+      "url": "https://inkwell.press/terminal-math",
+      "comments": [
+        { "by": "pellucid", "ago": "2h", "text": "I didn't know there were combining characters for vector arrows. Equal parts useful and cursed.",
+          "replies": [ { "by": "ferro", "ago": "2h", "text": "Cursed is the right word. Fonts disagree about where the arrow goes." } ] }
+      ]
+    },
+    {
+      "id": 47100010, "by": "rhea_m", "ago": "2h", "score": 120,
+      "title": "Show HN: Tidepool – see your Git history as a weather map",
+      "url": "https://tidepool.dev/",
+      "text": "Tidepool reads a repository and draws each week as a weather map: big refactors are storms, quiet weeks are clear skies. It's a toy, but it has been a fun way to look back at a project.",
+      "comments": [
+        { "by": "tamsin_k", "ago": "1h", "text": "Ran it on a ten-year-old repo and found our big 2019 migration as one giant hurricane. Delightful.",
+          "replies": [ { "by": "rhea_m", "ago": "50m", "text": "Ha, that's my favourite kind of storm to find." } ] },
+        { "by": "quietlamp", "ago": "10s", "text": "Would love an export to GIF so I can put it in a retrospective." }
+      ]
+    },
+    {
+      "id": 47100011, "by": "oskarv", "ago": "2d", "score": 97,
+      "title": "What I learned running a 12-person software company for ten years",
+      "url": "https://fernhollow.dev/posts/ten-years",
+      "comments": [
+        { "by": "brannoch", "ago": "1d", "text": "The part about turning down big customers who want custom forks is advice I wish I'd heard years ago.",
+          "replies": [ { "by": "oskarv", "ago": "1d", "text": "It cost us a few deals early on and saved the company later." } ] }
+      ]
+    },
+    {
+      "id": 47100012, "by": "brannoch", "ago": "8h", "score": 88,
+      "title": "Porting a 1990s physics engine to WebAssembly",
+      "url": "https://lowtide.io/physics-wasm",
+      "comments": [
+        { "by": "ferro", "ago": "7h", "text": "Fixed-point maths from the 90s running cleanly in WebAssembly is a lovely full circle." }
+      ]
+    },
+    { "id": 47100101, "type": "job", "by": "lumenkit", "ago": "3h", "score": 1, "title": "Lumenkit (YC W25) Is Hiring Founding Rust Engineers (Remote)", "url": "https://lumenkit.dev/careers" },
+    { "id": 47100102, "type": "job", "by": "orchardly", "ago": "9h", "score": 1, "title": "Orchardly (YC S24) Is Hiring a Senior Product Designer", "url": "https://orchardly.co/jobs" },
+    { "id": 47100103, "type": "job", "by": "ferroushealth", "ago": "1d", "score": 1, "title": "Ferrous Health (YC W24) Is Hiring Staff Data Engineers (Hybrid, NYC)", "url": "https://ferroushealth.com/careers" },
+    { "id": 47100104, "type": "job", "by": "northpine", "ago": "2d", "score": 1, "title": "Northpine Robotics (YC S23) Is Hiring Research Scientists in Motion Planning", "url": "https://northpine.ai/careers" },
+    { "id": 47100105, "type": "job", "by": "quillstack", "ago": "2d", "score": 1, "title": "Quillstack (YC W25) Is Hiring a Founding Product Manager", "url": "https://quillstack.com/jobs" },
+    { "id": 47100106, "type": "job", "by": "tallgrass", "ago": "3d", "score": 1, "title": "Tallgrass Data (YC S22) Is Hiring Senior Backend Engineers (Remote, EU)", "url": "https://tallgrassdata.com/careers" },
+    { "id": 47100107, "type": "job", "by": "saltmarsh", "ago": "4d", "score": 1, "title": "Saltmarsh (YC W23) Is Hiring Customer Success Leads", "url": "https://saltmarsh.app/jobs" },
+    { "id": 47100108, "type": "job", "by": "wrenfield", "ago": "5d", "score": 1, "title": "Wrenfield (YC S25) Is Hiring Growth Marketers (On-site, SF)", "url": "https://wrenfield.ai/jobs" }
+  ],
+  "previews": {
+    "https://driftwoodnotes.app/": { "title": "Driftwood – notes that live in plain files", "description": "A local-first notes app for folders of Markdown. Instant search, offline edits and no lock-in.", "image": "media/driftwood.png", "site": "Driftwood" },
+    "https://fernhollow.dev/posts/build-cache": { "title": "Our build cache got 40× faster when we stopped hashing timestamps", "description": "Why CI checkouts defeat mtime-keyed caches, and the two-line change that fixed ours.", "image": "media/fernhollow-cache.png", "site": "Fernhollow" },
+    "https://fernhollow.dev/posts/server-rendered": { "title": "The quiet return of server-rendered HTML", "description": "Components stayed. The megabytes of JavaScript didn't.", "site": "Fernhollow" },
+    "https://fernhollow.dev/posts/gpu-text": { "title": "Notes on writing a GPU-accelerated text editor", "description": "Glyph atlases, line layout caches and why rendering was the easy part.", "site": "Fernhollow" },
+    "https://fernhollow.dev/posts/ten-years": { "title": "Ten years, twelve people", "description": "What running a small software company taught us about saying no.", "site": "Fernhollow" },
+    "https://pebble-prof.dev/": { "title": "Pebble – a profiler in one file", "description": "Drop one Rust file into your project and get a flame graph in your terminal.", "site": "Pebble" },
+    "https://lowtide.io/wal-field-guide": { "title": "A field guide to SQLite's WAL mode", "description": "Checkpoints, readers that never finish and the pragmas that matter.", "image": "media/lowtide-wal.png", "site": "Low Tide" },
+    "https://lowtide.io/physics-wasm": { "title": "Porting a 1990s physics engine to WebAssembly", "description": "Fixed-point maths, old C and a surprisingly smooth landing.", "site": "Low Tide" },
+    "https://inkwell.press/terminal-math": { "title": "Typesetting math in the terminal", "description": "Unicode, combining characters and a lot of patience.", "site": "Inkwell" },
+    "https://tidepool.dev/": { "title": "Tidepool", "description": "Your Git history as a weather map.", "image": "media/tidepool.png", "site": "Tidepool" },
+    "https://lumenkit.dev/careers": { "title": "Careers at Lumenkit", "description": "Help us build fast, friendly developer tools in Rust. Fully remote.", "image": "media/lumenkit.png", "site": "Lumenkit" },
+    "https://orchardly.co/jobs": { "title": "Work at Orchardly", "description": "Design tools for small farms and the people who run them." },
+    "https://ferroushealth.com/careers": { "title": "Careers – Ferrous Health", "description": "Data infrastructure for clinical research." },
+    "https://northpine.ai/careers": { "title": "Join Northpine Robotics", "description": "Motion planning for warehouse robots." }
+  },
+  "icons": {
+    "driftwoodnotes.app": "media/driftwoodnotes.app.png",
+    "fernhollow.dev": "media/fernhollow.dev.png",
+    "lowtide.io": "media/lowtide.io.png",
+    "inkwell.press": "media/inkwell.press.png",
+    "tidepool.dev": "media/tidepool.dev.png",
+    "pebble-prof.dev": "media/pebble-prof.dev.png",
+    "lumenkit.dev": "media/lumenkit.dev.png",
+    "orchardly.co": "media/orchardly.co.png",
+    "ferroushealth.com": "media/ferroushealth.com.png",
+    "northpine.ai": "media/northpine.ai.png",
+    "quillstack.com": "media/quillstack.com.png",
+    "tallgrassdata.com": "media/tallgrassdata.com.png",
+    "saltmarsh.app": "media/saltmarsh.app.png",
+    "wrenfield.ai": "media/wrenfield.ai.png"
+  },
+  "json": {
+    "https://api.github.com/repos/raitucarp/hackernewt/releases/latest": { "tag_name": "v0.1.6", "html_url": "https://github.com/raitucarp/hackernewt/releases/tag/v0.1.6", "name": "HackerNewt 0.1.6", "draft": false }
+  }
+}

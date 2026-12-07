@@ -12,6 +12,7 @@
 //! * [`avatar_options`] – per-style DiceBear options, from each style's schema.
 //! * [`release`] – the newest HackerNewt release, for the update notice.
 //! * [`web`] – signed-in actions (vote, reply) on the HN website.
+//! * [`fixture`] – demo data served in place of the network.
 
 pub mod algolia;
 pub mod avatar;
@@ -19,6 +20,7 @@ pub mod avatar_options;
 mod client;
 pub mod endpoints;
 mod error;
+pub mod fixture;
 pub mod model;
 pub mod opengraph;
 pub mod release;
