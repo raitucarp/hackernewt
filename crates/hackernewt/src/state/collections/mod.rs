@@ -3,6 +3,7 @@
 //! a file that cannot be read is set aside as `collections.json.bad` rather
 //! than overwritten.
 
+pub mod export;
 mod model;
 
 use std::path::{Path, PathBuf};

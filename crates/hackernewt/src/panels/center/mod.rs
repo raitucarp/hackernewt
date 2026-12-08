@@ -30,6 +30,7 @@ mod rising_header;
 mod rising_nav;
 mod saved;
 mod saved_bar;
+mod saved_export;
 mod settings;
 mod thread;
 mod thread_keys;

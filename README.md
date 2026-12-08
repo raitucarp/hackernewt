@@ -37,7 +37,8 @@
   link to preview it; links to other HN items open in the app.
 - **Bookmarks and collections.** Save any story or comment, sort them into
   your own collections, and find them on the Saved page. They live in a plain
-  `collections.json` on your machine.
+  `collections.json` on your machine. Export any collection, or all of
+  them, to Markdown or JSON.
 - **Follow people.** Click Follow on a profile, a profile tile or a hover
   card, or choose Follow author on any post. The Following page in the left
   panel shows the newest stories and comments of everyone you follow, and a

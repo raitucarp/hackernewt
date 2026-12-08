@@ -33,6 +33,12 @@ pub fn joined(unix: i64) -> String {
     format!("Joined {} {y}", MONTHS_LONG[m - 1])
 }
 
+/// The day, `2024-03-04` (UTC).
+pub fn day(unix: i64) -> String {
+    let (y, m, d) = civil(unix);
+    format!("{y}-{m:02}-{d:02}")
+}
+
 /// Full timestamp for tooltips: `2024-03-04 17:05 UTC`.
 pub fn full(unix: i64) -> String {
     let (y, m, d) = civil(unix);

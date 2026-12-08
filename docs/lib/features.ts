@@ -89,7 +89,7 @@ export const features: Feature[] = [
     icon: "bookmark",
     tone: "text-rose",
     title: "Save and sort",
-    body: "Bookmark anything into collections you name, and find it again with its replies, even offline.",
+    body: "Bookmark anything into collections you name, find it again with its replies, even offline, and export it to Markdown or JSON.",
     doc: "saved",
     shot: "saved.webp",
   },
