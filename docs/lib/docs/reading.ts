@@ -167,7 +167,7 @@ export const reading: DocPage[] = [
         id: "reader",
         title: "Reading mode",
         body: [
-          "A story with a link shows a bar under the post: **Read the article here, above the comments**. Click **Read here** or press **R**, and HackerNewt fetches the page and keeps only its text: headings, paragraphs, lists, quotes and code. Menus, sidebars, footers, scripts and ads are dropped. The article appears in a card between the post and the comments, headed by the site's name and a reading time, for example **Fernhollow · 2 min read**.",
+          "A story with a link shows a bar under the post: **Read the article here, above the comments**. Click **Read here** or press **R**, and HackerNewt fetches the page and keeps only its text: headings, paragraphs, lists, quotes and code. Menus, sidebars, footers, comment sections, “related” lists, hidden text and ads are dropped; figure captions stay. The article appears in a card between the post and the comments, headed by the site's name and a reading time, for example **Fernhollow · 2 min read**.",
           "Your choice is remembered: with reading mode on, every thread with a link opens with its article, until you click **Hide article** or press **R** again. Articles are kept until you quit, so going back to a thread doesn't fetch it twice.",
           "Some pages have no text to read: they're drawn by JavaScript, sit behind a sign-in, or aren't articles. The card then says **Couldn't read this page**; open it in your browser instead. Hide the article and show it again to try once more. Ask HN and other text posts, PDFs, images, and YouTube, Vimeo and X links have no bar.",
         ],
