@@ -79,7 +79,13 @@ impl Render for LiveView {
         let on = prefs::get(cx).live_activity;
         let shape = Shape::from_prefs(cx);
         let store = AppState::items(cx).read(cx);
-        let tiles: Vec<Tile> = store.many(self.held.shown()).into_iter().filter(readable).map(|item| cards::tile("live-page", store, item, shape, &p)).collect();
+        let tiles: Vec<Tile> = store
+            .many(self.held.shown())
+            .into_iter()
+            .filter(readable)
+            .filter(|i| !crate::state::filters::muted(i, cx))
+            .map(|item| cards::tile("live-page", store, item, shape, &p))
+            .collect();
         let count = tiles.len();
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
         let waiting = if on { self.held.waiting() } else { 0 };

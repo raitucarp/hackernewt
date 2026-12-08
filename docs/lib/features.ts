@@ -86,6 +86,14 @@ export const features: Feature[] = [
     shot: "watching.webp",
   },
   {
+    icon: "shield",
+    tone: "text-amber",
+    title: "Mute and highlight",
+    body: "Hide stories from sites, people or title words you never want to see, in every feed. Highlight the ones you care about with an amber edge, and get a notification when a new one is posted.",
+    doc: "mute-highlight",
+    shot: "highlight.webp",
+  },
+  {
     icon: "bookmark",
     tone: "text-rose",
     title: "Save and sort",

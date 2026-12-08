@@ -15,7 +15,8 @@
 //!
 //! The fixture may also say what to bookmark, whose replies the Inbox
 //! watches and which stories to watch (`"app": { "saved": [ids], "inbox":
-//! "name", "watching": [{ "id": id, "new": unread }] }`). Every story gets
+//! "name", "watching": [{ "id": id, "new": unread }], "filters": { "mute":
+//! {..}, "highlight": {..} } }`). Every story gets
 //! a made-up score history, so its trend line has a shape at once.
 
 mod apply;
@@ -49,6 +50,8 @@ pub struct Demo {
     pub following_new: usize,
     /// Stories to watch and how many comments of each are unread.
     pub watching: Vec<(Item, i64)>,
+    /// What to mute and highlight.
+    pub filters: crate::state::filters::Lists,
     pub json_text: Option<String>,
     /// Made-up score history for each story (see `trends`).
     pub trends: Vec<(ItemId, Vec<Sample>)>,
@@ -73,6 +76,7 @@ impl Demo {
         self.inbox = seed.inbox;
         self.following = seed.following;
         self.following_new = seed.following_new;
+        self.filters = seed.filters;
         self.watching = seed.watching.into_iter().filter_map(|w| Some((item(w.id)?, w.new))).collect();
         self.json_text = self.json.and_then(item).and_then(|i| serde_json::to_string_pretty(&i).ok());
         self.trends = trends::curves(fixture.items(), hn_cache::now());

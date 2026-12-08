@@ -14,6 +14,7 @@ pub fn meta(tab: SettingsTab) -> (AppIcon, &'static str, &'static str) {
         SettingsTab::Appearance => (AppIcon::Palette, "Appearance", "Theme, fonts and text size."),
         SettingsTab::Account => (AppIcon::User, "Account", "Sign in to upvote and reply, and choose how the Inbox, Following and Watching reach you."),
         SettingsTab::Avatars => (AppIcon::Smile, "Avatars", "Every DiceBear style and option, previewed live."),
+        SettingsTab::Filters => (AppIcon::Shield, "Mute & highlight", "Hide the stories you never want to see, and mark the ones you do."),
         SettingsTab::Data => (AppIcon::Sync, "Data & sync", "How fresh data arrives, how much is shown, and the local cache."),
         SettingsTab::Browser => (AppIcon::Browser, "Browser", "Where links open."),
         SettingsTab::Shortcuts => (AppIcon::Keyboard, "Shortcuts", "Read without touching the mouse."),

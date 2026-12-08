@@ -4,6 +4,7 @@
 pub mod account;
 pub mod batch;
 pub mod collections;
+pub mod filters;
 pub mod follows;
 mod held;
 pub mod inbox;
@@ -57,6 +58,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     follows::init(cx);
     rising::init(cx);
     watching::init(cx);
+    filters::init(cx);
 }
 
 impl AppState {

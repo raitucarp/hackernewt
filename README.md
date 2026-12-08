@@ -52,6 +52,10 @@
   tells you when there are new ones, and an optional system notification
   arrives while you're elsewhere. The list is a plain `watching.json` on
   your machine.
+- **Mute and highlight.** Hide stories by title words, sites or people from
+  every feed, or mark the ones you care about with an amber edge and an
+  optional notification. Add rules in Settings → Mute & highlight or from a
+  story's right-click menu; they're kept in `filters.json` on your machine.
 - **See what's climbing.** A small line beside every story's points shows how
   they grew since it was posted, with the last hour's gain; a story's page
   charts its points and comments over time. Hacker News keeps no score

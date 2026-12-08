@@ -69,6 +69,8 @@ pub struct Marks {
     pub followed: bool,
     /// A post from someone you follow that you hadn't seen.
     pub fresh: bool,
+    /// Matches one of your highlights: the word, site or `@name`.
+    pub highlight: Option<String>,
 }
 
 /// A small tick after the name of someone you follow.
@@ -79,6 +81,22 @@ fn followed_tick(author: &str, key: &SharedString, p: &Palette) -> impl IntoElem
         13.,
         p.ember,
     ))
+}
+
+/// The amber bar down the left of a highlighted post; its parent must be
+/// `relative`.
+pub fn highlight_edge(p: &Palette) -> gpui_kit::Div {
+    div().absolute().left_0().top(px(10.)).bottom(px(10.)).w(px(3.)).rounded_full().bg(p.amber)
+}
+
+/// The highlight that matched, with a tooltip saying so.
+fn highlight_tag(why: String, key: &SharedString) -> impl IntoElement {
+    let tip: SharedString = format!("Highlighted: matches {why}").into();
+    div()
+        .id(SharedString::from(format!("{key}-highlight")))
+        .flex_none()
+        .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+        .child(Chip::new(why, Tone::Amber).icon(AppIcon::Sparkles))
 }
 
 pub fn header(item: &Item, key: &SharedString, marks: Marks, p: &Palette) -> AnyElement {
@@ -118,6 +136,7 @@ pub fn header(item: &Item, key: &SharedString, marks: Marks, p: &Palette) -> Any
         .when_some(item.domain(), |el, domain| el.child(div().text_color(p.subtle).child("·")).child(domain_link(domain, key, p)))
         .child(div().flex_1())
         .when(marks.fresh, |el| el.child(Chip::new("New", Tone::Accent)))
+        .when_some(marks.highlight, |el, why| el.child(highlight_tag(why, key)))
         .child(id_label(item.id, key, p))
         .when_some(kind_badge(item), |el, chip| el.child(chip))
         .into_any_element()

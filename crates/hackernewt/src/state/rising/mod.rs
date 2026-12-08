@@ -112,6 +112,7 @@ pub fn check(cx: &mut App) {
         let found = climbers(&items, &histories, now, min);
         cx.update(|cx| {
             let background = cx.active_window().is_none();
+            let found: Vec<(Item, i64)> = found.into_iter().filter(|(item, _)| !crate::state::filters::muted(item, cx)).collect();
             let news = cx.update_global::<Announced, _>(|seen, _| {
                 seen.climbing = found.len();
                 if on { seen.pick(found, now, background) } else { Vec::new() }

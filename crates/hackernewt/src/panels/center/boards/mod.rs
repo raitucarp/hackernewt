@@ -48,7 +48,8 @@ pub fn entry(board: Board, item: &Item, rank: usize, selected: bool, cx: &mut Ap
         Board::Show => show::row(item, rank, &p, cx),
         Board::Jobs => jobs::row(item, &p, cx),
     };
-    shell(item, selected, body, &p)
+    let highlighted = crate::state::filters::highlight(item, cx).is_some();
+    shell(item, selected, highlighted, body, &p)
 }
 
 /// The board's title over the first entry.
@@ -83,7 +84,8 @@ pub fn intro(board: Board, count: usize, p: &Palette) -> Div {
 
 /// A row: hover and keyboard selection, click for the thread, right-click
 /// for the item menu.
-fn shell(item: &Item, selected: bool, body: AnyElement, p: &Palette) -> AnyElement {
+/// An entry's frame; `highlighted` (one of your highlights) adds an amber edge.
+fn shell(item: &Item, selected: bool, highlighted: bool, body: AnyElement, p: &Palette) -> AnyElement {
     let (id, for_menu) = (item.id, item.clone());
     div()
         .id(SharedString::from(format!("board-{id}")))
@@ -93,6 +95,7 @@ fn shell(item: &Item, selected: bool, body: AnyElement, p: &Palette) -> AnyEleme
         .py(px(16.))
         .border_b_1()
         .border_color(p.hairline)
+        .when(highlighted, |el| el.relative().child(crate::ui::post::header::highlight_edge(p)))
         .cursor_pointer()
         .map(|el| {
             if selected {

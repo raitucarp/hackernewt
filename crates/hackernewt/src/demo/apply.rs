@@ -21,6 +21,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
             log::warn!("demo score history for {id}: {err}");
         }
     }
+    crate::state::filters::set_demo(&demo.filters, cx);
     crate::state::rising::check(cx);
     for item in &demo.saved {
         collections::toggle_bookmark(item, cx);

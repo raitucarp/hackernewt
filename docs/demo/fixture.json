@@ -2,7 +2,11 @@
   "app": {
     "saved": [47100001, 47100005, 47100007, 47100004],
     "inbox": "mirelle", "following": ["oskarv", "tamsin_k", "jun_ito"], "following_new": 2,
-    "watching": [{ "id": 47100003, "new": 4 }, { "id": 47100002, "new": 2 }, { "id": 47100008, "new": 0 }]
+    "watching": [{ "id": 47100003, "new": 4 }, { "id": 47100002, "new": 2 }, { "id": 47100008, "new": 0 }],
+    "filters": {
+      "mute": { "words": ["blockchain", "nft"], "sites": ["medium.com"], "people": ["growthhacker"] },
+      "highlight": { "words": ["rust"], "sites": ["inkwell.press"] }
+    }
   },
   "users": [
     { "id": "mirelle", "karma": 8421, "joined": "9y", "about": "Making small tools for writing and thinking.<p>Currently building Driftwood, a local-first notes app that keeps everything in plain Markdown files." },
