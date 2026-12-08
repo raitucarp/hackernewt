@@ -16,6 +16,7 @@ export const cardControls: Control[] = [
   { icon: "upvote", name: "Points", how: "Click", does: "Upvotes, or takes your vote back. Signed out, it opens Settings → Account (“Sign in to vote”)." },
   { icon: "external", name: "Open link", how: "Click", does: "Opens the article in your browser and marks the story read. Only on items with a link." },
   { icon: "bookmark", name: "Bookmark", how: "Click", does: "Saves to the **Saved** collection (“Saved”), or removes it from every collection when it's lit." },
+  { icon: "eye", name: "Eye", how: "Click", does: "Stories and polls only: [watches](/docs/watching/) the story for new comments (“Watch for new comments”), or stops when it's lit (“Stop watching”)." },
   { icon: "copy", name: "Copy", how: "Click", does: "Copies the `news.ycombinator.com/item?id=…` link." },
   { icon: "globe", name: "Globe", how: "Click", does: "Opens the item on news.ycombinator.com in your browser." },
   { icon: "trend", name: "Trend line and “+28”", how: "Hover", does: "At the right end of a story's buttons: a small orange line of its points since it was posted, and how many it gained in the last hour. Hover for the exact change. See [Score trends](/docs/score-trends/)." },
@@ -45,6 +46,7 @@ export const reading: DocPage[] = [
           { icon: "nav-show", name: "Show HN", how: "5", does: "“Things people built”. Opens the [Show HN board](/docs/show-hn/)." },
           { icon: "nav-jobs", name: "Jobs", how: "6", does: "“YC companies hiring”. Opens the [Jobs board](/docs/jobs/)." },
           { icon: "trend", name: "Rising", how: "7", does: "“Climbing fastest right now”: the stories that gained the most points in the last hour. See [Rising](/docs/rising/)." },
+          { icon: "eye", name: "Watching", how: "8", does: "“Stories you watch”: new comments on the stories you watch. See [Watching](/docs/watching/)." },
         ],
         tip: "The feed you came from stays highlighted while you read one of its threads. Clicking a feed starts a fresh back history.",
       },
@@ -59,7 +61,7 @@ export const reading: DocPage[] = [
       {
         id: "story",
         title: "A story card",
-        body: ["Every story, comment and reply uses the same card, so these work everywhere: feeds, threads, profiles, sites, Saved, the Inbox and Live activity."],
+        body: ["Every story, comment and reply uses the same card, so these work everywhere: feeds, threads, profiles, sites, Saved, Watching, the Inbox and Live activity."],
         controls: cardControls,
       },
       {
@@ -305,7 +307,7 @@ export const reading: DocPage[] = [
         body: [
           "At the right end of each story's row of buttons a small orange line shows its points from when it was posted until now. The number next to it, for example **+28**, is how many points it gained in the last hour. A story that gained nothing in the last hour shows the line alone.",
           "The number counts only what HackerNewt saw: it appears once HackerNewt has watched the story for an hour, or straight away for a story posted less than an hour ago (every story starts at 1 point). Until then the line shows alone and the tooltip says HackerNewt hasn't watched it for an hour yet.",
-          "It appears wherever a story is shown as a card: the Top, New and Best feeds, a story's page, Saved, profiles, site views and Following. The Ask HN, Show HN and Jobs boards list stories in their own compact rows, without it.",
+          "It appears wherever a story is shown as a card: the Top, New and Best feeds, a story's page, Saved, Watching, profiles, site views and Following. The Ask HN, Show HN and Jobs boards list stories in their own compact rows, without it.",
         ],
         shot: { file: "feed.webp", alt: "Top Stories, with a small orange trend line and “+28” at the right end of the first story's buttons" },
         controls: [
@@ -442,7 +444,7 @@ export const reading: DocPage[] = [
           "With nothing typed, the list starts with what you ran recently (up to five, for this session), then every page and setting. Each row has an icon, a name, a line about it, its keyboard shortcut if it has one, and a tag on the right saying what it is.",
         ],
         controls: [
-          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Saved, Inbox, Following, Live, Profile updates and Settings." },
+          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Saved, Watching, Inbox, Following, Live, Profile updates and Settings." },
           { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
           { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Go back** when there's somewhere to go back to, and the search and open actions described below." },
           { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },

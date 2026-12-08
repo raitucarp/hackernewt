@@ -42,6 +42,8 @@ pub struct Prefs {
     pub notify_follows: bool,
     /// A system notification when a story climbs fast, while in the background.
     pub notify_rising: bool,
+    /// A system notification when a story you watch gets new comments, while in the background.
+    pub notify_watching: bool,
     /// Points in an hour that count as climbing fast.
     pub rising_gain: i64,
     /// How the Profile Updates page sorts and filters.
@@ -64,6 +66,7 @@ impl Default for Prefs {
             notify_replies: true,
             notify_follows: true,
             notify_rising: false,
+            notify_watching: true,
             rising_gain: 50,
             people: Default::default(),
         }

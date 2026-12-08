@@ -49,6 +49,7 @@ fn open(what: &str) -> Result<Open, String> {
         ("live", "") => Route::Live,
         ("following", "") => Route::Following,
         ("rising", "") => Route::Rising,
+        ("watching", "") => Route::Watching,
         ("settings", tab) => return tab_named(tab).map(Open::Settings).ok_or_else(|| format!("unknown settings tab {tab:?}")),
         _ => return Err(format!("cannot open {what:?}")),
     };
@@ -89,6 +90,16 @@ pub(super) struct Seed {
     /// How many of each followed person's newest posts start out as new.
     #[serde(default)]
     pub following_new: usize,
+    /// Stories to watch, each with how many of its comments start out unread.
+    #[serde(default)]
+    pub watching: Vec<WatchSeed>,
+}
+
+#[derive(Debug, Deserialize)]
+pub(super) struct WatchSeed {
+    pub id: ItemId,
+    #[serde(default)]
+    pub new: i64,
 }
 
 pub(super) fn seed(fixture: &Path) -> Result<Seed, String> {

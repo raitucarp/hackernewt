@@ -1,11 +1,13 @@
-//! Center column: the routed view (feed, Rising, thread, profile, domain, saved, inbox, live pages or settings) under a header
+//! Center column: the routed view (feed, Rising, Watching, thread, profile, domain, saved, inbox, live pages or settings) under a header
 //! with back navigation. It owns keyboard focus for reading: j/k, Enter,
 //! o and n/p go to whichever feed or thread is showing.
 
 mod ancestry;
 mod boards;
+mod card_nav;
 mod cards;
 mod composer;
+mod current;
 mod domain;
 mod domain_header;
 mod feed;
@@ -33,6 +35,8 @@ mod thread;
 mod thread_keys;
 mod thread_replies;
 mod thread_sticky;
+mod watching;
+mod watching_header;
 
 pub(crate) use settings::tab_meta;
 
@@ -45,6 +49,7 @@ use hn_api::StoryList;
 use crate::keys::{self, NextPage, OpenLink, OpenSelected, PrevPage, SelectNext, SelectPrev};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
+use current::Current;
 use domain::DomainView;
 use feed::FeedView;
 use inbox::InboxView;
@@ -54,14 +59,6 @@ use profiles::ProfilesView;
 use saved::SavedView;
 use settings::SettingsView;
 use thread::ThreadView;
-
-/// The routed view, kept typed so key actions can reach it.
-enum Current {
-    Feed(Entity<FeedView>),
-    Thread(Entity<ThreadView>),
-    Rising(Entity<rising::RisingView>),
-    Other,
-}
 
 pub struct CenterPanel {
     feeds: HashMap<StoryList, Entity<FeedView>>,
@@ -115,6 +112,10 @@ impl CenterPanel {
                 let rising = cx.new(rising::RisingView::new);
                 (Current::Rising(rising.clone()), rising.into(), "Rising".into())
             }
+            Route::Watching => {
+                let page = cx.new(watching::WatchingView::new);
+                (Current::Watching(page.clone()), page.into(), "Watching".into())
+            }
             Route::Settings => (Current::Other, cx.new(|cx| SettingsView::new(window, cx)).into(), "Settings".into()),
         };
         self._feed = match &current {
@@ -124,51 +125,21 @@ impl CenterPanel {
         self.current = current;
         self.view = view;
         self.title = title;
-        if !matches!(self.current, Current::Other) {
+        if self.current.reads() {
             self.focus.focus(window, cx);
         }
         cx.notify();
-    }
-
-    fn select(&mut self, delta: isize, cx: &mut Context<Self>) {
-        match &self.current {
-            Current::Feed(feed) => feed.update(cx, |feed, cx| feed.select(delta, cx)),
-            Current::Thread(thread) => thread.update(cx, |thread, cx| thread.select(delta, cx)),
-            Current::Rising(rising) => rising.update(cx, |rising, cx| rising.select(delta, cx)),
-            Current::Other => {}
-        }
-    }
-
-    fn open(&mut self, link: bool, cx: &mut Context<Self>) {
-        match &self.current {
-            Current::Feed(feed) if link => feed.update(cx, |feed, cx| feed.open_link(cx)),
-            Current::Feed(feed) => feed.update(cx, |feed, cx| feed.open_selected(cx)),
-            Current::Thread(thread) if link => thread.update(cx, |thread, cx| thread.open_link(cx)),
-            Current::Thread(thread) => thread.update(cx, |thread, cx| thread.open_selected(cx)),
-            Current::Rising(rising) if link => rising.update(cx, |rising, cx| rising.open_link(cx)),
-            Current::Rising(rising) => rising.update(cx, |rising, cx| rising.open_selected(cx)),
-            Current::Other => {}
-        }
-    }
-
-    fn page(&mut self, delta: isize, cx: &mut Context<Self>) {
-        if let Current::Feed(feed) = &self.current {
-            feed.update(cx, |feed, cx| feed.page_by(delta, cx));
-        }
     }
 }
 
 impl Render for CenterPanel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
-        let feed = match &self.current {
-            Current::Feed(feed) => Some(feed.clone()),
-            _ => None,
-        };
+        let feed = self.current.feed().cloned();
         let header = header::bar(self.title.clone(), feed.as_ref(), &p, cx);
         // Reading keys only while the panel itself has focus, so typing in
         // a reply box or a settings field is never hijacked.
-        let reading = !matches!(self.current, Current::Other) && self.focus.is_focused(window);
+        let reading = self.current.reads() && self.focus.is_focused(window);
         div()
             .track_focus(&self.focus)
             .when(reading, |el| el.key_context(keys::READER))
@@ -180,12 +151,12 @@ impl Render for CenterPanel {
                     }
                 }),
             )
-            .on_action(cx.listener(|this, _: &SelectNext, _, cx| this.select(1, cx)))
-            .on_action(cx.listener(|this, _: &SelectPrev, _, cx| this.select(-1, cx)))
-            .on_action(cx.listener(|this, _: &OpenSelected, _, cx| this.open(false, cx)))
-            .on_action(cx.listener(|this, _: &OpenLink, _, cx| this.open(true, cx)))
-            .on_action(cx.listener(|this, _: &NextPage, _, cx| this.page(1, cx)))
-            .on_action(cx.listener(|this, _: &PrevPage, _, cx| this.page(-1, cx)))
+            .on_action(cx.listener(|this, _: &SelectNext, _, cx| this.current.select(1, cx)))
+            .on_action(cx.listener(|this, _: &SelectPrev, _, cx| this.current.select(-1, cx)))
+            .on_action(cx.listener(|this, _: &OpenSelected, _, cx| this.current.open(false, cx)))
+            .on_action(cx.listener(|this, _: &OpenLink, _, cx| this.current.open(true, cx)))
+            .on_action(cx.listener(|this, _: &NextPage, _, cx| this.current.page(1, cx)))
+            .on_action(cx.listener(|this, _: &PrevPage, _, cx| this.current.page(-1, cx)))
             .size_full()
             .flex()
             .flex_col()

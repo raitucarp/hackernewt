@@ -18,6 +18,7 @@ pub mod rising;
 pub mod settings_tab;
 pub mod update;
 mod users;
+pub mod watching;
 
 pub use held::Held;
 pub use items::ItemStore;
@@ -55,6 +56,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     inbox::init(cx);
     follows::init(cx);
     rising::init(cx);
+    watching::init(cx);
 }
 
 impl AppState {

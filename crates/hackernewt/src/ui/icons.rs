@@ -91,6 +91,8 @@ app_icons! {
     UserPlus => "user-plus",
     UserCheck => "user-check",
     Trend => "trend",
+    Eye => "eye",
+    EyeOn => "eye-on",
     Command => "command",
 }
 

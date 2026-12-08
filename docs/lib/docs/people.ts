@@ -189,7 +189,7 @@ export const people: DocPage[] = [
         id: "page",
         title: "The Following page",
         body: [
-          "Open it from the **Following** row in the left panel, between **Saved** and **Inbox**. Under its name the row says how many people you follow, for example **3 people**.",
+          "Open it from the **Following** row in the left panel, between **Watching** and **Inbox**. Under its name the row says how many people you follow, for example **3 people**.",
           "The page shows the 12 newest stories and comments of each person you follow, all mixed together with the newest first (up to 120 cards). The cards are the same as in a [feed](/docs/feeds/#story), laid out in columns. A line at the top counts them, for example **3 people · 36 recent posts**. While HackerNewt fetches their posts the page says “Loading their newest posts…”. Each time you open the page it asks Hacker News again, so it's always current.",
         ],
         controls: [

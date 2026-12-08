@@ -39,6 +39,7 @@ FEED_MIDDLE = (790, 600)
 PEOPLE_KNOWN = (458, 166)
 SORT_KARMA = (1031, 166)
 LEFT_NAV = (140, 200)
+WATCH_EYE = (550, 560)
 VK_J = 0x4A  # the j key: next story
 
 # name -> (flags, steps); a step is (action, x, y[, amount]).
@@ -62,9 +63,11 @@ SHOTS = {
     "saved": (["--open", "saved"], []),
     "inbox": (["--open", "inbox"], []),
     "following": (["--open", "following"], []),
-    "rising": (["--open", "rising"], [("wheel", *LEFT_NAV, -240)]),
+    "rising": (["--open", "rising"], [("wheel", *LEFT_NAV, -150)]),
     "rising-keys": (["--open", "rising"], [("key", VK_J, 2)]),
     "following-new": (["--open", "feed:top"], [("wheel", *LEFT_NAV, -360)]),
+    "watching": (["--open", "watching"], [("wheel", *LEFT_NAV, -240)]),
+    "watch": (["--open", "item:47100001"], [("click", *WATCH_EYE), ("hover", *FEED_MIDDLE)]),
     "ask": (["--open", "feed:ask"], []),
     "show": (["--open", "feed:show"], []),
     "jobs": (["--open", "feed:jobs"], []),

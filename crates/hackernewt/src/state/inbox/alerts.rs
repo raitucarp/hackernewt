@@ -18,6 +18,7 @@ pub(super) fn init(cx: &mut App) {
     cx.on_system_notification_response(|response, cx| {
         let route = crate::state::follows::alerts::route(&response.tag)
             .or_else(|| crate::state::rising::alerts::route(&response.tag))
+            .or_else(|| crate::state::watching::alerts::route(&response.tag))
             .unwrap_or_else(|| response.tag.strip_prefix(REPLY).and_then(|id| id.parse().ok()).map_or(Route::Inbox, Route::Item));
         cx.activate(true);
         if let Some(window) = cx.windows().first() {

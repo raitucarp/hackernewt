@@ -1,5 +1,5 @@
 //! The action row: replies, points (an upvote when signed in), bookmark,
-//! open link, copy link, open on HN.
+//! watch (stories), open link, copy link, open on HN.
 
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::tooltip::Tooltip;
@@ -7,7 +7,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, ClipboardItem, Hsla, SharedString, div, px};
 use hn_api::{Item, ItemKind, endpoints};
 
-use crate::state::{AppState, Route, account, collections, reading};
+use crate::state::{AppState, Route, account, collections, reading, watching};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::util::format;
@@ -21,6 +21,7 @@ enum Act {
     Vote(u64),
     SignIn,
     Bookmark(Box<Item>),
+    Watch(Box<Item>),
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -60,6 +61,10 @@ fn action_lit(key: &SharedString, slot: &str, icon: AppIcon, label: Option<Strin
                     let done = collections::toggle_bookmark(item, cx);
                     window.push_notification(done, cx);
                 }
+                Act::Watch(item) => {
+                    let said = watching::toggle(item, cx);
+                    window.push_notification(said, cx);
+                }
             }
         })
         .child(
@@ -76,9 +81,9 @@ fn action_lit(key: &SharedString, slot: &str, icon: AppIcon, label: Option<Strin
         .into_any_element()
 }
 
-/// `signed_in` turns points into an upvote; `voted` lights the arrow and
-/// `saved` the bookmark.
-pub fn action_bar(item: &Item, key: &SharedString, signed_in: bool, voted: bool, saved: bool, p: &Palette) -> AnyElement {
+/// `signed_in` turns points into an upvote; `voted` lights the arrow,
+/// `saved` the bookmark and `watched` the eye (`None`: can't be watched).
+pub fn action_bar(item: &Item, key: &SharedString, signed_in: bool, voted: bool, saved: bool, watched: Option<bool>, p: &Palette) -> AnyElement {
     let replies = if item.kind == ItemKind::Comment { item.kids.len() as i64 } else { item.descendants };
     let web = endpoints::item_web(item.id);
     div()
@@ -106,6 +111,10 @@ pub fn action_bar(item: &Item, key: &SharedString, signed_in: bool, voted: bool,
                 (AppIcon::Bookmark, "Save")
             };
             el.child(action_lit(key, "save", icon, None, tip, p.lagoon, Act::Bookmark(Box::new(item.clone())), saved, p))
+        })
+        .when_some(watched, |el, on| {
+            let (icon, tip) = if on { (AppIcon::EyeOn, "Stop watching") } else { (AppIcon::Eye, "Watch for new comments") };
+            el.child(action_lit(key, "watch", icon, None, tip, p.amber, Act::Watch(Box::new(item.clone())), on, p))
         })
         .child(action(key, "copy", AppIcon::Copy, None, "Copy Hacker News link", p.amber, Act::Copy(web.clone()), p))
         .child(action(key, "web", AppIcon::Globe, None, "View on Hacker News", p.rose, Act::Open(web), p))

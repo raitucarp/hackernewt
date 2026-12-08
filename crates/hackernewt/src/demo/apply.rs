@@ -5,7 +5,7 @@ use gpui_kit::{App, Context, Entity, Window};
 use super::{Demo, Open};
 use crate::panels::palette::CommandPalette;
 use crate::panels::titlebar::AppTitleBar;
-use crate::state::{AppState, collections, follows, inbox, settings_tab};
+use crate::state::{AppState, collections, follows, inbox, settings_tab, watching};
 use crate::ui::json_view;
 use crate::workspace::Workspace;
 
@@ -29,6 +29,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     for name in demo.following.iter().rev() {
         follows::toggle(name, cx);
     }
+    watching::set_demo(&demo.watching, cx);
     if let Some(name) = &demo.inbox {
         inbox::set_name(name, cx);
     }

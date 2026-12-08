@@ -78,6 +78,14 @@ export const features: Feature[] = [
     shot: "following.webp",
   },
   {
+    icon: "eye-on",
+    tone: "text-amber",
+    title: "Watch a story",
+    body: "Click the eye under any story to watch it. The Watching page counts the comments you haven't read on each story you watch, and a system notification arrives when new ones come in while you're elsewhere.",
+    doc: "watching",
+    shot: "watching.webp",
+  },
+  {
     icon: "bookmark",
     tone: "text-rose",
     title: "Save and sort",

@@ -69,6 +69,86 @@ export const you: DocPage[] = [
     ],
   },
   {
+    slug: "watching",
+    kind: "feature",
+    title: "Watching",
+    subtitle: "New comments on the stories you care about",
+    icon: "eye-on",
+    tone: "text-amber",
+    group: "You",
+    intro:
+      "Watch a story and HackerNewt keeps an eye on its comments for you. The Watching page lists every story you watch with how many comments you haven't read, a count on its row tells you when there are new ones, and a system notification can arrive while you're in another app. Watching happens only inside HackerNewt: nothing is sent to Hacker News.",
+    hero: { file: "watching.webp", alt: "The Watching page: three watched stories as cards, topped with “4 new comments”, “2 new comments” and “Nothing new since you read it”" },
+    blocks: [
+      {
+        id: "watch",
+        title: "Watch a story",
+        body: [
+          "Click the **eye** in the row of buttons under any story or poll, in a feed, a thread, a profile, Saved or anywhere else a story's card appears. The eye fills in and turns amber, and a message at the bottom of the window confirms it, for example “Watching “Show HN: Driftwood”. New comments show on the Watching page.” You can also right-click the story and choose **Watch for new comments**.",
+          "Comments and jobs have no eye: only stories and polls can be watched.",
+        ],
+        shot: { file: "watch.webp", alt: "A thread with the eye under the story lit in amber after clicking it, and a message confirming that the story is watched" },
+        controls: [
+          { icon: "eye", name: "Eye", how: "Click", does: "Starts watching the story (tooltip “Watch for new comments”). The comments it has now count as read." },
+          { icon: "eye-on", name: "Lit eye", how: "Click", does: "Stops watching (tooltip “Stop watching”). The story leaves the Watching page." },
+          { icon: "eye", name: "Watch for new comments / Stop watching", how: "Right-click a story", does: "The same as the eye, from the [item menu](/docs/menus/)." },
+        ],
+      },
+      {
+        id: "page",
+        title: "The Watching page",
+        body: [
+          "Open it from the **Watching** row in the left panel, between **Saved** and **Following**, with the **8** key, or from the [command palette](/docs/command-palette/). Under its name the row says how many stories you watch, for example **3 stories**.",
+          "Every story you watch is a card in columns, with its top replies under it, as on [Rising](/docs/rising/). Each card is topped with how many of its comments you haven't read, for example **4 new comments**, or **Nothing new since you read it**. Stories with new comments come first, the most first; the rest follow, newest watch first. While you're on the page cards keep their places, even as counts change. The header counts them, for example **3 stories · 2 with new comments**.",
+        ],
+        controls: [
+          { icon: "eye", name: "Watching (left panel)", how: "Click", does: "Opens the Watching page. The eye fills in while the page is open. When watched stories have new comments, the row shows how many stories, for example **2 stories with new comments**, with a badge." },
+          { name: "A card", how: "Click", does: "Opens the story, which marks its comments read." },
+          { icon: "eye-on", name: "Lit eye on a card", how: "Click", does: "Stops watching; the card leaves the page." },
+        ],
+      },
+      {
+        id: "keys",
+        title: "Reading from the keyboard",
+        body: ["Click the page once, or open it with **8**, and the reading keys work as on [Rising](/docs/rising/#keys): the selected story gets an orange outline, and the page scrolls when its top is out of view."],
+        controls: [
+          { name: "Next story", how: "J  ↓", does: "Selects the next card, in page order across the columns." },
+          { name: "Previous story", how: "K  ↑", does: "Selects the card before." },
+          { name: "Open the story", how: "Enter", does: "Opens the selected story's page." },
+          { name: "Open the link", how: "O", does: "Opens the selected story's link in your browser and marks it read. Its comments stay unread until you open the story itself." },
+        ],
+      },
+      {
+        id: "new-comments",
+        title: "New comments",
+        body: [
+          "HackerNewt fetches every story you watch again every 2 minutes, and sooner when Hacker News reports one changed. Comments posted since you last opened a story in HackerNewt count as new; the ones it had when you started watching don't. Open the story and they count as read. If comments are deleted, the count goes down with them.",
+          "Hacker News closes a story to new comments about two weeks after it was posted, so HackerNewt stops fetching a story 15 days after it was posted. It stays on the page until you stop watching it.",
+        ],
+      },
+      {
+        id: "notifications",
+        title: "System notifications",
+        body: [
+          "When a story you watch gets new comments and no HackerNewt window is in front, a notification says, for example, **3 new comments on a story you watch**, with the story's title under it. When more than three stories get new comments at once, a single notification says, for example, **New comments on 5 stories you watch**, and names the busiest.",
+          "Clicking a notification brings HackerNewt forward and opens that story, or the Watching page for the summary. Each new comment is announced once, also across restarts. While a HackerNewt window is in front there's no notification: the count on the Watching row shows it instead.",
+        ],
+        shot: { file: "settings-account.webp", alt: "Settings, Account: the Inbox, Following and Watching cards, with “Notify me about new comments on stories I watch” on" },
+        controls: [
+          { icon: "eye", name: "Watching N stories · Open Watching", how: "Click", does: "In **Settings → Account → Watching**: how many stories you watch; the button opens the Watching page." },
+          { name: "Notify me about new comments on stories I watch", how: "Click", does: "On by default." },
+        ],
+        tip: "If notifications never appear, check that HackerNewt is allowed in your system's notification settings.",
+      },
+      {
+        id: "empty",
+        title: "Before you watch anything",
+        body: ["The page says “You aren't watching any stories yet” and how to start: the eye under any story, or **Watch for new comments** in its right-click menu."],
+        tip: "The stories you watch are kept in a small file, `watching.json`, in the app's data folder ([where it is](/docs/files/)). Clearing the cache never touches it.",
+      },
+    ],
+  },
+  {
     slug: "inbox",
     kind: "feature",
     title: "Inbox and notifications",

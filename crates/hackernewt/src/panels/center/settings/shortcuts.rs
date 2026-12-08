@@ -25,7 +25,7 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 3] {
             vec![(m("P"), "Command palette"), (m("K"), "Search"), (m(","), "Settings"), (vec![MOD.into(), "Shift".into(), "L".into()], "Dark / light theme"), (back, "Back")],
         ),
         (
-            "Reading a feed, Rising or a thread",
+            "Reading a feed, Rising, Watching or a thread",
             vec![
                 (k(&["J", "↓"]), "Next story or post"),
                 (k(&["K", "↑"]), "Previous story or post"),
@@ -38,7 +38,16 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 3] {
         ),
         (
             "Switch feed",
-            vec![(k(&["1"]), "Top"), (k(&["2"]), "New"), (k(&["3"]), "Best"), (k(&["4"]), "Ask HN"), (k(&["5"]), "Show HN"), (k(&["6"]), "Jobs"), (k(&["7"]), "Rising")],
+            vec![
+                (k(&["1"]), "Top"),
+                (k(&["2"]), "New"),
+                (k(&["3"]), "Best"),
+                (k(&["4"]), "Ask HN"),
+                (k(&["5"]), "Show HN"),
+                (k(&["6"]), "Jobs"),
+                (k(&["7"]), "Rising"),
+                (k(&["8"]), "Watching"),
+            ],
         ),
     ]
 }
