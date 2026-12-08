@@ -62,6 +62,7 @@ impl Hub {
             mode: Arc::new(watch::channel(SyncMode::default()).0),
         };
         hub.schedule_maintenance();
+        hub.schedule_online_checks();
         Ok(hub)
     }
 

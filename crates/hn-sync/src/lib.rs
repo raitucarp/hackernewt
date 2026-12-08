@@ -23,6 +23,7 @@ mod inbox;
 mod jobs;
 mod live;
 mod media;
+mod online;
 mod release;
 mod saved;
 mod sync;

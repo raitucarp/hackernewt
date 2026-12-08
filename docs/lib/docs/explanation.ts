@@ -21,6 +21,15 @@ export const explanation: DocPage[] = [
         ],
       },
       {
+        id: "offline",
+        title: "When the network goes",
+        body: [
+          "Every request HackerNewt makes tells it whether Hacker News answered. When requests can't connect, or get no reply in time, the title bar shows **Offline · showing saved and cached** and each list's dot says **Offline**. Nothing on screen goes away: cached feeds, threads and profiles stay, and the posts you [saved](/docs/saved/) read in full, with their replies and articles.",
+          "While offline, live lists stop reconnecting. Instead one quiet check asks Hacker News again, five seconds after the drop and then less often, up to once a minute. As soon as it answers, the badge goes and every list reconnects at once. Clicking the badge checks right away. A paused app stays paused: it never asks.",
+        ],
+        shot: { file: "offline.webp", alt: "The Saved page while offline: the title bar shows “Offline · showing saved and cached” beside the command palette button" },
+      },
+      {
         id: "held",
         title: "Lists that hold still",
         body: [

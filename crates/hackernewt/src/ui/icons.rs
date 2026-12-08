@@ -94,6 +94,7 @@ app_icons! {
     Eye => "eye",
     EyeOn => "eye-on",
     Command => "command",
+    Offline => "offline",
 }
 
 impl IconNamed for AppIcon {

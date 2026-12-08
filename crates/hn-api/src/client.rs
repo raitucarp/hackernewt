@@ -8,6 +8,7 @@ use crate::endpoints;
 use crate::error::{ApiError, Result};
 use crate::fixture::Fixture;
 use crate::model::{Item, ItemId, StoryList, Updates, User};
+use crate::reach::Reach;
 
 /// How many item requests run at once when fetching a batch.
 const BATCH_CONCURRENCY: usize = 24;
@@ -22,6 +23,8 @@ pub struct HnClient {
     http: reqwest::Client,
     /// Demo data answered in place of the network, when set.
     fixture: Option<Arc<Fixture>>,
+    /// Whether Hacker News answered lately.
+    reach: Reach,
 }
 
 impl Default for HnClient {
@@ -38,7 +41,7 @@ impl HnClient {
             .pool_idle_timeout(Duration::from_secs(90))
             .build()
             .expect("TLS backend available");
-        Self { http, fixture: None }
+        Self { http, fixture: None, reach: Reach::default() }
     }
 
     /// A client that answers from `fixture` instead of the network.
@@ -51,6 +54,11 @@ impl HnClient {
         self.fixture.as_deref()
     }
 
+    /// Online or offline, as the last API request found.
+    pub fn reach(&self) -> &Reach {
+        &self.reach
+    }
+
     /// The underlying HTTP client, shared with streams and downloads.
     pub fn http(&self) -> &reqwest::Client {
         &self.http
@@ -61,7 +69,9 @@ impl HnClient {
         if let Some(fixture) = &self.fixture {
             return Ok(fixture.get_json(url).map(serde_json::from_value).transpose()?);
         }
-        let response = self.http.get(url).timeout(Duration::from_secs(20)).send().await?.error_for_status()?;
+        let sent = self.http.get(url).timeout(Duration::from_secs(20)).send().await;
+        self.reach.note(&sent);
+        let response = sent?.error_for_status()?;
         let bytes = response.bytes().await?;
         Ok(serde_json::from_slice::<Option<T>>(&bytes)?)
     }

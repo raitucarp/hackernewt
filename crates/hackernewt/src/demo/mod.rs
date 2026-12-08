@@ -14,6 +14,7 @@
 //! * `--palette <text>`: opens the command palette with `text` typed in
 //! * `--json <id>`: opens the JSON viewer on an item
 //! * `--size <w>x<h>`: the window's size, in logical pixels
+//! * `--offline`: looks offline (the badge shows; demo data still loads)
 //!
 //! The fixture may also say what to bookmark, whose replies the Inbox
 //! watches and which stories to watch (`"app": { "saved": [ids], "inbox":
@@ -50,6 +51,8 @@ pub struct Demo {
     pub palette: Option<String>,
     pub json: Option<ItemId>,
     pub size: Option<(f32, f32)>,
+    /// Look offline.
+    pub offline: bool,
     /// Filled in from the fixture before it moves into the hub.
     pub saved: Vec<Item>,
     pub inbox: Option<String>,

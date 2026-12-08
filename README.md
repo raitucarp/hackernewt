@@ -107,7 +107,8 @@
   sync.
 - **Works offline.** Everything fetched is cached locally (redb + files) and
   shown instantly on the next start. Saved posts keep their whole thread
-  and article, even through Clear cache.
+  and article, even through Clear cache. When Hacker News stops answering,
+  the title bar says so and live lists wait instead of reconnecting.
 
 ## Install
 

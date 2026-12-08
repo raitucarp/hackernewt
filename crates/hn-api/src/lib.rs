@@ -13,6 +13,7 @@
 //! * [`release`] – the newest HackerNewt release, for the update notice.
 //! * [`web`] – signed-in actions (vote, reply) on the HN website.
 //! * [`fixture`] – demo data served in place of the network.
+//! * [`reach`] – whether Hacker News answers (online or offline).
 
 pub mod algolia;
 pub mod article;
@@ -24,6 +25,7 @@ mod error;
 pub mod fixture;
 pub mod model;
 pub mod opengraph;
+pub mod reach;
 pub mod release;
 pub mod sse;
 pub mod web;

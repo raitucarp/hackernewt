@@ -14,7 +14,7 @@ pub fn live_dot(id: impl Into<ElementId>, status: StreamStatus, p: &Palette) -> 
         StreamStatus::Connecting => p.amber,
         StreamStatus::Reconnecting(_) => p.rose,
         StreamStatus::Polling => p.lagoon,
-        StreamStatus::Paused => p.subtle,
+        StreamStatus::Paused | StreamStatus::Offline => p.subtle,
     };
     div().size(px(7.)).flex_none().rounded_full().bg(color).shadow(gradient::glow(color, 0.55, 6.)).with_animation(
         id,
@@ -30,5 +30,6 @@ pub fn status_label(status: StreamStatus) -> &'static str {
         StreamStatus::Reconnecting(_) => "Reconnecting",
         StreamStatus::Polling => "Polling",
         StreamStatus::Paused => "Paused",
+        StreamStatus::Offline => "Offline",
     }
 }

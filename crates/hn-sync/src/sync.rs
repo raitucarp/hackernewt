@@ -40,6 +40,7 @@ impl Hub {
     {
         let (tx, rx) = flume::unbounded();
         let (api, mut mode) = (self.api.clone(), self.mode.subscribe());
+        let mut online = self.api.reach().subscribe();
         self.rt.spawn(async move {
             let send = |snapshot: Snapshot<T>| {
                 if let Snapshot::Data(data) = &snapshot {
@@ -50,7 +51,8 @@ impl Hub {
             if api.fixture().is_some() {
                 // Demo data: update feeds first without their newest
                 // entries, then whole; held until nobody listens.
-                send(Snapshot::Status(StreamStatus::Live));
+                let status = |api: &hn_api::HnClient| Snapshot::Status(if api.reach().is_online() { StreamStatus::Live } else { StreamStatus::Offline });
+                send(status(&api));
                 if let Ok(Some(early)) = api.get_json::<T>(&format!("{url}{}", hn_api::fixture::EARLY)).await {
                     send(Snapshot::Data(early));
                     tokio::time::sleep(Duration::from_secs(3)).await;
@@ -59,21 +61,47 @@ impl Hub {
                     send(Snapshot::Data(data));
                 }
                 while !tx.is_disconnected() {
-                    tokio::time::sleep(Duration::from_secs(5)).await;
+                    tokio::select! {
+                        _ = tokio::time::sleep(Duration::from_secs(5)) => {}
+                        _ = online.changed() => {
+                            send(status(&api));
+                        }
+                    }
                 }
                 return;
             }
             loop {
                 let current = *mode.borrow_and_update();
+                if current != SyncMode::Paused && !api.reach().is_online() {
+                    // Offline: wait for the network instead of retrying.
+                    if !send(Snapshot::Status(StreamStatus::Offline)) {
+                        return;
+                    }
+                    tokio::select! {
+                        _ = online.wait_for(|on| *on) => {}
+                        _ = mode.changed() => {}
+                    }
+                    continue;
+                }
                 match current {
                     SyncMode::Stream => {
                         let mut stream = std::pin::pin!(sse::watch_typed::<T>(api.http().clone(), url.clone()));
                         loop {
                             tokio::select! {
                                 next = stream.next() => match next {
-                                    Some(snapshot) => if !send(snapshot) { return },
+                                    Some(snapshot) => {
+                                        let dropped = matches!(snapshot, Snapshot::Status(StreamStatus::Reconnecting(_)));
+                                        if !send(snapshot) {
+                                            return;
+                                        }
+                                        if dropped {
+                                            // Did the network go with the link?
+                                            let _ = api.max_item().await;
+                                        }
+                                    }
                                     None => break,
                                 },
+                                _ = online.changed() => if !api.reach().is_online() { break },
                                 _ = mode.changed() => break,
                             }
                         }
@@ -93,6 +121,7 @@ impl Hub {
                         }
                         tokio::select! {
                             _ = tokio::time::sleep(Duration::from_secs(u64::from(secs.max(5)))) => {}
+                            _ = online.changed() => {}
                             _ = mode.changed() => {}
                         }
                     }

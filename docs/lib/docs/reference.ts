@@ -212,6 +212,7 @@ export const reference: DocPage[] = [
           { name: "--palette <text>", does: "Opens the [command palette](/docs/command-palette/) with the text typed in; `\"\"` opens it empty." },
           { name: "--json <id>", does: "Opens the JSON viewer on an item." },
           { name: "--size <w>x<h>", does: "Window size in logical pixels, e.g. `1584x984`." },
+          { name: "--offline", does: "Looks offline: the title bar shows **Offline · showing saved and cached** and the live dots turn grey, while demo data still loads, for example `--open saved --offline`." },
         ],
       },
       {
