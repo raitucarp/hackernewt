@@ -1,0 +1,23 @@
+<nav><p>Fernhollow · Posts · About · RSS</p></nav>
+<article>
+<h1>Our build cache got 40× faster when we stopped hashing timestamps</h1>
+<p>For two years our CI cache hit rate sat around 12%. Everyone assumed that was simply what caches did on a monorepo our size, so nobody looked closely. Then a new teammate asked why a one-line README change rebuilt every crate, and we finally opened the cache key code.</p>
+<h2>What the key was made of</h2>
+<p>Each build step's key was a hash of its inputs: the compiler version, the flags, and for every source file, its path, size and modification time. The modification time was there for speed. Reading a file's metadata is cheap; reading its contents is not.</p>
+<p>On a laptop that works well, because files keep their times between builds. On CI it never does. Every job starts with a fresh checkout, and Git writes every file with the time of the checkout, not the time of the commit. So every file looked new, every key was different, and the cache missed almost every time.</p>
+<blockquote><p>The cache was working perfectly. It was faithfully telling us that every file had changed a few seconds ago.</p></blockquote>
+<h2>The two-line change</h2>
+<p>We replaced the modification time with a hash of the file's contents, and kept the metadata only as a shortcut: if size and time match what we saw last time on the same machine, we reuse the stored content hash instead of reading the file again.</p>
+<pre><code>let key = hasher.update(path).update(content_hash(path)?);
+// mtime is only a hint for content_hash's own memo now
+</code></pre>
+<p>Hashing contents sounds expensive, but most files are small and the operating system has them in memory right after the checkout anyway. A full hash of the repository takes about four seconds on our runners, against eleven minutes for the builds it now lets us skip.</p>
+<h2>What changed</h2>
+<ul>
+<li>The cache hit rate went from 12% to 91% within a day.</li>
+<li>The median CI run dropped from 14 minutes to 21 seconds for documentation changes.</li>
+<li>Our cache storage shrank by half, because we stopped writing near-identical entries.</li>
+</ul>
+<p>The lesson we took away is not about timestamps. It is that a cache's hit rate deserves a dashboard of its own, next to build times, so that a bad number looks bad to somebody before it becomes normal.</p>
+</article>
+<footer><p>© Fernhollow · Subscribe for new posts</p></footer>

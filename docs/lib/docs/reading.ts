@@ -164,10 +164,26 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "reader",
+        title: "Reading mode",
+        body: [
+          "A story with a link shows a bar under the post: **Read the article here, above the comments**. Click **Read here** or press **R**, and HackerNewt fetches the page and keeps only its text: headings, paragraphs, lists, quotes and code. Menus, sidebars, footers, scripts and ads are dropped. The article appears in a card between the post and the comments, headed by the site's name and a reading time, for example **Fernhollow · 2 min read**.",
+          "Your choice is remembered: with reading mode on, every thread with a link opens with its article, until you click **Hide article** or press **R** again. Articles are kept until you quit, so going back to a thread doesn't fetch it twice.",
+          "Some pages have no text to read: they're drawn by JavaScript, sit behind a sign-in, or aren't articles. The card then says **Couldn't read this page**; open it in your browser instead. Hide the article and show it again to try once more. Ask HN and other text posts, PDFs, images, and YouTube, Vimeo and X links have no bar.",
+        ],
+        shot: { file: "reader.webp", alt: "A thread with the article card under the post: “Fernhollow · 2 min read”, Open in browser and Hide article buttons, then the article's title, headings and paragraphs" },
+        controls: [
+          { icon: "type", name: "Read here", how: "Click  R", does: "Turns reading mode on and shows the article above the comments." },
+          { icon: "external", name: "Open in browser", how: "Click", does: "Opens the link in your browser." },
+          { name: "Hide article", how: "Click  R", does: "Turns reading mode off; threads show the bar again." },
+        ],
+      },
+      {
         id: "keys",
         title: "Keyboard",
         controls: [
           { name: "Ctrl+F", how: "Key", does: "[Find in this thread](#find)." },
+          { name: "r", how: "Key", does: "[Reading mode](#reader): show the article above the comments, or hide it." },
           { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection between the comments above the post and the post itself. The first press selects the post you opened." },
           { name: "Enter", how: "Key", does: "On a comment above the post, opens that comment's thread. On the post you opened, opens its link." },
           { name: "o", how: "Key", does: "Opens the post's link in your browser (or its Hacker News page, if it has no link) and marks it read." },

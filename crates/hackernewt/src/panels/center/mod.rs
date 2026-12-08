@@ -35,10 +35,12 @@ mod settings;
 mod submit;
 mod submit_form;
 mod thread;
+mod thread_article;
 mod thread_find;
 mod thread_find_rows;
 mod thread_keys;
 mod thread_replies;
+mod thread_rows;
 mod thread_sticky;
 mod thread_tree;
 mod watching;
@@ -52,7 +54,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyView, Context, Entity, FocusHandle, MouseButton, Render, SharedString, Subscription, Window, div, px};
 use hn_api::StoryList;
 
-use crate::keys::{self, FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SelectNext, SelectPrev};
+use crate::keys::{self, FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SelectNext, SelectPrev, ToggleReader};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use current::Current;
@@ -162,6 +164,7 @@ impl Render for CenterPanel {
             .on_action(cx.listener(|this, _: &SelectPrev, _, cx| this.current.select(-1, cx)))
             .on_action(cx.listener(|this, _: &OpenSelected, _, cx| this.current.open(false, cx)))
             .on_action(cx.listener(|this, _: &OpenLink, _, cx| this.current.open(true, cx)))
+            .on_action(cx.listener(|this, _: &ToggleReader, _, cx| this.current.reader(cx)))
             .on_action(cx.listener(|this, _: &NextPage, _, cx| this.current.page(1, cx)))
             .on_action(cx.listener(|this, _: &PrevPage, _, cx| this.current.page(-1, cx)))
             .on_action(cx.listener(|this, _: &FindInThread, window, cx| this.current.find(window, cx)))

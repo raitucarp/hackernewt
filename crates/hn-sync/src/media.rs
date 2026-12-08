@@ -96,6 +96,19 @@ impl Hub {
     }
 }
 
+impl Hub {
+    /// The readable text of the page at `url` (reading mode), or why not.
+    /// Not cached: the article is read again each time it is opened.
+    pub fn article(&self, url: String) -> impl Future<Output = Result<hn_api::article::Article, String>> + use<> {
+        let api = self.api.clone();
+        let task = self.spawn(async move {
+            let _permit = DOWNLOADS.acquire().await.map_err(|err| err.to_string())?;
+            hn_api::article::fetch(&api, &url).await.map_err(|err| err.to_string())
+        });
+        async move { task.await.unwrap_or_else(|| Err("the request was cancelled".into())) }
+    }
+}
+
 /// Return the cached file for `url`, downloading it first if needed.
 async fn download(api: &HnClient, media: &MediaCache, kind: MediaKind, url: &str) -> Option<PathBuf> {
     if let Some(path) = media.get(kind, url) {

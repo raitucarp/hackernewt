@@ -31,6 +31,7 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 4] {
                 (k(&["K", "↑"]), "Previous story or post"),
                 (k(&["Enter"]), "Open the selected thread"),
                 (k(&["O"]), "Open the link in your browser"),
+                (k(&["R"]), "Reading mode: the article in a thread"),
                 (k(&["N", "P"]), "Next / previous page"),
                 (k(&["Esc", "Backspace"]), "Back"),
                 (k(&["/"]), "Search"),

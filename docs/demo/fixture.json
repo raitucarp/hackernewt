@@ -191,7 +191,7 @@
   ],
   "previews": {
     "https://driftwoodnotes.app/": { "title": "Driftwood – notes that live in plain files", "description": "A local-first notes app for folders of Markdown. Instant search, offline edits and no lock-in.", "image": "media/driftwood.png", "site": "Driftwood" },
-    "https://fernhollow.dev/posts/build-cache": { "title": "Our build cache got 40× faster when we stopped hashing timestamps", "description": "Why CI checkouts defeat mtime-keyed caches, and the two-line change that fixed ours.", "image": "media/fernhollow-cache.png", "site": "Fernhollow" },
+    "https://fernhollow.dev/posts/build-cache": { "title": "Our build cache got 40× faster when we stopped hashing timestamps", "description": "Why CI checkouts defeat mtime-keyed caches, and the two-line change that fixed ours.", "image": "media/fernhollow-cache.png", "site": "Fernhollow", "article": "articles/build-cache.html" },
     "https://fernhollow.dev/posts/server-rendered": { "title": "The quiet return of server-rendered HTML", "description": "Components stayed. The megabytes of JavaScript didn't.", "site": "Fernhollow" },
     "https://fernhollow.dev/posts/gpu-text": { "title": "Notes on writing a GPU-accelerated text editor", "description": "Glyph atlases, line layout caches and why rendering was the easy part.", "site": "Fernhollow" },
     "https://fernhollow.dev/posts/ten-years": { "title": "Ten years, twelve people", "description": "What running a small software company taught us about saying no.", "site": "Fernhollow" },

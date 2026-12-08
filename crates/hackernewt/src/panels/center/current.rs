@@ -55,6 +55,13 @@ impl Current {
         }
     }
 
+    /// R: reading mode on or off, in a thread.
+    pub fn reader(&self, cx: &mut App) {
+        if let Current::Thread(thread) = self {
+            thread.update(cx, |thread, cx| thread.toggle_reader(cx));
+        }
+    }
+
     /// Ctrl+F: find in the thread, if one is showing.
     pub fn find(&self, window: &mut gpui_kit::Window, cx: &mut App) {
         if let Current::Thread(thread) = self {

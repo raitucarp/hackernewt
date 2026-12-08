@@ -5,7 +5,7 @@
 //! Ctrl+F finds text in every comment (see `thread_find`).
 
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Entity, ListAlignment, ListState, Render, Subscription, Window, div, list, px};
+use gpui_kit::{Context, Entity, ListAlignment, ListState, Subscription, Window, px};
 use std::collections::HashSet;
 
 use hn_api::{Item, ItemId};
@@ -17,9 +17,6 @@ use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, prefs, reading};
 use crate::ui::masonry::Heights;
 use crate::ui::measure::Width;
-use crate::ui::post::{Density, PostCard};
-use crate::ui::scrollbar;
-use crate::ui::skeleton::PostSkeleton;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Row {
@@ -35,6 +32,8 @@ pub(super) enum Row {
     More,
     /// While finding: a comment that matched.
     Match(ItemId),
+    /// Reading mode: the story's linked article, or a bar to open it.
+    Article,
 }
 
 pub struct ThreadView {
@@ -49,7 +48,7 @@ pub struct ThreadView {
     pub(super) width: Width,
     /// Measured reply-chain heights; a change re-measures the rows.
     pub(super) heights: Heights,
-    composer: Entity<Composer>,
+    pub(super) composer: Entity<Composer>,
     pub(super) find: Option<super::thread_find::Find>,
     /// Items this thread shows; changes elsewhere are ignored.
     pub(super) watched: HashSet<ItemId>,
@@ -64,6 +63,8 @@ impl ThreadView {
                 this.sync(Some(&changed.0), cx);
             }
         }));
+        // An article arrived for reading mode.
+        subs.push(cx.observe_global::<crate::state::articles::Articles>(|this, cx| this.sync(None, cx)));
         // Columns or chain depth changed: chunks change shape and height.
         subs.push(cx.observe_global::<prefs::Prefs>(|this, cx| {
             this.sync(None, cx);
@@ -98,11 +99,18 @@ impl ThreadView {
         self.watched = wanted.iter().copied().collect();
         store.update(cx, |store, cx| store.ensure(wanted, cx));
         let found = self.find_matches(cx);
+        let article = store.read(cx).get(self.id).and_then(|i| crate::state::articles::readable(i).map(str::to_string));
+        if let Some(url) = article.filter(|_| prefs::get(cx).reader) {
+            crate::state::articles::ensure(&url, false, cx);
+        }
         let shape = super::cards::Shape::from_prefs(cx);
         let read = store.read(cx);
         let Some(item) = read.get(self.id).cloned() else { return };
         let mut next: Vec<(Row, usize)> = ancestors.into_iter().map(|id| (Row::Ancestor(id), read.get(id).is_some() as usize)).collect();
         next.push((Row::Focus, 1));
+        if let Some(url) = crate::state::articles::readable(&item) {
+            next.push((Row::Article, crate::state::articles::status(url, cx).map_or(0, |s| s.stage())));
+        }
         if crate::ui::trend::of(&item, cx).is_some() {
             next.push((Row::Trend, 1));
         }
@@ -146,54 +154,5 @@ impl ThreadView {
 
     pub(super) fn item(&self, id: ItemId, cx: &Context<Self>) -> Option<Item> {
         AppState::items(cx).read(cx).get(id).cloned()
-    }
-
-    fn render_row(&mut self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
-        let selected = self.selected == Some(ix);
-        let Some(&(row, _)) = self.rows.get(ix) else { return div().into_any_element() };
-        // The author of the row above, when it is a parent.
-        let parent = match ix.checked_sub(1).and_then(|i| self.rows.get(i)).map(|r| r.0) {
-            Some(Row::Ancestor(id)) => self.item(id, cx).map(|i| i.author().to_string()),
-            _ => None,
-        };
-        match row {
-            Row::Ancestor(id) => match self.item(id, cx) {
-                Some(a) => PostCard::new("ancestor", a).density(Density::Compact).reply_to(parent).selected(selected).into_any_element(),
-                None => PostSkeleton::new(2).into_any_element(),
-            },
-            Row::Focus => match self.item(self.id, cx) {
-                Some(item) => {
-                    let card = PostCard::new("focus", item).density(Density::Focus).reply_to(parent).framed().selected(selected);
-                    div().p(px(12.)).child(card).into_any_element()
-                }
-                None => PostSkeleton::new(3).into_any_element(),
-            },
-            Row::Trend => self.item(self.id, cx).and_then(|item| crate::ui::trend::panel(&item, cx)).unwrap_or_else(|| div().into_any_element()),
-            Row::Composer => self.composer.clone().into_any_element(),
-            Row::Header => self.header_row(cx),
-            Row::Replies => self.replies_row(cx),
-            Row::More => self.more_row(cx),
-            Row::Match(id) => self.match_row(id, cx),
-        }
-    }
-}
-
-impl Render for ThreadView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        if self.rows.is_empty() {
-            return div().size_full().children((0..3).map(|_| PostSkeleton::new(3))).into_any_element();
-        }
-        self.scroll_to_match();
-        let view = cx.entity().downgrade();
-        let rows = list(self.list.clone(), move |ix, _, cx| {
-            let row = view.update(cx, |this, cx| this.render_row(ix, cx)).unwrap_or_else(|_| div().into_any_element());
-            div().w_full().child(row).into_any_element()
-        })
-        .size_full();
-        let probe = self.width.probe(cx.weak_entity(), |this, _| this.list.remeasure_items(0..this.rows.len()));
-        let pinned = self.pinned(cx);
-        let body = div().flex_1().min_h_0().relative().child(probe).child(rows).child(scrollbar::overlay("thread-scrollbar", &self.list)).children(pinned);
-        let bar = self.find_bar(cx);
-        div().size_full().flex().flex_col().capture_key_down(cx.listener(Self::find_key)).children(bar).child(body).into_any_element()
     }
 }

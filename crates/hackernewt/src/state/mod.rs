@@ -2,6 +2,7 @@
 //! entity stores every view reads from.
 
 pub mod account;
+pub mod articles;
 pub mod batch;
 pub mod collections;
 pub mod filters;

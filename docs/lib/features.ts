@@ -102,6 +102,14 @@ export const features: Feature[] = [
     shot: "submit.webp",
   },
   {
+    icon: "type",
+    tone: "text-lagoon",
+    title: "Read the article in the thread",
+    body: "Press R in a thread and the linked page's text appears above the comments, without its menus, sidebars and ads, with a reading time. Leave it on and every thread opens with its article.",
+    doc: "threads",
+    shot: "reader.webp",
+  },
+  {
     icon: "bookmark",
     tone: "text-rose",
     title: "Save and sort",

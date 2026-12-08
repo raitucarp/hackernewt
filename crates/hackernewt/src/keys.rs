@@ -4,7 +4,8 @@
 //!   dark/light · Ctrl+K search · Alt+← back · Ctrl+F find in a thread
 //!   (Cmd on macOS).
 //! * In the reading pane ("Reader" context, so typing in inputs is safe):
-//!   j/k next/previous · Enter open · o open link · n/p next/previous page ·
+//!   j/k next/previous · Enter open · o open link · r reading mode (threads) ·
+//!   n/p next/previous page ·
 //!   1–6 switch feed · 7 Rising · 8 Watching · / search · Backspace or Esc back.
 
 use gpui_kit::{App, KeyBinding, actions};
@@ -13,7 +14,10 @@ use hn_api::StoryList;
 use crate::state::{AppState, Route};
 
 actions!(hackernewt, [OpenSettings, ToggleTheme, FocusSearch, GoBack, OpenPalette, FindInThread]);
-actions!(reader, [SelectNext, SelectPrev, OpenSelected, OpenLink, NextPage, PrevPage, FeedTop, FeedNew, FeedBest, FeedAsk, FeedShow, FeedJobs, FeedRising, FeedWatching]);
+actions!(
+    reader,
+    [SelectNext, SelectPrev, OpenSelected, OpenLink, ToggleReader, NextPage, PrevPage, FeedTop, FeedNew, FeedBest, FeedAsk, FeedShow, FeedJobs, FeedRising, FeedWatching]
+);
 
 pub const READER: &str = "Reader";
 
@@ -41,6 +45,7 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("up", SelectPrev, r),
         KeyBinding::new("enter", OpenSelected, r),
         KeyBinding::new("o", OpenLink, r),
+        KeyBinding::new("r", ToggleReader, r),
         KeyBinding::new("n", NextPage, r),
         KeyBinding::new("p", PrevPage, r),
         KeyBinding::new("1", FeedTop, r),

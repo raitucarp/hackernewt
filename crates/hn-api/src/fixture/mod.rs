@@ -73,7 +73,12 @@ impl Fixture {
                 fixture.files.insert(src.clone(), dir.join(file));
                 src
             });
-            fixture.pages.insert(url, page(&preview.title, preview.description.as_deref(), image.as_deref(), preview.site.as_deref()));
+            let body = preview.article.and_then(|file| std::fs::read_to_string(dir.join(file)).ok()).unwrap_or_default();
+            fixture.pages.insert(
+                url,
+                page(&preview.title, preview.description.as_deref(), image.as_deref(), preview.site.as_deref())
+                    .replace("</head></html>", &format!("</head><body>{body}</body></html>")),
+            );
         }
         for (host, file) in source.icons {
             fixture.files.insert(format!("https://{host}/favicon.ico"), dir.join(file));

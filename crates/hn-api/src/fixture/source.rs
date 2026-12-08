@@ -66,6 +66,8 @@ pub(super) struct SourcePreview {
     /// An image file next to the fixture.
     pub image: Option<String>,
     pub site: Option<String>,
+    /// An HTML file next to the fixture: the page's body, for reading mode.
+    pub article: Option<String>,
 }
 
 /// Seconds in "45s", "20m", "3h", "2d", "5w" or "7y".
