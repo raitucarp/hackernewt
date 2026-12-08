@@ -23,6 +23,8 @@ pub struct LiveHub {
     pub recent: Vec<ItemId>,
     pub items_status: StreamStatus,
     pub profiles_status: StreamStatus,
+    /// Whether Hacker News answers; off shows the offline badge.
+    pub online: bool,
     _tasks: Vec<Task<()>>,
 }
 
@@ -70,7 +72,24 @@ impl LiveHub {
                 }
             }
         });
-        Self { profiles: Vec::new(), recent: Vec::new(), items_status: StreamStatus::Connecting, profiles_status: StreamStatus::Connecting, _tasks: vec![item_task, profile_task] }
+        let online_rx = hub.watch_online();
+        let online_task = cx.spawn(async move |this, cx| {
+            while let Ok(online) = online_rx.recv_async().await {
+                if this.update(cx, |this, cx| this.set_online(online, cx)).is_err() {
+                    break;
+                }
+            }
+        });
+        let tasks = vec![item_task, profile_task, online_task];
+        Self { profiles: Vec::new(), recent: Vec::new(), items_status: StreamStatus::Connecting, profiles_status: StreamStatus::Connecting, online: hub.is_online(), _tasks: tasks }
+    }
+
+    fn set_online(&mut self, online: bool, cx: &mut Context<Self>) {
+        if self.online != online {
+            log::info!("{}", if online { "Hacker News answers again" } else { "offline: Hacker News does not answer" });
+            self.online = online;
+            cx.notify();
+        }
     }
 
     /// Put `ids` at the front of [`Self::recent`], newest first.

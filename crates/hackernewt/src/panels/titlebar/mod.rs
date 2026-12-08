@@ -1,8 +1,9 @@
-//! Custom title bar: brand, search, the update notice, the command
-//! palette, settings, theme toggle and window controls.
+//! Custom title bar: brand, search, the offline badge, the update notice,
+//! the command palette, settings, theme toggle and window controls.
 //! Empty spacers drag the window; buttons act on press.
 
 mod controls;
+mod offline;
 mod search;
 mod search_results;
 mod update;
@@ -25,6 +26,8 @@ pub struct AppTitleBar {
 
 impl AppTitleBar {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        // Repaint when going offline or back online.
+        cx.observe(&AppState::live(cx), |_, _, cx| cx.notify()).detach();
         Self { search: cx.new(|cx| SearchBox::new(window, cx)), should_move: false }
     }
 
@@ -160,6 +163,7 @@ impl Render for AppTitleBar {
                 section()
                     .gap(px(6.))
                     .child(self.drag_spacer("drag-end", cx))
+                    .children(offline::badge(&p, cx))
                     .children(update::button(&p, cx))
                     .child(palette_button(&p))
                     .child(settings_button(&p))

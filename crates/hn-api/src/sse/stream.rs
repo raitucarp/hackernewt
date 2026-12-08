@@ -27,6 +27,8 @@ pub enum StreamStatus {
     Polling,
     /// Updates turned off by the user.
     Paused,
+    /// Hacker News does not answer; waiting for the network to return.
+    Offline,
 }
 
 /// What a subscription yields: status changes and full snapshots.

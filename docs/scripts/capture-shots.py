@@ -58,6 +58,7 @@ SHOTS = {
     "profiles": (["--open", "profiles"], []),
     "profiles-filtered": (["--open", "profiles"], [("click", *PEOPLE_KNOWN), ("click", *SORT_KARMA)]),
     "live": (["--open", "live"], []),
+    "offline": (["--open", "saved", "--offline"], []),
     "domain": (["--open", "domain:fernhollow.dev"], []),
     "search": (["--open", "feed:top", "--search", "rust"], []),
     "palette": (["--open", "feed:top", "--palette", ""], []),

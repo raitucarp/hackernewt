@@ -13,6 +13,8 @@ pub async fn search(client: &HnClient, query: &SearchQuery) -> Result<SearchResp
     if client.fixture().is_some() {
         return Ok(client.get_json(&query.url()).await?.unwrap_or_default());
     }
-    let response = client.http().get(query.url()).timeout(Duration::from_secs(10)).send().await?.error_for_status()?;
+    let sent = client.http().get(query.url()).timeout(Duration::from_secs(10)).send().await;
+    client.reach().note(&sent);
+    let response = sent?.error_for_status()?;
     Ok(response.json().await?)
 }

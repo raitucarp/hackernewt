@@ -43,6 +43,7 @@ fn read(args: &[String], at: usize) -> Result<Demo, String> {
         palette: value("--palette")?,
         json,
         size,
+        offline: args.iter().any(|a| a == "--offline"),
         ..Demo::default()
     })
 }
@@ -143,6 +144,7 @@ mod tests {
     fn only_with_demo() {
         assert!(demo("--open saved").is_none());
         let d = demo("--demo f.json --open domain:example.com --json 42 --size 1584x984").unwrap().unwrap();
+        assert!(!d.offline && demo("--demo f.json --offline").unwrap().unwrap().offline);
         assert_eq!(d.fixture, PathBuf::from("f.json"));
         assert_eq!(d.open, Some(Open::Route(Route::Domain("example.com".into()))));
         assert_eq!((d.json, d.size), (Some(42), Some((1584., 984.))));
