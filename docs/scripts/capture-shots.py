@@ -41,6 +41,7 @@ SORT_KARMA = (1031, 166)
 LEFT_NAV = (140, 200)
 WATCH_EYE = (550, 560)
 VK_J = 0x4A  # the j key: next story
+VK_R = 0x52  # the r key: reading mode
 
 # name -> (flags, steps); a step is (action, x, y[, amount]).
 SHOTS = {
@@ -72,8 +73,24 @@ SHOTS = {
     "show": (["--open", "feed:show"], []),
     "jobs": (["--open", "feed:jobs"], []),
     "light": (["--open", "feed:top", "--theme", "Ember Day"], []),
-    **{f"settings-{tab}": (["--open", f"settings:{tab}"], []) for tab in ("appearance", "account", "avatars", "data", "browser", "shortcuts", "about")},
-    "settings-rising": (["--open", "settings:data"], [("click", 1211, 784), ("click", 1157, 845)]),
+    **{f"settings-{tab}": (["--open", f"settings:{tab}"], []) for tab in ("appearance", "account", "avatars", "filters", "data", "browser", "shortcuts", "about")},
+    "find": (["--open", "item:47100001", "--find", "merge"], []),
+    "submit": (
+        ["--open", "submit", "--as", "jun_ito"],
+        [
+            ("click", 660, 327),
+            ("text", "https://kelp.tools", 0),
+            ("click", 660, 450),
+            ("text", "Kelp shows what changed between two versions of a spreadsheet, cell by cell. I built it after one too many budget reviews.", 0),
+            ("click", 660, 255),
+            ("text", "Kelp – a visual diff for spreadsheets", 0),
+            ("click", 518, 181),
+        ],
+    ),
+    "reader": (["--open", "item:47100002"], [("click", 800, 79), ("key", VK_R, 1), ("wheel", *FEED_MIDDLE, -240)]),
+    "highlight": (["--open", "feed:show"], []),
+    "menu-filters": (["--open", "feed:show"], [("right", 420, 433)]),
+    "settings-rising": (["--open", "settings:data"], [("click", 1211, 784), ("click", 1074, 845), ("wheel", *LEFT_NAV, -150)]),
 }
 
 user32 = ctypes.windll.user32
@@ -97,7 +114,7 @@ gdi32.DeleteObject.argtypes = [HANDLE]
 gdi32.DeleteDC.argtypes = [HANDLE]
 HWND_BOTTOM, SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE = 1, 0x1, 0x2, 0x10
 WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_MOUSEWHEEL = 0x200, 0x201, 0x202, 0x204, 0x205, 0x20A
-WM_KEYDOWN, WM_KEYUP = 0x100, 0x101
+WM_KEYDOWN, WM_KEYUP, WM_CHAR = 0x100, 0x101, 0x102
 
 
 def lparam(x, y):
@@ -156,6 +173,13 @@ def capture(hwnd):
 
 def step(hwnd, action, x, y, amount=0):
     post = user32.PostMessageW
+    if action == "text":
+        # x is the text to type into whatever has focus.
+        for ch in x:
+            post(hwnd, WM_CHAR, ord(ch), 1)
+            time.sleep(0.03)
+        time.sleep(0.8)
+        return
     if action == "key":
         # x is a virtual-key code, y how many presses.
         for _ in range(y):

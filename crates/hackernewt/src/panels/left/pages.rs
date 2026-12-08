@@ -15,9 +15,13 @@ pub fn saved(count: usize) -> Page {
     Page { id: "nav-saved", label: "Saved", hint, icon: AppIcon::Bookmark, active_icon: AppIcon::BookmarkFilled, route: Route::Saved(None), badge: 0 }
 }
 
-/// The Rising row, under the feeds.
-pub fn rising() -> Page {
-    Page { id: "nav-rising", label: "Rising", hint: "Climbing fastest right now".into(), icon: AppIcon::Trend, active_icon: AppIcon::Trend, route: Route::Rising, badge: 0 }
+/// The Rising row, under the feeds: how many stories are climbing fast.
+pub fn rising(climbing: usize) -> Page {
+    let hint = match climbing {
+        0 => "Climbing fastest right now".to_string(),
+        n => format!("{n} climbing fast"),
+    };
+    Page { id: "nav-rising", label: "Rising", hint, icon: AppIcon::Trend, active_icon: AppIcon::Trend, route: Route::Rising, badge: 0 }
 }
 
 /// The Watching row: stories you watch, with how many have new comments.

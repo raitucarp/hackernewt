@@ -12,6 +12,7 @@ pub enum SettingsTab {
     Appearance,
     Account,
     Avatars,
+    Filters,
     Data,
     Browser,
     Shortcuts,
@@ -19,7 +20,7 @@ pub enum SettingsTab {
 }
 
 impl SettingsTab {
-    pub const ALL: [SettingsTab; 7] = [Self::Appearance, Self::Account, Self::Avatars, Self::Data, Self::Browser, Self::Shortcuts, Self::About];
+    pub const ALL: [SettingsTab; 8] = [Self::Appearance, Self::Account, Self::Avatars, Self::Filters, Self::Data, Self::Browser, Self::Shortcuts, Self::About];
 }
 
 #[derive(Default)]

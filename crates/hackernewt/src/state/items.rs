@@ -34,6 +34,12 @@ impl ItemStore {
         self.items.get(&id)
     }
 
+    /// Put `items` in directly, without events, for tests.
+    #[cfg(test)]
+    pub fn insert_for_test(&mut self, items: impl IntoIterator<Item = Item>) {
+        self.items.extend(items.into_iter().map(|i| (i.id, i)));
+    }
+
     /// Every loaded story and poll.
     pub fn stories(&self) -> impl Iterator<Item = &Item> {
         self.items.values().filter(|i| hn_cache::history::tracked(i) && i.title.is_some())

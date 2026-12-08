@@ -1,0 +1,108 @@
+//! Mute & highlight: words, sites and people to hide from every feed, and
+//! ones to mark with an amber edge (and, optionally, announce).
+
+use gpui_kit::component::WindowExt as _;
+use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::prelude::*;
+use gpui_kit::{AnyElement, Context, Entity, Render, SharedString, Subscription, Window, div, px};
+
+use super::controls::{card, heading, row, switch};
+use super::filter_rows::{RuleRow, rule_row};
+use crate::state::filters::{self, Kind, Which};
+use crate::state::prefs;
+use crate::theme::Palette;
+
+/// One input per list and kind, in [`Kind::ALL`] order.
+pub struct FiltersPane {
+    mute: Vec<Entity<InputState>>,
+    highlight: Vec<Entity<InputState>>,
+    _subs: Vec<Subscription>,
+}
+
+fn placeholder(kind: Kind) -> &'static str {
+    match kind {
+        Kind::Word => "A word or phrase, then Enter",
+        Kind::Site => "example.com, then Enter",
+        Kind::Person => "A username, then Enter",
+    }
+}
+
+impl FiltersPane {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let mut subs = Vec::new();
+        let mut inputs = |which: Which, subs: &mut Vec<Subscription>, cx: &mut Context<Self>| {
+            Kind::ALL
+                .iter()
+                .map(|kind| {
+                    let kind = *kind;
+                    let input = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder(kind)));
+                    subs.push(cx.subscribe_in(&input, window, move |this, _, event: &InputEvent, window, cx| {
+                        if let InputEvent::PressEnter { .. } = event {
+                            this.add(which, kind, window, cx);
+                        }
+                    }));
+                    input
+                })
+                .collect::<Vec<_>>()
+        };
+        let mute = inputs(Which::Mute, &mut subs, cx);
+        let highlight = inputs(Which::Highlight, &mut subs, cx);
+        Self { mute, highlight, _subs: subs }
+    }
+
+    fn input(&self, which: Which, kind: Kind) -> &Entity<InputState> {
+        let ix = Kind::ALL.iter().position(|k| *k == kind).unwrap_or(0);
+        match which {
+            Which::Mute => &self.mute[ix],
+            Which::Highlight => &self.highlight[ix],
+        }
+    }
+
+    pub(super) fn add(&mut self, which: Which, kind: Kind, window: &mut Window, cx: &mut Context<Self>) {
+        let input = self.input(which, kind).clone();
+        let text = input.read(cx).value().to_string();
+        if let Some(said) = filters::add(which, kind, &text, cx) {
+            input.update(cx, |s, cx| s.set_value("", window, cx));
+            window.push_notification(said, cx);
+        }
+    }
+
+    fn list(&self, which: Which, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
+        let rows = Kind::ALL.iter().map(|kind| {
+            let values = filters::lists(cx).get(which).list(*kind).clone();
+            let add = cx.listener(move |this: &mut Self, _, window, cx| this.add(which, *kind, window, cx));
+            rule_row(RuleRow { which, kind: *kind, values, input: Input::new(self.input(which, *kind)).into_any_element(), add: Box::new(add) }, p)
+        });
+        card(rows, p).into_any_element()
+    }
+}
+
+impl Render for FiltersPane {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = *Palette::get(cx);
+        let notify = prefs::get(cx).notify_highlights;
+        let about = |text: &'static str| div().text_sm().text_color(p.muted).pb(px(8.)).child(SharedString::from(text));
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(6.))
+            .child(heading("Mute", &p))
+            .child(about("Stories that match are left out of every feed, the boards, Rising and Live activity. Their threads still open from a link."))
+            .child(self.list(Which::Mute, &p, cx))
+            .child(div().h(px(18.)))
+            .child(heading("Highlight", &p))
+            .child(about("Stories that match get an amber edge and a tag saying why, in every feed."))
+            .child(self.list(Which::Highlight, &p, cx))
+            .child(card(
+                [row(
+                    "Notify me about new highlighted stories",
+                    "A system notification when a new story matches, while HackerNewt is in the background.",
+                    switch("notify-highlights", notify, &p, move |cx| prefs::update(cx, |p| p.notify_highlights = !notify)),
+                    &p,
+                )
+                .into_any_element()],
+                &p,
+            ))
+            .child(div().pt(px(10.)).text_xs().text_color(p.subtle).child("Words match whole words, ignoring case. Sites include their subdomains. Saved on this computer only."))
+    }
+}

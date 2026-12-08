@@ -37,7 +37,8 @@
   link to preview it; links to other HN items open in the app.
 - **Bookmarks and collections.** Save any story or comment, sort them into
   your own collections, and find them on the Saved page. They live in a plain
-  `collections.json` on your machine.
+  `collections.json` on your machine. Export any collection, or all of
+  them, to Markdown or JSON.
 - **Follow people.** Click Follow on a profile, a profile tile or a hover
   card, or choose Follow author on any post. The Following page in the left
   panel shows the newest stories and comments of everyone you follow, and a
@@ -51,6 +52,19 @@
   tells you when there are new ones, and an optional system notification
   arrives while you're elsewhere. The list is a plain `watching.json` on
   your machine.
+- **Submit a story.** Post a link, an Ask HN or a Show HN with your account
+  from the + in the left panel. The form adds the prefix, counts the title
+  and says what to fix before anything is sent.
+- **Reading mode.** Press R in a thread to read the linked article above
+  the comments: just its text, headings, lists and code, with a reading
+  time. Leave it on and every thread opens with its article.
+- **Find in a thread.** Ctrl+F searches every comment under a story, even
+  the replies a conversation card leaves out, and lists each match with the
+  replies that lead to it. Enter and Shift+Enter jump between them.
+- **Mute and highlight.** Hide stories by title words, sites or people from
+  every feed, or mark the ones you care about with an amber edge and an
+  optional notification. Add rules in Settings → Mute & highlight or from a
+  story's right-click menu; they're kept in `filters.json` on your machine.
 - **See what's climbing.** A small line beside every story's points shows how
   they grew since it was posted, with the last hour's gain; a story's page
   charts its points and comments over time. Hacker News keeps no score

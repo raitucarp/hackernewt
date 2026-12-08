@@ -32,7 +32,7 @@ pub fn row(view: &mut FeedView, ix: usize, cx: &mut Context<FeedView>) -> AnyEle
     }
     let store = AppState::items(cx).read(cx);
     let block = match store.get(id) {
-        Some(story) if story.is_visible() => story_block(story.clone(), chains(store, story, count, depth), view.selected == Some(id), layout, &p),
+        Some(story) if crate::state::filters::shows(story, cx) => story_block(story.clone(), chains(store, story, count, depth), view.selected == Some(id), layout, &p),
         Some(_) => div().h(px(1.)).into_any_element(),
         None => PostSkeleton::new(3).into_any_element(),
     };
@@ -45,7 +45,7 @@ fn board_row(view: &FeedView, board: Board, ix: usize, id: hn_api::ItemId, cx: &
     let p = *Palette::get(cx);
     let item = AppState::items(cx).read(cx).get(id).cloned();
     let entry = match item {
-        Some(item) if item.is_visible() => boards::entry(board, &item, view.page * PER_PAGE + ix + 1, view.selected == Some(id), cx),
+        Some(item) if crate::state::filters::shows(&item, cx) => boards::entry(board, &item, view.page * PER_PAGE + ix + 1, view.selected == Some(id), cx),
         Some(_) => div().h(px(1.)).into_any_element(),
         None => PostSkeleton::new(2).into_any_element(),
     };

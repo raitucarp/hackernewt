@@ -6,16 +6,19 @@
 //!
 //! * `--open <where>`: `feed:top|new|best|ask|show|jobs`, `item:<id>`,
 //!   `user:<name>`, `domain:<host>`, `saved`, `inbox`, `rising`,
-//!   `watching`, `settings:<tab>`
+//!   `watching`, `submit`, `settings:<tab>`
 //! * `--theme <name>`: e.g. `"Ember Day"`
 //! * `--search <text>`: types `text` into the search box
+//! * `--find <text>`: finds `text` in the thread that opens
+//! * `--as <name>`: looks signed in as `name`; nothing is sent
 //! * `--palette <text>`: opens the command palette with `text` typed in
 //! * `--json <id>`: opens the JSON viewer on an item
 //! * `--size <w>x<h>`: the window's size, in logical pixels
 //!
 //! The fixture may also say what to bookmark, whose replies the Inbox
 //! watches and which stories to watch (`"app": { "saved": [ids], "inbox":
-//! "name", "watching": [{ "id": id, "new": unread }] }`). Every story gets
+//! "name", "watching": [{ "id": id, "new": unread }], "filters": { "mute":
+//! {..}, "highlight": {..} } }`). Every story gets
 //! a made-up score history, so its trend line has a shape at once.
 
 mod apply;
@@ -39,6 +42,10 @@ pub struct Demo {
     pub open: Option<Open>,
     pub theme: Option<String>,
     pub search: Option<String>,
+    /// Text to find in the thread that opens.
+    pub find: Option<String>,
+    /// Look signed in as this name (nothing is ever sent).
+    pub signed_in: Option<String>,
     pub palette: Option<String>,
     pub json: Option<ItemId>,
     pub size: Option<(f32, f32)>,
@@ -49,6 +56,8 @@ pub struct Demo {
     pub following_new: usize,
     /// Stories to watch and how many comments of each are unread.
     pub watching: Vec<(Item, i64)>,
+    /// What to mute and highlight.
+    pub filters: crate::state::filters::Lists,
     pub json_text: Option<String>,
     /// Made-up score history for each story (see `trends`).
     pub trends: Vec<(ItemId, Vec<Sample>)>,
@@ -73,6 +82,7 @@ impl Demo {
         self.inbox = seed.inbox;
         self.following = seed.following;
         self.following_new = seed.following_new;
+        self.filters = seed.filters;
         self.watching = seed.watching.into_iter().filter_map(|w| Some((item(w.id)?, w.new))).collect();
         self.json_text = self.json.and_then(item).and_then(|i| serde_json::to_string_pretty(&i).ok());
         self.trends = trends::curves(fixture.items(), hn_cache::now());

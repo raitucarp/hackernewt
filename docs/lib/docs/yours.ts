@@ -115,10 +115,10 @@ export const yours: DocPage[] = [
       {
         id: "rising",
         title: "Rising",
-        shot: { file: "settings-rising.webp", alt: "Settings, Data & sync: the Rising card with “Notify me when a story climbs fast” on and +100 chosen under “Climbing fast means”" },
+        shot: { file: "settings-rising.webp", alt: "Settings, Data & sync: the Rising card with “Notify me when a story climbs fast” on and +25 chosen under “Climbing fast means”; in the left panel the Rising row reads “5 climbing fast”" },
         controls: [
           { icon: "trend", name: "Notify me when a story climbs fast", how: "Click", does: "A system notification while HackerNewt is in the background (off). See [Rising alerts](/docs/rising/#alerts)." },
-          { name: "Climbing fast means", how: "Click", does: "**+25**, **+50** (default), **+100** or **+200** points gained in the last hour. The line under it says the choice in words." },
+          { name: "Climbing fast means", how: "Click", does: "**+25**, **+50** (default), **+100** or **+200** points gained in the last hour. The line under it says the choice in words. The count on the [Rising row](/docs/rising/#open) uses it too, even with alerts off." },
           { icon: "trend", name: "Open Rising", how: "Click", does: "Opens the [Rising](/docs/rising/) page." },
         ],
       },
@@ -129,6 +129,76 @@ export const yours: DocPage[] = [
           { icon: "database", name: "Clear cache", how: "Click", does: "Deletes cached stories, comments and images, and each story's score history; they reload as you browse. Settings, saved jobs, reading history and your sign-in are kept. The folder is shown below." },
           { icon: "folder", name: "Show log file", how: "Click", does: "Shows `hackernewt.log` in your file manager; `hackernewt.previous.log` next to it is the session before. Attach them to bug reports." },
         ],
+      },
+    ],
+  },
+  {
+    slug: "mute-highlight",
+    kind: "feature",
+    title: "Mute & highlight",
+    subtitle: "Hide what you never want to see, mark what you do",
+    icon: "shield",
+    tone: "text-amber",
+    group: "Make it yours",
+    intro:
+      "Mute a word, a site or a person and their stories leave every feed. Highlight one and its stories get an amber edge and a tag saying why, wherever they appear. Both lists live in Settings → **Mute & highlight** and stay on this computer: nothing is sent to Hacker News.",
+    hero: { file: "settings-filters.webp", alt: "Settings, Mute & highlight: muted words “blockchain” and “nft”, the site medium.com and @growthhacker; highlighted word “rust” and site inkwell.press" },
+    blocks: [
+      {
+        id: "rules",
+        title: "Words, sites and people",
+        body: [
+          "Each list has three kinds of rule. A **word** matches whole words or phrases in a story's title, ignoring case: “rust” matches “A tiny Rust profiler” but not “trust”. A **site** matches the story's link and its subdomains: “example.com” also matches “blog.example.com”. A **person** matches the stories they post.",
+          "Rules match stories, jobs and polls by their title, site and author. Comments are never muted or highlighted.",
+        ],
+      },
+      {
+        id: "settings",
+        title: "Add and remove rules",
+        body: [
+          "Open **Settings → Mute & highlight** from the gear, the [command palette](/docs/command-palette/), or a link in the message after muting something. Type into the box for a kind and press **Enter**, or click **Add**. A link pasted as a site is trimmed to its host, so “https://www.example.com/post/1” becomes example.com; an @ before a name is dropped.",
+        ],
+        controls: [
+          { name: "Words in titles / Sites / People", how: "Type, then Enter", does: "Adds a rule to that list. A message confirms it, for example “Muted medium.com”, or says it's already there." },
+          { icon: "plus", name: "Add", how: "Click", does: "The same as Enter." },
+          { icon: "win-close", name: "× on a rule", how: "Click", does: "Removes the rule (tooltip “Remove …”). Its stories come back, or lose their edge, at once." },
+          { name: "Notify me about new highlighted stories", how: "Click", does: "Off by default. See [Notifications](#notifications)." },
+        ],
+      },
+      {
+        id: "menu",
+        title: "From a story's menu",
+        body: ["Right-click a story anywhere to mute or highlight it without opening Settings."],
+        shot: { file: "menu-filters.webp", alt: "The right-click menu of a Show HN story, with Mute tidepool.dev, Highlight tidepool.dev and Mute @rhea_m above Save to" },
+        controls: [
+          { icon: "shield", name: "Mute <site>", how: "Click", does: "Mutes the story's site. Stories without a link have no site entries." },
+          { icon: "sparkles", name: "Highlight <site>", how: "Click", does: "Highlights the story's site." },
+          { icon: "shield", name: "Mute @<name>", how: "Click", does: "Mutes the story's author." },
+        ],
+      },
+      {
+        id: "mute",
+        title: "What muting hides",
+        body: [
+          "Muted stories are left out of the six feeds and their boards, [Rising](/docs/rising/) (its count and alerts too) and [Live activity](/docs/profile-updates/). They still show where you went looking for them: a thread you open from a link, a profile, a site's page, search, Saved, Watching and Following.",
+          "With the keyboard, **J** and **K** skip muted stories.",
+        ],
+      },
+      {
+        id: "highlight",
+        title: "What highlighting shows",
+        body: [
+          "A highlighted story gets a thin amber edge on its left and, beside its id, an amber tag with what matched: the word, the site, or @name. Hover the tag to read “Highlighted: matches …”. On the boards of Ask HN, Show HN and the other feeds the row gets the edge.",
+        ],
+        shot: { file: "highlight.webp", alt: "The Show HN board with the Pebble row marked by an amber edge on its left, because its title has the highlighted word “rust”" },
+      },
+      {
+        id: "notifications",
+        title: "Notifications",
+        body: [
+          "Turn on **Notify me about new highlighted stories** and, while no HackerNewt window is in front, each new story that matches a highlight rule arrives as a system notification, for example **New story matching rust**, with its title under it. When more than three arrive at once, one notification counts them, for example **5 new highlighted stories**, and says what they matched. Clicking it opens the story, or New stories for the count. Muted stories are never announced.",
+        ],
+        tip: "Both lists are kept in a small file, `filters.json`, in the app's data folder ([where it is](/docs/files/)). Clearing the cache never touches it.",
       },
     ],
   },

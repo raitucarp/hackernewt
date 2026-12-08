@@ -1,0 +1,62 @@
+//! Drawing a thread's rows: parents, the post, its growth, reading mode's
+//! article, the reply box, and the replies or what find turned up.
+
+use gpui_kit::prelude::*;
+use gpui_kit::{AnyElement, Context, Render, Window, div, list, px};
+
+use super::thread::{Row, ThreadView};
+use crate::ui::post::{Density, PostCard};
+use crate::ui::scrollbar;
+use crate::ui::skeleton::PostSkeleton;
+
+impl ThreadView {
+    fn render_row(&mut self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
+        let selected = self.selected == Some(ix);
+        let Some(&(row, _)) = self.rows.get(ix) else { return div().into_any_element() };
+        // The author of the row above, when it is a parent.
+        let parent = match ix.checked_sub(1).and_then(|i| self.rows.get(i)).map(|r| r.0) {
+            Some(Row::Ancestor(id)) => self.item(id, cx).map(|i| i.author().to_string()),
+            _ => None,
+        };
+        match row {
+            Row::Ancestor(id) => match self.item(id, cx) {
+                Some(a) => PostCard::new("ancestor", a).density(Density::Compact).reply_to(parent).selected(selected).into_any_element(),
+                None => PostSkeleton::new(2).into_any_element(),
+            },
+            Row::Focus => match self.item(self.id, cx) {
+                Some(item) => {
+                    let card = PostCard::new("focus", item).density(Density::Focus).reply_to(parent).framed().selected(selected);
+                    div().p(px(12.)).child(card).into_any_element()
+                }
+                None => PostSkeleton::new(3).into_any_element(),
+            },
+            Row::Trend => self.item(self.id, cx).and_then(|item| crate::ui::trend::panel(&item, cx)).unwrap_or_else(|| div().into_any_element()),
+            Row::Composer => self.composer.clone().into_any_element(),
+            Row::Header => self.header_row(cx),
+            Row::Replies => self.replies_row(cx),
+            Row::More => self.more_row(cx),
+            Row::Match(id) => self.match_row(id, cx),
+            Row::Article => self.article_row(cx),
+        }
+    }
+}
+
+impl Render for ThreadView {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.rows.is_empty() {
+            return div().size_full().children((0..3).map(|_| PostSkeleton::new(3))).into_any_element();
+        }
+        self.scroll_to_match();
+        let view = cx.entity().downgrade();
+        let rows = list(self.list.clone(), move |ix, _, cx| {
+            let row = view.update(cx, |this, cx| this.render_row(ix, cx)).unwrap_or_else(|_| div().into_any_element());
+            div().w_full().child(row).into_any_element()
+        })
+        .size_full();
+        let probe = self.width.probe(cx.weak_entity(), |this, _| this.list.remeasure_items(0..this.rows.len()));
+        let pinned = self.pinned(cx);
+        let body = div().flex_1().min_h_0().relative().child(probe).child(rows).child(scrollbar::overlay("thread-scrollbar", &self.list)).children(pinned);
+        let bar = self.find_bar(cx);
+        div().size_full().flex().flex_col().capture_key_down(cx.listener(Self::find_key)).children(bar).child(body).into_any_element()
+    }
+}

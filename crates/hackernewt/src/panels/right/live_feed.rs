@@ -111,7 +111,9 @@ impl LiveFeed {
     fn row(&self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
         let p = *Palette::get(cx);
         let store = AppState::items(cx).read(cx);
-        let Some(item) = self.ids.get(ix).and_then(|id| store.get(*id)).filter(|i| i.is_visible() && (i.title.is_some() || i.text.is_some())).cloned() else {
+        let Some(item) =
+            self.ids.get(ix).and_then(|id| store.get(*id)).filter(|i| i.is_visible() && (i.title.is_some() || i.text.is_some()) && !crate::state::filters::muted(i, cx)).cloned()
+        else {
             return div().h(px(1.)).into_any_element();
         };
         let parent = item.parent.and_then(|pid| store.get(pid)).cloned();

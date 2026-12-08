@@ -2,8 +2,10 @@
 //! entity stores every view reads from.
 
 pub mod account;
+pub mod articles;
 pub mod batch;
 pub mod collections;
+pub mod filters;
 pub mod follows;
 mod held;
 pub mod inbox;
@@ -16,6 +18,7 @@ mod previews;
 pub mod reading;
 pub mod rising;
 pub mod settings_tab;
+pub mod submit;
 pub mod update;
 mod users;
 pub mod watching;
@@ -57,6 +60,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     follows::init(cx);
     rising::init(cx);
     watching::init(cx);
+    filters::init(cx);
 }
 
 impl AppState {

@@ -26,6 +26,7 @@ pub struct LeftPanel {
     _saved: Subscription,
     _inbox: Subscription,
     _watching: Subscription,
+    _rising: Subscription,
 }
 
 impl LeftPanel {
@@ -34,7 +35,8 @@ impl LeftPanel {
         let saved = cx.observe_global::<collections::Collections>(|_, cx| cx.notify());
         let inbox = cx.observe_global::<inbox::Inbox>(|_, cx| cx.notify());
         let watched = cx.observe_global::<watching::Watching>(|_, cx| cx.notify());
-        Self { hovered: None, jobs: cx.new(|cx| JobsPanel::new(window, cx)), _nav: nav, _saved: saved, _inbox: inbox, _watching: watched }
+        let rising = cx.observe_global::<crate::state::rising::Announced>(|_, cx| cx.notify());
+        Self { hovered: None, jobs: cx.new(|cx| JobsPanel::new(window, cx)), _nav: nav, _saved: saved, _inbox: inbox, _watching: watched, _rising: rising }
     }
 
     pub(crate) fn set_hovered(&mut self, list: Option<StoryList>, cx: &mut Context<Self>) {
@@ -66,10 +68,15 @@ impl Render for LeftPanel {
             .border_1()
             .border_color(p.hairline)
             .child(
-                PanelHeader::new(AppIcon::Globe, "Discover").trailing(
-                    crate::ui::pill::icon_pill("nav-settings", AppIcon::Settings, "Settings (Ctrl+,)", &p)
-                        .on_click(|_, _, cx| crate::state::AppState::go(crate::state::Route::Settings, cx)),
-                ),
+                PanelHeader::new(AppIcon::Globe, "Discover")
+                    .trailing(
+                        crate::ui::pill::icon_pill("nav-submit", AppIcon::Plus, "Submit a story", &p)
+                            .on_click(|_, _, cx| crate::state::AppState::go(crate::state::Route::Submit, cx)),
+                    )
+                    .trailing(
+                        crate::ui::pill::icon_pill("nav-settings", AppIcon::Settings, "Settings (Ctrl+,)", &p)
+                            .on_click(|_, _, cx| crate::state::AppState::go(crate::state::Route::Settings, cx)),
+                    ),
             )
             .child(
                 div()
@@ -79,7 +86,7 @@ impl Render for LeftPanel {
                     .px(px(8.))
                     .pb(px(8.))
                     .children(StoryList::ALL.iter().map(|list| nav::item(*list, active, self.hovered, &p, cx)))
-                    .child(nav::page(pages::rising(), root == Route::Rising, &p))
+                    .child(nav::page(pages::rising(crate::state::rising::climbing(cx)), root == Route::Rising, &p))
                     .child(div().mx(px(12.)).my(px(6.)).h(px(1.)).bg(p.hairline))
                     .child(nav::page(saved, matches!(root, Route::Saved(_)), &p))
                     .child(nav::page(watched, root == Route::Watching, &p))

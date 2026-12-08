@@ -24,6 +24,16 @@ export const reference: DocPage[] = [
         ],
       },
       {
+        id: "find",
+        title: "Finding in a thread",
+        controls: [
+          { icon: "search", name: "Find in this thread", how: "Ctrl F", does: "Opens the [find bar](/docs/threads/#find) on a thread." },
+          { name: "Next match", how: "Enter  F3", does: "Enter while typing in the bar; F3 anywhere in the thread." },
+          { name: "Previous match", how: "Shift Enter  Shift F3", does: "The match before." },
+          { name: "Close the find bar", how: "Esc", does: "While typing in the bar." },
+        ],
+      },
+      {
         id: "reading",
         title: "Reading a feed, Rising, Watching or a thread",
         controls: [
@@ -31,6 +41,7 @@ export const reference: DocPage[] = [
           { name: "Previous story or post", how: "K  ↑", does: "Selects the previous one." },
           { name: "Open the selected thread", how: "Enter", does: "In a thread, opens the selected parent, or the main post's link." },
           { name: "Open the link in your browser", how: "O", does: "And marks the story read." },
+          { icon: "type", name: "Reading mode", how: "R", does: "In a thread, shows the [article](/docs/threads/#reader) above the comments, or hides it." },
           { name: "Next / previous page", how: "N  P", does: "Feeds only; Rising and Watching are one page." },
           { name: "Back", how: "Esc  Backspace", does: "Same as the back arrow." },
           { name: "Search", how: "/", does: "Puts the cursor in the search box." },
@@ -65,6 +76,7 @@ export const reference: DocPage[] = [
           { icon: "user-plus", name: "Follow author / Stop following author", how: "Click", does: "Adds the author to the people you [follow](/docs/following/), or removes them." },
           { icon: "eye", name: "Watch for new comments / Stop watching", how: "Click", does: "Stories and polls: [watches](/docs/watching/) the story for new comments, or stops." },
           { icon: "globe", name: "More from this site", how: "Click", does: "Opens the [site view](/docs/domains/) for the story's domain." },
+          { icon: "shield", name: "Mute <site> / Highlight <site> / Mute @<name>", how: "Click", does: "Stories only: adds the story's site or author to [Mute & highlight](/docs/mute-highlight/). A message confirms it." },
           { icon: "bookmark", name: "Save to ▸", how: "Click", does: "Tick collections on or off, or **New collection…**." },
           { icon: "code", name: "View as JSON", how: "Click", does: "The raw item from the API in a viewer you can select and copy from (**Copy JSON**)." },
         ],
@@ -132,6 +144,16 @@ export const reference: DocPage[] = [
         ],
       },
       {
+        id: "filters",
+        title: "Mute & highlight",
+        body: ["Details in [Mute & highlight](/docs/mute-highlight/)."],
+        controls: [
+          { icon: "shield", name: "Mute: Words in titles, Sites, People", does: "Empty by default. Matching stories leave the feeds, boards, Rising and Live activity." },
+          { icon: "sparkles", name: "Highlight: Words in titles, Sites, People", does: "Empty by default. Matching stories get an amber edge and tag." },
+          { name: "Notify me about new highlighted stories", does: "Off by default." },
+        ],
+      },
+      {
         id: "data",
         title: "Data & sync",
         body: ["Details in [Data & sync](/docs/data/)."],
@@ -182,9 +204,11 @@ export const reference: DocPage[] = [
         title: "Flags",
         controls: [
           { name: "--demo <file>", does: "Start in demo mode with this fixture, e.g. `docs/demo/fixture.json`. A fresh data folder in the system temp folder is used and wiped each run. Signing in, voting and replying are off." },
-          { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `rising`, `watching`, `saved`, `following`, `inbox`, `profiles`, `live`, or `settings:<tab>` (appearance, account, avatars, data, browser, shortcuts, about). For example `--open item:8863`, `--open user:mirelle` or `--open settings:avatars`." },
+          { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `rising`, `watching`, `saved`, `following`, `inbox`, `profiles`, `live`, `submit`, or `settings:<tab>` (appearance, account, avatars, filters, data, browser, shortcuts, about). For example `--open item:8863`, `--open user:mirelle` or `--open settings:avatars`." },
           { name: "--theme <name>", does: "A theme by name, e.g. `\"Ember Day\"`." },
           { name: "--search <text>", does: "Types the text into the search box and shows the results." },
+          { name: "--as <name>", does: "Looks signed in as `name`, to show what signed-in pages look like, for example `--open submit --as jun_ito`. Nothing is ever sent." },
+          { name: "--find <text>", does: "With `--open item:<id>`: opens the [find bar](/docs/threads/#find) with `text` in it, for example `--open item:47100001 --find merge`." },
           { name: "--palette <text>", does: "Opens the [command palette](/docs/command-palette/) with the text typed in; `\"\"` opens it empty." },
           { name: "--json <id>", does: "Opens the JSON viewer on an item." },
           { name: "--size <w>x<h>", does: "Window size in logical pixels, e.g. `1584x984`." },
@@ -222,6 +246,7 @@ export const reference: DocPage[] = [
           { icon: "bookmark", name: "collections.json", does: "Your bookmarks and collections. If it can't be read, it's kept as `collections.json.bad` instead of being overwritten." },
           { icon: "user-check", name: "follows.json", does: "The people you [follow](/docs/following/), newest first, with the time you followed each one and the newest post of theirs you've seen and been notified about. If it can't be read, it's kept as `follows.json.bad` instead of being overwritten." },
           { icon: "eye", name: "watching.json", does: "The stories you [watch](/docs/watching/), newest first, with when you started and how many comments each had when you last read it and when HackerNewt last noticed new ones. If it can't be read, it's kept as `watching.json.bad` instead of being overwritten." },
+          { icon: "shield", name: "filters.json", does: "What you [mute and highlight](/docs/mute-highlight/): words, sites and people for each list. If it can't be read, it's kept as `filters.json.bad` instead of being overwritten." },
           { icon: "palette", name: "themes/", does: "Your theme files (`*.json`), checked for changes every two seconds." },
           { icon: "info", name: "logs/", does: "`hackernewt.log` for this session and `hackernewt.previous.log` for the one before. A log past 8 MB is rotated the same way." },
         ],

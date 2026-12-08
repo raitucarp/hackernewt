@@ -139,16 +139,51 @@ export const reading: DocPage[] = [
         id: "conversations",
         title: "Conversation cards",
         body: [
-          "Under a heading such as **16 replies**, each direct reply to the post gets one card. Inside the card, a line runs down from the reply's avatar, labelled with its own reply count (for example **3 replies**). Under it come up to three of its replies. Each of those continues with its first reply, one per level, down to the **Reply chain depth** setting. All of them are drawn at the same indent and joined by the line.",
+          "Under a heading such as **16 replies**, with a **Find in thread** button at its right, each direct reply to the post gets one card. Inside the card, a line runs down from the reply's avatar, labelled with its own reply count (for example **3 replies**). Under it come up to three of its replies. Each of those continues with its first reply, one per level, down to the **Reply chain depth** setting. All of them are drawn at the same indent and joined by the line.",
           "Each card goes into whichever column is shortest, by the card's real height, and the last few are arranged so the columns end at about the same level. A long thread shows 24 replies at first. Scroll to the end and **Loading 24 more replies…** appears while the next 24 load, without moving what you're reading.",
         ],
         shot: { file: "thread.webp", alt: "Conversation cards: a reply with its replies nested under a rail" },
         controls: cardControls.slice(0, 3),
       },
       {
+        id: "find",
+        title: "Find in a thread",
+        body: [
+          "Press **Ctrl+F** (⌘F on macOS) or click **Find in thread** to search every comment under the post, including the replies a conversation card leaves out. A bar opens above the thread; type a word or phrase. Case doesn't matter, and the words must appear together as typed.",
+          "HackerNewt loads the rest of the thread as it searches: while it does, the heading reads, for example, **2 matches so far · loading 40 more comments…**, then **3 matches in 16 comments**. In place of the conversation cards, each matching comment gets a card of its own, with what you typed in bold orange. Above it, one line per reply shows the conversation leading down to it, author and the start of the text, so a reply buried four levels deep reads in context.",
+          "The bar counts the matches, for example **1 of 3**, and the current one has an orange outline and scrolls to the top. Clear the box or close the bar to get the conversation cards back.",
+        ],
+        shot: { file: "find.webp", alt: "A thread with the find bar showing “merge” and “1 of 3”; three matching comments as cards with the word merge in orange, the second with the three replies above it" },
+        controls: [
+          { icon: "search", name: "Find in thread", how: "Click  Ctrl F", does: "Opens the find bar, or puts the cursor back in it." },
+          { name: "Next match", how: "Enter  F3  ↓", does: "Jumps to the next match, back to the first after the last. **↓** is the button in the bar." },
+          { name: "Previous match", how: "Shift Enter  Shift F3  ↑", does: "Jumps to the match before." },
+          { name: "×  in the box", how: "Click", does: "Clears what you typed; the thread shows its conversation cards again." },
+          { name: "Close", how: "Esc  ×", does: "Closes the bar. Esc closes it only while you're typing in it; otherwise it goes back as usual." },
+          { name: "A match", how: "Click", does: "Opens that comment's own thread, with its parents above it." },
+        ],
+      },
+      {
+        id: "reader",
+        title: "Reading mode",
+        body: [
+          "A story with a link shows a bar under the post: **Read the article here, above the comments**. Click **Read here** or press **R**, and HackerNewt fetches the page and keeps only its text: headings, paragraphs, lists, quotes and code. Menus, sidebars, footers, scripts and ads are dropped. The article appears in a card between the post and the comments, headed by the site's name and a reading time, for example **Fernhollow · 2 min read**.",
+          "Your choice is remembered: with reading mode on, every thread with a link opens with its article, until you click **Hide article** or press **R** again. Articles are kept until you quit, so going back to a thread doesn't fetch it twice.",
+          "Some pages have no text to read: they're drawn by JavaScript, sit behind a sign-in, or aren't articles. The card then says **Couldn't read this page**; open it in your browser instead. Hide the article and show it again to try once more. Ask HN and other text posts, PDFs, images, and YouTube, Vimeo and X links have no bar.",
+        ],
+        shot: { file: "reader.webp", alt: "A thread with the article card under the post: “Fernhollow · 2 min read”, Open in browser and Hide article buttons, then the article's title, headings and paragraphs" },
+        controls: [
+          { icon: "type", name: "Read here", how: "Click  R", does: "Turns reading mode on and shows the article above the comments." },
+          { icon: "external", name: "Open in browser", how: "Click", does: "Opens the link in your browser." },
+          { name: "Hide article", how: "Click  R", does: "Turns reading mode off; threads show the bar again." },
+        ],
+      },
+      {
         id: "keys",
         title: "Keyboard",
         controls: [
+          { name: "Ctrl+F", how: "Key", does: "[Find in this thread](#find)." },
+          { name: "r", how: "Key", does: "[Reading mode](#reader): show the article above the comments, or hide it." },
           { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection between the comments above the post and the post itself. The first press selects the post you opened." },
           { name: "Enter", how: "Key", does: "On a comment above the post, opens that comment's thread. On the post you opened, opens its link." },
           { name: "o", how: "Key", does: "Opens the post's link in your browser (or its Hacker News page, if it has no link) and marks it read." },
@@ -359,7 +394,7 @@ export const reading: DocPage[] = [
         id: "open",
         title: "Opening it",
         controls: [
-          { icon: "trend", name: "Rising", how: "Click", does: "The row under Jobs in the left panel, “Climbing fastest right now”. Like a feed, it starts a fresh back history." },
+          { icon: "trend", name: "Rising", how: "Click", does: "The row under Jobs in the left panel. Like a feed, it starts a fresh back history. Its second line counts the stories climbing fast, for example **5 climbing fast**: those that gained at least the points chosen under **Climbing fast means** in the last hour (see [Rising alerts](#alerts)), counted every 2 minutes and at once when you change that choice. With none, it reads “Climbing fastest right now”." },
           { name: "7", how: "Key", does: "Opens Rising while the middle panel has focus, next to 1–6 for the feeds. See [Keyboard shortcuts](/docs/shortcuts/)." },
           { icon: "command", name: "Command palette", how: "Ctrl+P", does: "Type “rising”. See [Command palette](/docs/command-palette/)." },
         ],
@@ -399,10 +434,10 @@ export const reading: DocPage[] = [
           "Every 2 minutes HackerNewt measures the stories whose points moved in the last hour, the same way this page ranks them. When one passes your choice and no HackerNewt window is in front, a notification says, for example, **Climbing fast: +120 points in the last hour**, with the story's title under it. Clicking it brings HackerNewt forward and opens the story. When more than three pass at once, one notification says how many are climbing and names the fastest; clicking it opens Rising.",
           "Each story is announced once, and not again for 12 hours. Stories already climbing when HackerNewt starts, or when you turn alerts on, aren't announced: you'd see them on this page anyway. While a HackerNewt window is in front nothing is announced; a story still climbing past your choice when you switch away is announced then.",
         ],
-        shot: { file: "settings-rising.webp", alt: "Settings, Data & sync: the Rising card with “Notify me when a story climbs fast” on and +100 chosen under “Climbing fast means”" },
+        shot: { file: "settings-rising.webp", alt: "Settings, Data & sync: the Rising card with “Notify me when a story climbs fast” on and +25 chosen under “Climbing fast means”; in the left panel the Rising row reads “5 climbing fast”" },
         controls: [
           { icon: "trend", name: "Notify me when a story climbs fast", how: "Click", does: "Off by default." },
-          { name: "Climbing fast means", how: "Click", does: "+25, +50 (default), +100 or +200 points gained in the last hour." },
+          { name: "Climbing fast means", how: "Click", does: "+25, +50 (default), +100 or +200 points gained in the last hour. The count on the Rising row uses it too, even with alerts off." },
         ],
         tip: "Alerts only know about stories HackerNewt has seen: the ones in feeds you've opened and stories that came in on the live stream. If notifications never appear, check that HackerNewt is allowed in your system's notification settings.",
       },
@@ -444,7 +479,7 @@ export const reading: DocPage[] = [
           "With nothing typed, the list starts with what you ran recently (up to five, for this session), then every page and setting. Each row has an icon, a name, a line about it, its keyboard shortcut if it has one, and a tag on the right saying what it is.",
         ],
         controls: [
-          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Saved, Watching, Inbox, Following, Live, Profile updates and Settings." },
+          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Saved, Watching, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
           { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
           { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Go back** when there's somewhere to go back to, and the search and open actions described below." },
           { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },

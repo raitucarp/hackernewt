@@ -33,7 +33,18 @@ fn read(args: &[String], at: usize) -> Result<Demo, String> {
     let open = value("--open")?.map(|w| open(&w)).transpose()?;
     let json = value("--json")?.map(|id| id.parse::<ItemId>().map_err(|_| format!("--json needs an item id, not {id:?}"))).transpose()?;
     let size = value("--size")?.map(|s| size(&s)).transpose()?;
-    Ok(Demo { fixture, open, theme: value("--theme")?, search: value("--search")?, palette: value("--palette")?, json, size, ..Demo::default() })
+    Ok(Demo {
+        fixture,
+        open,
+        theme: value("--theme")?,
+        search: value("--search")?,
+        find: value("--find")?,
+        signed_in: value("--as")?,
+        palette: value("--palette")?,
+        json,
+        size,
+        ..Demo::default()
+    })
 }
 
 fn open(what: &str) -> Result<Open, String> {
@@ -50,6 +61,7 @@ fn open(what: &str) -> Result<Open, String> {
         ("following", "") => Route::Following,
         ("rising", "") => Route::Rising,
         ("watching", "") => Route::Watching,
+        ("submit", "") => Route::Submit,
         ("settings", tab) => return tab_named(tab).map(Open::Settings).ok_or_else(|| format!("unknown settings tab {tab:?}")),
         _ => return Err(format!("cannot open {what:?}")),
     };
@@ -93,6 +105,9 @@ pub(super) struct Seed {
     /// Stories to watch, each with how many of its comments start out unread.
     #[serde(default)]
     pub watching: Vec<WatchSeed>,
+    /// What to mute and highlight.
+    #[serde(default)]
+    pub filters: crate::state::filters::Lists,
 }
 
 #[derive(Debug, Deserialize)]

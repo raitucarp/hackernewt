@@ -29,6 +29,12 @@ impl Chip {
     pub fn new(label: impl Into<SharedString>, tone: Tone) -> Self {
         Self { label: label.into(), tone, icon: None }
     }
+
+    /// A small icon before the label.
+    pub fn icon(mut self, icon: AppIcon) -> Self {
+        self.icon = Some(icon);
+        self
+    }
 }
 
 fn tone_color(p: &Palette, tone: Tone) -> Hsla {

@@ -15,6 +15,7 @@
 //! * [`fixture`] – demo data served in place of the network.
 
 pub mod algolia;
+pub mod article;
 pub mod avatar;
 pub mod avatar_options;
 mod client;

@@ -24,6 +24,8 @@ pub enum Route {
     Rising,
     /// The stories you watch, with their unread comments.
     Watching,
+    /// The form to submit a story.
+    Submit,
     Settings,
 }
 

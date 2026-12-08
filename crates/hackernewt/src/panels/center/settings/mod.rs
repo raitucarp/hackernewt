@@ -12,6 +12,8 @@ mod browser;
 mod controls;
 mod data;
 mod data_rows;
+mod filter_rows;
+mod filters;
 mod following;
 mod fonts;
 mod inbox;
@@ -68,6 +70,7 @@ pub struct SettingsView {
     avatars: Entity<avatars::AvatarForm>,
     data: Entity<data::DataPane>,
     browser: Entity<browser::BrowserForm>,
+    filters: Entity<filters::FiltersPane>,
     /// Result of the last folder action, shown under the theme gallery.
     pub(super) notice: Option<SharedString>,
     _subscriptions: Vec<Subscription>,
@@ -103,6 +106,7 @@ impl SettingsView {
             avatars: cx.new(|cx| avatars::AvatarForm::new(window, cx)),
             data: cx.new(data::DataPane::new),
             browser: cx.new(|cx| browser::BrowserForm::new(window, cx)),
+            filters: cx.new(|cx| filters::FiltersPane::new(window, cx)),
             notice: None,
             _subscriptions: subscriptions,
         }
@@ -129,6 +133,7 @@ impl SettingsView {
             SettingsTab::Avatars => self.avatars.clone().into_any_element(),
             SettingsTab::Data => self.data.clone().into_any_element(),
             SettingsTab::Browser => self.browser.clone().into_any_element(),
+            SettingsTab::Filters => self.filters.clone().into_any_element(),
             SettingsTab::Shortcuts => shortcuts::list(p),
             SettingsTab::About => about::page(p, cx),
         }

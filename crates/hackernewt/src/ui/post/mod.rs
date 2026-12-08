@@ -3,7 +3,7 @@
 //! an action bar. Clicking the card opens its thread.
 
 mod actions;
-mod header;
+pub(crate) mod header;
 mod title;
 
 use gpui_kit::component::menu::ContextMenuExt as _;
@@ -48,20 +48,8 @@ impl PostCard {
     /// `scope` keeps element ids unique when an item appears in several places.
     pub fn new(scope: &str, item: Item) -> Self {
         let key = format!("{scope}-{}", item.id).into();
-        Self {
-            item,
-            key,
-            density: Density::Feed,
-            reply_to: None,
-            framed: false,
-            divider: true,
-            full: false,
-            connector: false,
-            follows: false,
-            selected: false,
-            preview: true,
-            fresh: false,
-        }
+        let (framed, divider, full, connector, follows, selected, preview, fresh) = (false, true, false, false, false, false, true, false);
+        Self { item, key, density: Density::Feed, reply_to: None, framed, divider, full, connector, follows, selected, preview, fresh }
     }
 
     pub fn density(mut self, density: Density) -> Self {
@@ -132,6 +120,8 @@ impl RenderOnce for PostCard {
         let id = item.id;
         let watch = crate::state::watching::can_watch(&item).then(|| crate::state::watching::watching(id, cx));
         let for_menu = item.clone();
+        let marks = header::Marks { followed: follows::follows(item.author(), cx), fresh: self.fresh, highlight: crate::state::filters::highlight(&item, cx) };
+        let edge = marks.highlight.is_some();
         let title = item.title.clone().filter(|t| !t.is_empty());
         let clamp = match self.density {
             _ if self.full => None,
@@ -145,7 +135,7 @@ impl RenderOnce for PostCard {
             .flex()
             .flex_col()
             .gap(px(4.))
-            .child(header::header(&item, &self.key, header::Marks { followed: follows::follows(item.author(), cx), fresh: self.fresh }, &p))
+            .child(header::header(&item, &self.key, marks, &p))
             .when_some(self.reply_to, |el, author| {
                 el.child(div().text_sm().text_color(p.muted).flex().gap(px(4.)).child("Replying to").child(div().text_color(p.ember).child(format!("@{author}"))))
             })
@@ -182,6 +172,7 @@ impl RenderOnce for PostCard {
                     el
                 }
             })
+            .when(edge, |el| el.relative().child(header::highlight_edge(&p)))
             .when(self.selected, |el| el.bg(gradient::with_alpha(p.ember, 0.07)).rounded(px(14.)).border_1().border_color(gradient::with_alpha(p.ember, 0.45)))
             .hover(|el| el.bg(p.surface_hover))
             .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))

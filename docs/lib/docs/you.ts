@@ -9,7 +9,7 @@ export const you: DocPage[] = [
     icon: "upvote",
     tone: "text-rose",
     group: "You",
-    intro: "Reading needs no account. Sign in with your Hacker News username to upvote and reply from the app.",
+    intro: "Reading needs no account. Sign in with your Hacker News username to upvote, reply and [submit stories](/docs/submit/) from the app.",
     hero: { file: "settings-account.webp", alt: "Settings, Account tab: sign-in form and the Inbox section" },
     blocks: [
       {
@@ -30,6 +30,65 @@ export const you: DocPage[] = [
         body: [
           "The **points** button on any card upvotes; click again to take it back. It lights at once and turns back if Hacker News refuses. Reply in the box under a thread's main post (see [Threads](/docs/threads/)). If your session expires, you're signed out and asked again.",
         ],
+      },
+    ],
+  },
+  {
+    slug: "submit",
+    kind: "feature",
+    title: "Submit a story",
+    subtitle: "Post a link, an Ask HN or a Show HN",
+    icon: "send",
+    tone: "text-ember",
+    group: "You",
+    intro:
+      "Post to Hacker News from HackerNewt, signed in with your account, the way the site's own submit form does. The form checks what Hacker News would turn down before anything is sent. A submission is public as soon as it's sent.",
+    hero: { file: "submit.webp", alt: "The Submit a story page with Show HN chosen: the title “Kelp – a visual diff for spreadsheets”, sent as “Show HN: Kelp – a visual diff for spreadsheets”, a link and a few words of text" },
+    blocks: [
+      {
+        id: "open",
+        title: "Open the form",
+        body: [
+          "Click the **+** at the top of the left panel, next to the settings gear (tooltip “Submit a story”), or choose **Submit a story** in the [command palette](/docs/command-palette/). Signed out, the page says “Sign in to Hacker News to submit stories.” with a **Sign in** button that opens [Settings → Account](/docs/account/).",
+        ],
+        controls: [
+          { icon: "plus", name: "+ (left panel)", how: "Click", does: "Opens the Submit a story page." },
+          { icon: "users", name: "Sign in", how: "Click", does: "Signed out only: opens Settings → Account." },
+        ],
+      },
+      {
+        id: "kinds",
+        title: "Link, Ask HN or Show HN",
+        body: [
+          "Pick what you're posting with the three buttons at the top. **Link** is an article or page: the link is required, and any text becomes the story's first comment. **Ask HN** is a question for the community: there's no link field, and the text appears above the comments. **Show HN** is something you made that people can try, with a link, a few words, or both.",
+          "Ask HN and Show HN titles get their prefix: type “Kelp – a visual diff for spreadsheets” with Show HN chosen, and a line under the title reads **Sent as “Show HN: Kelp – a visual diff for spreadsheets”**. A title that already starts with the prefix is left as it is.",
+        ],
+        controls: [
+          { icon: "link", name: "Link", how: "Click", does: "The default. Title and link required; text optional." },
+          { icon: "nav-ask", name: "Ask HN", how: "Click", does: "Hides the link field. Title required; text optional." },
+          { icon: "nav-show", name: "Show HN", how: "Click", does: "Title required; link and text optional." },
+        ],
+      },
+      {
+        id: "form",
+        title: "Title, link and text",
+        controls: [
+          { name: "Title", how: "Type", does: "Counts its characters on the right, for example **46 / 80**, counting the prefix; past 80 the count turns red, as Hacker News allows no more." },
+          { name: "Link", how: "Type", does: "Must start with https:// or http://. Under it: “Required.” for a link, “Optional: where people can try it.” for Show HN." },
+          { name: "Text", how: "Type", does: "Grows as you type, up to 14 lines." },
+          { icon: "external", name: "Guidelines", how: "Click", does: "Opens Hacker News's guidelines in your browser. The box above it sums up the rules for the kind you chose." },
+          { icon: "external", name: "Show HN rules", how: "Click", does: "Show HN only: opens the Show HN rules in your browser." },
+        ],
+      },
+      {
+        id: "send",
+        title: "Submitting",
+        body: [
+          "Click **Submit as @you**. The form checks first and says what to fix in red beside the button, for example “Give it a title.”, “Add the link, or choose Ask HN for a question.”, “The link should start with https:// or http://.” or “The title is 84 characters; Hacker News allows 80.”",
+          "While it's sent the button reads **Submitting…**. When Hacker News takes it, a message says “Submitted. Your story is on New stories.”, the form clears and **New stories** opens. If the link was submitted lately, Hacker News points to that story instead: HackerNewt says “Hacker News already has that link; here is its thread.” and opens it. Refusals show in red, for example “You're submitting too fast. Wait a while, then try again.”",
+        ],
+        controls: [{ icon: "send", name: "Submit as @you", how: "Click", does: "Checks the form, then posts it to Hacker News with your account." }],
+        tip: "Hacker News limits how often new accounts can post and sometimes asks for a captcha on the website. If submitting keeps failing, submit once on news.ycombinator.com.",
       },
     ],
   },
@@ -62,9 +121,19 @@ export const you: DocPage[] = [
           { name: "All / a collection", how: "Click", does: "Shows every bookmark, or one collection's, with counts." },
           { icon: "plus", name: "New collection", how: "Click", does: "Asks for a name (**Create**) and shows the new, empty collection." },
           { name: "A collection you made", how: "Right-click", does: "**Rename…**, or **Delete collection** (right away; its posts stay in your other collections)." },
+          { icon: "download", name: "Export", how: "Click", does: "Saves the collection on show, or every collection under **All**, to a file you choose (tooltip “Export as Markdown”). See [Export](#export)." },
           { icon: "folder", name: "Folder", how: "Click", does: "Shows `collections.json` in your file manager (“Show the collections file”)." },
         ],
         tip: "Bookmarks live in `collections.json` in the app's data folder; clearing the cache never touches them.",
+      },
+      {
+        id: "export",
+        title: "Export",
+        body: [
+          "Click the **download** button at the right of the bar and choose where to save. HackerNewt writes the collection you're looking at, or under **All** every collection, each under its own heading. A message at the bottom of the window says how many bookmarks it wrote, for example “Exported 4 bookmarks to Saved.md”.",
+          "The file is **Markdown** unless its name ends in `.json`. In Markdown every bookmark is a link: a story links to its article, with its discussion on Hacker News beside it, and shows its points, comments, author and the day you saved it; a comment links to Hacker News and quotes its text. Paste it into a notes app or keep it as a reading list.",
+          "Name the file with `.json` instead to get **JSON**: a list of collections, each with its bookmarks' `id`, `title`, `by`, `url`, `hn` (the discussion), `points`, `comments`, `text` and `saved` date, for scripts and other tools. Facts HackerNewt doesn't have for an item (one never loaded, for example) are left out.",
+        ],
       },
     ],
   },

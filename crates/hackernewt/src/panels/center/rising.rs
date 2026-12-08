@@ -58,7 +58,7 @@ pub fn rank(candidates: &[ItemId], cx: &App) -> Vec<ItemId> {
     let mut scored: Vec<(i64, ItemId)> = candidates
         .iter()
         .filter_map(|&id| {
-            let item = store.get(id).filter(|i| i.is_visible())?;
+            let item = store.get(id).filter(|i| crate::state::filters::shows(i, cx))?;
             let gain = trend::rise(item, now, cx)?;
             (gain > 0).then_some((gain, id))
         })
@@ -158,7 +158,7 @@ impl Render for RisingView {
             .iter()
             .enumerate()
             .filter_map(|(at, &id)| match store.get(id) {
-                Some(item) if item.is_visible() => Some(rising_nav::tile(self, store, item.clone(), (at + 1, trend::rise(item, now, cx)), shape, &p)),
+                Some(item) if crate::state::filters::shows(item, cx) => Some(rising_nav::tile(self, store, item.clone(), (at + 1, trend::rise(item, now, cx)), shape, &p)),
                 Some(_) => None,
                 None => Some(Tile::new(Key::Pending(id), 6, PostSkeleton::new(2))),
             })
