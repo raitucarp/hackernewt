@@ -17,6 +17,7 @@ mod previews;
 pub mod reading;
 pub mod rising;
 pub mod settings_tab;
+pub mod submit;
 pub mod update;
 mod users;
 pub mod watching;

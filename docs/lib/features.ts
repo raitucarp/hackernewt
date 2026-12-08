@@ -94,6 +94,14 @@ export const features: Feature[] = [
     shot: "highlight.webp",
   },
   {
+    icon: "send",
+    tone: "text-ember",
+    title: "Submit a story",
+    body: "Post a link, an Ask HN or a Show HN with your account. The form adds the prefix, counts the title against the 80-character limit and says what to fix before anything is sent.",
+    doc: "submit",
+    shot: "submit.webp",
+  },
+  {
     icon: "bookmark",
     tone: "text-rose",
     title: "Save and sort",

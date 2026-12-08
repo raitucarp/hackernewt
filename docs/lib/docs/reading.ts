@@ -463,7 +463,7 @@ export const reading: DocPage[] = [
           "With nothing typed, the list starts with what you ran recently (up to five, for this session), then every page and setting. Each row has an icon, a name, a line about it, its keyboard shortcut if it has one, and a tag on the right saying what it is.",
         ],
         controls: [
-          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Saved, Watching, Inbox, Following, Live, Profile updates and Settings." },
+          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Saved, Watching, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
           { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
           { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Go back** when there's somewhere to go back to, and the search and open actions described below." },
           { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },

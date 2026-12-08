@@ -32,6 +32,9 @@ pub fn apply(demo: Demo, cx: &mut App) {
         follows::toggle(name, cx);
     }
     watching::set_demo(&demo.watching, cx);
+    if let Some(name) = &demo.signed_in {
+        crate::state::account::set_demo_user(name, cx);
+    }
     if let Some(name) = &demo.inbox {
         inbox::set_name(name, cx);
     }

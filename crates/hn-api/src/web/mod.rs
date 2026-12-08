@@ -1,8 +1,10 @@
 //! Signed-in actions on the Hacker News website, which has no write API:
-//! log in for a session cookie, then vote and reply the way the site's
-//! own forms do. Only the cookie is kept; the password is used once.
+//! log in for a session cookie, then vote, reply and submit (see
+//! [`submit`]) the way the site's own forms do. Only the cookie is kept;
+//! the password is used once.
 
 mod parse;
+mod submit;
 
 use std::time::Duration;
 
@@ -13,6 +15,7 @@ use thiserror::Error;
 use crate::endpoints::HN_WEB;
 use crate::model::ItemId;
 pub use parse::VoteHow;
+pub use submit::Submitted;
 
 #[derive(Debug, Error)]
 pub enum WebError {
@@ -76,13 +79,13 @@ impl HnWeb {
         Self { http, offline: false }
     }
 
-    /// A client that refuses to sign in, vote or reply (demo mode).
+    /// A client that refuses to sign in, vote, reply or submit (demo mode).
     pub fn offline() -> Self {
         Self { offline: true, ..Self::new() }
     }
 
     fn online(&self) -> Result<(), WebError> {
-        if self.offline { Err(WebError::Login("Signing in is turned off in demo mode")) } else { Ok(()) }
+        if self.offline { Err(WebError::Login("Demo mode never talks to Hacker News")) } else { Ok(()) }
     }
 
     pub async fn login(&self, acct: &str, pw: &str) -> Result<Session, WebError> {

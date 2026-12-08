@@ -68,10 +68,15 @@ impl Render for LeftPanel {
             .border_1()
             .border_color(p.hairline)
             .child(
-                PanelHeader::new(AppIcon::Globe, "Discover").trailing(
-                    crate::ui::pill::icon_pill("nav-settings", AppIcon::Settings, "Settings (Ctrl+,)", &p)
-                        .on_click(|_, _, cx| crate::state::AppState::go(crate::state::Route::Settings, cx)),
-                ),
+                PanelHeader::new(AppIcon::Globe, "Discover")
+                    .trailing(
+                        crate::ui::pill::icon_pill("nav-submit", AppIcon::Plus, "Submit a story", &p)
+                            .on_click(|_, _, cx| crate::state::AppState::go(crate::state::Route::Submit, cx)),
+                    )
+                    .trailing(
+                        crate::ui::pill::icon_pill("nav-settings", AppIcon::Settings, "Settings (Ctrl+,)", &p)
+                            .on_click(|_, _, cx| crate::state::AppState::go(crate::state::Route::Settings, cx)),
+                    ),
             )
             .child(
                 div()

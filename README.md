@@ -52,6 +52,9 @@
   tells you when there are new ones, and an optional system notification
   arrives while you're elsewhere. The list is a plain `watching.json` on
   your machine.
+- **Submit a story.** Post a link, an Ask HN or a Show HN with your account
+  from the + in the left panel. The form adds the prefix, counts the title
+  and says what to fix before anything is sent.
 - **Find in a thread.** Ctrl+F searches every comment under a story, even
   the replies a conversation card leaves out, and lists each match with the
   replies that lead to it. Enter and Shift+Enter jump between them.

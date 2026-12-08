@@ -87,6 +87,12 @@ pub fn sign_in(acct: String, pw: String, cx: &mut App) {
     .detach();
 }
 
+/// Demo mode's `--as`: look signed in as `name`. Nothing is saved, and
+/// the demo's client never reaches Hacker News.
+pub fn set_demo_user(name: &str, cx: &mut App) {
+    cx.global_mut::<Account>().session = Session::from_cookie(format!("{name}&demo"));
+}
+
 /// Forget the cookie on this device.
 pub fn sign_out(cx: &mut App) {
     save(None, cx);
@@ -156,6 +162,26 @@ pub fn reply(parent: ItemId, text: String, cx: &mut App) -> Task<Result<(), Stri
                 .detach();
                 Ok(())
             }
+            Err(err) => {
+                expired(&err, cx);
+                Err(err.to_string())
+            }
+        })
+    })
+}
+
+/// Submit a checked story; resolves to what Hacker News did, or why not.
+pub fn submit(ready: super::submit::Ready, cx: &mut App) -> Task<Result<super::submit::Outcome, String>> {
+    use super::submit::Outcome;
+    let Some(session) = get(cx).session.clone() else {
+        return Task::ready(Err("Sign in to submit".into()));
+    };
+    let call = run(cx, move |web| async move { web.submit(&session, &ready.title, &ready.url, &ready.text).await });
+    cx.spawn(async move |cx| {
+        let result = call.await;
+        cx.update(|cx| match result {
+            Ok(hn_api::web::Submitted::Posted) => Ok(Outcome::Posted),
+            Ok(hn_api::web::Submitted::Existing(id)) => Ok(Outcome::Existing(id)),
             Err(err) => {
                 expired(&err, cx);
                 Err(err.to_string())

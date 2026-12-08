@@ -203,9 +203,10 @@ export const reference: DocPage[] = [
         title: "Flags",
         controls: [
           { name: "--demo <file>", does: "Start in demo mode with this fixture, e.g. `docs/demo/fixture.json`. A fresh data folder in the system temp folder is used and wiped each run. Signing in, voting and replying are off." },
-          { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `rising`, `watching`, `saved`, `following`, `inbox`, `profiles`, `live`, or `settings:<tab>` (appearance, account, avatars, filters, data, browser, shortcuts, about). For example `--open item:8863`, `--open user:mirelle` or `--open settings:avatars`." },
+          { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `rising`, `watching`, `saved`, `following`, `inbox`, `profiles`, `live`, `submit`, or `settings:<tab>` (appearance, account, avatars, filters, data, browser, shortcuts, about). For example `--open item:8863`, `--open user:mirelle` or `--open settings:avatars`." },
           { name: "--theme <name>", does: "A theme by name, e.g. `\"Ember Day\"`." },
           { name: "--search <text>", does: "Types the text into the search box and shows the results." },
+          { name: "--as <name>", does: "Looks signed in as `name`, to show what signed-in pages look like, for example `--open submit --as jun_ito`. Nothing is ever sent." },
           { name: "--find <text>", does: "With `--open item:<id>`: opens the [find bar](/docs/threads/#find) with `text` in it, for example `--open item:47100001 --find merge`." },
           { name: "--palette <text>", does: "Opens the [command palette](/docs/command-palette/) with the text typed in; `\"\"` opens it empty." },
           { name: "--json <id>", does: "Opens the JSON viewer on an item." },

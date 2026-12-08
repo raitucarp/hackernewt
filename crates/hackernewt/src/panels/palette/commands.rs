@@ -86,6 +86,7 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
         page("Following", "New posts from people you follow", AppIcon::UserCheck, Route::Following),
         page("Live", "Stories and comments as they are posted", AppIcon::Pulse, Route::Live),
         page("Profile updates", "People whose profiles changed lately", AppIcon::Users, Route::Profiles),
+        page("Submit a story", "Post a link, an Ask HN or a Show HN", AppIcon::Plus, Route::Submit),
         page("Settings", "Where you left them", AppIcon::Settings, Route::Settings).keys(if MAC { "⌘ ," } else { "Ctrl ," }),
     ];
     for tab in SettingsTab::ALL {

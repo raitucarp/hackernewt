@@ -6,10 +6,11 @@
 //!
 //! * `--open <where>`: `feed:top|new|best|ask|show|jobs`, `item:<id>`,
 //!   `user:<name>`, `domain:<host>`, `saved`, `inbox`, `rising`,
-//!   `watching`, `settings:<tab>`
+//!   `watching`, `submit`, `settings:<tab>`
 //! * `--theme <name>`: e.g. `"Ember Day"`
 //! * `--search <text>`: types `text` into the search box
 //! * `--find <text>`: finds `text` in the thread that opens
+//! * `--as <name>`: looks signed in as `name`; nothing is sent
 //! * `--palette <text>`: opens the command palette with `text` typed in
 //! * `--json <id>`: opens the JSON viewer on an item
 //! * `--size <w>x<h>`: the window's size, in logical pixels
@@ -43,6 +44,8 @@ pub struct Demo {
     pub search: Option<String>,
     /// Text to find in the thread that opens.
     pub find: Option<String>,
+    /// Look signed in as this name (nothing is ever sent).
+    pub signed_in: Option<String>,
     pub palette: Option<String>,
     pub json: Option<ItemId>,
     pub size: Option<(f32, f32)>,

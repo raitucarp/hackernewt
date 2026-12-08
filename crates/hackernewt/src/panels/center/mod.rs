@@ -32,6 +32,8 @@ mod saved;
 mod saved_bar;
 mod saved_export;
 mod settings;
+mod submit;
+mod submit_form;
 mod thread;
 mod thread_find;
 mod thread_find_rows;
@@ -120,6 +122,7 @@ impl CenterPanel {
                 let page = cx.new(watching::WatchingView::new);
                 (Current::Watching(page.clone()), page.into(), "Watching".into())
             }
+            Route::Submit => (Current::Other, cx.new(|cx| submit::SubmitView::new(window, cx)).into(), "Submit a story".into()),
             Route::Settings => (Current::Other, cx.new(|cx| SettingsView::new(window, cx)).into(), "Settings".into()),
         };
         self._feed = match &current {
