@@ -4,6 +4,8 @@
 //! ranks them (only gains HackerNewt saw, see [`Trend::rise`]); one past
 //! the chosen gain is announced once. Stories already climbing when the
 //! checks start (at launch, or when alerts are switched on) are not.
+//! The same check counts the stories past the chosen gain for the Rising
+//! row in the left panel, whether alerts are on or not.
 
 pub mod alerts;
 
@@ -26,11 +28,19 @@ pub const GAINS: [i64; 4] = [25, 50, 100, 200];
 /// An announced story isn't announced again for this long.
 const QUIET_SECS: i64 = 12 * HOUR;
 
-/// Stories announced lately, and whether the first check has run.
+/// Stories announced lately, whether the first check has run, and how
+/// many stories the last check found climbing fast.
 #[derive(Debug, Default)]
 pub struct Announced {
     at: HashMap<ItemId, i64>,
     seeded: bool,
+    climbing: usize,
+}
+
+/// How many stories gained at least the chosen points in the last hour,
+/// as of the last check.
+pub fn climbing(cx: &App) -> usize {
+    cx.try_global::<Announced>().map_or(0, |a| a.climbing)
 }
 
 impl Global for Announced {}
@@ -70,6 +80,14 @@ impl Announced {
 
 pub fn init(cx: &mut App) {
     cx.set_global(Announced::default());
+    // A new gain counts again at once, so the Rising row follows the setting.
+    let mut gain = prefs::get(cx).rising_gain;
+    cx.observe_global::<prefs::Prefs>(move |cx| {
+        if std::mem::replace(&mut gain, prefs::get(cx).rising_gain) != gain {
+            check(cx);
+        }
+    })
+    .detach();
     cx.spawn(async move |cx| {
         loop {
             cx.update(check);
@@ -79,11 +97,11 @@ pub fn init(cx: &mut App) {
     .detach();
 }
 
-fn check(cx: &mut App) {
+/// Measure again now, e.g. once the demo has written its score history.
+pub fn check(cx: &mut App) {
     let (on, min) = (prefs::get(cx).notify_rising, prefs::get(cx).rising_gain);
     if !on {
         cx.global_mut::<Announced>().seeded = false;
-        return;
     }
     let hub = AppState::hub(cx).clone();
     cx.spawn(async move |cx| {
@@ -94,7 +112,10 @@ fn check(cx: &mut App) {
         let found = climbers(&items, &histories, now, min);
         cx.update(|cx| {
             let background = cx.active_window().is_none();
-            let news = cx.update_global::<Announced, _>(|seen, _| seen.pick(found, now, background));
+            let news = cx.update_global::<Announced, _>(|seen, _| {
+                seen.climbing = found.len();
+                if on { seen.pick(found, now, background) } else { Vec::new() }
+            });
             alerts::announce(&news, cx);
         });
     })

@@ -359,7 +359,7 @@ export const reading: DocPage[] = [
         id: "open",
         title: "Opening it",
         controls: [
-          { icon: "trend", name: "Rising", how: "Click", does: "The row under Jobs in the left panel, “Climbing fastest right now”. Like a feed, it starts a fresh back history." },
+          { icon: "trend", name: "Rising", how: "Click", does: "The row under Jobs in the left panel. Like a feed, it starts a fresh back history. Its second line counts the stories climbing fast, for example **5 climbing fast**: those that gained at least the points chosen under **Climbing fast means** in the last hour (see [Rising alerts](#alerts)), counted every 2 minutes and at once when you change that choice. With none, it reads “Climbing fastest right now”." },
           { name: "7", how: "Key", does: "Opens Rising while the middle panel has focus, next to 1–6 for the feeds. See [Keyboard shortcuts](/docs/shortcuts/)." },
           { icon: "command", name: "Command palette", how: "Ctrl+P", does: "Type “rising”. See [Command palette](/docs/command-palette/)." },
         ],
@@ -399,10 +399,10 @@ export const reading: DocPage[] = [
           "Every 2 minutes HackerNewt measures the stories whose points moved in the last hour, the same way this page ranks them. When one passes your choice and no HackerNewt window is in front, a notification says, for example, **Climbing fast: +120 points in the last hour**, with the story's title under it. Clicking it brings HackerNewt forward and opens the story. When more than three pass at once, one notification says how many are climbing and names the fastest; clicking it opens Rising.",
           "Each story is announced once, and not again for 12 hours. Stories already climbing when HackerNewt starts, or when you turn alerts on, aren't announced: you'd see them on this page anyway. While a HackerNewt window is in front nothing is announced; a story still climbing past your choice when you switch away is announced then.",
         ],
-        shot: { file: "settings-rising.webp", alt: "Settings, Data & sync: the Rising card with “Notify me when a story climbs fast” on and +100 chosen under “Climbing fast means”" },
+        shot: { file: "settings-rising.webp", alt: "Settings, Data & sync: the Rising card with “Notify me when a story climbs fast” on and +25 chosen under “Climbing fast means”; in the left panel the Rising row reads “5 climbing fast”" },
         controls: [
           { icon: "trend", name: "Notify me when a story climbs fast", how: "Click", does: "Off by default." },
-          { name: "Climbing fast means", how: "Click", does: "+25, +50 (default), +100 or +200 points gained in the last hour." },
+          { name: "Climbing fast means", how: "Click", does: "+25, +50 (default), +100 or +200 points gained in the last hour. The count on the Rising row uses it too, even with alerts off." },
         ],
         tip: "Alerts only know about stories HackerNewt has seen: the ones in feeds you've opened and stories that came in on the live stream. If notifications never appear, check that HackerNewt is allowed in your system's notification settings.",
       },

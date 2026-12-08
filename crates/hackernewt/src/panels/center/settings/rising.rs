@@ -25,7 +25,7 @@ pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
         .into_any_element(),
         row(
             "Climbing fast means",
-            format!("At least {gain} points gained in the last hour, counted as on the Rising page."),
+            format!("At least {gain} points gained in the last hour, counted as on the Rising page. The Rising row counts them too."),
             segmented("rising-gain", &options, &gain, p, |gain, cx| prefs::update(cx, |p| p.rising_gain = gain)),
             p,
         )
