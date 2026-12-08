@@ -13,6 +13,7 @@ use super::reply_chain::chains;
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::offline_note;
 use crate::ui::pager::Pager;
 use crate::ui::scrollbar;
 use crate::ui::skeleton::PostSkeleton;
@@ -122,7 +123,11 @@ pub fn frame(view: &FeedView, rows: List, p: &Palette, cx: &mut Context<FeedView
         .size_full()
         .relative()
         .child(view.width.probe(cx.weak_entity(), |this, _| this.rows.remeasure_items(0..this.rows.item_count())))
-        .map(|el| if view.ids.is_empty() { el.children((0..6).map(|_| PostSkeleton::new(3))) } else { el.child(rows) })
+        .map(|el| match (view.ids.is_empty(), offline_note::offline(cx)) {
+            (true, true) => el.child(offline_note::note(view.kind.label(), p)),
+            (true, false) => el.children((0..6).map(|_| PostSkeleton::new(3))),
+            (false, _) => el.child(rows),
+        })
         // Under the pinned bar, so it never takes its clicks.
         .when(!view.ids.is_empty(), |el| el.child(scrollbar::overlay("feed-scrollbar", &view.rows)))
         .when_some(sticky, |el, (story, ix)| el.child(sticky_bar(story, ix, p, cx)))

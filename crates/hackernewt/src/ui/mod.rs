@@ -17,6 +17,7 @@ pub mod marked;
 pub mod masonry;
 pub mod measure;
 pub mod name_prompt;
+pub mod offline_note;
 pub mod pager;
 pub mod panel_header;
 pub mod pill;
