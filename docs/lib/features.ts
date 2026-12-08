@@ -102,6 +102,14 @@ export const features: Feature[] = [
     shot: "submit.webp",
   },
   {
+    icon: "sparkles",
+    tone: "text-ember",
+    title: "New since your last visit",
+    body: "Reopen a story and every comment posted since you last read it is tagged New. Show new, or N, lists only those, each with the replies that lead to it.",
+    doc: "threads",
+    shot: "thread-new.webp",
+  },
+  {
     icon: "type",
     tone: "text-lagoon",
     title: "Read the article in the thread",

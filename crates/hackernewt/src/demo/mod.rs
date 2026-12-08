@@ -17,7 +17,8 @@
 //!
 //! The fixture may also say what to bookmark, whose replies the Inbox
 //! watches and which stories to watch (`"app": { "saved": [ids], "inbox":
-//! "name", "watching": [{ "id": id, "new": unread }], "filters": { "mute":
+//! "name", "watching": [{ "id": id, "new": unread }], "visited": [{ "id":
+//! id, "new": posted since }], "filters": { "mute":
 //! {..}, "highlight": {..} } }`). Every story gets
 //! a made-up score history, so its trend line has a shape at once.
 
@@ -56,6 +57,8 @@ pub struct Demo {
     pub following_new: usize,
     /// Stories to watch and how many comments of each are unread.
     pub watching: Vec<(Item, i64)>,
+    /// Last visits to stories, from the fixture's `visited`.
+    pub visited: Vec<(ItemId, hn_cache::ReadMark)>,
     /// What to mute and highlight.
     pub filters: crate::state::filters::Lists,
     pub json_text: Option<String>,
@@ -84,12 +87,29 @@ impl Demo {
         self.following_new = seed.following_new;
         self.filters = seed.filters;
         self.watching = seed.watching.into_iter().filter_map(|w| Some((item(w.id)?, w.new))).collect();
+        self.visited = seed.visited.into_iter().filter_map(|v| visit(&item, v.id, v.new)).collect();
         self.json_text = self.json.and_then(item).and_then(|i| serde_json::to_string_pretty(&i).ok());
         self.trends = trends::curves(fixture.items(), hn_cache::now());
         let paths = fresh_folder()?;
         self.paths = Some(paths.clone());
         Ok((paths, fixture))
     }
+}
+
+/// A last visit to `id` that leaves its `new` newest comments after it.
+fn visit(item: &impl Fn(ItemId) -> Option<Item>, id: ItemId, new: i64) -> Option<(ItemId, hn_cache::ReadMark)> {
+    let story = item(id)?;
+    let (mut times, mut todo) = (Vec::new(), story.kids.clone());
+    while let Some(kid) = todo.pop() {
+        if let Some(comment) = item(kid) {
+            times.push(comment.time);
+            todo.extend(comment.kids);
+        }
+    }
+    times.sort_unstable_by(|a, b| b.cmp(a));
+    let at = times.get(usize::try_from(new).unwrap_or(0)).copied().unwrap_or(story.time);
+    let seen = u32::try_from((story.descendants - new).max(0)).unwrap_or(0);
+    Some((id, hn_cache::ReadMark { at, seen }))
 }
 
 /// An empty data folder: the last demo's is wiped first.
@@ -124,4 +144,24 @@ pub fn shown(path: &Path, cx: &App) -> String {
         "~/.local/share/hackernewt"
     };
     Path::new(base).join(rest).display().to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_visit_leaves_the_newest_comments_after_it() {
+        let item = |id: ItemId| {
+            let kids = match id {
+                1 => vec![2, 3],
+                2 => vec![4],
+                _ => vec![],
+            };
+            Some(Item { id, time: id as i64 * 100, kids, descendants: 3, ..Item::default() })
+        };
+        let (_, mark) = visit(&item, 1, 2).unwrap();
+        assert_eq!((mark.at, mark.seen), (200, 1));
+        assert_eq!(visit(&item, 1, 9).unwrap().1.at, 100);
+    }
 }

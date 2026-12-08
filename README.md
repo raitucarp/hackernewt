@@ -58,6 +58,9 @@
 - **Reading mode.** Press R in a thread to read the linked article above
   the comments: just its text, headings, lists and code, with a reading
   time. Leave it on and every thread opens with its article.
+- **New since your last visit.** Reopen a story and the comments posted
+  since you last read it are tagged New; Show new (or N) lists just those,
+  with the replies that lead to each.
 - **Find in a thread.** Ctrl+F searches every comment under a story, even
   the replies a conversation card leaves out, and lists each match with the
   replies that lead to it. Enter and Shift+Enter jump between them.

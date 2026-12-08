@@ -42,7 +42,7 @@ export const reference: DocPage[] = [
           { name: "Open the selected thread", how: "Enter", does: "In a thread, opens the selected parent, or the main post's link." },
           { name: "Open the link in your browser", how: "O", does: "And marks the story read." },
           { icon: "type", name: "Reading mode", how: "R", does: "In a thread, shows the [article](/docs/threads/#reader) above the comments, or hides it." },
-          { name: "Next / previous page", how: "N  P", does: "Feeds only; Rising and Watching are one page." },
+          { name: "Next / previous page", how: "N  P", does: "In a feed; Rising and Watching are one page. In a thread, the next or previous [new comment](/docs/threads/#new)." },
           { name: "Back", how: "Esc  Backspace", does: "Same as the back arrow." },
           { name: "Search", how: "/", does: "Puts the cursor in the search box." },
           { name: "Top, New, Best, Ask HN, Show HN, Jobs", how: "1 – 6", does: "Switches feed." },

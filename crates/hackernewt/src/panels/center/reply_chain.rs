@@ -50,10 +50,11 @@ pub fn weight(chain: &[Item]) -> usize {
 /// `chain` as a masonry tile, keyed by its first post.
 pub fn tile(chain: Vec<Item>, p: &Palette) -> Tile {
     let key = Key::Item(chain.first().map_or(0, |c| c.id));
-    Tile::new(key, weight(&chain), card(chain, p))
+    Tile::new(key, weight(&chain), card(chain, None, p))
 }
 
-pub fn card(chain: Vec<Item>, p: &Palette) -> AnyElement {
+/// `chain` in one card; replies posted after `since` are marked **New**.
+pub fn card(chain: Vec<Item>, since: Option<i64>, p: &Palette) -> AnyElement {
     let last = chain.len().saturating_sub(1);
     div()
         .flex()
@@ -63,8 +64,9 @@ pub fn card(chain: Vec<Item>, p: &Palette) -> AnyElement {
         .border_color(p.border)
         .bg(gradient::panel(p, 160.))
         .overflow_hidden()
-        .children(
-            chain.into_iter().enumerate().map(|(ix, item)| PostCard::new("chain", item).density(Density::Compact).full_text().no_divider().connector(ix < last).follows(ix > 0)),
-        )
+        .children(chain.into_iter().enumerate().map(|(ix, item)| {
+            let fresh = since.is_some_and(|since| item.time > since);
+            PostCard::new("chain", item).density(Density::Compact).full_text().no_divider().connector(ix < last).follows(ix > 0).fresh(fresh)
+        }))
         .into_any_element()
 }

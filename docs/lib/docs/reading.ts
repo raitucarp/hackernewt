@@ -164,6 +164,21 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "new",
+        title: "New since your last visit",
+        body: [
+          "Open a story you have read before, and every comment posted since your last visit has an orange **New** tag and an orange edge, in the conversation cards and the replies under them. The line over the replies counts them, for example **10 replies · 4 new since your last visit**. The count comes from your reading history, so it shows at once.",
+          "Click **Show new** or press **N** to see only those comments. HackerNewt loads the rest of the thread and lists each new comment as a card, oldest first, with one line per reply above it showing where it was posted. A bar above the thread reads, for example, **New since your last visit, 5h ago** and **1 of 4**. **N** and **P** step through them. Opening the story counts as a visit, so next time only what came after is new.",
+        ],
+        shot: { file: "thread-new.webp", alt: "A thread with “10 replies · 4 new since your last visit” over the replies, a Show new button, and four conversation cards tagged New with an orange edge" },
+        controls: [
+          { icon: "sparkles", name: "Show new", how: "Click  N", does: "Lists only the comments posted since your last visit. Shown when there are any." },
+          { name: "Next / previous new comment", how: "N  P  ↓  ↑", does: "Jumps to the next or previous one in the list. **↓** and **↑** are the buttons in the bar." },
+          { name: "Close", how: "Esc  ×", does: "Closes the list; the thread shows its conversation cards again, with their New tags." },
+          { name: "A new comment", how: "Click", does: "Opens that comment's own thread, with its parents above it." },
+        ],
+      },
+      {
         id: "reader",
         title: "Reading mode",
         body: [
@@ -184,6 +199,7 @@ export const reading: DocPage[] = [
         controls: [
           { name: "Ctrl+F", how: "Key", does: "[Find in this thread](#find)." },
           { name: "r", how: "Key", does: "[Reading mode](#reader): show the article above the comments, or hide it." },
+          { name: "n / p", how: "Key", does: "[New since your last visit](#new): list the new comments, then step through them." },
           { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection between the comments above the post and the post itself. The first press selects the post you opened." },
           { name: "Enter", how: "Key", does: "On a comment above the post, opens that comment's thread. On the post you opened, opens its link." },
           { name: "o", how: "Key", does: "Opens the post's link in your browser (or its Hacker News page, if it has no link) and marks it read." },

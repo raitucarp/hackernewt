@@ -69,10 +69,12 @@ impl Current {
         }
     }
 
-    /// Turn a feed's page (n/p).
+    /// n/p: turn a feed's page; in a thread, step through new comments.
     pub fn page(&self, delta: isize, cx: &mut App) {
-        if let Current::Feed(feed) = self {
-            feed.update(cx, |feed, cx| feed.page_by(delta, cx));
+        match self {
+            Current::Feed(feed) => feed.update(cx, |feed, cx| feed.page_by(delta, cx)),
+            Current::Thread(thread) => thread.update(cx, |thread, cx| thread.step_new(delta, cx)),
+            _ => {}
         }
     }
 }

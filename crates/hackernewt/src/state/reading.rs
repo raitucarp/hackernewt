@@ -44,3 +44,10 @@ pub fn mark_read(item: &Item, cx: &mut App) {
     .detach();
     cx.refresh_windows();
 }
+
+/// Demo mode: stories read before, so threads show what is new since.
+pub fn set_demo(visits: &[(ItemId, ReadMark)], cx: &mut App) {
+    if cx.has_global::<Reading>() {
+        cx.global_mut::<Reading>().0.extend(visits.iter().copied());
+    }
+}
