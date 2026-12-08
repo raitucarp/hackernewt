@@ -4,7 +4,7 @@
 //! instantly and works offline:
 //!
 //! * **Structured** data (items, users, story lists, link previews,
-//!   settings, saved jobs, score history) lives in an embedded ACID [redb] database in the
+//!   settings, saved jobs, score history, articles of saved stories) lives in an embedded ACID [redb] database in the
 //!   OS *local data* directory, serialized as JSON with a fetch timestamp
 //!   ([`Stamped`]) so callers can apply stale-while-revalidate.
 //! * **Unstructured** blobs (avatars, preview images) live as files in the
@@ -16,6 +16,7 @@
 #![allow(clippy::result_large_err)]
 
 mod active;
+mod articles;
 pub mod clear;
 mod entry;
 mod error;

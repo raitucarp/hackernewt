@@ -1,15 +1,16 @@
 //! Reading mode's articles: the readable text of story links, fetched when
-//! asked for and kept for this session. Views observe the global to redraw
-//! as an article arrives.
+//! asked for and kept for this session. A saved story's article is also
+//! kept in the cache, so it reads offline (see [`keep`]). Views observe the
+//! global to redraw as an article arrives.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use gpui_kit::{App, Global};
-use hn_api::Item;
+use gpui_kit::{App, AppContext as _, Global};
 use hn_api::article::Article;
+use hn_api::{Item, ItemId};
 
-use super::AppState;
+use super::{AppState, collections};
 
 #[derive(Debug, Clone)]
 pub enum Status {
@@ -33,6 +34,8 @@ impl Status {
 #[derive(Default)]
 pub struct Articles {
     by_url: HashMap<String, Status>,
+    /// Saved stories whose article is on its way, by URL.
+    keeping: HashMap<String, ItemId>,
 }
 
 impl Global for Articles {}
@@ -61,8 +64,51 @@ pub fn status(url: &str, cx: &App) -> Option<Status> {
 }
 
 fn set(url: String, status: Status, cx: &mut App) {
+    let articles = cx.default_global::<Articles>();
+    let story = if matches!(status, Status::Loading) { None } else { articles.keeping.remove(&url) };
+    if let (Some(story), Status::Ready(article)) = (story, &status) {
+        store(story, url.clone(), article.clone(), cx);
+    }
     cx.default_global::<Articles>().by_url.insert(url, status);
     cx.refresh_windows();
+}
+
+/// Keep the article of `item`, just saved, in the cache: now if it was
+/// read already, or once it arrives.
+pub fn keep(item: &Item, cx: &mut App) {
+    let Some(url) = readable(item).map(str::to_string) else { return };
+    if let Some(Status::Ready(article)) = status(&url, cx) {
+        return store(item.id, url, article, cx);
+    }
+    cx.default_global::<Articles>().keeping.insert(url.clone(), item.id);
+    ensure(&url, true, cx);
+}
+
+fn store(story: ItemId, url: String, article: Arc<Article>, cx: &mut App) {
+    if !collections::contains(story, cx) {
+        return;
+    }
+    let store = AppState::hub(cx).store().clone();
+    cx.background_spawn(async move {
+        if let Err(err) = store.keep_article(story, &url, &article) {
+            log::warn!("could not keep the article of {story}: {err}");
+        }
+    })
+    .detach();
+}
+
+/// Drop the kept articles of stories no longer in any collection.
+pub fn tidy(cx: &mut App) {
+    let saved: HashSet<ItemId> = collections::library(cx).all().iter().map(|b| b.id).collect();
+    let store = AppState::hub(cx).store().clone();
+    cx.background_spawn(async move {
+        match store.drop_articles(|id| saved.contains(&id)) {
+            Ok(0) => {}
+            Ok(n) => log::debug!("dropped {n} kept articles"),
+            Err(err) => log::warn!("could not drop kept articles: {err}"),
+        }
+    })
+    .detach();
 }
 
 /// Fetch the article at `url` unless it is here or on its way. A failed
