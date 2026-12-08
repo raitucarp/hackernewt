@@ -242,7 +242,7 @@ export const reference: DocPage[] = [
           "Windows: `%LOCALAPPDATA%\\HackerNewt\\HackerNewt\\data`. macOS: `~/Library/Application Support/dev.HackerNewt.HackerNewt`. Linux: `$XDG_DATA_HOME/hackernewt` (usually `~/.local/share/hackernewt`).",
         ],
         controls: [
-          { icon: "database", name: "hackernewt.redb", does: "The database: cached stories, comments and lists, each story's [score history](/docs/score-trends/#where), settings, your sign-in cookie, reading history, saved jobs and the Inbox's state." },
+          { icon: "database", name: "hackernewt.redb", does: "The database: cached stories, comments and lists, each story's [score history](/docs/score-trends/#where), settings, your sign-in cookie, reading history, saved jobs, the Inbox's state, and which posts you saved with their articles, so their threads stay when the cache is pruned or cleared." },
           { icon: "bookmark", name: "collections.json", does: "Your bookmarks and collections. If it can't be read, it's kept as `collections.json.bad` instead of being overwritten." },
           { icon: "user-check", name: "follows.json", does: "The people you [follow](/docs/following/), newest first, with the time you followed each one and the newest post of theirs you've seen and been notified about. If it can't be read, it's kept as `follows.json.bad` instead of being overwritten." },
           { icon: "eye", name: "watching.json", does: "The stories you [watch](/docs/watching/), newest first, with when you started and how many comments each had when you last read it and when HackerNewt last noticed new ones. If it can't be read, it's kept as `watching.json.bad` instead of being overwritten." },

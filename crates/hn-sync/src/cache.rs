@@ -18,7 +18,7 @@ impl Hub {
     }
 
     /// Drop fetched items, users, lists, previews and media. Settings,
-    /// saved jobs and reading history stay.
+    /// saved jobs, reading history and the threads of saved posts stay.
     pub fn clear_cache(&self) -> impl Future<Output = bool> + use<> {
         let (store, media) = (self.store.clone(), self.media.clone());
         let task = self.spawn_blocking(move || {
