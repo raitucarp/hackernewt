@@ -27,9 +27,9 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 4] {
         (
             "Reading a feed, Rising, Watching or a thread",
             vec![
-                (k(&["J", "↓"]), "Next story or post"),
-                (k(&["K", "↑"]), "Previous story or post"),
-                (k(&["Enter"]), "Open the selected thread"),
+                (k(&["J", "↓"]), "Next story, post or reply"),
+                (k(&["K", "↑"]), "Previous story, post or reply"),
+                (k(&["Enter"]), "Open the selected thread or reply"),
                 (k(&["O"]), "Open the link in your browser"),
                 (k(&["R"]), "Reading mode: the article in a thread"),
                 (k(&["N", "P"]), "Next / previous page; in a thread, new comment"),

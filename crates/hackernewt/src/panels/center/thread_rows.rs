@@ -47,6 +47,7 @@ impl Render for ThreadView {
             return div().size_full().children((0..3).map(|_| PostSkeleton::new(3))).into_any_element();
         }
         self.scroll_to_match();
+        self.scroll_to_reply(cx);
         let view = cx.entity().downgrade();
         let rows = list(self.list.clone(), move |ix, _, cx| {
             let row = view.update(cx, |this, cx| this.render_row(ix, cx)).unwrap_or_else(|_| div().into_any_element());

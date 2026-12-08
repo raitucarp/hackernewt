@@ -43,6 +43,10 @@ pub struct ThreadView {
     /// Each row and how much of it was loaded when last laid out.
     pub(super) rows: Vec<(Row, usize)>,
     pub(super) selected: Option<usize>,
+    /// The reply card picked by j/k, in the replies row; scroll to it
+    /// when next drawn if `reveal` is set.
+    pub(super) picked: Option<ItemId>,
+    pub(super) reveal: bool,
     /// Direct replies revealed so far.
     pub(super) shown: usize,
     /// The view's width, for how many masonry columns fit.
@@ -80,6 +84,8 @@ impl ThreadView {
             list,
             rows: Vec::new(),
             selected: None,
+            picked: None,
+            reveal: false,
             shown: thread_replies::PAGE,
             width: Width::default(),
             heights: Heights::new(cx, |this, _| this.list.remeasure_items(0..this.rows.len())),

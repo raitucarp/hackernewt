@@ -89,6 +89,7 @@ SHOTS = {
         ],
     ),
     "reader": (["--open", "item:47100002"], [("click", 800, 79), ("key", VK_R, 1), ("wheel", *FEED_MIDDLE, -240)]),
+    "thread-keys": (["--open", "item:47100001"], [("click", 800, 79), ("key", VK_J, 2)]),
     "thread-new": (["--open", "item:47100013"], [("click", 800, 79), ("wheel", *FEED_MIDDLE, -240)]),
     "highlight": (["--open", "feed:show"], []),
     "menu-filters": (["--open", "feed:show"], [("right", 420, 433)]),

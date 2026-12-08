@@ -61,6 +61,8 @@
 - **New since your last visit.** Reopen a story and the comments posted
   since you last read it are tagged New; Show new (or N) lists just those,
   with the replies that lead to each.
+- **Read a thread from the keyboard.** j and k walk through every
+  conversation card, Enter opens one, n and p jump between new comments.
 - **Find in a thread.** Ctrl+F searches every comment under a story, even
   the replies a conversation card leaves out, and lists each match with the
   replies that lead to it. Enter and Shift+Enter jump between them.
