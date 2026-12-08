@@ -11,7 +11,7 @@ const MOD: &str = if cfg!(target_os = "macos") { "⌘" } else { "Ctrl" };
 /// A shortcut: its keys and what it does.
 type Shortcut = (Vec<String>, &'static str);
 
-fn groups() -> [(&'static str, Vec<Shortcut>); 3] {
+fn groups() -> [(&'static str, Vec<Shortcut>); 4] {
     let m = |k: &str| vec![MOD.to_string(), k.to_string()];
     let back = if cfg!(target_os = "macos") {
         vec!["⌘".into(), "[".into()]
@@ -35,6 +35,10 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 3] {
                 (k(&["Esc", "Backspace"]), "Back"),
                 (k(&["/"]), "Search"),
             ],
+        ),
+        (
+            "Finding in a thread",
+            vec![(m("F"), "Find in this thread"), (k(&["Enter", "F3"]), "Next match"), (k(&["Shift", "Enter"]), "Previous match"), (k(&["Esc"]), "Close the find bar")],
         ),
         (
             "Switch feed",

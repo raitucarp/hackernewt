@@ -33,9 +33,12 @@ mod saved_bar;
 mod saved_export;
 mod settings;
 mod thread;
+mod thread_find;
+mod thread_find_rows;
 mod thread_keys;
 mod thread_replies;
 mod thread_sticky;
+mod thread_tree;
 mod watching;
 mod watching_header;
 
@@ -47,7 +50,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyView, Context, Entity, FocusHandle, MouseButton, Render, SharedString, Subscription, Window, div, px};
 use hn_api::StoryList;
 
-use crate::keys::{self, NextPage, OpenLink, OpenSelected, PrevPage, SelectNext, SelectPrev};
+use crate::keys::{self, FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SelectNext, SelectPrev};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use current::Current;
@@ -158,6 +161,7 @@ impl Render for CenterPanel {
             .on_action(cx.listener(|this, _: &OpenLink, _, cx| this.current.open(true, cx)))
             .on_action(cx.listener(|this, _: &NextPage, _, cx| this.current.page(1, cx)))
             .on_action(cx.listener(|this, _: &PrevPage, _, cx| this.current.page(-1, cx)))
+            .on_action(cx.listener(|this, _: &FindInThread, window, cx| this.current.find(window, cx)))
             .size_full()
             .flex()
             .flex_col()

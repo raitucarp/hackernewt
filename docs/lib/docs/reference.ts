@@ -24,6 +24,16 @@ export const reference: DocPage[] = [
         ],
       },
       {
+        id: "find",
+        title: "Finding in a thread",
+        controls: [
+          { icon: "search", name: "Find in this thread", how: "Ctrl F", does: "Opens the [find bar](/docs/threads/#find) on a thread." },
+          { name: "Next match", how: "Enter  F3", does: "Enter while typing in the bar; F3 anywhere in the thread." },
+          { name: "Previous match", how: "Shift Enter  Shift F3", does: "The match before." },
+          { name: "Close the find bar", how: "Esc", does: "While typing in the bar." },
+        ],
+      },
+      {
         id: "reading",
         title: "Reading a feed, Rising, Watching or a thread",
         controls: [
@@ -196,6 +206,7 @@ export const reference: DocPage[] = [
           { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `rising`, `watching`, `saved`, `following`, `inbox`, `profiles`, `live`, or `settings:<tab>` (appearance, account, avatars, filters, data, browser, shortcuts, about). For example `--open item:8863`, `--open user:mirelle` or `--open settings:avatars`." },
           { name: "--theme <name>", does: "A theme by name, e.g. `\"Ember Day\"`." },
           { name: "--search <text>", does: "Types the text into the search box and shows the results." },
+          { name: "--find <text>", does: "With `--open item:<id>`: opens the [find bar](/docs/threads/#find) with `text` in it, for example `--open item:47100001 --find merge`." },
           { name: "--palette <text>", does: "Opens the [command palette](/docs/command-palette/) with the text typed in; `\"\"` opens it empty." },
           { name: "--json <id>", does: "Opens the JSON viewer on an item." },
           { name: "--size <w>x<h>", does: "Window size in logical pixels, e.g. `1584x984`." },

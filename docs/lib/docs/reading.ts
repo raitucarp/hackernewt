@@ -139,16 +139,35 @@ export const reading: DocPage[] = [
         id: "conversations",
         title: "Conversation cards",
         body: [
-          "Under a heading such as **16 replies**, each direct reply to the post gets one card. Inside the card, a line runs down from the reply's avatar, labelled with its own reply count (for example **3 replies**). Under it come up to three of its replies. Each of those continues with its first reply, one per level, down to the **Reply chain depth** setting. All of them are drawn at the same indent and joined by the line.",
+          "Under a heading such as **16 replies**, with a **Find in thread** button at its right, each direct reply to the post gets one card. Inside the card, a line runs down from the reply's avatar, labelled with its own reply count (for example **3 replies**). Under it come up to three of its replies. Each of those continues with its first reply, one per level, down to the **Reply chain depth** setting. All of them are drawn at the same indent and joined by the line.",
           "Each card goes into whichever column is shortest, by the card's real height, and the last few are arranged so the columns end at about the same level. A long thread shows 24 replies at first. Scroll to the end and **Loading 24 more replies…** appears while the next 24 load, without moving what you're reading.",
         ],
         shot: { file: "thread.webp", alt: "Conversation cards: a reply with its replies nested under a rail" },
         controls: cardControls.slice(0, 3),
       },
       {
+        id: "find",
+        title: "Find in a thread",
+        body: [
+          "Press **Ctrl+F** (⌘F on macOS) or click **Find in thread** to search every comment under the post, including the replies a conversation card leaves out. A bar opens above the thread; type a word or phrase. Case doesn't matter, and the words must appear together as typed.",
+          "HackerNewt loads the rest of the thread as it searches: while it does, the heading reads, for example, **2 matches so far · loading 40 more comments…**, then **3 matches in 16 comments**. In place of the conversation cards, each matching comment gets a card of its own, with what you typed in bold orange. Above it, one line per reply shows the conversation leading down to it, author and the start of the text, so a reply buried four levels deep reads in context.",
+          "The bar counts the matches, for example **1 of 3**, and the current one has an orange outline and scrolls to the top. Clear the box or close the bar to get the conversation cards back.",
+        ],
+        shot: { file: "find.webp", alt: "A thread with the find bar showing “merge” and “1 of 3”; three matching comments as cards with the word merge in orange, the second with the three replies above it" },
+        controls: [
+          { icon: "search", name: "Find in thread", how: "Click  Ctrl F", does: "Opens the find bar, or puts the cursor back in it." },
+          { name: "Next match", how: "Enter  F3  ↓", does: "Jumps to the next match, back to the first after the last. **↓** is the button in the bar." },
+          { name: "Previous match", how: "Shift Enter  Shift F3  ↑", does: "Jumps to the match before." },
+          { name: "×  in the box", how: "Click", does: "Clears what you typed; the thread shows its conversation cards again." },
+          { name: "Close", how: "Esc  ×", does: "Closes the bar. Esc closes it only while you're typing in it; otherwise it goes back as usual." },
+          { name: "A match", how: "Click", does: "Opens that comment's own thread, with its parents above it." },
+        ],
+      },
+      {
         id: "keys",
         title: "Keyboard",
         controls: [
+          { name: "Ctrl+F", how: "Key", does: "[Find in this thread](#find)." },
           { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection between the comments above the post and the post itself. The first press selects the post you opened." },
           { name: "Enter", how: "Key", does: "On a comment above the post, opens that comment's thread. On the post you opened, opens its link." },
           { name: "o", how: "Key", does: "Opens the post's link in your browser (or its Hacker News page, if it has no link) and marks it read." },

@@ -1,7 +1,8 @@
 //! App-wide actions and their shortcuts, following reader/IDE conventions.
 //!
 //! * Anywhere: Ctrl+P command palette · Ctrl+, settings · Ctrl+Shift+L
-//!   dark/light · Ctrl+K search · Alt+← back (Cmd on macOS).
+//!   dark/light · Ctrl+K search · Alt+← back · Ctrl+F find in a thread
+//!   (Cmd on macOS).
 //! * In the reading pane ("Reader" context, so typing in inputs is safe):
 //!   j/k next/previous · Enter open · o open link · n/p next/previous page ·
 //!   1–6 switch feed · 7 Rising · 8 Watching · / search · Backspace or Esc back.
@@ -11,16 +12,16 @@ use hn_api::StoryList;
 
 use crate::state::{AppState, Route};
 
-actions!(hackernewt, [OpenSettings, ToggleTheme, FocusSearch, GoBack, OpenPalette]);
+actions!(hackernewt, [OpenSettings, ToggleTheme, FocusSearch, GoBack, OpenPalette, FindInThread]);
 actions!(reader, [SelectNext, SelectPrev, OpenSelected, OpenLink, NextPage, PrevPage, FeedTop, FeedNew, FeedBest, FeedAsk, FeedShow, FeedJobs, FeedRising, FeedWatching]);
 
 pub const READER: &str = "Reader";
 
 pub fn init(cx: &mut App) {
-    let (settings, theme, search, back, palette, palette_alt) = if cfg!(target_os = "macos") {
-        ("cmd-,", "cmd-shift-l", "cmd-k", "cmd-[", "cmd-p", "cmd-shift-p")
+    let (settings, theme, search, back, palette, palette_alt, find) = if cfg!(target_os = "macos") {
+        ("cmd-,", "cmd-shift-l", "cmd-k", "cmd-[", "cmd-p", "cmd-shift-p", "cmd-f")
     } else {
-        ("ctrl-,", "ctrl-shift-l", "ctrl-k", "alt-left", "ctrl-p", "ctrl-shift-p")
+        ("ctrl-,", "ctrl-shift-l", "ctrl-k", "alt-left", "ctrl-p", "ctrl-shift-p", "ctrl-f")
     };
     let r = Some(READER);
     cx.bind_keys([
@@ -30,6 +31,7 @@ pub fn init(cx: &mut App) {
         KeyBinding::new(back, GoBack, None),
         KeyBinding::new(palette, OpenPalette, None),
         KeyBinding::new(palette_alt, OpenPalette, None),
+        KeyBinding::new(find, FindInThread, None),
         KeyBinding::new("/", FocusSearch, r),
         KeyBinding::new("backspace", GoBack, r),
         KeyBinding::new("escape", GoBack, r),

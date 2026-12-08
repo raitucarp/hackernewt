@@ -2,7 +2,7 @@
 
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, HighlightStyle, SharedString, StyledText, div, px};
+use gpui_kit::{AnyElement, Context, StyledText, div, px};
 use hn_api::algolia::{SearchHit, SearchSort};
 
 use super::search::SearchBox;
@@ -55,23 +55,8 @@ fn tab(label: &'static str, sort: SearchSort, current: SearchSort, p: &Palette, 
         .child(label)
 }
 
-/// `text` with every query word drawn bold in the accent colour.
 fn marked(text: &str, query: &str, p: &Palette) -> StyledText {
-    let lower = text.to_ascii_lowercase();
-    let mut ranges: Vec<std::ops::Range<usize>> = Vec::new();
-    for word in query.split_whitespace().map(str::to_ascii_lowercase).filter(|w| w.len() > 1) {
-        let mut from = 0;
-        while let Some(pos) = lower[from..].find(&word) {
-            let start = from + pos;
-            ranges.push(start..start + word.len());
-            from = start + word.len();
-        }
-    }
-    ranges.sort_by_key(|r| r.start);
-    ranges.dedup_by(|b, a| b.start < a.end);
-    let style = HighlightStyle { color: Some(p.ember), font_weight: Some(gpui_kit::FontWeight::BOLD), ..Default::default() };
-    let highlights = ranges.into_iter().filter(|r| text.is_char_boundary(r.start) && text.is_char_boundary(r.end)).map(|r| (r, style));
-    StyledText::new(SharedString::from(text.to_string())).with_highlights(highlights)
+    crate::ui::marked::marked(text, &crate::ui::marked::words(query), p)
 }
 
 fn row(ix: usize, hit: &SearchHit, query: &str, p: &Palette, cx: &mut Context<SearchBox>) -> AnyElement {

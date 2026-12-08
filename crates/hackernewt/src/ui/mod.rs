@@ -13,6 +13,7 @@ pub mod json_view;
 pub mod link_hover;
 pub mod link_preview;
 pub mod live_dot;
+pub mod marked;
 pub mod masonry;
 pub mod measure;
 pub mod name_prompt;

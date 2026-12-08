@@ -9,6 +9,7 @@
 //!   `watching`, `settings:<tab>`
 //! * `--theme <name>`: e.g. `"Ember Day"`
 //! * `--search <text>`: types `text` into the search box
+//! * `--find <text>`: finds `text` in the thread that opens
 //! * `--palette <text>`: opens the command palette with `text` typed in
 //! * `--json <id>`: opens the JSON viewer on an item
 //! * `--size <w>x<h>`: the window's size, in logical pixels
@@ -40,6 +41,8 @@ pub struct Demo {
     pub open: Option<Open>,
     pub theme: Option<String>,
     pub search: Option<String>,
+    /// Text to find in the thread that opens.
+    pub find: Option<String>,
     pub palette: Option<String>,
     pub json: Option<ItemId>,
     pub size: Option<(f32, f32)>,

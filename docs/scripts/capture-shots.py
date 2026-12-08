@@ -73,6 +73,7 @@ SHOTS = {
     "jobs": (["--open", "feed:jobs"], []),
     "light": (["--open", "feed:top", "--theme", "Ember Day"], []),
     **{f"settings-{tab}": (["--open", f"settings:{tab}"], []) for tab in ("appearance", "account", "avatars", "filters", "data", "browser", "shortcuts", "about")},
+    "find": (["--open", "item:47100001", "--find", "merge"], []),
     "highlight": (["--open", "feed:show"], []),
     "menu-filters": (["--open", "feed:show"], [("right", 420, 433)]),
     "settings-rising": (["--open", "settings:data"], [("click", 1211, 784), ("click", 1074, 845), ("wheel", *LEFT_NAV, -150)]),

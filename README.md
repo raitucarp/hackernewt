@@ -52,6 +52,9 @@
   tells you when there are new ones, and an optional system notification
   arrives while you're elsewhere. The list is a plain `watching.json` on
   your machine.
+- **Find in a thread.** Ctrl+F searches every comment under a story, even
+  the replies a conversation card leaves out, and lists each match with the
+  replies that lead to it. Enter and Shift+Enter jump between them.
 - **Mute and highlight.** Hide stories by title words, sites or people from
   every feed, or mark the ones you care about with an amber edge and an
   optional notification. Add rules in Settings → Mute & highlight or from a
