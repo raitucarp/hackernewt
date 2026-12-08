@@ -234,7 +234,7 @@ export const reference: DocPage[] = [
     icon: "folder",
     tone: "text-lagoon",
     group: "Reference",
-    intro: "HackerNewt keeps everything in two folders of your user account: one for data, one for the image cache. Nothing is written anywhere else.",
+    intro: "HackerNewt keeps everything in two folders of your user account: one for data, one for the image cache. Nothing is written anywhere else. To keep both somewhere else, for a portable copy or a test run that leaves your own data alone, set the `HACKERNEWT_HOME` environment variable to a folder: HackerNewt then uses its `data` and `cache` folders instead.",
     blocks: [
       {
         id: "data",
