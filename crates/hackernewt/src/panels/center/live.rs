@@ -16,6 +16,7 @@ use crate::theme::Palette;
 use crate::ui::live_dot::{live_dot, status_label};
 use crate::ui::masonry::{Heights, Tile, fit, masonry};
 use crate::ui::measure::Width;
+use crate::ui::offline_note;
 use crate::ui::pill::{floating, waiting_pill};
 
 pub struct LiveView {
@@ -106,7 +107,7 @@ impl Render for LiveView {
             if !on {
                 el.child(div().p(px(8.)).text_sm().text_color(p.muted).child("Live activity is off. Turn it on in Settings → Data & sync."))
             } else if count == 0 {
-                el.child(div().p(px(8.)).text_sm().text_color(p.muted).child("Listening for new stories and comments…"))
+                el.child(div().p(px(8.)).text_sm().text_color(p.muted).child(offline_note::waiting(status, "Listening for new stories and comments…", "New stories and comments")))
             } else {
                 el.child(masonry(columns, 10., &self.heights, tiles, true))
             }

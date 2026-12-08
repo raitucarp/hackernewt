@@ -14,6 +14,7 @@ use crate::state::AppState;
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::live_dot::live_dot;
+use crate::ui::offline_note;
 use crate::ui::panel_header::PanelHeader;
 use crate::ui::skeleton::PostSkeleton;
 
@@ -122,7 +123,9 @@ impl Render for JobsPanel {
         let count = visible.len();
         let weak = cx.entity().downgrade();
         let list = div().id("jobs-scroll").flex_1().overflow_y_scrollbar().border_t_1().border_color(p.hairline).flex().flex_col();
-        let list = if self.entries.is_empty() {
+        let list = if self.entries.is_empty() && self.status == StreamStatus::Offline {
+            list.child(div().p(px(16.)).text_sm().text_color(p.muted).child(offline_note::waiting(self.status, "", "Jobs")))
+        } else if self.entries.is_empty() {
             list.children((0..4).map(|_| PostSkeleton::new(2)))
         } else if visible.is_empty() {
             list.child(div().p(px(16.)).text_sm().text_color(p.muted).child("No jobs match. Try another filter or clear the search."))

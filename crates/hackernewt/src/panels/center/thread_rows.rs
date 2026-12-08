@@ -43,6 +43,9 @@ impl ThreadView {
 
 impl Render for ThreadView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.rows.is_empty() && crate::ui::offline_note::offline(cx) {
+            return crate::ui::offline_note::note("this thread", crate::theme::Palette::get(cx)).into_any_element();
+        }
         if self.rows.is_empty() {
             return div().size_full().children((0..3).map(|_| PostSkeleton::new(3))).into_any_element();
         }

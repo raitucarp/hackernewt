@@ -21,6 +21,7 @@ use crate::state::{AppState, Held, LiveEvent, Route, prefs};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::AppIcon;
 use crate::ui::live_dot::live_dot;
+use crate::ui::offline_note;
 use crate::ui::panel_header::PanelHeader;
 use crate::ui::pill::{floating, waiting_pill};
 use crate::ui::post::{Density, PostCard};
@@ -166,7 +167,11 @@ impl Render for LiveFeed {
                 if !prefs::get(cx).live_activity {
                     el.child(div().p(px(16.)).text_sm().text_color(p.muted).child("Live activity is off. Turn it on in Settings → Data & sync."))
                 } else if count == 0 {
-                    el.child(div().p(px(16.)).text_sm().text_color(p.muted).child("Listening for new stories and comments…"))
+                    el.child(div().p(px(16.)).text_sm().text_color(p.muted).child(offline_note::waiting(
+                        status,
+                        "Listening for new stories and comments…",
+                        "New stories and comments",
+                    )))
                 } else {
                     let waiting = self.held.waiting();
                     el.relative().child(rows.size_full()).child(crate::ui::scrollbar::overlay("live-scrollbar", &self.rows)).when(waiting > 0, |el| {

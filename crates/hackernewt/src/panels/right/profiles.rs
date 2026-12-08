@@ -15,6 +15,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::avatar::UserAvatar;
 use crate::ui::icons::AppIcon;
 use crate::ui::live_dot::live_dot;
+use crate::ui::offline_note;
 use crate::ui::panel_header::PanelHeader;
 
 /// More than fit on the widest panel; the rest are clipped anyway.
@@ -76,7 +77,9 @@ impl Render for ProfilesStrip {
                 .px(px(14.))
                 .pl(px(14. + OVERLAP))
                 .children(faces)
-                .when(names.is_empty(), |el| el.pl(px(14.)).child(div().text_xs().text_color(p.muted).child("Waiting for activity…"))),
+                .when(names.is_empty(), |el| {
+                    el.pl(px(14.)).child(div().text_xs().text_color(p.muted).child(offline_note::waiting(status, "Waiting for activity…", "People who post")))
+                }),
         )
     }
 }

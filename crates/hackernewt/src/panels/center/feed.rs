@@ -78,6 +78,7 @@ impl FeedView {
             }
         }));
         // Comment count, chain depth or previews changed: rows change height.
+        subs.push(crate::ui::offline_note::follow(cx, |_, _| {}));
         subs.push(cx.observe_global::<prefs::Prefs>(|this, cx| {
             this.ensure_comments(cx);
             this.rows.remeasure_items(0..this.rows.item_count());

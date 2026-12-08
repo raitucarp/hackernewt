@@ -30,6 +30,18 @@ export const explanation: DocPage[] = [
         shot: { file: "offline.webp", alt: "The Saved page while offline: the title bar shows “Offline · showing saved and cached” beside the command palette button" },
       },
       {
+        id: "offline-empty",
+        title: "Pages with nothing cached",
+        body: [
+          "A feed, thread or profile you've never opened has nothing to show offline, for example on the very first launch without a network. Instead of loading placeholders that never fill, it says so: **Nothing cached for Top Stories yet**, or **this thread**, or **this profile**. The page fills in by itself once Hacker News answers. Panels say it in one line: **Offline. Jobs show up here once Hacker News answers.**, and the same for live activity and profile updates.",
+        ],
+        controls: [
+          { icon: "bookmark", name: "Read saved posts", how: "Click", does: "Opens [Saved](/docs/saved/), where every saved post reads in full offline." },
+          { icon: "refresh", name: "Check now", how: "Click", does: "Asks Hacker News right away instead of waiting for the next check. The same as clicking the offline badge." },
+        ],
+        shot: { file: "offline-empty.webp", alt: "A thread that was never opened, while offline: “Nothing cached for this thread yet”, with Read saved posts and Check now buttons" },
+      },
+      {
         id: "held",
         title: "Lists that hold still",
         body: [

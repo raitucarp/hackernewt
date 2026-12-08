@@ -70,6 +70,7 @@ impl ThreadView {
                 this.sync(Some(&changed.0), cx);
             }
         }));
+        subs.push(crate::ui::offline_note::follow(cx, |this, cx| this.sync(None, cx)));
         // An article arrived for reading mode.
         subs.push(cx.observe_global::<crate::state::articles::Articles>(|this, cx| this.sync(None, cx)));
         // Columns or chain depth changed: chunks change shape and height.

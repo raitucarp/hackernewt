@@ -47,6 +47,10 @@ impl ProfileView {
                 cx.notify();
             }
         }));
+        subs.push(crate::ui::offline_note::follow(cx, |this, cx| {
+            AppState::users(cx).update(cx, |store, cx| store.ensure_user(&this.name, cx));
+            this.ensure_submissions(cx);
+        }));
         subs.push(cx.observe_global::<prefs::Prefs>(|this, cx| this.watched = cards::ensure(&this.shown, cx)));
         let mut this = Self {
             name: name.into(),
@@ -85,6 +89,7 @@ impl Render for ProfileView {
             .filter(Item::is_visible)
             .collect();
         let loading = user.is_none() || recent.is_empty();
+        let offline = crate::ui::offline_note::offline(cx);
         let shape = Shape::from_prefs(cx);
         let store = AppState::items(cx).read(cx);
         let page = div()
@@ -104,7 +109,8 @@ impl Render for ProfileView {
                     .text_color(p.text)
                     .child("Recent activity"),
             )
-            .when(loading, |el| el.children((0..4).map(|_| PostSkeleton::new(2))))
+            .when(loading && offline, |el| el.child(crate::ui::offline_note::note("this profile", &p)))
+            .when(loading && !offline, |el| el.children((0..4).map(|_| PostSkeleton::new(2))))
             .child(div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).child(masonry(
                 fit(prefs::get(cx).columns, self.width.get() - 24., 10.),
                 10.,
