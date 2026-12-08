@@ -5,7 +5,7 @@
 //!   (Cmd on macOS).
 //! * In the reading pane ("Reader" context, so typing in inputs is safe):
 //!   j/k next/previous · Enter open · o open link · r reading mode (threads) ·
-//!   n/p next/previous page ·
+//!   n/p next/previous page (in a thread: next/previous new comment) ·
 //!   1–6 switch feed · 7 Rising · 8 Watching · / search · Backspace or Esc back.
 
 use gpui_kit::{App, KeyBinding, actions};

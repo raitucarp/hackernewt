@@ -10,6 +10,7 @@ use hn_api::article::{Article, Block};
 
 use super::thread::ThreadView;
 use crate::state::articles::{self, Status};
+use crate::state::collections;
 use crate::state::prefs;
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
@@ -54,7 +55,7 @@ impl ThreadView {
             return bar.into_any_element();
         }
         let (head, body): (SharedString, AnyElement) = match articles::status(&url, cx) {
-            Some(Status::Ready(article)) => (head_line(&article), blocks(&article, &p, cx)),
+            Some(Status::Ready(article)) => (head_line(&article, collections::contains(self.id, cx)), blocks(&article, &p, cx)),
             Some(Status::Failed) => (
                 "Couldn't read this page".into(),
                 note("Its text couldn't be read here: it may need JavaScript, a sign-in, or not be an article. Open it in your browser instead.", &p),
@@ -89,11 +90,12 @@ impl ThreadView {
     }
 }
 
-/// "Site · 6 min read".
-fn head_line(article: &Article) -> SharedString {
+/// "Site · 6 min read", and "· Kept offline" for a saved story.
+fn head_line(article: &Article, kept: bool) -> SharedString {
     let site = article.site.clone().or_else(|| url::Url::parse(&article.url).ok().and_then(|u| u.host_str().map(|h| h.trim_start_matches("www.").to_string())));
     let read = format!("{} min read", article.minutes());
-    site.map_or(read.clone(), |s| format!("{s} · {read}")).into()
+    let line = site.map_or(read.clone(), |s| format!("{s} · {read}"));
+    if kept { format!("{line} · Kept offline").into() } else { line.into() }
 }
 
 fn note(text: &'static str, p: &Palette) -> AnyElement {

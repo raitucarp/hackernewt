@@ -98,10 +98,14 @@ impl Hub {
 
 impl Hub {
     /// The readable text of the page at `url` (reading mode), or why not.
-    /// Not cached: the article is read again each time it is opened.
+    /// A saved story's article is read from the cache; any other is read
+    /// again from the page each time it is opened.
     pub fn article(&self, url: String) -> impl Future<Output = Result<hn_api::article::Article, String>> + use<> {
-        let api = self.api.clone();
+        let (api, store) = (self.api.clone(), self.store.clone());
         let task = self.spawn(async move {
+            if let Some(article) = store.kept_article(&url) {
+                return Ok(article);
+            }
             let _permit = DOWNLOADS.acquire().await.map_err(|err| err.to_string())?;
             hn_api::article::fetch(&api, &url).await.map_err(|err| err.to_string())
         });

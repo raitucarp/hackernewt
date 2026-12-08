@@ -1,0 +1,41 @@
+//! New since your last visit. Reopening a story you read before marks the
+//! comments posted since with **New**; the line over the replies counts
+//! them, and **Show new** (or n) lists them all, each with the replies
+//! leading to it, in the find list (see `thread_find`). n and p step
+//! through them. The visit is the one in the reading history from before
+//! this thread opened, as opening it marks it read again.
+
+use gpui_kit::Context;
+
+use super::thread::ThreadView;
+use super::thread_find::Find;
+
+impl ThreadView {
+    /// When you last read this story, if you have (Unix seconds).
+    pub(super) fn last_visit(&self) -> Option<i64> {
+        self.visit.map(|v| v.at)
+    }
+
+    /// Comments posted since your last visit, by the comment count then
+    /// and now; nothing has to load to count them.
+    pub(super) fn new_count(&self, cx: &Context<Self>) -> u32 {
+        let (Some(visit), Some(item)) = (self.visit, self.item(self.id, cx)) else { return 0 };
+        visit.new_since(u32::try_from(item.descendants.max(0)).unwrap_or(u32::MAX))
+    }
+
+    /// Whether the new comments are listed.
+    pub(super) fn showing_new(&self) -> bool {
+        self.find.as_ref().is_some_and(|f| f.since.is_some())
+    }
+
+    /// n / p: list the new comments, or step to the next (or previous) one.
+    pub fn step_new(&mut self, delta: isize, cx: &mut Context<Self>) {
+        if self.showing_new() {
+            self.step_find(delta, cx);
+            return;
+        }
+        let Some(since) = self.last_visit().filter(|_| self.new_count(cx) > 0) else { return };
+        self.find = Some(Find::new_since(since));
+        self.sync(None, cx);
+    }
+}

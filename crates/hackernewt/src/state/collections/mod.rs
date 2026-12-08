@@ -12,7 +12,7 @@ use gpui_kit::{App, BorrowAppContext as _, Global};
 use hn_api::{Item, ItemId};
 pub use model::{Bookmark, Library, SAVED};
 
-use super::AppState;
+use super::{AppState, articles};
 
 const FILE: &str = "collections.json";
 
@@ -67,12 +67,14 @@ pub fn file(cx: &App) -> PathBuf {
 }
 
 /// Change the library, write it out and repaint (bookmark icons follow).
+/// Articles kept for stories no longer saved go too.
 pub fn update<R>(cx: &mut App, f: impl FnOnce(&mut Library) -> R) -> R {
     let out = cx.update_global::<Collections, _>(|state, _| {
         let out = f(&mut state.library);
         save(&state.path, &state.library);
         out
     });
+    articles::tidy(cx);
     cx.refresh_windows();
     out
 }
@@ -90,6 +92,7 @@ pub fn toggle_bookmark(item: &Item, cx: &mut App) -> &'static str {
     } else {
         let mark = Bookmark::of(item, hn_cache::now());
         update(cx, |lib| lib.toggle(SAVED, mark));
+        articles::keep(item, cx);
         "Saved"
     }
 }
@@ -97,5 +100,9 @@ pub fn toggle_bookmark(item: &Item, cx: &mut App) -> &'static str {
 /// Add to or take out of one collection; `true` when it is now in.
 pub fn toggle_in(collection: &str, item: &Item, cx: &mut App) -> bool {
     let mark = Bookmark::of(item, hn_cache::now());
-    update(cx, |lib| lib.toggle(collection, mark))
+    let now_in = update(cx, |lib| lib.toggle(collection, mark));
+    if now_in {
+        articles::keep(item, cx);
+    }
+    now_in
 }

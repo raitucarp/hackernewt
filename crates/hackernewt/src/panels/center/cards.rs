@@ -25,13 +25,15 @@ pub const BRANCHES: usize = 3;
 pub struct Shape {
     pub branches: usize,
     pub depth: usize,
+    /// Your last visit (Unix seconds): posts after it are marked **New**.
+    pub since: Option<i64>,
 }
 
 impl Shape {
     /// From the comment settings, never more than [`BRANCHES`] replies.
     pub fn from_prefs(cx: &App) -> Self {
         let prefs = prefs::get(cx);
-        Self { branches: prefs.comments_per_story.min(BRANCHES), depth: prefs.chain_depth }
+        Self { branches: prefs.comments_per_story.min(BRANCHES), depth: prefs.chain_depth, since: None }
     }
 }
 
@@ -74,8 +76,10 @@ pub fn tile(scope: &str, store: &ItemStore, root: Item, shape: Shape, p: &Palett
     tile_marked(scope, store, root, shape, false, p)
 }
 
-/// [`tile`], marked **New** when `fresh`, with an accent edge.
+/// [`tile`], marked **New** when `fresh` or posted since `shape.since`,
+/// with an accent edge.
 pub fn tile_marked(scope: &str, store: &ItemStore, root: Item, shape: Shape, fresh: bool, p: &Palette) -> Tile {
+    let fresh = fresh || shape.since.is_some_and(|since| root.time > since);
     let branches = if shape.branches == 0 {
         Vec::new()
     } else {
@@ -110,7 +114,7 @@ pub fn tile_marked(scope: &str, store: &ItemStore, root: Item, shape: Shape, fre
                     .child(glyph(AppIcon::Thread, 13., p.ember))
                     .child(label),
             )
-            .children(branches.into_iter().map(|chain| reply_chain::card(chain, p)))
+            .children(branches.into_iter().map(|chain| reply_chain::card(chain, shape.since, p)))
     });
     let element = div()
         .flex()

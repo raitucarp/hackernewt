@@ -13,7 +13,7 @@ use super::cards::{self, Shape};
 use super::thread::ThreadView;
 use crate::state::{AppState, ItemStore, prefs};
 use crate::theme::Palette;
-use crate::ui::masonry::{Heights, Key, Tile, fit, masonry};
+use crate::ui::masonry::{Heights, Key, Tile, fit, masonry, top};
 use crate::ui::skeleton::PostSkeleton;
 
 /// Replies revealed per step; divisible by 2, 3 and 4 columns.
@@ -50,13 +50,28 @@ pub fn state(store: &ItemStore, kids: &[ItemId], shape: Shape) -> RepliesState {
     state
 }
 
-fn render(store: &ItemStore, kids: &[ItemId], shape: Shape, columns: usize, heights: &Heights, complete: bool, p: &Palette) -> AnyElement {
-    let tiles: Vec<Tile> = kids
-        .iter()
+/// One tile per reply in `kids`, or a placeholder while it loads.
+fn tiles(store: &ItemStore, kids: &[ItemId], shape: Shape, p: &Palette) -> Vec<Tile> {
+    kids.iter()
         .filter_map(|&id| match store.get(id) {
             Some(reply) if reply.is_visible() => Some(cards::tile("reply", store, reply.clone(), shape, p)),
             Some(_) => None,
             None => Some(Tile::new(Key::Pending(id), PENDING_WEIGHT, PostSkeleton::new(2))),
+        })
+        .collect()
+}
+
+/// The masonry, with the card picked by the keyboard outlined (drawn over
+/// it, so nothing moves).
+fn render(tiles: Vec<Tile>, columns: usize, heights: &Heights, complete: bool, picked: Option<ItemId>, p: &Palette) -> AnyElement {
+    let tiles = tiles
+        .into_iter()
+        .map(|tile| match picked {
+            Some(id) if tile.key == Key::Item(id) => {
+                let ring = div().absolute().top_0().left_0().size_full().rounded(px(16.)).border_2().border_color(p.ember);
+                Tile { element: div().relative().child(tile.element).child(ring).into_any_element(), ..tile }
+            }
+            _ => tile,
         })
         .collect();
     div().px(px(12.)).pb(px(10.)).child(masonry(columns, 10., heights, tiles, complete)).into_any_element()
@@ -79,14 +94,27 @@ impl ThreadView {
         let p = *Palette::get(cx);
         let Some(item) = self.item(self.id, cx) else { return div().into_any_element() };
         let end = self.shown.min(item.kids.len());
-        let shape = Shape::from_prefs(cx);
+        let shape = Shape { since: self.last_visit(), ..Shape::from_prefs(cx) };
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
         let store = AppState::items(cx);
         // What is shown, and the next page's replies ahead of time.
         let mut wanted = state(store.read(cx), &item.kids[..end], shape).ids;
         wanted.extend(item.kids.iter().skip(end).take(PAGE));
         store.update(cx, |store, cx| store.ensure(wanted, cx));
-        render(store.read(cx), &item.kids[..end], shape, columns, &self.heights, end == item.kids.len(), &p)
+        let tiles = tiles(store.read(cx), &item.kids[..end], shape, &p);
+        render(tiles, columns, &self.heights, end == item.kids.len(), self.picked, &p)
+    }
+
+    /// How far into the replies row the card for `id` starts.
+    pub(super) fn reply_top(&self, id: ItemId, cx: &Context<Self>) -> Option<f32> {
+        let item = self.item(self.id, cx)?;
+        let end = self.shown.min(item.kids.len());
+        let shape = Shape { since: self.last_visit(), ..Shape::from_prefs(cx) };
+        let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
+        let tiles = tiles(AppState::items(cx).read(cx), &item.kids[..end], shape, Palette::get(cx));
+        let ix = tiles.iter().position(|t| t.key == Key::Item(id))?;
+        let keys: Vec<(Key, usize)> = tiles.iter().map(|t| (t.key, t.estimate)).collect();
+        Some(top(columns, 10., &self.heights, &keys, end == item.kids.len(), ix))
     }
 
     pub(super) fn more_row(&mut self, cx: &mut Context<Self>) -> AnyElement {

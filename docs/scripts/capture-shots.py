@@ -42,6 +42,7 @@ LEFT_NAV = (140, 200)
 WATCH_EYE = (550, 560)
 VK_J = 0x4A  # the j key: next story
 VK_R = 0x52  # the r key: reading mode
+VK_N = 0x4E  # the n key: next page, or a thread's next new comment
 
 # name -> (flags, steps); a step is (action, x, y[, amount]).
 SHOTS = {
@@ -88,6 +89,8 @@ SHOTS = {
         ],
     ),
     "reader": (["--open", "item:47100002"], [("click", 800, 79), ("key", VK_R, 1), ("wheel", *FEED_MIDDLE, -240)]),
+    "thread-keys": (["--open", "item:47100001"], [("click", 800, 79), ("key", VK_J, 2)]),
+    "thread-new": (["--open", "item:47100013"], [("click", 800, 79), ("wheel", *FEED_MIDDLE, -240)]),
     "highlight": (["--open", "feed:show"], []),
     "menu-filters": (["--open", "feed:show"], [("right", 420, 433)]),
     "settings-rising": (["--open", "settings:data"], [("click", 1211, 784), ("click", 1074, 845), ("wheel", *LEFT_NAV, -150)]),

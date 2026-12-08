@@ -1,6 +1,7 @@
 //! What find in a thread draws: the bar above the thread, the line over the
 //! replies (their count, or how the search went), and one card per match
-//! with the replies leading to it.
+//! with the replies leading to it. New comments (see `thread_new`) use the
+//! same bar and cards, with no search box.
 
 use gpui_kit::component::input::Input;
 use gpui_kit::prelude::*;
@@ -38,11 +39,21 @@ impl ThreadView {
     pub(super) fn find_bar(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let find = self.find.as_ref()?;
         let p = *Palette::get(cx);
-        let status = match (find.query.is_empty(), find.matches.len()) {
-            (true, _) => String::new(),
-            (false, 0) if find.loading > 0 => "Searching…".to_string(),
-            (false, 0) => "No matches".to_string(),
-            (false, n) => format!("{} of {n}", find.current + 1),
+        let status = match (find.active(), find.matches.len()) {
+            (false, _) => String::new(),
+            (true, 0) if find.loading > 0 => if find.since.is_some() { "Loading…" } else { "Searching…" }.to_string(),
+            (true, 0) => if find.since.is_some() { "None loaded" } else { "No matches" }.to_string(),
+            (true, n) => format!("{} of {n}", find.current + 1),
+        };
+        let fresh = find.since.is_some();
+        let what = match (&find.input, find.since) {
+            (Some(input), _) => div().flex_1().child(Input::new(input).appearance(false).cleanable(true)),
+            (None, since) => div().flex_1().text_sm().text_color(p.text).child(format!("New since your last visit, {} ago", time::ago(since.unwrap_or_default()))),
+        };
+        let tips = if fresh {
+            ["Previous new comment (P)", "Next new comment (N)"]
+        } else {
+            ["Previous match (Shift+Enter)", "Next match (Enter)"]
         };
         let bar = div()
             .flex()
@@ -54,11 +65,11 @@ impl ThreadView {
             .border_b_1()
             .border_color(p.hairline)
             .bg(p.surface)
-            .child(glyph(AppIcon::Search, 15., p.ember))
-            .child(div().flex_1().child(Input::new(&find.input).appearance(false).cleanable(true)))
+            .child(glyph(if fresh { AppIcon::Sparkles } else { AppIcon::Search }, 15., p.ember))
+            .child(what)
             .child(div().min_w(px(84.)).text_sm().text_color(p.muted).child(status))
-            .child(button("find-prev", "↑", "Previous match (Shift+Enter)", &p).on_click(cx.listener(|this, _, _, cx| this.step_find(-1, cx))))
-            .child(button("find-next", "↓", "Next match (Enter)", &p).on_click(cx.listener(|this, _, _, cx| this.step_find(1, cx))))
+            .child(button("find-prev", "↑", tips[0], &p).on_click(cx.listener(|this, _, _, cx| this.step_find(-1, cx))))
+            .child(button("find-next", "↓", tips[1], &p).on_click(cx.listener(|this, _, _, cx| this.step_find(1, cx))))
             .child(button("find-close", "×", "Close (Esc)", &p).on_click(cx.listener(|this, _, _, cx| this.close_find(cx))));
         Some(bar.into_any_element())
     }
@@ -68,13 +79,18 @@ impl ThreadView {
     pub(super) fn header_row(&self, cx: &mut Context<Self>) -> AnyElement {
         let p = *Palette::get(cx);
         let total = self.item(self.id, cx).map(|i| i.kids.len()).unwrap_or_default();
-        let label = match self.find.as_ref().filter(|f| !f.query.is_empty()) {
+        let fresh = self.new_count(cx);
+        let label = match self.find.as_ref().filter(|f| f.active()) {
+            Some(f) if f.since.is_some() && f.loading > 0 => format!("{} new so far · loading {} more comments…", f.matches.len(), f.loading),
+            Some(f) if f.since.is_some() => format!("{} new since your last visit", f.matches.len()),
             Some(f) if f.loading > 0 => format!("{} matches so far · loading {} more comments…", f.matches.len(), f.loading),
             Some(f) if f.matches.len() == 1 => format!("1 match in {} comments", f.searched),
             Some(f) => format!("{} matches in {} comments", f.matches.len(), f.searched),
+            None if fresh > 0 => format!("{total} replies · {fresh} new since your last visit"),
             None => format!("{total} replies"),
         };
         let find = pill("thread-find", "Find in thread", AppIcon::Search, false, &p).on_click(cx.listener(|this, _, window, cx| this.open_find(window, cx)));
+        let show_new = pill("thread-new", "Show new", AppIcon::Sparkles, true, &p).on_click(cx.listener(|this, _, _, cx| this.step_new(1, cx)));
         div()
             .flex()
             .items_center()
@@ -83,8 +99,19 @@ impl ThreadView {
             .py(px(10.))
             .text_sm()
             .text_color(p.muted)
-            .child(glyph(if self.find.is_some() { AppIcon::Search } else { AppIcon::Comment }, 14., p.ember))
+            .child(glyph(
+                if self.showing_new() {
+                    AppIcon::Sparkles
+                } else if self.find.is_some() {
+                    AppIcon::Search
+                } else {
+                    AppIcon::Comment
+                },
+                14.,
+                p.ember,
+            ))
             .child(div().flex_1().child(label))
+            .when(self.find.is_none() && fresh > 0, |el| el.child(show_new))
             .when(self.find.is_none() && total > 0, |el| el.child(find))
             .into_any_element()
     }
@@ -98,7 +125,7 @@ impl ThreadView {
         let store = AppState::items(cx).read(cx);
         let Some(item) = store.get(id).cloned() else { return div().into_any_element() };
         let above = path(store, self.id, id);
-        let needle = [find.query.clone()];
+        let needle: Vec<String> = [find.query.clone()].into_iter().filter(|q| !q.is_empty()).collect();
         let lines = above.iter().enumerate().map(|(depth, reply)| {
             let excerpt = html::excerpt(reply.text.as_deref().unwrap_or_default(), 140);
             div()
@@ -139,7 +166,8 @@ impl ThreadView {
             .child(div().text_sm().text_color(p.text).child(marked(&body, &needle, &p)));
         let last = find.matches.last() == Some(&id);
         // Room under the last match, so any match can scroll to the top.
-        let end = div().pt(px(14.)).pb(px(480.)).flex().justify_center().text_xs().text_color(p.subtle).child("End of matches");
+        let end_label = if find.since.is_some() { "End of new comments" } else { "End of matches" };
+        let end = div().pt(px(14.)).pb(px(480.)).flex().justify_center().text_xs().text_color(p.subtle).child(end_label);
         div().px(px(12.)).py(px(5.)).child(card).when(last, |el| el.child(end)).into_any_element()
     }
 }

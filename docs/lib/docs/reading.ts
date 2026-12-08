@@ -164,14 +164,29 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "new",
+        title: "New since your last visit",
+        body: [
+          "Open a story you have read before, and every comment posted since your last visit has an orange **New** tag and an orange edge, in the conversation cards and the replies under them. The line over the replies counts them, for example **10 replies · 4 new since your last visit**. The count comes from your reading history, so it shows at once.",
+          "Click **Show new** or press **N** to see only those comments. HackerNewt loads the rest of the thread and lists each new comment as a card, oldest first, with one line per reply above it showing where it was posted. A bar above the thread reads, for example, **New since your last visit, 5h ago** and **1 of 4**. **N** and **P** step through them. Opening the story counts as a visit, so next time only what came after is new.",
+        ],
+        shot: { file: "thread-new.webp", alt: "A thread with “10 replies · 4 new since your last visit” over the replies, a Show new button, and four conversation cards tagged New with an orange edge" },
+        controls: [
+          { icon: "sparkles", name: "Show new", how: "Click  N", does: "Lists only the comments posted since your last visit. Shown when there are any." },
+          { name: "Next / previous new comment", how: "N  P  ↓  ↑", does: "Jumps to the next or previous one in the list. **↓** and **↑** are the buttons in the bar." },
+          { name: "Close", how: "Esc  ×", does: "Closes the list; the thread shows its conversation cards again, with their New tags." },
+          { name: "A new comment", how: "Click", does: "Opens that comment's own thread, with its parents above it." },
+        ],
+      },
+      {
         id: "reader",
         title: "Reading mode",
         body: [
-          "A story with a link shows a bar under the post: **Read the article here, above the comments**. Click **Read here** or press **R**, and HackerNewt fetches the page and keeps only its text: headings, paragraphs, lists, quotes and code. Menus, sidebars, footers, scripts and ads are dropped. The article appears in a card between the post and the comments, headed by the site's name and a reading time, for example **Fernhollow · 2 min read**.",
-          "Your choice is remembered: with reading mode on, every thread with a link opens with its article, until you click **Hide article** or press **R** again. Articles are kept until you quit, so going back to a thread doesn't fetch it twice.",
+          "A story with a link shows a bar under the post: **Read the article here, above the comments**. Click **Read here** or press **R**, and HackerNewt fetches the page and keeps only its text: headings, paragraphs, lists, quotes and code. Menus, sidebars, footers, comment sections, “related” lists, hidden text and ads are dropped; figure captions stay. The article appears in a card between the post and the comments, headed by the site's name and a reading time, for example **Fernhollow · 2 min read**.",
+          "Your choice is remembered: with reading mode on, every thread with a link opens with its article, until you click **Hide article** or press **R** again. Articles are kept until you quit, so going back to a thread doesn't fetch it twice. A [saved](/docs/saved/) story keeps its article for good: it reads offline, and its card says **Kept offline**, for example **Fernhollow · 2 min read · Kept offline**. Take the story out of every collection and its article goes too.",
           "Some pages have no text to read: they're drawn by JavaScript, sit behind a sign-in, or aren't articles. The card then says **Couldn't read this page**; open it in your browser instead. Hide the article and show it again to try once more. Ask HN and other text posts, PDFs, images, and YouTube, Vimeo and X links have no bar.",
         ],
-        shot: { file: "reader.webp", alt: "A thread with the article card under the post: “Fernhollow · 2 min read”, Open in browser and Hide article buttons, then the article's title, headings and paragraphs" },
+        shot: { file: "reader.webp", alt: "A thread with the article card under the post: “Fernhollow · 2 min read · Kept offline”, Open in browser and Hide article buttons, then the article's title, headings and paragraphs" },
         controls: [
           { icon: "type", name: "Read here", how: "Click  R", does: "Turns reading mode on and shows the article above the comments." },
           { icon: "external", name: "Open in browser", how: "Click", does: "Opens the link in your browser." },
@@ -181,11 +196,14 @@ export const reading: DocPage[] = [
       {
         id: "keys",
         title: "Keyboard",
+        body: ["A whole thread reads from the keyboard: **j** and **k** walk down the comments above the post, the post, and then every conversation card in reading order, scrolling each into view with an orange outline. **Enter** opens the one you're on as its own thread."],
+        shot: { file: "thread-keys.webp", alt: "A thread with its first conversation card outlined in orange, selected with the j key" },
         controls: [
           { name: "Ctrl+F", how: "Key", does: "[Find in this thread](#find)." },
           { name: "r", how: "Key", does: "[Reading mode](#reader): show the article above the comments, or hide it." },
-          { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection between the comments above the post and the post itself. The first press selects the post you opened." },
-          { name: "Enter", how: "Key", does: "On a comment above the post, opens that comment's thread. On the post you opened, opens its link." },
+          { name: "n / p", how: "Key", does: "[New since your last visit](#new): list the new comments, then step through them." },
+          { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection: the comments above the post, the post itself, then each conversation card in reading order, or each match while finding. The first press selects the post you opened. A selected card has an orange outline and scrolls into view." },
+          { name: "Enter", how: "Key", does: "On a comment above the post, a conversation card or a match, opens that comment's thread. On the post you opened, opens its link." },
           { name: "o", how: "Key", does: "Opens the post's link in your browser (or its Hacker News page, if it has no link) and marks it read." },
           { name: "Esc, Backspace, Alt+←", how: "Key", does: "Goes back to where you were before." },
         ],

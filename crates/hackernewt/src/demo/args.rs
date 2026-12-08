@@ -105,6 +105,10 @@ pub(super) struct Seed {
     /// Stories to watch, each with how many of its comments start out unread.
     #[serde(default)]
     pub watching: Vec<WatchSeed>,
+    /// Stories read before, each with how many of its newest comments came
+    /// after that visit.
+    #[serde(default)]
+    pub visited: Vec<WatchSeed>,
     /// What to mute and highlight.
     #[serde(default)]
     pub filters: crate::state::filters::Lists,

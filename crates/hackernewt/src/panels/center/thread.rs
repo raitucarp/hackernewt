@@ -2,7 +2,8 @@
 //! direct reply grown into a reply chain and laid out as masonry (see
 //! `thread_replies`). Rows are virtualized and fetched as they scroll in.
 //! Past the post, a bar with the story stays pinned (see `thread_sticky`).
-//! Ctrl+F finds text in every comment (see `thread_find`).
+//! Ctrl+F finds text in every comment (see `thread_find`); comments new
+//! since your last visit are marked and listed (see `thread_new`).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, ListAlignment, ListState, Subscription, Window, px};
@@ -42,6 +43,10 @@ pub struct ThreadView {
     /// Each row and how much of it was loaded when last laid out.
     pub(super) rows: Vec<(Row, usize)>,
     pub(super) selected: Option<usize>,
+    /// The reply card picked by j/k, in the replies row; scroll to it
+    /// when next drawn if `reveal` is set.
+    pub(super) picked: Option<ItemId>,
+    pub(super) reveal: bool,
     /// Direct replies revealed so far.
     pub(super) shown: usize,
     /// The view's width, for how many masonry columns fit.
@@ -50,6 +55,8 @@ pub struct ThreadView {
     pub(super) heights: Heights,
     pub(super) composer: Entity<Composer>,
     pub(super) find: Option<super::thread_find::Find>,
+    /// Your last visit before this one, from the reading history.
+    pub(super) visit: Option<hn_cache::ReadMark>,
     /// Items this thread shows; changes elsewhere are ignored.
     pub(super) watched: HashSet<ItemId>,
     _subs: Vec<Subscription>,
@@ -77,11 +84,14 @@ impl ThreadView {
             list,
             rows: Vec::new(),
             selected: None,
+            picked: None,
+            reveal: false,
             shown: thread_replies::PAGE,
             width: Width::default(),
             heights: Heights::new(cx, |this, _| this.list.remeasure_items(0..this.rows.len())),
             composer,
             find: None,
+            visit: reading::mark(id, cx),
             watched: HashSet::from([id]),
             _subs: subs,
         };

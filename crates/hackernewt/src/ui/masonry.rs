@@ -85,8 +85,9 @@ impl Heights {
         Self { seen: Rc::default(), queued: Rc::default(), changed }
     }
 
-    fn height(&self, tile: &Tile) -> f32 {
-        self.seen.borrow().get(&tile.key).copied().unwrap_or(tile.estimate.max(1) as f32 * UNIT)
+    /// The tile's measured height, or its estimate until it is drawn.
+    fn of(&self, key: Key, estimate: usize) -> f32 {
+        self.seen.borrow().get(&key).copied().unwrap_or(estimate.max(1) as f32 * UNIT)
     }
 
     /// `element` with an invisible probe that records its painted height.
@@ -138,7 +139,7 @@ fn place(columns: usize, gap: f32, heights: &[f32], level: bool) -> Vec<usize> {
 /// `complete` once no more tiles will be appended, to level the ends.
 pub fn masonry(columns: usize, gap: f32, heights: &Heights, tiles: Vec<Tile>, complete: bool) -> Div {
     let columns = columns.max(1);
-    let sizes: Vec<f32> = tiles.iter().map(|tile| heights.height(tile)).collect();
+    let sizes: Vec<f32> = tiles.iter().map(|tile| heights.of(tile.key, tile.estimate)).collect();
     let slots = place(columns, gap, &sizes, complete);
     let mut cols: Vec<Vec<AnyElement>> = (0..columns).map(|_| Vec::new()).collect();
     for (tile, slot) in tiles.into_iter().zip(slots) {
@@ -149,6 +150,14 @@ pub fn masonry(columns: usize, gap: f32, heights: &Heights, tiles: Vec<Tile>, co
         .items_start()
         .gap(px(gap))
         .children(cols.into_iter().filter(|col| !col.is_empty()).map(|col| div().flex_1().min_w_0().flex().flex_col().gap(px(gap)).children(col)))
+}
+
+/// How far down its column the tile at `ix` of `tiles` (key, estimate)
+/// starts, laid out as [`masonry`] lays them out.
+pub fn top(columns: usize, gap: f32, heights: &Heights, tiles: &[(Key, usize)], complete: bool, ix: usize) -> f32 {
+    let sizes: Vec<f32> = tiles.iter().map(|&(key, estimate)| heights.of(key, estimate)).collect();
+    let slots = place(columns.max(1), gap, &sizes, complete);
+    (0..ix.min(sizes.len())).filter(|&j| slots.get(ix) == Some(&slots[j])).map(|j| sizes[j] + gap).sum()
 }
 
 #[cfg(test)]
