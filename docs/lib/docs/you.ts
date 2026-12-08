@@ -116,7 +116,7 @@ export const you: DocPage[] = [
         title: "The Saved page",
         body: [
           "Open **Saved** in the left panel (its line says how many bookmarks you have). Newest bookmarks come first, as conversation cards. Posts that haven't loaded or were deleted show their saved title; click to open them.",
-          "Saving a story with a link also keeps its article, the text [reading mode](/docs/threads/#reader) shows, so you can read it offline along with the replies. Its card in the thread says **Kept offline**. The article is fetched once, when you save the story, and dropped when the story leaves your last collection.",
+          "Everything you save reads offline. Saving a post loads its whole thread, every reply down to the last one (up to 2,000), and a story with a link also keeps its article, the text [reading mode](/docs/threads/#reader) shows; its card in the thread says **Kept offline**. Old stories and comments are normally dropped from the cache after 14 days, and **Clear cache** empties it, but a saved post keeps its thread: the story above it and every reply below. When the post leaves your last collection, its thread is treated like any other again and its article is dropped.",
         ],
         controls: [
           { name: "All / a collection", how: "Click", does: "Shows every bookmark, or one collection's, with counts." },
@@ -125,7 +125,7 @@ export const you: DocPage[] = [
           { icon: "download", name: "Export", how: "Click", does: "Saves the collection on show, or every collection under **All**, to a file you choose (tooltip “Export as Markdown”). See [Export](#export)." },
           { icon: "folder", name: "Folder", how: "Click", does: "Shows `collections.json` in your file manager (“Show the collections file”)." },
         ],
-        tip: "Bookmarks live in `collections.json` in the app's data folder, and kept articles in its database; clearing the cache never touches either.",
+        tip: "Bookmarks live in `collections.json` in the app's data folder, and saved threads and articles in its database; clearing the cache never touches them.",
       },
       {
         id: "export",

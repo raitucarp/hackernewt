@@ -1,6 +1,7 @@
 //! Emptying what was fetched from the network, while keeping what belongs
-//! to the user (settings, saved jobs, reading history). Score history goes
-//! too: it only describes stories that were fetched.
+//! to the user (settings, saved jobs, reading history, saved threads and
+//! their articles). Score history goes too: it only describes stories
+//! that were fetched.
 
 use std::fs;
 use std::path::Path;
@@ -11,7 +12,10 @@ use crate::store::CacheStore;
 use crate::tables::{HISTORY, ITEMS, LISTS, PREVIEWS, USERS};
 
 impl CacheStore {
+    /// Saved items' threads are put back (see [`CacheStore::kept_tree`]).
     pub fn clear_fetched(&self) -> Result<()> {
+        let kept: Vec<_> = self.kept_tree()?.into_iter().collect();
+        let kept = self.items(&kept);
         let tx = self.db().begin_write()?;
         tx.delete_table(ITEMS)?;
         tx.delete_table(USERS)?;
@@ -24,7 +28,7 @@ impl CacheStore {
         tx.open_table(PREVIEWS)?;
         tx.open_table(HISTORY)?;
         tx.commit()?;
-        Ok(())
+        self.put_items(&kept)
     }
 }
 

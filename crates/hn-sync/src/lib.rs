@@ -24,6 +24,7 @@ mod jobs;
 mod live;
 mod media;
 mod release;
+mod saved;
 mod sync;
 
 pub use cache::CacheUsage;

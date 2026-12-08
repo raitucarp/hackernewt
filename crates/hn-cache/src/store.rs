@@ -10,7 +10,7 @@ use serde::de::DeserializeOwned;
 use crate::entry::{Stamped, now};
 use crate::error::Result;
 use crate::migrate;
-use crate::tables::{ARTICLES, HISTORY, ITEMS, LISTS, PREVIEWS, READS, SAVED_JOBS, SETTINGS, USERS};
+use crate::tables::{ARTICLES, HISTORY, ITEMS, KEPT, LISTS, PREVIEWS, READS, SAVED_JOBS, SETTINGS, USERS};
 
 /// Structured cache. Cheap to clone; safe to share across threads.
 #[derive(Clone)]
@@ -44,6 +44,7 @@ impl CacheStore {
         tx.open_table(READS)?;
         tx.open_table(HISTORY)?;
         tx.open_table(ARTICLES)?;
+        tx.open_table(KEPT)?;
         tx.commit()?;
         Ok(Self { db: Arc::new(db) })
     }

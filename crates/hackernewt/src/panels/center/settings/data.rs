@@ -101,9 +101,9 @@ impl Render for DataPane {
             &p,
         );
         let kept = if signed_in {
-            "Settings, saved jobs, reading history, saved stories' articles and your sign-in are kept."
+            "Settings, saved jobs, reading history, saved posts with their threads and articles, and your sign-in are kept."
         } else {
-            "Settings, saved jobs, reading history and saved stories' articles are kept."
+            "Settings, saved jobs, reading history, and saved posts with their threads and articles are kept."
         };
         div()
             .flex()

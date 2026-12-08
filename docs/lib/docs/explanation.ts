@@ -32,7 +32,7 @@ export const explanation: DocPage[] = [
         id: "cache",
         title: "Cached first, fresh after",
         body: [
-          "Every list and item is written to a local database as it arrives. On the next launch, or when you go back to a page, the cached version is drawn immediately and the live data replaces it a moment later. That's why HackerNewt opens on your last view even offline.",
+          "Every list and item is written to a local database as it arrives. On the next launch, or when you go back to a page, the cached version is drawn immediately and the live data replaces it a moment later. That's why HackerNewt opens on your last view even offline. Stories and comments not fetched for 14 days are dropped, except the threads of the posts you [saved](/docs/saved/), which stay for as long as they're saved.",
         ],
       },
     ],

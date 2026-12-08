@@ -126,7 +126,7 @@ export const yours: DocPage[] = [
         id: "cache",
         title: "Cache and logs",
         controls: [
-          { icon: "database", name: "Clear cache", how: "Click", does: "Deletes cached stories, comments and images, and each story's score history; they reload as you browse. Settings, saved jobs, reading history, saved stories' articles and your sign-in are kept. The folder is shown below." },
+          { icon: "database", name: "Clear cache", how: "Click", does: "Deletes cached stories, comments and images, and each story's score history; they reload as you browse. Settings, saved jobs, reading history, saved posts with their threads and articles, and your sign-in are kept. The folder is shown below." },
           { icon: "folder", name: "Show log file", how: "Click", does: "Shows `hackernewt.log` in your file manager; `hackernewt.previous.log` next to it is the session before. Attach them to bug reports." },
         ],
       },

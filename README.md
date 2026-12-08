@@ -57,8 +57,7 @@
   and says what to fix before anything is sent.
 - **Reading mode.** Press R in a thread to read the linked article above
   the comments: just its text, headings, lists and code, with a reading
-  time. Leave it on and every thread opens with its article. Saved
-  stories keep theirs, so they read offline.
+  time. Leave it on and every thread opens with its article.
 - **New since your last visit.** Reopen a story and the comments posted
   since you last read it are tagged New; Show new (or N) lists just those,
   with the replies that lead to each.
@@ -107,7 +106,8 @@
   reload, any font, DiceBear avatars in 30 styles, and live / polling / paused
   sync.
 - **Works offline.** Everything fetched is cached locally (redb + files) and
-  shown instantly on the next start.
+  shown instantly on the next start. Saved posts keep their whole thread
+  and article, even through Clear cache.
 
 ## Install
 

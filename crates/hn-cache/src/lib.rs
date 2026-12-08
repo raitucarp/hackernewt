@@ -21,6 +21,7 @@ pub mod clear;
 mod entry;
 mod error;
 pub mod history;
+mod kept;
 mod media;
 mod migrate;
 mod paths;
