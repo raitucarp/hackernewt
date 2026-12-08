@@ -9,12 +9,13 @@ use std::collections::HashSet;
 use std::time::Duration;
 
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Context, Render, ScrollHandle, Subscription, Task, Window, div, px};
+use gpui_kit::{App, Context, Render, Subscription, Task, Window, div, px};
 use hn_api::ItemId;
 
+use super::card_nav::CardNav;
 use super::cards::{self, Shape};
 use super::rising_header;
-use super::rising_nav::{self, Spots};
+use super::rising_nav;
 use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, prefs};
 use crate::theme::Palette;
@@ -42,10 +43,8 @@ pub struct RisingView {
     /// on a new order waits behind the pill instead of replacing the page.
     settled: bool,
     watched: HashSet<ItemId>,
-    /// The keyboard selection (j/k), by id so a new ranking keeps it.
-    pub(super) selected: Option<ItemId>,
-    pub(super) scroll: ScrollHandle,
-    pub(super) spots: Spots,
+    /// The keyboard selection (j/k) and the page's scroll.
+    pub(super) nav: CardNav,
     width: Width,
     heights: Heights,
     _scan: Task<()>,
@@ -100,9 +99,7 @@ impl RisingView {
             scanned: false,
             settled: false,
             watched: HashSet::new(),
-            selected: None,
-            scroll: ScrollHandle::new(),
-            spots: Spots::default(),
+            nav: CardNav::default(),
             width: Width::default(),
             heights,
             _scan: scan,
@@ -176,7 +173,7 @@ impl Render for RisingView {
         div()
             .size_full()
             .relative()
-            .child(div().id("rising").size_full().overflow_y_scroll().track_scroll(&self.scroll).child(body))
-            .child(crate::ui::scrollbar::overlay("rising-scrollbar", &self.scroll))
+            .child(div().id("rising").size_full().overflow_y_scroll().track_scroll(&self.nav.scroll).child(body))
+            .child(crate::ui::scrollbar::overlay("rising-scrollbar", &self.nav.scroll))
     }
 }

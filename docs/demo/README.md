@@ -19,7 +19,7 @@ replying are turned off.
 | Flag | Does |
 | --- | --- |
 | `--demo <file>` | Start in demo mode with this fixture. |
-| `--open <where>` | `feed:top\|new\|best\|ask\|show\|jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `rising`, `saved`, `following`, `inbox`, `profiles`, `live`, `settings:<tab>` |
+| `--open <where>` | `feed:top\|new\|best\|ask\|show\|jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `rising`, `watching`, `saved`, `following`, `inbox`, `profiles`, `live`, `settings:<tab>` |
 | `--theme <name>` | A theme by name, e.g. `"Ember Day"`. |
 | `--search <text>` | Type `text` into the search box and show the results. |
 | `--palette <text>` | Open the command palette with `text` typed in (`""` for empty). |
@@ -30,8 +30,10 @@ replying are turned off.
 
 ```jsonc
 {
-  "app": { "saved": [47100001], "following": ["oskarv"], "following_new": 2, "inbox": "mirelle" },
-  // bookmarks; people to follow; how many of each one's newest posts start out new; whose replies the Inbox watches
+  "app": { "saved": [47100001], "following": ["oskarv"], "following_new": 2, "inbox": "mirelle",
+           "watching": [{ "id": 47100003, "new": 4 }] },
+  // bookmarks; people to follow; how many of each one's newest posts start out new; whose replies the Inbox watches;
+  // stories to watch, each with how many of its comments start out unread
   "users": [{ "id": "mirelle", "karma": 8421, "joined": "9y", "about": "HTML" }],
   "stories": [
     { "id": 47100001, "by": "mirelle", "ago": "6h", "score": 742, "title": "…", "url": "…", "text": "HTML",

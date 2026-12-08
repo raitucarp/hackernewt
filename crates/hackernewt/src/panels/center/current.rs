@@ -1,0 +1,64 @@
+//! The routed view, kept typed so the reading keys (j/k, Enter, o, n/p)
+//! can reach whichever feed, thread or card page is showing.
+
+use gpui_kit::{App, Entity};
+
+use super::feed::FeedView;
+use super::rising::RisingView;
+use super::thread::ThreadView;
+use super::watching::WatchingView;
+
+pub(super) enum Current {
+    Feed(Entity<FeedView>),
+    Thread(Entity<ThreadView>),
+    Rising(Entity<RisingView>),
+    Watching(Entity<WatchingView>),
+    Other,
+}
+
+impl Current {
+    /// Whether the reading keys mean anything here.
+    pub fn reads(&self) -> bool {
+        !matches!(self, Current::Other)
+    }
+
+    pub fn feed(&self) -> Option<&Entity<FeedView>> {
+        match self {
+            Current::Feed(feed) => Some(feed),
+            _ => None,
+        }
+    }
+
+    /// Move the selection by `delta`.
+    pub fn select(&self, delta: isize, cx: &mut App) {
+        match self {
+            Current::Feed(feed) => feed.update(cx, |feed, cx| feed.select(delta, cx)),
+            Current::Thread(thread) => thread.update(cx, |thread, cx| thread.select(delta, cx)),
+            Current::Rising(rising) => rising.update(cx, |rising, cx| rising.select(delta, cx)),
+            Current::Watching(page) => page.update(cx, |page, cx| page.select(delta, cx)),
+            Current::Other => {}
+        }
+    }
+
+    /// Open the selection, or with `link` its link in the browser.
+    pub fn open(&self, link: bool, cx: &mut App) {
+        match self {
+            Current::Feed(feed) if link => feed.update(cx, |feed, cx| feed.open_link(cx)),
+            Current::Feed(feed) => feed.update(cx, |feed, cx| feed.open_selected(cx)),
+            Current::Thread(thread) if link => thread.update(cx, |thread, cx| thread.open_link(cx)),
+            Current::Thread(thread) => thread.update(cx, |thread, cx| thread.open_selected(cx)),
+            Current::Rising(rising) if link => rising.update(cx, |rising, cx| rising.open_link(cx)),
+            Current::Rising(rising) => rising.update(cx, |rising, cx| rising.open_selected(cx)),
+            Current::Watching(page) if link => page.update(cx, |page, cx| page.open_link(cx)),
+            Current::Watching(page) => page.update(cx, |page, cx| page.open_selected(cx)),
+            Current::Other => {}
+        }
+    }
+
+    /// Turn a feed's page (n/p).
+    pub fn page(&self, delta: isize, cx: &mut App) {
+        if let Current::Feed(feed) = self {
+            feed.update(cx, |feed, cx| feed.page_by(delta, cx));
+        }
+    }
+}

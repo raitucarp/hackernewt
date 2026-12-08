@@ -1,0 +1,56 @@
+//! The page rows under the feeds: Rising, Saved, Watching, Following and
+//! Inbox, each with its hint and, where there is news, a count.
+
+use super::nav::Page;
+use crate::state::Route;
+use crate::ui::icons::AppIcon;
+
+/// The Saved row: every bookmark and collection.
+pub fn saved(count: usize) -> Page {
+    let hint = match count {
+        0 => "Bookmarks and collections".to_string(),
+        1 => "1 bookmark".to_string(),
+        n => format!("{n} bookmarks"),
+    };
+    Page { id: "nav-saved", label: "Saved", hint, icon: AppIcon::Bookmark, active_icon: AppIcon::BookmarkFilled, route: Route::Saved(None), badge: 0 }
+}
+
+/// The Rising row, under the feeds.
+pub fn rising() -> Page {
+    Page { id: "nav-rising", label: "Rising", hint: "Climbing fastest right now".into(), icon: AppIcon::Trend, active_icon: AppIcon::Trend, route: Route::Rising, badge: 0 }
+}
+
+/// The Watching row: stories you watch, with how many have new comments.
+pub fn watching(count: usize, fresh: usize) -> Page {
+    let hint = match (count, fresh) {
+        (_, 1) => "1 story with new comments".to_string(),
+        (_, n) if n > 1 => format!("{n} stories with new comments"),
+        (0, _) => "Stories you watch".to_string(),
+        (1, _) => "1 story".to_string(),
+        (n, _) => format!("{n} stories"),
+    };
+    Page { id: "nav-watching", label: "Watching", hint, icon: AppIcon::Eye, active_icon: AppIcon::EyeOn, route: Route::Watching, badge: fresh }
+}
+
+/// The Following row: recent posts by the people you follow.
+pub fn following(count: usize, unseen: usize) -> Page {
+    let hint = match (count, unseen) {
+        (_, 1) => "1 new post".to_string(),
+        (_, n) if n > 1 => format!("{n} new posts"),
+        (0, _) => "People you follow".to_string(),
+        (1, _) => "1 person".to_string(),
+        (n, _) => format!("{n} people"),
+    };
+    Page { id: "nav-following", label: "Following", hint, icon: AppIcon::Users, active_icon: AppIcon::UserCheck, route: Route::Following, badge: unseen }
+}
+
+/// The Inbox row: replies to the watched user, with the unread count.
+pub fn inbox(name: Option<&str>, unread: usize) -> Page {
+    let hint = match (name, unread) {
+        (None, _) => "Replies to you".to_string(),
+        (Some(_), 1) => "1 new reply".to_string(),
+        (Some(_), n) if n > 1 => format!("{n} new replies"),
+        (Some(name), _) => format!("Replies to @{name}"),
+    };
+    Page { id: "nav-inbox", label: "Inbox", hint, icon: AppIcon::Inbox, active_icon: AppIcon::Inbox, route: Route::Inbox, badge: unread }
+}

@@ -1,6 +1,6 @@
 //! The right-click menu shared by every story, comment, job and profile:
 //! copy text, id or links, open on Hacker News or the article, see more from
-//! the same site, save to a collection, and view the raw JSON the API returned. Copies confirm with a small toast.
+//! the same site, watch a story, save to a collection, and view the raw JSON the API returned. Copies confirm with a small toast.
 
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::component::{Icon, WindowExt as _};
@@ -64,6 +64,14 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
     ));
     if let Some(url) = url {
         menu = menu.item(entry("Open article", AppIcon::External, move |_, cx| browser::open(&url, cx)));
+    }
+    if crate::state::watching::can_watch(item) {
+        let (on, story) = (crate::state::watching::watching(id, cx), item.clone());
+        let (label, icon) = if on { ("Stop watching", AppIcon::EyeOn) } else { ("Watch for new comments", AppIcon::Eye) };
+        menu = menu.item(entry(label, icon, move |w, cx| {
+            let said = crate::state::watching::toggle(&story, cx);
+            w.push_notification(said, cx);
+        }));
     }
     let followed = crate::state::follows::follows(&author, cx);
     let follow = follow_entry(&author, followed, true);

@@ -130,6 +130,7 @@ impl RenderOnce for PostCard {
         let compact = self.density == Density::Compact;
         let avatar_px = if compact { 32. } else { 42. };
         let id = item.id;
+        let watch = crate::state::watching::can_watch(&item).then(|| crate::state::watching::watching(id, cx));
         let for_menu = item.clone();
         let title = item.title.clone().filter(|t| !t.is_empty());
         let clamp = match self.density {
@@ -159,7 +160,7 @@ impl RenderOnce for PostCard {
                     .flex()
                     .items_center()
                     .gap(px(8.))
-                    .child(actions::action_bar(&item, &self.key, account::user(cx).is_some(), account::voted(id, cx), crate::state::collections::contains(id, cx), &p))
+                    .child(actions::action_bar(&item, &self.key, account::user(cx).is_some(), account::voted(id, cx), crate::state::collections::contains(id, cx), watch, &p))
                     .child(div().flex_1())
                     .children(crate::ui::trend::mini(&item, &self.key, cx)),
             );

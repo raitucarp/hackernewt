@@ -130,6 +130,7 @@ impl ThreadView {
         }
         self.rows = next;
         reading::mark_read(&item, cx);
+        crate::state::watching::opened(&item, cx);
         cx.notify();
     }
 

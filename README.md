@@ -45,6 +45,12 @@
   and optional system notifications tell you when they post, and their names
   and avatars stand out in every thread. The list is a plain `follows.json`
   on your machine; Hacker News is never told.
+- **Watch a story.** Click the eye under any story, or choose Watch for new
+  comments in its right-click menu. The Watching page (key 8) counts the
+  comments you haven't read on each story you watch, a count on its row
+  tells you when there are new ones, and an optional system notification
+  arrives while you're elsewhere. The list is a plain `watching.json` on
+  your machine.
 - **See what's climbing.** A small line beside every story's points shows how
   they grew since it was posted, with the last hour's gain; a story's page
   charts its points and comments over time. Hacker News keeps no score

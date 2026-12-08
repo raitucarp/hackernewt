@@ -81,6 +81,7 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
         feed("Jobs", "Hiring posts", AppIcon::NavJobs, StoryList::Job, "6"),
         page("Rising", "Stories gaining points fastest", AppIcon::Trend, Route::Rising).keys("7"),
         page("Saved", "Your bookmarks and collections", AppIcon::Bookmark, Route::Saved(None)),
+        page("Watching", "New comments on stories you watch", AppIcon::Eye, Route::Watching).keys("8"),
         page("Inbox", "Replies to your posts", AppIcon::Inbox, Route::Inbox),
         page("Following", "New posts from people you follow", AppIcon::UserCheck, Route::Following),
         page("Live", "Stories and comments as they are posted", AppIcon::Pulse, Route::Live),

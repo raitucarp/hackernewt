@@ -5,6 +5,7 @@ pub(crate) mod job_cohort;
 pub(crate) mod job_filter;
 mod jobs;
 mod nav;
+mod pages;
 
 use gpui_kit::component::resizable::{resizable_panel, v_resizable};
 use gpui_kit::component::scroll::ScrollableElement as _;
@@ -12,7 +13,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Render, Subscription, Window, div, px};
 use hn_api::StoryList;
 
-use crate::state::{AppState, Route, collections, inbox};
+use crate::state::{AppState, Route, collections, inbox, watching};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::AppIcon;
 use crate::ui::panel_header::PanelHeader;
@@ -24,6 +25,7 @@ pub struct LeftPanel {
     _nav: Subscription,
     _saved: Subscription,
     _inbox: Subscription,
+    _watching: Subscription,
 }
 
 impl LeftPanel {
@@ -31,7 +33,8 @@ impl LeftPanel {
         let nav = cx.observe(&AppState::nav(cx), |_, _, cx| cx.notify());
         let saved = cx.observe_global::<collections::Collections>(|_, cx| cx.notify());
         let inbox = cx.observe_global::<inbox::Inbox>(|_, cx| cx.notify());
-        Self { hovered: None, jobs: cx.new(|cx| JobsPanel::new(window, cx)), _nav: nav, _saved: saved, _inbox: inbox }
+        let watched = cx.observe_global::<watching::Watching>(|_, cx| cx.notify());
+        Self { hovered: None, jobs: cx.new(|cx| JobsPanel::new(window, cx)), _nav: nav, _saved: saved, _inbox: inbox, _watching: watched }
     }
 
     pub(crate) fn set_hovered(&mut self, list: Option<StoryList>, cx: &mut Context<Self>) {
@@ -50,9 +53,10 @@ impl Render for LeftPanel {
             Route::Feed(list) => Some(list),
             _ => None,
         };
-        let saved = nav::saved(collections::library(cx).all().len());
-        let following = nav::following(crate::state::follows::list(cx).people.len(), crate::state::follows::unseen_count(cx));
-        let replies = nav::inbox(inbox::name(cx).as_deref(), inbox::unread(cx));
+        let saved = pages::saved(collections::library(cx).all().len());
+        let following = pages::following(crate::state::follows::list(cx).people.len(), crate::state::follows::unseen_count(cx));
+        let watched = pages::watching(watching::list(cx).stories.len(), watching::fresh_count(cx));
+        let replies = pages::inbox(inbox::name(cx).as_deref(), inbox::unread(cx));
         let navigation = div()
             .size_full()
             .flex()
@@ -75,9 +79,10 @@ impl Render for LeftPanel {
                     .px(px(8.))
                     .pb(px(8.))
                     .children(StoryList::ALL.iter().map(|list| nav::item(*list, active, self.hovered, &p, cx)))
-                    .child(nav::page(nav::rising(), root == Route::Rising, &p))
+                    .child(nav::page(pages::rising(), root == Route::Rising, &p))
                     .child(div().mx(px(12.)).my(px(6.)).h(px(1.)).bg(p.hairline))
                     .child(nav::page(saved, matches!(root, Route::Saved(_)), &p))
+                    .child(nav::page(watched, root == Route::Watching, &p))
                     .child(nav::page(following, root == Route::Following, &p))
                     .child(nav::page(replies, root == Route::Inbox, &p)),
             )

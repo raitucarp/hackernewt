@@ -217,7 +217,7 @@ export const howto: DocPage[] = [
         id: "backup",
         title: "Back up",
         body: [
-          "Quit HackerNewt, then copy the data folder ([where it is](/docs/files/)). `collections.json` holds your bookmarks, `follows.json` the people you follow, `themes/` your themes, and the database `hackernewt.redb` your settings, sign-in, reading history, saved jobs and the cache. To keep only bookmarks, copy `collections.json`.",
+          "Quit HackerNewt, then copy the data folder ([where it is](/docs/files/)). `collections.json` holds your bookmarks, `follows.json` the people you follow, `watching.json` the stories you watch, `themes/` your themes, and the database `hackernewt.redb` your settings, sign-in, reading history, saved jobs and the cache. To keep only bookmarks, copy `collections.json`.",
         ],
       },
       {
