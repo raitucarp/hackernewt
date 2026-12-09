@@ -62,6 +62,13 @@ impl Current {
         }
     }
 
+    /// C: collapse or expand the thread's replies, if one is showing.
+    pub fn collapse(&self, window: &mut gpui_kit::Window, cx: &mut App) {
+        if let Current::Thread(thread) = self {
+            thread.update(cx, |thread, cx| thread.toggle_collapse(window, cx));
+        }
+    }
+
     /// Ctrl+F: find in the thread, if one is showing.
     pub fn find(&self, window: &mut gpui_kit::Window, cx: &mut App) {
         if let Current::Thread(thread) = self {

@@ -114,7 +114,7 @@ impl ThreadView {
         if let Some(url) = article.filter(|_| prefs::get(cx).reader) {
             crate::state::articles::ensure(&url, false, cx);
         }
-        let shape = super::cards::Shape::from_prefs(cx);
+        let shape = self.reply_shape(cx);
         let read = store.read(cx);
         let Some(item) = read.get(self.id).cloned() else { return };
         let mut next: Vec<(Row, usize)> = ancestors.into_iter().map(|id| (Row::Ancestor(id), read.get(id).is_some() as usize)).collect();

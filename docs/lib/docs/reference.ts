@@ -69,6 +69,7 @@ export const reference: DocPage[] = [
           { icon: "keyboard", name: "All keyboard shortcuts", how: "?", does: "Opens the [shortcut sheet](#sheet); **F1** works anywhere." },
           { name: "Save or unsave", how: "S", does: "The selected story, or in a thread the selected post; like its bookmark button. See [Saved](/docs/saved/#saving)." },
           { icon: "type", name: "Reading mode", how: "R", does: "In a thread, shows the [article](/docs/threads/#reader) above the comments, or hides it." },
+          { icon: "minus", name: "Collapse replies", how: "C", does: "In a thread, shows [direct replies only](/docs/threads/#collapse), or the conversations under them again." },
           { name: "Next / previous page", how: "N  P", does: "In a feed; Rising and Watching are one page. In a thread, the next or previous [new comment](/docs/threads/#new)." },
           { name: "Back", how: "Esc  Backspace", does: "Same as the back arrow." },
           { name: "Search", how: "/", does: "Puts the cursor in the search box." },
@@ -211,7 +212,7 @@ export const reference: DocPage[] = [
         id: "elsewhere",
         title: "Remembered elsewhere",
         body: [
-          "Some choices are kept without a Settings row: [Hide read](/docs/feeds/#hide-read) in feeds, the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
+          "Some choices are kept without a Settings row: [Hide read](/docs/feeds/#hide-read) in feeds, [collapsed replies](/docs/threads/#collapse) in threads, the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
           "**Shortcuts** lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
         ],
       },

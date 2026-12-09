@@ -158,6 +158,18 @@ export const reading: DocPage[] = [
         controls: cardControls.slice(0, 3),
       },
       {
+        id: "collapse",
+        title: "Collapsing replies",
+        body: [
+          "To skim a long thread, click **Collapse replies** beside **Find in thread**, or press **c**. Each direct reply then shows on its own card, without the replies under it, so far more of the thread fits on screen. The button turns orange and reads **Expand replies**; click it or press **c** again for the conversations. HackerNewt remembers the choice for every thread.",
+        ],
+        shot: { file: "thread-collapse.webp", alt: "A thread with its six direct replies collapsed into short cards, and the orange Expand replies button" },
+        controls: [
+          { icon: "minus", name: "Collapse replies", how: "Click  C", does: "Shows each direct reply alone. A message at the bottom says **Replies collapsed: direct replies only**." },
+          { icon: "plus", name: "Expand replies", how: "Click  C", does: "Shows the replies under each one again." },
+        ],
+      },
+      {
         id: "find",
         title: "Find in a thread",
         body: [
@@ -213,6 +225,7 @@ export const reading: DocPage[] = [
         controls: [
           { name: "Ctrl+F", how: "Key", does: "[Find in this thread](#find)." },
           { name: "r", how: "Key", does: "[Reading mode](#reader): show the article above the comments, or hide it." },
+          { name: "c", how: "Key", does: "[Collapse the replies](#collapse) to direct replies only, or expand them." },
           { name: "n / p", how: "Key", does: "[New since your last visit](#new): list the new comments, then step through them." },
           { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection: the comments above the post, the post itself, then each conversation card in reading order, or each match while finding. The first press selects the post you opened. A selected card has an orange outline and scrolls into view." },
           { name: "Enter", how: "Key", does: "On a comment above the post, a conversation card or a match, opens that comment's thread. On the post you opened, opens its link." },

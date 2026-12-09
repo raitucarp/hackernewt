@@ -112,7 +112,7 @@ impl ThreadView {
             ))
             .child(div().flex_1().child(label))
             .when(self.find.is_none() && fresh > 0, |el| el.child(show_new))
-            .when(self.find.is_none() && total > 0, |el| el.child(find))
+            .when(self.find.is_none() && total > 0, |el| el.child(self.collapse_pill(&p, cx)).child(find))
             .into_any_element()
     }
 

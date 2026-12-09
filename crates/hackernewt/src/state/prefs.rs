@@ -50,6 +50,8 @@ pub struct Prefs {
     pub reader: bool,
     /// Feeds leave out the stories you've read.
     pub hide_read: bool,
+    /// Threads show their direct replies alone, without the replies under them.
+    pub collapse_replies: bool,
     /// Points in an hour that count as climbing fast.
     pub rising_gain: i64,
     /// How the Profile Updates page sorts and filters.
@@ -76,6 +78,7 @@ impl Default for Prefs {
             notify_highlights: false,
             reader: false,
             hide_read: false,
+            collapse_replies: false,
             rising_gain: 50,
             people: Default::default(),
         }

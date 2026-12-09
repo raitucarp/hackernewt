@@ -94,7 +94,7 @@ impl ThreadView {
         let p = *Palette::get(cx);
         let Some(item) = self.item(self.id, cx) else { return div().into_any_element() };
         let end = self.shown.min(item.kids.len());
-        let shape = Shape { since: self.last_visit(), ..Shape::from_prefs(cx) };
+        let shape = self.reply_shape(cx);
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
         let store = AppState::items(cx);
         // What is shown, and the next page's replies ahead of time.
@@ -109,7 +109,7 @@ impl ThreadView {
     pub(super) fn reply_top(&self, id: ItemId, cx: &Context<Self>) -> Option<f32> {
         let item = self.item(self.id, cx)?;
         let end = self.shown.min(item.kids.len());
-        let shape = Shape { since: self.last_visit(), ..Shape::from_prefs(cx) };
+        let shape = self.reply_shape(cx);
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
         let tiles = tiles(AppState::items(cx).read(cx), &item.kids[..end], shape, Palette::get(cx));
         let ix = tiles.iter().position(|t| t.key == Key::Item(id))?;

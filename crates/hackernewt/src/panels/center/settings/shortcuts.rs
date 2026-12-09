@@ -43,6 +43,7 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
                 (k(&["O"]), "Open the link in your browser"),
                 (k(&["S"]), "Save or unsave the selected story"),
                 (k(&["R"]), "Reading mode: the article in a thread"),
+                (k(&["C"]), "Collapse or expand a thread's replies"),
                 (k(&["N", "P"]), "Next / previous page; in a thread, new comment"),
                 (k(&["Esc", "Backspace"]), "Back"),
                 (k(&["/"]), "Search"),
