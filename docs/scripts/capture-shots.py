@@ -69,6 +69,7 @@ SHOTS = {
     "search-author": (["--open", "feed:top", "--search", "by:brannoch"], [("hover", 1570, 970)]),
     "search-since": (["--open", "feed:top", "--search", "the"], [("click", 1110, 76), ("click", 632, 118), ("click", 1110, 76), ("hover", 1570, 970)]),
     "search-recent": (["--open", "feed:top"], [("click", 800, 24), ("key", 0x28, 2)]),
+    "feed-hide-read": (["--open", "feed:ask"], [("click", 1120, 78), ("hover", 1570, 970)]),
     "search-kind": (["--open", "feed:top", "--search", "sync"], [("click", 916, 75), ("hover", 1570, 970)]),
     "palette": (["--open", "feed:top", "--palette", ""], []),
     "palette-search": (["--open", "feed:top", "--palette", "notes"], []),

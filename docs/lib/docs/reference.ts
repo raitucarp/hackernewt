@@ -193,7 +193,7 @@ export const reference: DocPage[] = [
         id: "elsewhere",
         title: "Remembered elsewhere",
         body: [
-          "Some choices are kept without a Settings row: the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
+          "Some choices are kept without a Settings row: [Hide read](/docs/feeds/#hide-read) in feeds, the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
           "**Shortcuts** lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
         ],
       },

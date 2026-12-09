@@ -16,8 +16,9 @@ impl FeedView {
     /// Move the keyboard selection by `delta` stories and bring it into view.
     pub fn select(&mut self, delta: isize, cx: &mut Context<Self>) {
         let store = AppState::items(cx).read(cx);
-        // Muted stories take no room on the page, so the selection skips them.
-        let ids: Vec<_> = self.page_ids().into_iter().filter(|id| store.get(*id).is_none_or(|s| !crate::state::filters::muted(s, cx))).collect();
+        // Muted and hidden read stories take no room on the page, so the selection skips them.
+        let ids: Vec<_> =
+            self.page_ids().into_iter().filter(|id| store.get(*id).is_none_or(|s| !crate::state::filters::muted(s, cx) && !super::feed_read::hides(self, s, cx))).collect();
         if ids.is_empty() {
             return;
         }

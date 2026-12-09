@@ -96,6 +96,18 @@ export const reading: DocPage[] = [
         title: "What counts as read",
         body: ["A story counts as read once you open its thread, or open its link with the **Open link** button, its link preview or the **o** key. Its title then dims. The next time you see it, a chip such as **+3 new** counts only the comments posted since then."],
       },
+      {
+        id: "hide-read",
+        title: "Hide read stories",
+        body: [
+          "**Hide read** in a feed's header takes the stories you've [read](#read) off the page, so only new ones are left. While it's on, the button is outlined and says how many it hides on this page, for example **1 read hidden**, and the arrow keys skip them. It works the same in every feed, Ask HN, Show HN and Jobs included, and stays on until you click it again, even after you close HackerNewt.",
+          "The story you selected with the keyboard stays where it is even once it's read, so pressing **o** on it doesn't pull it from under you; it's hidden the next time the page is drawn without it selected.",
+        ],
+        shot: { file: "feed-hide-read.webp", alt: "The Ask HN board with “1 read hidden” in its header and four questions; the one already read is left out" },
+        controls: [
+          { icon: "eye", name: "Hide read / … read hidden", how: "Click", does: "Hides read stories, or shows them again." },
+        ],
+      },
     ],
   },
   {

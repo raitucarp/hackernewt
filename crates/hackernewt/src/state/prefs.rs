@@ -48,6 +48,8 @@ pub struct Prefs {
     pub notify_highlights: bool,
     /// Reading mode: show a story's linked article above its comments.
     pub reader: bool,
+    /// Feeds leave out the stories you've read.
+    pub hide_read: bool,
     /// Points in an hour that count as climbing fast.
     pub rising_gain: i64,
     /// How the Profile Updates page sorts and filters.
@@ -73,6 +75,7 @@ impl Default for Prefs {
             notify_watching: true,
             notify_highlights: false,
             reader: false,
+            hide_read: false,
             rising_gain: 50,
             people: Default::default(),
         }

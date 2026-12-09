@@ -13,6 +13,7 @@ mod domain_header;
 mod feed;
 mod feed_header;
 mod feed_nav;
+mod feed_read;
 mod feed_rows;
 mod feed_story;
 mod following;
