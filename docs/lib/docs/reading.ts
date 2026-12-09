@@ -402,7 +402,7 @@ export const reading: DocPage[] = [
         title: "One person's posts",
         body: [
           "Add **by:** and a name to search only that person's stories and comments: **by:pg lisp** finds what pg wrote about Lisp, and **by:pg** alone lists everything they posted, best first (or newest first with **Latest**). The other buttons still apply, so **by:pg** with **Comments** shows only their comments.",
-          "While you search one person, a **by pg** chip sits at the top of the list. Its **×** takes the name out of the box and searches everyone again.",
+          "While you search one person, a **by pg** chip sits at the top of the list. Its **×** takes the name out of the box and searches everyone again. A [profile](/docs/profiles/) has a **Search their posts** button that starts this search for you.",
         ],
         shot: { file: "search-author.webp", alt: "Search for “by:brannoch”: a “by brannoch” chip at the top of the list and brannoch's stories and comments under it" },
         controls: [

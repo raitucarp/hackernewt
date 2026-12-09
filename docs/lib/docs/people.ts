@@ -20,6 +20,7 @@ export const people: DocPage[] = [
           "Every person gets their own banner: two soft colours and a quiet pattern (stripes, dots, rings, waves, peaks or crosses), both picked from the username. The same name always gets the same banner, here and in hover cards.",
         ],
         controls: [
+          { icon: "search", name: "Search their posts", how: "Click", does: "Puts **by:name** in the [search box](/docs/search/#author) and lists their stories and comments, best first. Type words after it to search only what they wrote about something." },
           { icon: "globe", name: "View on HN", how: "Click", does: "Opens the profile on news.ycombinator.com." },
           { icon: "user-plus", name: "Follow", how: "Click", does: "Follows this person: their newest posts start showing on the [Following](/docs/following/) page, and a toast confirms it. The button then reads **Following**." },
           { icon: "user-check", name: "Following", how: "Click", does: "Stops following this person (tooltip “Stop following mirelle”). The button goes back to **Follow**." },
@@ -35,6 +36,7 @@ export const people: DocPage[] = [
         ],
         shot: { file: "profile-sticky.webp", alt: "A profile scrolled down, with the pinned bar showing the name, karma and join date" },
         controls: [
+          { icon: "search", name: "Search their posts", how: "Click", does: "Same as in the header." },
           { icon: "globe", name: "View on HN", how: "Click", does: "Same as in the header: opens the profile on news.ycombinator.com." },
           { icon: "user-plus", name: "Follow / Following", how: "Click", does: "Same as in the header: follows this person, or stops following them." },
         ],

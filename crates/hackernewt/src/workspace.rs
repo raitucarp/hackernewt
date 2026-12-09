@@ -36,6 +36,14 @@ impl Workspace {
                 bar.focus_search(window, cx);
             });
         }));
+        // A search asked for from elsewhere, such as a profile.
+        stores.push(cx.observe_global_in::<crate::panels::titlebar::SearchAsk>(window, |this, window, cx| {
+            let Some(text) = cx.try_global::<crate::panels::titlebar::SearchAsk>().and_then(|ask| ask.0.clone()) else { return };
+            this.title_bar.update(cx, |bar, cx| {
+                bar.search_for(&text, window, cx);
+                bar.focus_search(window, cx);
+            });
+        }));
         crate::demo::in_window(&title_bar, &palette, window, cx);
         let (left, center, right) = (cx.new(|cx| LeftPanel::new(window, cx)), cx.new(|cx| CenterPanel::new(window, cx)), cx.new(RightPanel::new));
         Self { title_bar, left, center, right, palette, _stores: stores }
