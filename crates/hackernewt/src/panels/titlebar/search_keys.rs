@@ -20,7 +20,11 @@ fn next(from: Option<usize>, by: isize, len: usize) -> usize {
 impl SearchBox {
     /// Move the highlight `by` rows.
     fn step(&mut self, by: isize, cx: &mut Context<Self>) {
-        let len = self.results.as_ref().map_or(0, |r| r.hits.len());
+        let len = if self.showing_recent(cx) {
+            self.recent.len()
+        } else {
+            self.results.as_ref().map_or(0, |r| r.hits.len())
+        };
         if len == 0 || self.jump.is_some() {
             return;
         }
@@ -39,6 +43,7 @@ impl SearchBox {
     pub(super) fn open_hit(&mut self, ix: usize, cx: &mut Context<Self>) {
         let id = self.results.as_ref().and_then(|r| r.hits.get(ix)).and_then(|hit| hit.id());
         if let Some(id) = id {
+            self.remember(cx);
             self.close(cx);
             AppState::go(Route::Item(id), cx);
         }

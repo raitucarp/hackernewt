@@ -3,6 +3,7 @@
 //! (`#123`, `@name`, a Hacker News link) offers to open it instead. When
 //! search can't run (offline, or no answer) the dropdown says so.
 //! Up and Down highlight a result, Enter opens it, Esc closes the list.
+//! In an empty box the list offers recent searches (see `search_recent`).
 
 use std::time::Duration;
 
@@ -32,6 +33,8 @@ pub struct SearchBox {
     pub(super) rows_scroll: ScrollHandle,
     /// Order, kind and time (see `search_header`).
     pub(super) choices: super::search_header::Choices,
+    /// Recent searches, newest first.
+    pub(super) recent: Vec<String>,
     pub(super) loading: bool,
     pub(super) open: bool,
     pending: Option<Task<()>>,
@@ -43,13 +46,13 @@ pub struct SearchBox {
 impl SearchBox {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let input = cx.new(|cx| InputState::new(window, cx).placeholder("Search stories, comments, people…"));
-        let subscription = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, _, cx| match event {
+        let subscription = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, window, cx| match event {
             InputEvent::Change => this.schedule(cx),
             InputEvent::Focus => {
-                this.open = this.results.is_some() || this.jump.is_some() || this.failed;
+                this.open = this.results.is_some() || this.jump.is_some() || this.failed || this.showing_recent(cx);
                 cx.notify();
             }
-            InputEvent::PressEnter { .. } => this.run_now(cx),
+            InputEvent::PressEnter { .. } => this.run_now(window, cx),
             InputEvent::Blur => {}
         });
         // Back online: run the search that couldn't.
@@ -63,6 +66,7 @@ impl SearchBox {
             selected: None,
             rows_scroll: ScrollHandle::new(),
             choices: Default::default(),
+            recent: crate::state::recent_searches::load(cx),
             loading: false,
             open: false,
             pending: None,
@@ -97,7 +101,7 @@ impl SearchBox {
         if text.is_empty() || self.jump.is_some() || offline {
             self.pending = None;
             self.results = None;
-            self.open = self.jump.is_some() || offline;
+            self.open = self.jump.is_some() || offline || self.showing_recent(cx);
             self.loading = false;
             cx.notify();
             return;
@@ -121,14 +125,18 @@ impl SearchBox {
         cx.notify();
     }
 
-    fn run_now(&mut self, cx: &mut Context<Self>) {
+    fn run_now(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         match (self.jump.clone(), self.selected) {
             (Some(route), _) => {
                 self.close(cx);
                 AppState::go(route, cx);
             }
+            (None, Some(ix)) if self.open && self.showing_recent(cx) => self.recall(ix, window, cx),
             (None, Some(ix)) if self.open => self.open_hit(ix, cx),
-            _ => self.schedule(cx),
+            _ => {
+                self.remember(cx);
+                self.schedule(cx);
+            }
         }
     }
 
@@ -155,7 +163,8 @@ impl Render for SearchBox {
             .border_1()
             .border_color(p.border)
             .child(Input::new(&self.input).appearance(false).cleanable(true).prefix(div().pl(px(12.)).child(glyph(AppIcon::Search, 15., p.ember))).h(px(34.)));
-        let dropdown = (self.open && (self.results.is_some() || self.jump.is_some() || self.failed)).then(|| {
+        let recent = self.showing_recent(cx);
+        let dropdown = (self.open && (self.results.is_some() || self.jump.is_some() || self.failed || recent)).then(|| {
             deferred(
                 anchored().snap_to_window_with_margin(px(8.)).child(
                     div()
@@ -173,6 +182,7 @@ impl Render for SearchBox {
                         .child(match self.jump.clone() {
                             Some(route) => search_jump::render(&route, cx),
                             None if self.failed => search_failed::render(cx),
+                            None if recent => super::search_recent::render(self, cx),
                             None => search_results::render(self, cx),
                         }),
                 ),

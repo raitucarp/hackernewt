@@ -39,6 +39,7 @@ export const reference: DocPage[] = [
         controls: [
           { name: "Highlight the previous / next result", how: "↑  ↓", does: "While the [search](/docs/search/#keys) results are open. **↓** on the last result loads the next 24." },
           { name: "Open the highlighted result", how: "Enter", does: "With nothing highlighted, searches again." },
+          { name: "Search a recent search again", how: "↑  ↓, Enter", does: "In an empty search box, the arrows move through your [recent searches](/docs/search/#recent)." },
           { name: "Close the results", how: "Esc", does: "Your words stay in the box." },
         ],
       },
@@ -192,7 +193,7 @@ export const reference: DocPage[] = [
         id: "elsewhere",
         title: "Remembered elsewhere",
         body: [
-          "Some choices are kept without a Settings row: the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, and which posts you've read.",
+          "Some choices are kept without a Settings row: the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
           "**Shortcuts** lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
         ],
       },

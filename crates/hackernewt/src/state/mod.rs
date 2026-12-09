@@ -16,6 +16,7 @@ pub mod people;
 pub mod prefs;
 mod previews;
 pub mod reading;
+pub mod recent_searches;
 pub mod rising;
 pub mod settings_tab;
 pub mod submit;

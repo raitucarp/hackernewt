@@ -325,7 +325,7 @@ export const reading: DocPage[] = [
     icon: "search",
     tone: "text-ember",
     group: "Reading",
-    intro: "The box in the title bar searches all of Hacker News, stories and comments, as you type. **by:pg** narrows it to [one person's posts](#author). It also opens a story or profile straight away from **#8863**, **@pg** or a pasted Hacker News link. **Ctrl+K** (or **/** while reading) puts the cursor there.",
+    intro: "The box in the title bar searches all of Hacker News, stories and comments, as you type. **by:pg** narrows it to [one person's posts](#author), and an empty box lists your [recent searches](#recent). It also opens a story or profile straight away from **#8863**, **@pg** or a pasted Hacker News link. **Ctrl+K** (or **/** while reading) puts the cursor there.",
     hero: { file: "search.webp", alt: "Search results under the title bar" },
     blocks: [
       {
@@ -395,6 +395,20 @@ export const reading: DocPage[] = [
         controls: [
           { name: "by:name", how: "Type", does: "Searches only that person's posts. Names are letters, digits, **-** and **_**; anything else after **by:** is searched as words." },
           { icon: "user", name: "by name ×", how: "Click ×", does: "Takes **by:name** out of the box and searches again." },
+        ],
+      },
+      {
+        id: "recent",
+        title: "Recent searches",
+        body: [
+          "Click into the empty search box, or press **Ctrl+K**, and the list under it shows your last searches, newest first, up to eight. A search is kept once you press **Enter** on it or open one of its results, so half-typed words never end up there. Searching the same words again moves them back to the top.",
+          "Recent searches are kept on your computer with your other [data](/docs/files/), between runs of HackerNewt, until you forget them here.",
+        ],
+        shot: { file: "search-recent.webp", alt: "The empty search box with a Recent searches list under it: five earlier searches, the second highlighted, and a Clear button" },
+        controls: [
+          { icon: "clock", name: "A recent search", how: "Click, or ↑ ↓ and Enter", does: "Puts it back in the box and searches it again." },
+          { name: "×", how: "Click", does: "Forgets that one search." },
+          { name: "Clear", how: "Click", does: "Forgets them all." },
         ],
       },
       {
