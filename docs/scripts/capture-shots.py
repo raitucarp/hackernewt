@@ -106,6 +106,7 @@ SHOTS = {
     "reader": (["--open", "item:47100002"], [("click", 800, 79), ("key", VK_R, 1), ("wheel", *FEED_MIDDLE, -240)]),
     "thread-collapse": (["--open", "item:47100001"], [("click", 330, 78), ("key", 0x43, 1), ("wheel", *FEED_MIDDLE, -900)]),
     "thread-next": (["--open", "feed:top"], [("click", 330, 78), ("key", VK_J, 1), ("key", 0x0D, 1), ("wheel", *FEED_MIDDLE, -3000), ("wheel", *FEED_MIDDLE, -3000)]),
+    "feed-compact": (["--open", "feed:top"], [("click", 1025, 78), ("hover", 1570, 970)]),
     "thread-keys": (["--open", "item:47100001"], [("click", 800, 79), ("key", VK_J, 2)]),
     "thread-new": (["--open", "item:47100013"], [("click", 800, 79), ("wheel", *FEED_MIDDLE, -240)]),
     "highlight": (["--open", "feed:show"], []),

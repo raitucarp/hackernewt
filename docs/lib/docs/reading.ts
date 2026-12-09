@@ -108,6 +108,19 @@ export const reading: DocPage[] = [
           { icon: "eye", name: "Hide read / … read hidden", how: "Click", does: "Hides read stories, or shows them again." },
         ],
       },
+      {
+        id: "compact",
+        title: "Compact feeds",
+        body: [
+          "To scan many stories at once, click **Compact** in a feed's header. Each story becomes one line, numbered by its rank: its title and site, then its points, comments, author and age, without the card, link preview or comments under it. Stories you've [read](#read) show dimmed. Click a line to open its thread; **j**, **k** and **Enter** work as before.",
+          "The button turns orange while it's on; click it again for cards. HackerNewt remembers the choice for every feed. The Ask, Show and Jobs boards keep their own layout.",
+        ],
+        shot: { file: "feed-compact.webp", alt: "Top Stories in compact mode: numbered one-line stories with their sites, points, comments, authors and ages" },
+        controls: [
+          { icon: "type", name: "Compact", how: "Click", does: "One line per story, or cards again." },
+          { name: "A story's line", how: "Click", does: "Opens its thread." },
+        ],
+      },
     ],
   },
   {

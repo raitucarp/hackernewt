@@ -27,8 +27,14 @@ pub(super) fn switch(feed: &Entity<FeedView>, p: &Palette, cx: &App) -> AnyEleme
         (true, 0) => "Read hidden".to_string(),
         (true, n) => format!("{n} read hidden"),
     };
+    let run = |cx: &mut App| prefs::update(cx, |prefs| prefs.hide_read = !prefs.hide_read);
+    toggle("feed-hide-read", SharedString::from(label), if on { AppIcon::Eye } else { AppIcon::EyeOn }, on, p, run)
+}
+
+/// A switch in the feed's header, orange while on.
+pub(super) fn toggle(id: &'static str, label: SharedString, icon: AppIcon, on: bool, p: &Palette, run: impl Fn(&mut App) + 'static) -> AnyElement {
     div()
-        .id("feed-hide-read")
+        .id(id)
         .flex()
         .flex_none()
         .items_center()
@@ -43,8 +49,8 @@ pub(super) fn switch(feed: &Entity<FeedView>, p: &Palette, cx: &App) -> AnyEleme
         .text_color(if on { p.text } else { p.muted })
         .cursor_pointer()
         .hover(|el| el.bg(p.surface_hover))
-        .on_click(|_, _, cx| prefs::update(cx, |prefs| prefs.hide_read = !prefs.hide_read))
-        .child(glyph(if on { AppIcon::Eye } else { AppIcon::EyeOn }, 13., if on { p.ember } else { p.muted }))
-        .child(SharedString::from(label))
+        .on_click(move |_, _, cx| run(cx))
+        .child(glyph(icon, 13., if on { p.ember } else { p.muted }))
+        .child(label)
         .into_any_element()
 }

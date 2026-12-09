@@ -11,6 +11,7 @@ mod current;
 mod domain;
 mod domain_header;
 mod feed;
+mod feed_compact;
 mod feed_header;
 mod feed_nav;
 mod feed_read;
