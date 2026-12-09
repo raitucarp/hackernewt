@@ -120,4 +120,10 @@ impl Hub {
         let task = self.spawn(async move { algolia::search(&api, &query).await.inspect_err(|err| log::warn!("search failed: {err}")).ok() });
         async move { task.await.flatten() }
     }
+
+    /// The same search over the posts in the cache, for offline use.
+    pub fn search_local(&self, query: SearchQuery) -> impl Future<Output = Option<SearchResponse>> + use<> {
+        let store = self.store.clone();
+        self.spawn_blocking(move || store.search_local(&query))
+    }
 }

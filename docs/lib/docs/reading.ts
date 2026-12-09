@@ -439,15 +439,17 @@ export const reading: DocPage[] = [
       },
       {
         id: "offline",
-        title: "When search can't run",
+        title: "Searching offline",
         body: [
-          "Search asks Hacker News's search service each time, so it needs a connection. While HackerNewt is [offline](/docs/live-updates/#offline), the list under the box says **Search needs a connection** instead of staying empty. Your words stay in the box, and the search runs again by itself once Hacker News answers. Item numbers with **#**, names with **@** and Hacker News links still open, and so does anything cached.",
+          "While HackerNewt is [offline](/docs/live-updates/#offline), search looks through the posts already on your computer instead: every story and comment loaded lately, and your [saved](/docs/saved/) threads. The line above the results says so, for example **2 posts on this computer · offline**. **by:name**, Stories or Comments, Top or Latest, and the date button all work the same way, and so does **Show more results**.",
+          "When nothing on your computer matches, the list says **Search needs a connection**. Either way your words stay in the box, and once Hacker News answers the search runs again over everything. Item numbers with **#**, names with **@** and Hacker News links still open, and so does anything cached.",
           "If HackerNewt is online but search doesn't respond, the list says **Search didn't answer** with a button to try again.",
         ],
-        shot: { file: "search-offline.webp", alt: "The search box while offline, with “Search needs a connection” under it and Read saved posts and Check now buttons" },
+        shot: { file: "search-offline.webp", alt: "Offline, “local-first sync” finds 2 posts on this computer: the Show HN: Driftwood story and a comment on it" },
         controls: [
-          { icon: "bookmark", name: "Read saved posts", how: "Click", does: "Opens [Saved](/docs/saved/), where every saved post reads in full offline." },
-          { icon: "refresh", name: "Check now", how: "Click", does: "Asks Hacker News right away whether it answers. The search runs as soon as it does." },
+          { name: "Posts on this computer", how: "Read", does: "The count line while offline. Results open like any others; a thread shows what's cached of it." },
+          { icon: "bookmark", name: "Read saved posts", how: "Click", does: "Shown when nothing here matches. Opens [Saved](/docs/saved/), where every saved post reads in full offline." },
+          { icon: "refresh", name: "Check now", how: "Click", does: "Shown when nothing here matches. Asks Hacker News right away whether it answers; the search runs over everything as soon as it does." },
           { icon: "refresh", name: "Try again", how: "Click", does: "Shown when search didn't answer while online. Runs the search again." },
         ],
       },

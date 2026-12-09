@@ -22,6 +22,7 @@ mod entry;
 mod error;
 pub mod history;
 mod kept;
+mod local_search;
 mod media;
 mod migrate;
 mod paths;

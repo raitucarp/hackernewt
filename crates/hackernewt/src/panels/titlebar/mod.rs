@@ -9,6 +9,7 @@ mod search_failed;
 mod search_header;
 mod search_jump;
 mod search_keys;
+mod search_local;
 mod search_more;
 mod search_recent;
 mod search_results;

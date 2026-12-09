@@ -6,7 +6,6 @@
 //! still come from the network: they are drawn from the username alone, so
 //! they never change. See `docs/demo/README.md` for the file format.
 
-mod search;
 mod source;
 #[cfg(test)]
 mod tests;
@@ -98,7 +97,7 @@ impl Fixture {
             };
         }
         if url.starts_with(ALGOLIA_BASE) {
-            return serde_json::to_value(search::answer(url, &self.items, &self.by_id)).ok();
+            return serde_json::to_value(crate::algolia::local::answer(url, &self.items, &self.by_id)).ok();
         }
         self.json.get(url).cloned()
     }
