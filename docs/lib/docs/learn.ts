@@ -49,7 +49,7 @@ export const learn: DocPage[] = [
         body: ["Across the top: the logo, the search box, and buttons on the right. Title bar buttons act as soon as you press them."],
         controls: [
           { icon: "nav-top", name: "Logo and “HackerNewt”", how: "Click", does: "Goes to **Top Stories** and clears the back history." },
-          { icon: "search", name: "Search stories, comments, people…", how: "Type", does: "Searches all of Hacker News as you type, or opens **#8863**, **@pg** or a pasted Hacker News link directly. See [Search](/docs/search/). **Ctrl+K** jumps here from anywhere." },
+          { icon: "search", name: "Search stories, comments, people…", how: "Type", does: "Searches all of Hacker News as you type (**by:pg** for one person's posts), or opens **#8863**, **@pg** or a pasted Hacker News link directly. See [Search](/docs/search/). **Ctrl+K** jumps here from anywhere." },
           { icon: "offline", name: "Offline badge (“Offline · showing saved and cached”)", how: "Click", does: "Only shown while Hacker News doesn't answer: you're reading what's [saved](/docs/saved/) and cached, and live lists wait instead of reconnecting. It goes away by itself once Hacker News answers again; clicking it checks right away. See [When the network goes](/docs/live-updates/#offline)." },
           { icon: "download", name: "Update button (“Update to 0.1.9”)", how: "Click", does: "Only shown when a newer release is out, and names that release, for example **Update to 0.1.9**. Opens its release page; the **×** inside skips that version until a newer one appears." },
           { icon: "command", name: "Command palette", how: "Click", does: "Opens the [command palette](/docs/command-palette/): type a few letters to go to any page, setting, person or story (**Ctrl+P**)." },
@@ -88,6 +88,7 @@ export const learn: DocPage[] = [
         controls: [
           { name: "j / k", how: "Key", does: "Next and previous story." },
           { icon: "external", name: "o", how: "Key", does: "Opens the selected story's link and marks it read." },
+          { icon: "bookmark", name: "s", how: "Key", does: "Saves the selected story, or unsaves it." },
         ],
       },
       {

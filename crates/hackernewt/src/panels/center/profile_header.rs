@@ -20,8 +20,20 @@ fn stat(value: String, label: &'static str, p: &Palette) -> impl IntoElement {
     div().flex().gap(px(4.)).text_sm().child(div().font_weight(gpui_kit::FontWeight::BOLD).text_color(p.text).child(value)).child(div().text_color(p.muted).child(label))
 }
 
+/// "View on HN": the profile in the browser.
 fn web_button(id: &'static str, name: &SharedString, p: &Palette) -> impl IntoElement {
     let name = name.clone();
+    button(id, AppIcon::Globe, "View on HN", p, move |cx| crate::util::browser::open(&endpoints::user_web(&name), cx))
+}
+
+/// "Search their posts": `by:name` in the title bar's search.
+fn search_button(id: &'static str, name: &SharedString, p: &Palette) -> impl IntoElement {
+    let name = name.clone();
+    button(id, AppIcon::Search, "Search their posts", p, move |cx| crate::panels::titlebar::ask(format!("by:{name} "), cx))
+}
+
+/// A round button beside the follow button.
+fn button(id: &'static str, icon: AppIcon, label: &'static str, p: &Palette, run: impl Fn(&mut App) + 'static) -> impl IntoElement {
     div()
         .id(id)
         .flex()
@@ -38,9 +50,9 @@ fn web_button(id: &'static str, name: &SharedString, p: &Palette) -> impl IntoEl
         .font_weight(gpui_kit::FontWeight::SEMIBOLD)
         .cursor_pointer()
         .hover(|el| el.bg(p.surface_hover))
-        .on_click(move |_, _, cx| crate::util::browser::open(&endpoints::user_web(&name), cx))
-        .child(glyph(AppIcon::Globe, 14., p.text))
-        .child("View on HN")
+        .on_click(move |_, _, cx| run(cx))
+        .child(glyph(icon, 14., p.text))
+        .child(label)
 }
 
 /// The full header at the top of the page.
@@ -52,14 +64,15 @@ pub(super) fn full(name: &SharedString, user: Option<&User>, p: &Palette, cx: &m
         .flex_col()
         .child(banner(name, 120., &p).border_b_1().border_color(p.hairline))
         .child(
-            div()
-                .px(px(20.))
-                .mt(px(-48.))
-                .flex()
-                .items_end()
-                .justify_between()
-                .child(avatar)
-                .child(div().mb(px(8.)).flex().gap(px(8.)).child(crate::ui::follow::button("profile-follow", name, false, &p, cx)).child(web_button("profile-web", name, &p))),
+            div().px(px(20.)).mt(px(-48.)).flex().items_end().justify_between().child(avatar).child(
+                div()
+                    .mb(px(8.))
+                    .flex()
+                    .gap(px(8.))
+                    .child(crate::ui::follow::button("profile-follow", name, false, &p, cx))
+                    .child(search_button("profile-search", name, &p))
+                    .child(web_button("profile-web", name, &p)),
+            ),
         )
         .child(
             div()
@@ -144,6 +157,7 @@ pub(super) fn pinned(name: &SharedString, user: Option<&User>, p: &Palette, cx: 
                         .when_some(facts, |el, facts| el.child(div().text_xs().text_color(p.muted).truncate().child(facts))),
                 )
                 .child(crate::ui::follow::button("profile-follow-pinned", name, false, &p, cx))
+                .child(search_button("profile-search-pinned", name, &p))
                 .child(web_button("profile-web-pinned", name, &p)),
         )
 }

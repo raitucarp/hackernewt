@@ -14,6 +14,8 @@ pub enum Command {
     Go(Route),
     Settings(SettingsTab),
     ToggleTheme,
+    /// Text a pixel bigger (`Some(1)`), smaller (`Some(-1)`) or the default size.
+    TextSize(Option<i32>),
     Back,
     /// Full-text search on Hacker News, in the title bar's search box.
     Search(String),
@@ -104,6 +106,13 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
         )
         .keys(if MAC { "⌘ ⇧ L" } else { "Ctrl Shift L" }),
     );
+    let size = crate::theme::typography::Typography::get(cx).size;
+    let text = |title: &str, by: Option<i32>, icon, keys: [&'static str; 2]| {
+        Entry::new(title, format!("Text size, now {size:.0} px"), icon, Kind::Action, Command::TextSize(by)).keys(if MAC { keys[0] } else { keys[1] })
+    };
+    all.push(text("Larger text", Some(1), AppIcon::Plus, ["⌘ =", "Ctrl ="]));
+    all.push(text("Smaller text", Some(-1), AppIcon::Minus, ["⌘ -", "Ctrl -"]));
+    all.push(text("Default text size", None, AppIcon::Type, ["⌘ 0", "Ctrl 0"]));
     if AppState::nav(cx).read(cx).can_go_back() {
         all.push(Entry::new("Go back", "To the previous page", AppIcon::Back, Kind::Action, Command::Back).keys(if MAC { "⌘ [" } else { "Alt ←" }));
     }
@@ -116,6 +125,9 @@ pub fn run(command: &Command, cx: &mut App) {
         Command::Go(route) => AppState::go(route.clone(), cx),
         Command::Settings(tab) => settings_tab::open(*tab, cx),
         Command::ToggleTheme => crate::theme::toggle(cx),
+        Command::TextSize(by) => {
+            crate::theme::typography::step(by.map(|by| by as f32), cx);
+        }
         Command::Back => AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)),
         Command::Search(_) => {}
     }

@@ -16,14 +16,18 @@ pub(super) fn answer(url: &str, items: &[Item], by_id: &HashMap<ItemId, Item>) -
     let query = param("query").unwrap_or_default();
     let words: Vec<String> = query.to_lowercase().split_whitespace().map(String::from).collect();
     let in_urls = param("restrictSearchableAttributes").as_deref() == Some("url");
-    let wanted: Vec<String> = param("tags").map(|t| t.trim_matches(['(', ')']).split(',').map(String::from).collect()).unwrap_or_default();
+    let wanted = param("tags").map(|t| groups(&t)).unwrap_or_default();
+    let since: i64 = param("numericFilters").and_then(|f| f.strip_prefix("created_at_i>=").and_then(|n| n.parse().ok())).unwrap_or(i64::MIN);
     let page: usize = param("page").and_then(|p| p.parse().ok()).unwrap_or(0);
     let per_page: usize = param("hitsPerPage").and_then(|p| p.parse().ok()).unwrap_or(20).max(1);
 
     let mut found: Vec<&Item> = items
         .iter()
-        .filter(|item| item.is_visible())
-        .filter(|item| wanted.is_empty() || tags(item).iter().any(|t| wanted.contains(t)))
+        .filter(|item| item.is_visible() && item.time >= since)
+        .filter(|item| {
+            let tags = tags(item);
+            wanted.iter().all(|group| group.iter().any(|t| tags.contains(t)))
+        })
         .filter(|item| {
             let haystack = if in_urls { item.url.clone().unwrap_or_default() } else { searchable(item) }.to_lowercase();
             words.iter().all(|w| haystack.contains(w.as_str()))
@@ -38,6 +42,28 @@ pub(super) fn answer(url: &str, items: &[Item], by_id: &HashMap<ItemId, Item>) -
     let total = found.len();
     let hits = found.into_iter().skip(page * per_page).take(per_page).map(|item| hit(item, by_id)).collect();
     SearchResponse { hits, total: total as u64, page: page as u32, pages: total.div_ceil(per_page) as u32, processing_ms: 1, query }
+}
+
+/// Algolia's `tags` filter as groups that must all match, each satisfied by
+/// any one of its tags: `(story,comment),author_pg`.
+fn groups(tags: &str) -> Vec<Vec<String>> {
+    let (mut groups, mut group, mut word, mut inside) = (Vec::new(), Vec::new(), String::new(), false);
+    for c in tags.chars().chain([',']) {
+        match c {
+            '(' => inside = true,
+            ')' => inside = false,
+            ',' => {
+                if !word.is_empty() {
+                    group.push(std::mem::take(&mut word));
+                }
+                if !inside && !group.is_empty() {
+                    groups.push(std::mem::take(&mut group));
+                }
+            }
+            c => word.push(c),
+        }
+    }
+    groups
 }
 
 fn searchable(item: &Item) -> String {

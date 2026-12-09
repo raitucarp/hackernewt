@@ -1,4 +1,5 @@
-//! Every keyboard shortcut, grouped, in this platform's notation.
+//! Every keyboard shortcut, grouped, in this platform's notation: the
+//! Shortcuts tab of Settings, and the sheet that `?` opens anywhere.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, div, px};
@@ -22,7 +23,16 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
     [
         (
             "Anywhere",
-            vec![(m("P"), "Command palette"), (m("K"), "Search"), (m(","), "Settings"), (vec![MOD.into(), "Shift".into(), "L".into()], "Dark / light theme"), (back, "Back")],
+            vec![
+                (m("P"), "Command palette"),
+                (m("K"), "Search"),
+                (m(","), "Settings"),
+                (vec![MOD.into(), "Shift".into(), "L".into()], "Dark / light theme"),
+                (back, "Back"),
+                (m("="), "Larger text"),
+                (m("-"), "Smaller text"),
+                (m("0"), "Default text size"),
+            ],
         ),
         (
             "Reading a feed, Rising, Watching or a thread",
@@ -31,10 +41,12 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
                 (k(&["K", "↑"]), "Previous story, post or reply"),
                 (k(&["Enter"]), "Open the selected thread or reply"),
                 (k(&["O"]), "Open the link in your browser"),
+                (k(&["S"]), "Save or unsave the selected story"),
                 (k(&["R"]), "Reading mode: the article in a thread"),
                 (k(&["N", "P"]), "Next / previous page; in a thread, new comment"),
                 (k(&["Esc", "Backspace"]), "Back"),
                 (k(&["/"]), "Search"),
+                (k(&["?", "F1"]), "All keyboard shortcuts"),
             ],
         ),
         (
@@ -75,6 +87,31 @@ fn key(label: String, p: &Palette) -> impl IntoElement {
         .font_weight(gpui_kit::FontWeight::SEMIBOLD)
         .text_color(p.text)
         .child(label)
+}
+
+/// One shortcut: what it does, then its keys.
+fn line(keys: Vec<String>, action: &'static str, p: &Palette) -> AnyElement {
+    div()
+        .flex()
+        .items_center()
+        .justify_between()
+        .gap(px(12.))
+        .py(px(5.))
+        .child(div().text_sm().text_color(p.text).child(action))
+        .child(div().flex().flex_none().items_center().gap(px(4.)).children(keys.into_iter().map(|k| key(k, p))))
+        .into_any_element()
+}
+
+/// The sheet `?` opens: every group, in two columns.
+pub fn sheet(p: &Palette) -> AnyElement {
+    let group = |(title, rows): (&'static str, Vec<Shortcut>)| {
+        let heading = div().pt(px(10.)).pb(px(2.)).text_xs().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.ember).child(title.to_uppercase());
+        div().flex().flex_col().child(heading).children(rows.into_iter().map(|(keys, action)| line(keys, action, p)))
+    };
+    let [anywhere, reading, find, search, feeds] = groups();
+    let left = div().flex_1().flex().flex_col().child(group(anywhere)).child(group(reading));
+    let right = div().flex_1().flex().flex_col().child(group(feeds)).child(group(find)).child(group(search));
+    div().flex().gap(px(32.)).child(left).child(right).into_any_element()
 }
 
 pub fn list(p: &Palette) -> AnyElement {

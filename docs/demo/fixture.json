@@ -7,7 +7,8 @@
     "filters": {
       "mute": { "words": ["blockchain", "nft"], "sites": ["medium.com"], "people": ["growthhacker"] },
       "highlight": { "words": ["rust"], "sites": ["inkwell.press"] }
-    }
+    },
+    "recent_searches": ["local-first sync", "by:tamsin_k build cache", "sqlite wal", "rust profiler", "show hn notes"]
   },
   "users": [
     { "id": "mirelle", "karma": 8421, "joined": "9y", "about": "Making small tools for writing and thinking.<p>Currently building Driftwood, a local-first notes app that keeps everything in plain Markdown files." },

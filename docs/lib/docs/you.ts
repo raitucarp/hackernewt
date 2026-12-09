@@ -106,8 +106,13 @@ export const you: DocPage[] = [
       {
         id: "saving",
         title: "Saving",
+        body: [
+          "While reading, press **s** to save the story you selected with **j** and **k**, the same as its bookmark button: it goes into **Saved**, or comes out of every collection if it was in one. A message says which, **Saved** or **Removed from your collections**. It works in feeds, Rising and Watching; in a thread it saves the parent or reply you selected, or the post the thread opened on.",
+        ],
+        shot: { file: "save-key.webp", alt: "Top Stories with the third story selected and the message “Saved” in the corner after pressing s" },
         controls: [
           { icon: "bookmark", name: "Bookmark on a card", how: "Click", does: "Adds it to **Saved**, or removes it from every collection when lit." },
+          { icon: "bookmark", name: "s", how: "Key", does: "Saves the selected story, or takes it out of your collections. With nothing selected, a message says to pick one with **j** or **k** first." },
           { icon: "bookmark", name: "Save to ▸", how: "Right-click", does: "In the [item menu](/docs/menus/): tick or untick any collection, or **New collection…** to make one and add the post to it." },
         ],
       },
@@ -126,6 +131,18 @@ export const you: DocPage[] = [
           { icon: "folder", name: "Folder", how: "Click", does: "Shows `collections.json` in your file manager (“Show the collections file”)." },
         ],
         tip: "Bookmarks live in `collections.json` in the app's data folder, and saved threads and articles in its database; clearing the cache never touches them.",
+      },
+      {
+        id: "filter",
+        title: "Finding a saved post",
+        body: [
+          "Type in **Filter saved posts…** in the bar to keep only the bookmarks that hold every word you type, in their title, author, text or link, for example **html** or **mirelle markdown**. It looks within what's on show, so pick a collection first to search just that one. Capital letters don't matter. Clear the box (its **×**) to see them all again.",
+          "It reads the posts on your computer, so it works offline. A post whose text hasn't loaded yet is matched by the title and author kept when you saved it.",
+        ],
+        shot: { file: "saved-find.webp", alt: "Saved with “html” in the filter box and one bookmark left, The quiet return of server-rendered HTML" },
+        controls: [
+          { icon: "search", name: "Filter saved posts…", how: "Type", does: "Keeps the bookmarks with every word. With none left, the page says **No saved posts match “…”**." },
+        ],
       },
       {
         id: "export",

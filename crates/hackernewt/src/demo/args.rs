@@ -113,6 +113,9 @@ pub(super) struct Seed {
     /// What to mute and highlight.
     #[serde(default)]
     pub filters: crate::state::filters::Lists,
+    /// Searches run before, newest first.
+    #[serde(default)]
+    pub recent_searches: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]

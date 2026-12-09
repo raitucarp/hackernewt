@@ -13,6 +13,18 @@ export const reference: DocPage[] = [
     hero: { file: "settings-shortcuts.webp", alt: "Settings, Shortcuts: the full list" },
     blocks: [
       {
+        id: "sheet",
+        title: "The shortcut sheet",
+        body: [
+          "Press **?** while reading, or **F1** anywhere, for every shortcut on one sheet over the page, in two columns. **Esc** or the **×** closes it. **Settings → Shortcuts** has the same list.",
+        ],
+        shot: { file: "shortcut-sheet.webp", alt: "The Keyboard shortcuts sheet over Top Stories: Anywhere and reading keys on the left; feeds, find and search keys on the right" },
+        controls: [
+          { icon: "keyboard", name: "Keyboard shortcuts", how: "? or F1", does: "Opens the sheet. **?** needs the middle panel to have focus, so typing a question mark in a text field still types it." },
+          { name: "Close", how: "Esc", does: "Or click **×**." },
+        ],
+      },
+      {
         id: "anywhere",
         title: "Anywhere",
         controls: [
@@ -21,6 +33,9 @@ export const reference: DocPage[] = [
           { icon: "settings", name: "Settings", how: "Ctrl ,", does: "Opens Settings." },
           { icon: "sun", name: "Dark / light theme", how: "Ctrl Shift L", does: "Flips between your last dark and light themes." },
           { icon: "back", name: "Back", how: "Alt ←", does: "Goes back (⌘ [ on macOS)." },
+          { icon: "plus", name: "Larger text", how: "Ctrl =", does: "One pixel bigger, up to 20 px. **Ctrl++** works too. A message says the new size." },
+          { icon: "minus", name: "Smaller text", how: "Ctrl -", does: "One pixel smaller, down to 11 px." },
+          { icon: "type", name: "Default text size", how: "Ctrl 0", does: "Back to 14 px. Your fonts stay as they are." },
         ],
       },
       {
@@ -39,6 +54,7 @@ export const reference: DocPage[] = [
         controls: [
           { name: "Highlight the previous / next result", how: "↑  ↓", does: "While the [search](/docs/search/#keys) results are open. **↓** on the last result loads the next 24." },
           { name: "Open the highlighted result", how: "Enter", does: "With nothing highlighted, searches again." },
+          { name: "Search a recent search again", how: "↑  ↓, Enter", does: "In an empty search box, the arrows move through your [recent searches](/docs/search/#recent)." },
           { name: "Close the results", how: "Esc", does: "Your words stay in the box." },
         ],
       },
@@ -50,6 +66,8 @@ export const reference: DocPage[] = [
           { name: "Previous story or post", how: "K  ↑", does: "Selects the previous one." },
           { name: "Open the selected thread", how: "Enter", does: "In a thread, opens the selected parent or reply, or the main post's link." },
           { name: "Open the link in your browser", how: "O", does: "And marks the story read." },
+          { icon: "keyboard", name: "All keyboard shortcuts", how: "?", does: "Opens the [shortcut sheet](#sheet); **F1** works anywhere." },
+          { name: "Save or unsave", how: "S", does: "The selected story, or in a thread the selected post; like its bookmark button. See [Saved](/docs/saved/#saving)." },
           { icon: "type", name: "Reading mode", how: "R", does: "In a thread, shows the [article](/docs/threads/#reader) above the comments, or hides it." },
           { name: "Next / previous page", how: "N  P", does: "In a feed; Rising and Watching are one page. In a thread, the next or previous [new comment](/docs/threads/#new)." },
           { name: "Back", how: "Esc  Backspace", does: "Same as the back arrow." },
@@ -79,6 +97,7 @@ export const reference: DocPage[] = [
         controls: [
           { icon: "copy", name: "Copy text / Copy title / Copy ID", how: "Click", does: "The body as plain text, the title, or the number." },
           { icon: "link", name: "Copy Hacker News link / Copy article link", how: "Click", does: "The `news.ycombinator.com/item?id=` link, or the article's own." },
+          { icon: "link", name: "Copy as Markdown link", how: "Click", does: "A link ready for notes or chat: a story's title linked to its article, with **(comments)** linking to Hacker News, for example `[Title](https://example.com) ([comments](https://news.ycombinator.com/item?id=8863))`. A story without a link, or a job, links its title to Hacker News; a comment becomes **[Comment by name](…)**." },
           { icon: "thread", name: "Open thread", how: "Click", does: "Opens it in the app." },
           { icon: "globe", name: "Open on Hacker News / Open article", how: "Click", does: "In your browser." },
           { icon: "user", name: "View author", how: "Click", does: "Opens the author's profile." },
@@ -125,7 +144,7 @@ export const reference: DocPage[] = [
           { icon: "palette", name: "Theme", does: "Default **Ember Night** (dark) and **Ember Day** (light); nine built in, plus your own JSON themes." },
           { icon: "type", name: "Interface font", does: "Default System UI." },
           { icon: "code", name: "Code font", does: "Default: the system monospace." },
-          { name: "Text size", does: "11 to 20 px, default 14." },
+          { name: "Text size", does: "11 to 20 px, default 14. **Ctrl+=**, **Ctrl+-** and **Ctrl+0** change it from anywhere." },
         ],
       },
       {
@@ -192,7 +211,7 @@ export const reference: DocPage[] = [
         id: "elsewhere",
         title: "Remembered elsewhere",
         body: [
-          "Some choices are kept without a Settings row: the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, and which posts you've read.",
+          "Some choices are kept without a Settings row: [Hide read](/docs/feeds/#hide-read) in feeds, the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
           "**Shortcuts** lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
         ],
       },

@@ -13,6 +13,7 @@ mod domain_header;
 mod feed;
 mod feed_header;
 mod feed_nav;
+mod feed_read;
 mod feed_rows;
 mod feed_story;
 mod following;
@@ -28,10 +29,12 @@ mod reply_chain;
 mod rising;
 mod rising_header;
 mod rising_nav;
+mod save_key;
 mod saved;
 mod saved_bar;
 mod saved_export;
-mod settings;
+mod saved_find;
+pub(crate) mod settings;
 mod submit;
 mod submit_form;
 mod thread;
@@ -55,7 +58,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyView, Context, Entity, FocusHandle, MouseButton, Render, SharedString, Subscription, Window, div, px};
 use hn_api::StoryList;
 
-use crate::keys::{self, FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SelectNext, SelectPrev, ToggleReader};
+use crate::keys::{self, FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SaveSelected, SelectNext, SelectPrev, ToggleReader};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use current::Current;
@@ -112,7 +115,7 @@ impl CenterPanel {
             }
             Route::User(name) => (Current::Other, cx.new(|cx| ProfileView::new(name.clone(), cx)).into(), format!("@{name}").into()),
             Route::Domain(domain) => (Current::Other, cx.new(|cx| DomainView::new(domain.clone(), cx)).into(), domain.into()),
-            Route::Saved(filter) => (Current::Other, cx.new(|cx| SavedView::new(filter.clone(), cx)).into(), "Saved".into()),
+            Route::Saved(filter) => (Current::Other, cx.new(|cx| SavedView::new(filter.clone(), window, cx)).into(), "Saved".into()),
             Route::Inbox => (Current::Other, cx.new(InboxView::new).into(), "Inbox".into()),
             Route::Profiles => (Current::Other, cx.new(ProfilesView::new).into(), "Profile Updates".into()),
             Route::Live => (Current::Other, cx.new(LiveView::new).into(), "Live activity".into()),
@@ -165,6 +168,7 @@ impl Render for CenterPanel {
             .on_action(cx.listener(|this, _: &SelectPrev, _, cx| this.current.select(-1, cx)))
             .on_action(cx.listener(|this, _: &OpenSelected, _, cx| this.current.open(false, cx)))
             .on_action(cx.listener(|this, _: &OpenLink, _, cx| this.current.open(true, cx)))
+            .on_action(cx.listener(|this, _: &SaveSelected, window, cx| this.current.save_selected(window, cx)))
             .on_action(cx.listener(|this, _: &ToggleReader, _, cx| this.current.reader(cx)))
             .on_action(cx.listener(|this, _: &NextPage, _, cx| this.current.page(1, cx)))
             .on_action(cx.listener(|this, _: &PrevPage, _, cx| this.current.page(-1, cx)))

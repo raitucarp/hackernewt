@@ -3,13 +3,14 @@
 //! (`#123`, `@name`, a Hacker News link) offers to open it instead. When
 //! search can't run (offline, or no answer) the dropdown says so.
 //! Up and Down highlight a result, Enter opens it, Esc closes the list.
+//! In an empty box the list offers recent searches (see `search_recent`).
 
 use std::time::Duration;
 
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Focusable as _, Render, ScrollHandle, Subscription, Task, Window, anchored, deferred, div, px};
-use hn_api::algolia::{SearchResponse, SearchSort};
+use hn_api::algolia::{SearchQuery, SearchResponse};
 
 use super::{search_failed, search_jump, search_results};
 use crate::state::{AppState, Route};
@@ -19,8 +20,10 @@ use crate::ui::icons::{AppIcon, glyph};
 const DEBOUNCE: Duration = Duration::from_millis(260);
 
 pub struct SearchBox {
-    input: Entity<InputState>,
+    pub(super) input: Entity<InputState>,
     pub(super) results: Option<SearchResponse>,
+    /// The request for the results' first page; more pages follow it.
+    pub(super) asked: Option<SearchQuery>,
     /// The page the text names outright, opened on Enter.
     pub(super) jump: Option<Route>,
     /// Search couldn't run: offline, or it didn't answer.
@@ -28,9 +31,10 @@ pub struct SearchBox {
     /// The result picked with the arrow keys, opened on Enter.
     pub(super) selected: Option<usize>,
     pub(super) rows_scroll: ScrollHandle,
-    pub(super) sort: SearchSort,
-    /// What to look in: all, stories or comments.
-    pub(super) kind: super::search_header::SearchKind,
+    /// Order, kind and time (see `search_header`).
+    pub(super) choices: super::search_header::Choices,
+    /// Recent searches, newest first.
+    pub(super) recent: Vec<String>,
     pub(super) loading: bool,
     pub(super) open: bool,
     pending: Option<Task<()>>,
@@ -42,13 +46,13 @@ pub struct SearchBox {
 impl SearchBox {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let input = cx.new(|cx| InputState::new(window, cx).placeholder("Search stories, comments, people…"));
-        let subscription = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, _, cx| match event {
+        let subscription = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, window, cx| match event {
             InputEvent::Change => this.schedule(cx),
             InputEvent::Focus => {
-                this.open = this.results.is_some() || this.jump.is_some() || this.failed;
+                this.open = this.results.is_some() || this.jump.is_some() || this.failed || this.showing_recent(cx);
                 cx.notify();
             }
-            InputEvent::PressEnter { .. } => this.run_now(cx),
+            InputEvent::PressEnter { .. } => this.run_now(window, cx),
             InputEvent::Blur => {}
         });
         // Back online: run the search that couldn't.
@@ -56,12 +60,13 @@ impl SearchBox {
         Self {
             input,
             results: None,
+            asked: None,
             jump: None,
             failed: false,
             selected: None,
             rows_scroll: ScrollHandle::new(),
-            sort: SearchSort::Relevance,
-            kind: Default::default(),
+            choices: Default::default(),
+            recent: crate::state::recent_searches::load(cx),
             loading: false,
             open: false,
             pending: None,
@@ -81,12 +86,12 @@ impl SearchBox {
         self.schedule(cx);
     }
 
-    fn query(&self, cx: &Context<Self>) -> String {
+    pub(super) fn query(&self, cx: &Context<Self>) -> String {
         self.input.read(cx).value().trim().to_string()
     }
 
     /// Debounce: dropping the previous task cancels it.
-    fn schedule(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn schedule(&mut self, cx: &mut Context<Self>) {
         let text = self.query(cx);
         self.jump = crate::util::links::jump(&text);
         let offline = !text.is_empty() && self.jump.is_none() && crate::ui::offline_note::offline(cx);
@@ -96,14 +101,15 @@ impl SearchBox {
         if text.is_empty() || self.jump.is_some() || offline {
             self.pending = None;
             self.results = None;
-            self.open = self.jump.is_some() || offline;
+            self.open = self.jump.is_some() || offline || self.showing_recent(cx);
             self.loading = false;
             cx.notify();
             return;
         }
         self.loading = true;
         let hub = AppState::hub(cx).clone();
-        let query = super::search_more::query(text, self.sort, self.kind, 0);
+        let query = self.ask(&text);
+        self.asked = Some(query.clone());
         self.pending = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(DEBOUNCE).await;
             let response = hub.search(query).await;
@@ -119,14 +125,18 @@ impl SearchBox {
         cx.notify();
     }
 
-    fn run_now(&mut self, cx: &mut Context<Self>) {
+    fn run_now(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         match (self.jump.clone(), self.selected) {
             (Some(route), _) => {
                 self.close(cx);
                 AppState::go(route, cx);
             }
+            (None, Some(ix)) if self.open && self.showing_recent(cx) => self.recall(ix, window, cx),
             (None, Some(ix)) if self.open => self.open_hit(ix, cx),
-            _ => self.schedule(cx),
+            _ => {
+                self.remember(cx);
+                self.schedule(cx);
+            }
         }
     }
 
@@ -135,16 +145,6 @@ impl SearchBox {
         if self.failed {
             self.schedule(cx);
         }
-    }
-
-    pub(super) fn set_sort(&mut self, sort: SearchSort, cx: &mut Context<Self>) {
-        self.sort = sort;
-        self.schedule(cx);
-    }
-
-    pub(super) fn set_kind(&mut self, kind: super::search_header::SearchKind, cx: &mut Context<Self>) {
-        self.kind = kind;
-        self.schedule(cx);
     }
 
     pub(super) fn close(&mut self, cx: &mut Context<Self>) {
@@ -163,14 +163,15 @@ impl Render for SearchBox {
             .border_1()
             .border_color(p.border)
             .child(Input::new(&self.input).appearance(false).cleanable(true).prefix(div().pl(px(12.)).child(glyph(AppIcon::Search, 15., p.ember))).h(px(34.)));
-        let dropdown = (self.open && (self.results.is_some() || self.jump.is_some() || self.failed)).then(|| {
+        let recent = self.showing_recent(cx);
+        let dropdown = (self.open && (self.results.is_some() || self.jump.is_some() || self.failed || recent)).then(|| {
             deferred(
                 anchored().snap_to_window_with_margin(px(8.)).child(
                     div()
                         .id("search-dropdown")
                         .occlude()
                         .mt(px(44.))
-                        .w(px(560.))
+                        .w(px(640.))
                         .rounded(px(16.))
                         .bg(p.surface)
                         .border_1()
@@ -181,6 +182,7 @@ impl Render for SearchBox {
                         .child(match self.jump.clone() {
                             Some(route) => search_jump::render(&route, cx),
                             None if self.failed => search_failed::render(cx),
+                            None if recent => super::search_recent::render(self, cx),
                             None => search_results::render(self, cx),
                         }),
                 ),

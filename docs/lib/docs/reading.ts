@@ -96,6 +96,18 @@ export const reading: DocPage[] = [
         title: "What counts as read",
         body: ["A story counts as read once you open its thread, or open its link with the **Open link** button, its link preview or the **o** key. Its title then dims. The next time you see it, a chip such as **+3 new** counts only the comments posted since then."],
       },
+      {
+        id: "hide-read",
+        title: "Hide read stories",
+        body: [
+          "**Hide read** in a feed's header takes the stories you've [read](#read) off the page, so only new ones are left. While it's on, the button is outlined and says how many it hides on this page, for example **1 read hidden**, and the arrow keys skip them. It works the same in every feed, Ask HN, Show HN and Jobs included, and stays on until you click it again, even after you close HackerNewt.",
+          "The story you selected with the keyboard stays where it is even once it's read, so pressing **o** on it doesn't pull it from under you; it's hidden the next time the page is drawn without it selected.",
+        ],
+        shot: { file: "feed-hide-read.webp", alt: "The Ask HN board with “1 read hidden” in its header and four questions; the one already read is left out" },
+        controls: [
+          { icon: "eye", name: "Hide read / … read hidden", how: "Click", does: "Hides read stories, or shows them again." },
+        ],
+      },
     ],
   },
   {
@@ -205,6 +217,7 @@ export const reading: DocPage[] = [
           { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection: the comments above the post, the post itself, then each conversation card in reading order, or each match while finding. The first press selects the post you opened. A selected card has an orange outline and scrolls into view." },
           { name: "Enter", how: "Key", does: "On a comment above the post, a conversation card or a match, opens that comment's thread. On the post you opened, opens its link." },
           { name: "o", how: "Key", does: "Opens the post's link in your browser (or its Hacker News page, if it has no link) and marks it read." },
+          { name: "s", how: "Key", does: "Saves the selected parent or reply, or the post the thread opened on, to [Saved](/docs/saved/#saving); again to take it out." },
           { name: "Esc, Backspace, Alt+←", how: "Key", does: "Goes back to where you were before." },
         ],
       },
@@ -325,7 +338,7 @@ export const reading: DocPage[] = [
     icon: "search",
     tone: "text-ember",
     group: "Reading",
-    intro: "The box in the title bar searches all of Hacker News, stories and comments, as you type. It also opens a story or profile straight away from **#8863**, **@pg** or a pasted Hacker News link. **Ctrl+K** (or **/** while reading) puts the cursor there.",
+    intro: "The box in the title bar searches all of Hacker News, stories and comments, as you type. **by:pg** narrows it to [one person's posts](#author), and an empty box lists your [recent searches](#recent). It also opens a story or profile straight away from **#8863**, **@pg** or a pasted Hacker News link. **Ctrl+K** (or **/** while reading) puts the cursor there.",
     hero: { file: "search.webp", alt: "Search results under the title bar" },
     blocks: [
       {
@@ -333,7 +346,7 @@ export const reading: DocPage[] = [
         title: "Results",
         body: [
           "Results appear a quarter of a second after you stop typing, 24 at a time; **Show more results** at the bottom of the list adds the next 24. A line on top says how many matched and how long the search took, for example **1.2k results · 18 ms**. Each result is labelled **Story** or **Comment** and shows the author, how long ago it was posted, its points, and a short excerpt with your words highlighted. Comments also say which story they're on.",
-          "Buttons at the top of the list choose what to look in, **All**, **Stories** or **Comments**, and in what order, **Top** or **Latest**. Both stay as you set them for your next search, until you close HackerNewt.",
+          "Buttons at the top of the list choose what to look in, **All**, **Stories** or **Comments**, in what order, **Top** or **Latest**, and [how far back](#since). They stay as you set them for your next search, until you close HackerNewt.",
         ],
         shot: { file: "search-kind.webp", alt: "Search results for “sync” with Comments picked: three comments, and the All, Stories, Comments and Top, Latest buttons at the top" },
         controls: [
@@ -369,6 +382,46 @@ export const reading: DocPage[] = [
           { name: "Move", how: "↑ ↓", does: "Highlights the next or previous result, wrapping around at the ends; the list scrolls to keep it in view. The first **↓** picks the top result, and **↓** on the last one loads [more results](#more)." },
           { name: "Open", how: "Enter", does: "Opens the highlighted result and closes the list. With nothing highlighted, Enter searches again right away." },
           { name: "Close", how: "Esc", does: "Closes the results. Your words stay in the box." },
+        ],
+      },
+      {
+        id: "since",
+        title: "Search by date",
+        body: [
+          "The last button at the top of the list says how far back the search looks, **Any time** at first. Click it for a row of choices under it: **Any time**, **Past day**, **Past week**, **Past month** or **Past year**. Picking one searches again for posts made since then, and the button shows your choice, outlined so you can tell the results are narrowed. A month counts as 30 days and a year as 365.",
+          "Like the other buttons, the time stays for your next search until you close HackerNewt.",
+        ],
+        shot: { file: "search-since.webp", alt: "Search results for “the” with the date button reading “Past day” and the row of choices open under the header" },
+        controls: [
+          { icon: "calendar", name: "Any time / Past …", how: "Click", does: "Opens the row of times under the header, or closes it." },
+          { name: "Any time, Past day, Past week, Past month, Past year", how: "Click", does: "Searches again for posts made since then and closes the row." },
+        ],
+      },
+      {
+        id: "author",
+        title: "One person's posts",
+        body: [
+          "Add **by:** and a name to search only that person's stories and comments: **by:pg lisp** finds what pg wrote about Lisp, and **by:pg** alone lists everything they posted, best first (or newest first with **Latest**). The other buttons still apply, so **by:pg** with **Comments** shows only their comments.",
+          "While you search one person, a **by pg** chip sits at the top of the list. Its **×** takes the name out of the box and searches everyone again. A [profile](/docs/profiles/) has a **Search their posts** button that starts this search for you.",
+        ],
+        shot: { file: "search-author.webp", alt: "Search for “by:brannoch”: a “by brannoch” chip at the top of the list and brannoch's stories and comments under it" },
+        controls: [
+          { name: "by:name", how: "Type", does: "Searches only that person's posts. Names are letters, digits, **-** and **_**; anything else after **by:** is searched as words." },
+          { icon: "user", name: "by name ×", how: "Click ×", does: "Takes **by:name** out of the box and searches again." },
+        ],
+      },
+      {
+        id: "recent",
+        title: "Recent searches",
+        body: [
+          "Click into the empty search box, or press **Ctrl+K**, and the list under it shows your last searches, newest first, up to eight. A search is kept once you press **Enter** on it or open one of its results, so half-typed words never end up there. Searching the same words again moves them back to the top.",
+          "Recent searches are kept on your computer with your other [data](/docs/files/), between runs of HackerNewt, until you forget them here.",
+        ],
+        shot: { file: "search-recent.webp", alt: "The empty search box with a Recent searches list under it: five earlier searches, the second highlighted, and a Clear button" },
+        controls: [
+          { icon: "clock", name: "A recent search", how: "Click, or ↑ ↓ and Enter", does: "Puts it back in the box and searches it again." },
+          { name: "×", how: "Click", does: "Forgets that one search." },
+          { name: "Clear", how: "Click", does: "Forgets them all." },
         ],
       },
       {
@@ -556,7 +609,7 @@ export const reading: DocPage[] = [
         controls: [
           { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Saved, Watching, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
           { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
-          { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Go back** when there's somewhere to go back to, and the search and open actions described below." },
+          { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Larger text**, **Smaller text** and **Default text size**, **Go back** when there's somewhere to go back to, and the search and open actions described below." },
           { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },
           { icon: "user-check", name: "Person", does: "Everyone you [follow](/docs/following/)." },
           { icon: "nav-top", name: "Story", does: "Stories already loaded in this session whose title contains the words you type, with their points, comments and author. Up to eight." },

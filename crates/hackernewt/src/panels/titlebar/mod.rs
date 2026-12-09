@@ -10,7 +10,10 @@ mod search_header;
 mod search_jump;
 mod search_keys;
 mod search_more;
+mod search_recent;
 mod search_results;
+mod search_since;
+mod search_words;
 mod update;
 
 use gpui_kit::prelude::*;
@@ -23,6 +26,18 @@ use crate::ui::icons::{AppIcon, glyph};
 use search::SearchBox;
 
 pub const HEIGHT: f32 = 52.;
+
+/// A search asked for from elsewhere (a profile's "Search their posts"),
+/// put in the box by the workspace.
+#[derive(Default)]
+pub struct SearchAsk(pub Option<String>);
+
+impl gpui_kit::Global for SearchAsk {}
+
+/// Search for `text` in the title bar's box, with the caret after it.
+pub fn ask(text: String, cx: &mut gpui_kit::App) {
+    cx.set_global(SearchAsk(Some(text)));
+}
 
 pub struct AppTitleBar {
     search: Entity<SearchBox>,

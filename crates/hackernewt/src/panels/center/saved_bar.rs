@@ -38,6 +38,7 @@ fn chip(id: &str, label: String, count: usize, active: bool, p: &Palette) -> Sta
 }
 
 pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyElement {
+    let find = super::saved_find::field(&view.query, p);
     let lib = collections::library(cx);
     let filter = view.filter.clone().filter(|id| lib.get(id).is_some());
     let mut chips = vec![chip("all", "All".into(), lib.all().len(), filter.is_none(), p).on_click(cx.listener(|this, _, _, cx| this.show(None, cx))).into_any_element()];
@@ -96,6 +97,7 @@ pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyEle
         .border_b_1()
         .border_color(p.hairline)
         .child(div().flex_1().min_w_0().flex().flex_wrap().gap(px(6.)).children(chips))
+        .child(find)
         .child(create)
         .child(export)
         .child(reveal)

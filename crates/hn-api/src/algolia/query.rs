@@ -43,6 +43,10 @@ pub struct SearchQuery {
     pub per_page: u32,
     /// Match the text against story URLs only (stories from a site).
     pub in_urls: bool,
+    /// Only posts by this user.
+    pub author: Option<String>,
+    /// Only posts made at or after this Unix time.
+    pub since: Option<i64>,
 }
 
 impl SearchQuery {
@@ -57,6 +61,18 @@ impl SearchQuery {
 
     pub fn tag(mut self, tag: SearchTag) -> Self {
         self.tags.push(tag);
+        self
+    }
+
+    /// Only posts by `name`.
+    pub fn author(mut self, name: impl Into<String>) -> Self {
+        self.author = Some(name.into());
+        self
+    }
+
+    /// Only posts made at or after `unix`.
+    pub fn since(mut self, unix: i64) -> Self {
+        self.since = Some(unix);
         self
     }
 
@@ -91,9 +107,20 @@ impl SearchQuery {
             if self.in_urls {
                 q.append_pair("restrictSearchableAttributes", "url");
             }
+            // Comma-separated groups must all match; inside parentheses, any one.
+            let mut groups = Vec::new();
             if !self.tags.is_empty() {
                 let tags: Vec<_> = self.tags.iter().map(|t| t.as_str()).collect();
-                q.append_pair("tags", &format!("({})", tags.join(",")));
+                groups.push(format!("({})", tags.join(",")));
+            }
+            if let Some(name) = &self.author {
+                groups.push(format!("author_{name}"));
+            }
+            if !groups.is_empty() {
+                q.append_pair("tags", &groups.join(","));
+            }
+            if let Some(since) = self.since {
+                q.append_pair("numericFilters", &format!("created_at_i>={since}"));
             }
         }
         url.into()
@@ -110,6 +137,21 @@ mod tests {
         assert!(url.starts_with("https://hn.algolia.com/api/v1/search?query=rust+gpui"));
         assert!(url.contains("tags=%28story%2Ccomment%29"));
         assert!(!url.contains("restrictSearchableAttributes"));
+    }
+
+    #[test]
+    fn narrows_to_an_author() {
+        let url = SearchQuery::new("rust").tag(SearchTag::Story).tag(SearchTag::Comment).author("pg").url();
+        assert!(url.contains("tags=%28story%2Ccomment%29%2Cauthor_pg"));
+        let url = SearchQuery::new("").author("pg").url();
+        assert!(url.contains("tags=author_pg"));
+    }
+
+    #[test]
+    fn narrows_to_a_time() {
+        let url = SearchQuery::new("rust").since(1_700_000_000).url();
+        assert!(url.contains("numericFilters=created_at_i%3E%3D1700000000"));
+        assert!(!SearchQuery::new("rust").url().contains("numericFilters"));
     }
 
     #[test]

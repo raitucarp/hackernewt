@@ -5,7 +5,7 @@ use gpui_kit::component::resizable::{h_resizable, resizable_panel};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Render, Subscription, Window, div, px};
 
-use crate::keys::{FocusSearch, OpenPalette};
+use crate::keys::{FocusSearch, OpenPalette, ShowShortcuts, TextBigger, TextReset, TextSmaller};
 use crate::panels::center::CenterPanel;
 use crate::panels::left::LeftPanel;
 use crate::panels::palette::{CommandPalette, SearchFor};
@@ -36,10 +36,36 @@ impl Workspace {
                 bar.focus_search(window, cx);
             });
         }));
+        // A search asked for from elsewhere, such as a profile.
+        stores.push(cx.observe_global_in::<crate::panels::titlebar::SearchAsk>(window, |this, window, cx| {
+            let Some(text) = cx.try_global::<crate::panels::titlebar::SearchAsk>().and_then(|ask| ask.0.clone()) else { return };
+            this.title_bar.update(cx, |bar, cx| {
+                bar.search_for(&text, window, cx);
+                bar.focus_search(window, cx);
+            });
+        }));
         crate::demo::in_window(&title_bar, &palette, window, cx);
         let (left, center, right) = (cx.new(|cx| LeftPanel::new(window, cx)), cx.new(|cx| CenterPanel::new(window, cx)), cx.new(RightPanel::new));
         Self { title_bar, left, center, right, palette, _stores: stores }
     }
+}
+
+/// Change the text size from the keyboard and say what it is now.
+fn text_size(by: Option<f32>, window: &mut Window, cx: &mut gpui_kit::App) {
+    use gpui_kit::component::WindowExt as _;
+    let size = crate::theme::typography::step(by, cx);
+    window.push_notification(format!("Text size {size:.0} px"), cx);
+}
+
+/// Every keyboard shortcut in a dialog (`?` or F1); Esc closes it.
+fn shortcut_sheet(window: &mut Window, cx: &mut gpui_kit::App) {
+    use gpui_kit::component::WindowExt as _;
+    window.open_dialog(cx, |dialog, _, cx| {
+        let p = *Palette::get(cx);
+        let title = div().font_weight(gpui_kit::FontWeight::SEMIBOLD).child("Keyboard shortcuts");
+        let note = div().pt(px(12.)).text_xs().text_color(p.subtle).child("Reading keys work when the center column has focus. Settings → Shortcuts has this list too.");
+        dialog.title(title).w(px(860.)).child(div().id("shortcut-sheet").child(crate::panels::center::settings::shortcuts::sheet(&p)).child(note))
+    });
 }
 
 impl Render for Workspace {
@@ -49,6 +75,10 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &FocusSearch, window, cx| {
                 this.title_bar.update(cx, |bar, cx| bar.focus_search(window, cx));
             }))
+            .on_action(|_: &ShowShortcuts, window, cx| shortcut_sheet(window, cx))
+            .on_action(|_: &TextBigger, window, cx| text_size(Some(1.), window, cx))
+            .on_action(|_: &TextSmaller, window, cx| text_size(Some(-1.), window, cx))
+            .on_action(|_: &TextReset, window, cx| text_size(None, window, cx))
             .on_action(cx.listener(|this, _: &OpenPalette, window, cx| {
                 this.palette.update(cx, |palette, cx| palette.toggle(window, cx));
             }))

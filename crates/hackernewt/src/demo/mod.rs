@@ -20,7 +20,7 @@
 //! watches and which stories to watch (`"app": { "saved": [ids], "inbox":
 //! "name", "watching": [{ "id": id, "new": unread }], "visited": [{ "id":
 //! id, "new": posted since }], "filters": { "mute":
-//! {..}, "highlight": {..} } }`). Every story gets
+//! {..}, "highlight": {..} }, "recent_searches": [text] }`). Every story gets
 //! a made-up score history, so its trend line has a shape at once.
 
 mod apply;
@@ -64,6 +64,8 @@ pub struct Demo {
     pub visited: Vec<(ItemId, hn_cache::ReadMark)>,
     /// What to mute and highlight.
     pub filters: crate::state::filters::Lists,
+    /// Recent searches to start with.
+    pub recent_searches: Vec<String>,
     pub json_text: Option<String>,
     /// Made-up score history for each story (see `trends`).
     pub trends: Vec<(ItemId, Vec<Sample>)>,
@@ -89,6 +91,7 @@ impl Demo {
         self.following = seed.following;
         self.following_new = seed.following_new;
         self.filters = seed.filters;
+        self.recent_searches = seed.recent_searches;
         self.watching = seed.watching.into_iter().filter_map(|w| Some((item(w.id)?, w.new))).collect();
         self.visited = seed.visited.into_iter().filter_map(|v| visit(&item, v.id, v.new)).collect();
         self.json_text = self.json.and_then(item).and_then(|i| serde_json::to_string_pretty(&i).ok());

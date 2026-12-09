@@ -22,6 +22,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
         }
     }
     crate::state::filters::set_demo(&demo.filters, cx);
+    crate::state::recent_searches::set_demo(&demo.recent_searches, cx);
     crate::state::rising::check(cx);
     for item in &demo.saved {
         collections::toggle_bookmark(item, cx);
