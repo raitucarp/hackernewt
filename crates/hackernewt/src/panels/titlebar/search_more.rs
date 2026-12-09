@@ -4,9 +4,10 @@
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, div, px};
-use hn_api::algolia::{SearchQuery, SearchResponse, SearchSort, SearchTag};
+use hn_api::algolia::{SearchQuery, SearchResponse, SearchSort};
 
 use super::search::SearchBox;
+use super::search_header::SearchKind;
 use crate::state::AppState;
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
@@ -16,8 +17,8 @@ use crate::util::format;
 const PER_PAGE: u32 = 24;
 
 /// The request for page `page` of `text`.
-pub(super) fn query(text: String, sort: SearchSort, page: u32) -> SearchQuery {
-    SearchQuery::new(text).sort(sort).tag(SearchTag::Story).tag(SearchTag::Comment).per_page(PER_PAGE).page(page)
+pub(super) fn query(text: String, sort: SearchSort, kind: SearchKind, page: u32) -> SearchQuery {
+    kind.tags().iter().fold(SearchQuery::new(text).sort(sort), |q, tag| q.tag(*tag)).per_page(PER_PAGE).page(page)
 }
 
 /// Whether there's a page after the ones shown.
@@ -43,7 +44,7 @@ impl SearchBox {
             return;
         }
         let hub = AppState::hub(cx).clone();
-        let request = query(results.query.clone(), self.sort, results.page + 1);
+        let request = query(results.query.clone(), self.sort, self.kind, results.page + 1);
         self.more = Some(cx.spawn(async move |this, cx| {
             let response = hub.search(request).await;
             let _ = this.update(cx, |this, cx| {

@@ -6,6 +6,7 @@ mod controls;
 mod offline;
 mod search;
 mod search_failed;
+mod search_header;
 mod search_jump;
 mod search_keys;
 mod search_more;

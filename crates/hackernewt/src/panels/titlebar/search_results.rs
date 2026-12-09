@@ -1,10 +1,10 @@
-//! The search dropdown: a header with sort tabs, the result rows (one
+//! The search dropdown: a header (see `search_header`), the result rows (one
 //! highlighted when picked with the arrow keys) and the key hints.
 
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, StyledText, div, px};
-use hn_api::algolia::{SearchHit, SearchSort};
+use hn_api::algolia::SearchHit;
 
 use super::search::SearchBox;
 use crate::theme::{Palette, gradient};
@@ -16,17 +16,7 @@ use crate::util::{format, html, time};
 pub fn render(search: &SearchBox, cx: &mut Context<SearchBox>) -> AnyElement {
     let p = *Palette::get(cx);
     let Some(results) = &search.results else { return div().into_any_element() };
-    let header = div()
-        .flex()
-        .items_center()
-        .gap(px(8.))
-        .px(px(14.))
-        .py(px(10.))
-        .border_b_1()
-        .border_color(p.hairline)
-        .child(div().flex_1().text_xs().text_color(p.muted).child(format!("{} results · {} ms", format::compact(results.total as i64), results.processing_ms)))
-        .child(tab("Top", SearchSort::Relevance, search.sort, &p, cx))
-        .child(tab("Latest", SearchSort::Date, search.sort, &p, cx));
+    let header = super::search_header::render(search, results, &p, cx);
     let rows: Vec<AnyElement> = if results.hits.is_empty() {
         vec![div().p(px(18.)).text_sm().text_color(p.muted).child("No matches. Try other words.").into_any_element()]
     } else {
@@ -44,27 +34,6 @@ pub fn render(search: &SearchBox, cx: &mut Context<SearchBox>) -> AnyElement {
         .vertical_scrollbar(&search.rows_scroll);
     let hints = (!results.hits.is_empty()).then(|| key_hints::bar(&p));
     div().flex().flex_col().child(header).child(list).children(hints).into_any_element()
-}
-
-fn tab(label: &'static str, sort: SearchSort, current: SearchSort, p: &Palette, cx: &mut Context<SearchBox>) -> impl IntoElement {
-    let active = sort == current;
-    div()
-        .id(label)
-        .px(px(10.))
-        .py(px(3.))
-        .rounded_full()
-        .text_xs()
-        .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-        .cursor_pointer()
-        .map(|el| {
-            if active {
-                el.bg(gradient::accent(p, 90.)).text_color(p.on_accent)
-            } else {
-                el.text_color(p.muted).hover(|el| el.bg(p.surface_hover))
-            }
-        })
-        .on_click(cx.listener(move |this, _, _, cx| this.set_sort(sort, cx)))
-        .child(label)
 }
 
 fn marked(text: &str, query: &str, p: &Palette) -> StyledText {

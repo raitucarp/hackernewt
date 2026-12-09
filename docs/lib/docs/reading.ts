@@ -333,8 +333,13 @@ export const reading: DocPage[] = [
         title: "Results",
         body: [
           "Results appear a quarter of a second after you stop typing, 24 at a time; **Show more results** at the bottom of the list adds the next 24. A line on top says how many matched and how long the search took, for example **1.2k results · 18 ms**. Each result is labelled **Story** or **Comment** and shows the author, how long ago it was posted, its points, and a short excerpt with your words highlighted. Comments also say which story they're on.",
+          "Buttons at the top of the list choose what to look in, **All**, **Stories** or **Comments**, and in what order, **Top** or **Latest**. Both stay as you set them for your next search, until you close HackerNewt.",
         ],
+        shot: { file: "search-kind.webp", alt: "Search results for “sync” with Comments picked: three comments, and the All, Stories, Comments and Top, Latest buttons at the top" },
         controls: [
+          { name: "All", how: "Click", does: "Stories and comments together (the default)." },
+          { name: "Stories", how: "Click", does: "Only stories, Ask HN and Show HN included." },
+          { name: "Comments", how: "Click", does: "Only comments." },
           { name: "Top", how: "Click", does: "Best matches first (the default)." },
           { name: "Latest", how: "Click", does: "Newest first." },
           { icon: "thread", name: "A result", how: "Click", does: "Opens its thread; a comment opens focused on that comment." },

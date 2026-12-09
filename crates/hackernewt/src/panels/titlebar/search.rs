@@ -29,6 +29,8 @@ pub struct SearchBox {
     pub(super) selected: Option<usize>,
     pub(super) rows_scroll: ScrollHandle,
     pub(super) sort: SearchSort,
+    /// What to look in: all, stories or comments.
+    pub(super) kind: super::search_header::SearchKind,
     pub(super) loading: bool,
     pub(super) open: bool,
     pending: Option<Task<()>>,
@@ -59,6 +61,7 @@ impl SearchBox {
             selected: None,
             rows_scroll: ScrollHandle::new(),
             sort: SearchSort::Relevance,
+            kind: Default::default(),
             loading: false,
             open: false,
             pending: None,
@@ -100,7 +103,7 @@ impl SearchBox {
         }
         self.loading = true;
         let hub = AppState::hub(cx).clone();
-        let query = super::search_more::query(text, self.sort, 0);
+        let query = super::search_more::query(text, self.sort, self.kind, 0);
         self.pending = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(DEBOUNCE).await;
             let response = hub.search(query).await;
@@ -136,6 +139,11 @@ impl SearchBox {
 
     pub(super) fn set_sort(&mut self, sort: SearchSort, cx: &mut Context<Self>) {
         self.sort = sort;
+        self.schedule(cx);
+    }
+
+    pub(super) fn set_kind(&mut self, kind: super::search_header::SearchKind, cx: &mut Context<Self>) {
+        self.kind = kind;
         self.schedule(cx);
     }
 
