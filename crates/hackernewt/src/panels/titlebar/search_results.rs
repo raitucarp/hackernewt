@@ -33,7 +33,7 @@ pub fn render(search: &SearchBox, cx: &mut Context<SearchBox>) -> AnyElement {
         // row by its place among the children.
         .vertical_scrollbar(&search.rows_scroll);
     let hints = (!results.hits.is_empty()).then(|| key_hints::bar(&p));
-    div().flex().flex_col().child(header).child(list).children(hints).into_any_element()
+    div().flex().flex_col().child(header).children(super::search_since::row(search, &p, cx)).child(list).children(hints).into_any_element()
 }
 
 fn marked(text: &str, query: &str, p: &Palette) -> StyledText {

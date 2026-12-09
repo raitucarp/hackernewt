@@ -1,11 +1,13 @@
 //! The search dropdown's header: how many matched, then what to look in
-//! (All, Stories, Comments) and in what order (Top, Latest).
+//! (All, Stories, Comments), in what order (Top, Latest) and how far back
+//! (see `search_since`).
 
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, div, px};
+use gpui_kit::{AnyElement, Context, Div, Stateful, div, px};
 use hn_api::algolia::{SearchResponse, SearchSort, SearchTag};
 
 use super::search::SearchBox;
+use super::search_since::Since;
 use crate::theme::{Palette, gradient};
 use crate::util::format;
 
@@ -29,11 +31,36 @@ impl SearchKind {
     }
 }
 
+/// The choices that shape a search besides its words. They stay for the
+/// next search until HackerNewt closes.
+#[derive(Debug, Default)]
+pub struct Choices {
+    pub sort: SearchSort,
+    pub kind: SearchKind,
+    pub since: Since,
+    /// The row of times is open under the header.
+    pub picking: bool,
+}
+
+impl SearchBox {
+    /// Change a choice, close the row of times, and search again.
+    pub(super) fn choose(&mut self, change: impl FnOnce(&mut Choices), cx: &mut Context<Self>) {
+        change(&mut self.choices);
+        self.choices.picking = false;
+        self.schedule(cx);
+    }
+}
+
 pub fn render(search: &SearchBox, results: &SearchResponse, p: &Palette, cx: &mut Context<SearchBox>) -> AnyElement {
-    let kind =
-        |id, label, kind: SearchKind, cx: &mut Context<SearchBox>| tab(id, label, search.kind == kind, p).on_click(cx.listener(move |this, _, _, cx| this.set_kind(kind, cx)));
-    let sort =
-        |id, label, sort: SearchSort, cx: &mut Context<SearchBox>| tab(id, label, search.sort == sort, p).on_click(cx.listener(move |this, _, _, cx| this.set_sort(sort, cx)));
+    let (now, choices) = (&search.choices, cx.entity());
+    let kind = |id, label, kind: SearchKind| {
+        let choices = choices.clone();
+        tab(id, label, now.kind == kind, p).on_click(move |_, _, cx| choices.update(cx, |this, cx| this.choose(|c| c.kind = kind, cx)))
+    };
+    let sort = |id, label, sort: SearchSort| {
+        let choices = choices.clone();
+        tab(id, label, now.sort == sort, p).on_click(move |_, _, cx| choices.update(cx, |this, cx| this.choose(|c| c.sort = sort, cx)))
+    };
     div()
         .flex()
         .items_center()
@@ -44,16 +71,18 @@ pub fn render(search: &SearchBox, results: &SearchResponse, p: &Palette, cx: &mu
         .border_color(p.hairline)
         .children(super::search_words::chip(search, p, cx))
         .child(div().flex_1().min_w_0().truncate().text_xs().text_color(p.muted).child(format!("{} results · {} ms", format::compact(results.total as i64), results.processing_ms)))
-        .child(kind("search-kind-all", "All", SearchKind::All, cx))
-        .child(kind("search-kind-stories", "Stories", SearchKind::Stories, cx))
-        .child(kind("search-kind-comments", "Comments", SearchKind::Comments, cx))
+        .child(kind("search-kind-all", "All", SearchKind::All))
+        .child(kind("search-kind-stories", "Stories", SearchKind::Stories))
+        .child(kind("search-kind-comments", "Comments", SearchKind::Comments))
         .child(div().mx(px(6.)).w(px(1.)).h(px(16.)).bg(p.hairline))
-        .child(sort("search-sort-top", "Top", SearchSort::Relevance, cx))
-        .child(sort("search-sort-latest", "Latest", SearchSort::Date, cx))
+        .child(sort("search-sort-top", "Top", SearchSort::Relevance))
+        .child(sort("search-sort-latest", "Latest", SearchSort::Date))
+        .child(div().mx(px(6.)).w(px(1.)).h(px(16.)).bg(p.hairline))
+        .child(super::search_since::button(search, p, cx))
         .into_any_element()
 }
 
-fn tab(id: &'static str, label: &'static str, active: bool, p: &Palette) -> gpui_kit::Stateful<gpui_kit::Div> {
+pub(super) fn tab(id: &'static str, label: &'static str, active: bool, p: &Palette) -> Stateful<Div> {
     div()
         .id(id)
         .px(px(10.))

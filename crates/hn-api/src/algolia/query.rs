@@ -45,6 +45,8 @@ pub struct SearchQuery {
     pub in_urls: bool,
     /// Only posts by this user.
     pub author: Option<String>,
+    /// Only posts made at or after this Unix time.
+    pub since: Option<i64>,
 }
 
 impl SearchQuery {
@@ -65,6 +67,12 @@ impl SearchQuery {
     /// Only posts by `name`.
     pub fn author(mut self, name: impl Into<String>) -> Self {
         self.author = Some(name.into());
+        self
+    }
+
+    /// Only posts made at or after `unix`.
+    pub fn since(mut self, unix: i64) -> Self {
+        self.since = Some(unix);
         self
     }
 
@@ -111,6 +119,9 @@ impl SearchQuery {
             if !groups.is_empty() {
                 q.append_pair("tags", &groups.join(","));
             }
+            if let Some(since) = self.since {
+                q.append_pair("numericFilters", &format!("created_at_i>={since}"));
+            }
         }
         url.into()
     }
@@ -134,6 +145,13 @@ mod tests {
         assert!(url.contains("tags=%28story%2Ccomment%29%2Cauthor_pg"));
         let url = SearchQuery::new("").author("pg").url();
         assert!(url.contains("tags=author_pg"));
+    }
+
+    #[test]
+    fn narrows_to_a_time() {
+        let url = SearchQuery::new("rust").since(1_700_000_000).url();
+        assert!(url.contains("numericFilters=created_at_i%3E%3D1700000000"));
+        assert!(!SearchQuery::new("rust").url().contains("numericFilters"));
     }
 
     #[test]

@@ -333,7 +333,7 @@ export const reading: DocPage[] = [
         title: "Results",
         body: [
           "Results appear a quarter of a second after you stop typing, 24 at a time; **Show more results** at the bottom of the list adds the next 24. A line on top says how many matched and how long the search took, for example **1.2k results · 18 ms**. Each result is labelled **Story** or **Comment** and shows the author, how long ago it was posted, its points, and a short excerpt with your words highlighted. Comments also say which story they're on.",
-          "Buttons at the top of the list choose what to look in, **All**, **Stories** or **Comments**, and in what order, **Top** or **Latest**. Both stay as you set them for your next search, until you close HackerNewt.",
+          "Buttons at the top of the list choose what to look in, **All**, **Stories** or **Comments**, in what order, **Top** or **Latest**, and [how far back](#since). They stay as you set them for your next search, until you close HackerNewt.",
         ],
         shot: { file: "search-kind.webp", alt: "Search results for “sync” with Comments picked: three comments, and the All, Stories, Comments and Top, Latest buttons at the top" },
         controls: [
@@ -369,6 +369,19 @@ export const reading: DocPage[] = [
           { name: "Move", how: "↑ ↓", does: "Highlights the next or previous result, wrapping around at the ends; the list scrolls to keep it in view. The first **↓** picks the top result, and **↓** on the last one loads [more results](#more)." },
           { name: "Open", how: "Enter", does: "Opens the highlighted result and closes the list. With nothing highlighted, Enter searches again right away." },
           { name: "Close", how: "Esc", does: "Closes the results. Your words stay in the box." },
+        ],
+      },
+      {
+        id: "since",
+        title: "Search by date",
+        body: [
+          "The last button at the top of the list says how far back the search looks, **Any time** at first. Click it for a row of choices under it: **Any time**, **Past day**, **Past week**, **Past month** or **Past year**. Picking one searches again for posts made since then, and the button shows your choice, outlined so you can tell the results are narrowed. A month counts as 30 days and a year as 365.",
+          "Like the other buttons, the time stays for your next search until you close HackerNewt.",
+        ],
+        shot: { file: "search-since.webp", alt: "Search results for “the” with the date button reading “Past day” and the row of choices open under the header" },
+        controls: [
+          { icon: "calendar", name: "Any time / Past …", how: "Click", does: "Opens the row of times under the header, or closes it." },
+          { name: "Any time, Past day, Past week, Past month, Past year", how: "Click", does: "Searches again for posts made since then and closes the row." },
         ],
       },
       {

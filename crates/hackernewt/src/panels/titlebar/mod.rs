@@ -11,6 +11,7 @@ mod search_jump;
 mod search_keys;
 mod search_more;
 mod search_results;
+mod search_since;
 mod search_words;
 mod update;
 

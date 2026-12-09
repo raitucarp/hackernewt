@@ -33,9 +33,13 @@ impl SearchBox {
     /// The request for the first page of `text`, with the box's choices.
     pub(super) fn ask(&self, text: &str) -> SearchQuery {
         let words = super::search_words::parse(text);
-        let query = self.kind.tags().iter().fold(SearchQuery::new(words.text).sort(self.sort), |q, tag| q.tag(*tag)).per_page(PER_PAGE);
-        match words.author {
-            Some(name) => query.author(name),
+        let choices = &self.choices;
+        let mut query = choices.kind.tags().iter().fold(SearchQuery::new(words.text).sort(choices.sort), |q, tag| q.tag(*tag)).per_page(PER_PAGE);
+        if let Some(name) = words.author {
+            query = query.author(name);
+        }
+        match choices.since.secs() {
+            Some(secs) => query.since(hn_cache::now() - secs),
             None => query,
         }
     }

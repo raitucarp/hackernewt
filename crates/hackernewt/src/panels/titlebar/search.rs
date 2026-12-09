@@ -9,7 +9,7 @@ use std::time::Duration;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Focusable as _, Render, ScrollHandle, Subscription, Task, Window, anchored, deferred, div, px};
-use hn_api::algolia::{SearchQuery, SearchResponse, SearchSort};
+use hn_api::algolia::{SearchQuery, SearchResponse};
 
 use super::{search_failed, search_jump, search_results};
 use crate::state::{AppState, Route};
@@ -30,9 +30,8 @@ pub struct SearchBox {
     /// The result picked with the arrow keys, opened on Enter.
     pub(super) selected: Option<usize>,
     pub(super) rows_scroll: ScrollHandle,
-    pub(super) sort: SearchSort,
-    /// What to look in: all, stories or comments.
-    pub(super) kind: super::search_header::SearchKind,
+    /// Order, kind and time (see `search_header`).
+    pub(super) choices: super::search_header::Choices,
     pub(super) loading: bool,
     pub(super) open: bool,
     pending: Option<Task<()>>,
@@ -63,8 +62,7 @@ impl SearchBox {
             failed: false,
             selected: None,
             rows_scroll: ScrollHandle::new(),
-            sort: SearchSort::Relevance,
-            kind: Default::default(),
+            choices: Default::default(),
             loading: false,
             open: false,
             pending: None,
@@ -141,16 +139,6 @@ impl SearchBox {
         }
     }
 
-    pub(super) fn set_sort(&mut self, sort: SearchSort, cx: &mut Context<Self>) {
-        self.sort = sort;
-        self.schedule(cx);
-    }
-
-    pub(super) fn set_kind(&mut self, kind: super::search_header::SearchKind, cx: &mut Context<Self>) {
-        self.kind = kind;
-        self.schedule(cx);
-    }
-
     pub(super) fn close(&mut self, cx: &mut Context<Self>) {
         self.open = false;
         cx.notify();
@@ -174,7 +162,7 @@ impl Render for SearchBox {
                         .id("search-dropdown")
                         .occlude()
                         .mt(px(44.))
-                        .w(px(560.))
+                        .w(px(640.))
                         .rounded(px(16.))
                         .bg(p.surface)
                         .border_1()

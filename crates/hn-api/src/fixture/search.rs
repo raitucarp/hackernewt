@@ -17,12 +17,13 @@ pub(super) fn answer(url: &str, items: &[Item], by_id: &HashMap<ItemId, Item>) -
     let words: Vec<String> = query.to_lowercase().split_whitespace().map(String::from).collect();
     let in_urls = param("restrictSearchableAttributes").as_deref() == Some("url");
     let wanted = param("tags").map(|t| groups(&t)).unwrap_or_default();
+    let since: i64 = param("numericFilters").and_then(|f| f.strip_prefix("created_at_i>=").and_then(|n| n.parse().ok())).unwrap_or(i64::MIN);
     let page: usize = param("page").and_then(|p| p.parse().ok()).unwrap_or(0);
     let per_page: usize = param("hitsPerPage").and_then(|p| p.parse().ok()).unwrap_or(20).max(1);
 
     let mut found: Vec<&Item> = items
         .iter()
-        .filter(|item| item.is_visible())
+        .filter(|item| item.is_visible() && item.time >= since)
         .filter(|item| {
             let tags = tags(item);
             wanted.iter().all(|group| group.iter().any(|t| tags.contains(t)))

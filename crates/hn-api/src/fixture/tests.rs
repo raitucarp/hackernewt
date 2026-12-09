@@ -88,6 +88,8 @@ fn search_matches_text_tags_and_urls() {
     let ann = run(SearchQuery::new("").tag(SearchTag::Story).tag(SearchTag::Comment).author("ann"));
     assert_eq!(ann.total, 2);
     assert_eq!(run(SearchQuery::new("").tag(SearchTag::Comment).author("ann")).total, 1);
+    // A time keeps what was posted since: the 2h story, not the 5h one.
+    assert_eq!(run(SearchQuery::new("editor").since(NOW - 3 * 3600)).hits.iter().map(|h| h.object_id.as_str()).collect::<Vec<_>>(), ["11"]);
 }
 
 #[test]
