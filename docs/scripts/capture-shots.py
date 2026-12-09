@@ -64,6 +64,7 @@ SHOTS = {
     "search": (["--open", "feed:top", "--search", "rust"], []),
     "search-jump": (["--open", "feed:top", "--search", "https://news.ycombinator.com/item?id=47100184"], []),
     "search-offline": (["--open", "feed:top", "--offline", "--search", "local-first sync"], []),
+    "search-keys": (["--open", "feed:top", "--search", "sync"], [("click", 800, 24), ("key", 0x28, 2)]),
     "palette": (["--open", "feed:top", "--palette", ""], []),
     "palette-search": (["--open", "feed:top", "--palette", "notes"], []),
     "saved": (["--open", "saved"], []),

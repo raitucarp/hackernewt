@@ -2,12 +2,13 @@
 //! dropdown anchored under the field. Text that names a page outright
 //! (`#123`, `@name`, a Hacker News link) offers to open it instead. When
 //! search can't run (offline, or no answer) the dropdown says so.
+//! Up and Down highlight a result, Enter opens it, Esc closes the list.
 
 use std::time::Duration;
 
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Entity, Focusable as _, Render, Subscription, Task, Window, anchored, deferred, div, px};
+use gpui_kit::{Context, Entity, Focusable as _, Render, ScrollHandle, Subscription, Task, Window, anchored, deferred, div, px};
 use hn_api::algolia::{SearchQuery, SearchResponse, SearchSort, SearchTag};
 
 use super::{search_failed, search_jump, search_results};
@@ -21,9 +22,12 @@ pub struct SearchBox {
     input: Entity<InputState>,
     pub(super) results: Option<SearchResponse>,
     /// The page the text names outright, opened on Enter.
-    jump: Option<Route>,
+    pub(super) jump: Option<Route>,
     /// Search couldn't run: offline, or it didn't answer.
     pub(super) failed: bool,
+    /// The result picked with the arrow keys, opened on Enter.
+    pub(super) selected: Option<usize>,
+    pub(super) rows_scroll: ScrollHandle,
     pub(super) sort: SearchSort,
     pub(super) loading: bool,
     pub(super) open: bool,
@@ -45,7 +49,19 @@ impl SearchBox {
         });
         // Back online: run the search that couldn't.
         let online = crate::ui::offline_note::follow(cx, |this: &mut Self, cx| this.retry(cx));
-        Self { input, results: None, jump: None, failed: false, sort: SearchSort::Relevance, loading: false, open: false, pending: None, _subscriptions: [subscription, online] }
+        Self {
+            input,
+            results: None,
+            jump: None,
+            failed: false,
+            selected: None,
+            rows_scroll: ScrollHandle::new(),
+            sort: SearchSort::Relevance,
+            loading: false,
+            open: false,
+            pending: None,
+            _subscriptions: [subscription, online],
+        }
     }
 
     /// Put the caret in the field (Ctrl+K or /).
@@ -69,6 +85,7 @@ impl SearchBox {
         self.jump = crate::util::links::jump(&text);
         let offline = !text.is_empty() && self.jump.is_none() && crate::ui::offline_note::offline(cx);
         self.failed = offline;
+        self.selected = None;
         if text.is_empty() || self.jump.is_some() || offline {
             self.pending = None;
             self.results = None;
@@ -86,6 +103,7 @@ impl SearchBox {
             let _ = this.update(cx, |this, cx| {
                 this.loading = false;
                 this.failed = response.is_none();
+                this.selected = None;
                 this.results = response;
                 this.open = true;
                 cx.notify();
@@ -95,12 +113,13 @@ impl SearchBox {
     }
 
     fn run_now(&mut self, cx: &mut Context<Self>) {
-        match self.jump.clone() {
-            Some(route) => {
+        match (self.jump.clone(), self.selected) {
+            (Some(route), _) => {
                 self.close(cx);
                 AppState::go(route, cx);
             }
-            None => self.schedule(cx),
+            (None, Some(ix)) if self.open => self.open_hit(ix, cx),
+            _ => self.schedule(cx),
         }
     }
 
@@ -156,6 +175,6 @@ impl Render for SearchBox {
             )
             .with_priority(1)
         });
-        div().flex().flex_col().w_full().child(field).children(dropdown)
+        div().flex().flex_col().w_full().capture_key_down(cx.listener(Self::on_key)).child(field).children(dropdown)
     }
 }

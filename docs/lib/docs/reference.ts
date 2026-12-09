@@ -34,6 +34,15 @@ export const reference: DocPage[] = [
         ],
       },
       {
+        id: "search",
+        title: "Search results",
+        controls: [
+          { name: "Highlight the previous / next result", how: "↑  ↓", does: "While the [search](/docs/search/#keys) results are open." },
+          { name: "Open the highlighted result", how: "Enter", does: "With nothing highlighted, searches again." },
+          { name: "Close the results", how: "Esc", does: "Your words stay in the box." },
+        ],
+      },
+      {
         id: "reading",
         title: "Reading a feed, Rising, Watching or a thread",
         controls: [
