@@ -15,9 +15,6 @@ pub fn apply(demo: Demo, cx: &mut App) {
     if let Some(theme) = &demo.theme {
         crate::theme::select(theme, cx);
     }
-    if demo.offline {
-        AppState::hub(cx).show_offline();
-    }
     let store = AppState::hub(cx).store().clone();
     for (id, samples) in &demo.trends {
         if let Err(err) = store.put_history(*id, samples) {

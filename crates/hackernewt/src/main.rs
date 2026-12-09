@@ -41,6 +41,10 @@ fn main() {
             std::process::exit(1);
         }
     };
+    // Demo --offline: before any state starts, so all of it sees offline from the first frame.
+    if demo.as_ref().is_some_and(|demo| demo.offline) {
+        hub.show_offline();
+    }
     application().with_assets(assets::AppAssets).run(move |cx| {
         // Before any window or notification: names the app in system notifications.
         cx.set_app_identity(window::APP_ID, "HackerNewt");

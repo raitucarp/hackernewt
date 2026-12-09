@@ -1,6 +1,7 @@
 //! Responsive search over Algolia: debounced as you type, results in a
 //! dropdown anchored under the field. Text that names a page outright
-//! (`#123`, `@name`, a Hacker News link) offers to open it instead.
+//! (`#123`, `@name`, a Hacker News link) offers to open it instead. When
+//! search can't run (offline, or no answer) the dropdown says so.
 
 use std::time::Duration;
 
@@ -9,7 +10,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Focusable as _, Render, Subscription, Task, Window, anchored, deferred, div, px};
 use hn_api::algolia::{SearchQuery, SearchResponse, SearchSort, SearchTag};
 
-use super::{search_jump, search_results};
+use super::{search_failed, search_jump, search_results};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
@@ -21,11 +22,13 @@ pub struct SearchBox {
     pub(super) results: Option<SearchResponse>,
     /// The page the text names outright, opened on Enter.
     jump: Option<Route>,
+    /// Search couldn't run: offline, or it didn't answer.
+    pub(super) failed: bool,
     pub(super) sort: SearchSort,
     pub(super) loading: bool,
     pub(super) open: bool,
     pending: Option<Task<()>>,
-    _subscription: Subscription,
+    _subscriptions: [Subscription; 2],
 }
 
 impl SearchBox {
@@ -34,13 +37,15 @@ impl SearchBox {
         let subscription = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, _, cx| match event {
             InputEvent::Change => this.schedule(cx),
             InputEvent::Focus => {
-                this.open = this.results.is_some() || this.jump.is_some();
+                this.open = this.results.is_some() || this.jump.is_some() || this.failed;
                 cx.notify();
             }
             InputEvent::PressEnter { .. } => this.run_now(cx),
             InputEvent::Blur => {}
         });
-        Self { input, results: None, jump: None, sort: SearchSort::Relevance, loading: false, open: false, pending: None, _subscription: subscription }
+        // Back online: run the search that couldn't.
+        let online = crate::ui::offline_note::follow(cx, |this: &mut Self, cx| this.retry(cx));
+        Self { input, results: None, jump: None, failed: false, sort: SearchSort::Relevance, loading: false, open: false, pending: None, _subscriptions: [subscription, online] }
     }
 
     /// Put the caret in the field (Ctrl+K or /).
@@ -62,10 +67,12 @@ impl SearchBox {
     fn schedule(&mut self, cx: &mut Context<Self>) {
         let text = self.query(cx);
         self.jump = crate::util::links::jump(&text);
-        if text.is_empty() || self.jump.is_some() {
+        let offline = !text.is_empty() && self.jump.is_none() && crate::ui::offline_note::offline(cx);
+        self.failed = offline;
+        if text.is_empty() || self.jump.is_some() || offline {
             self.pending = None;
             self.results = None;
-            self.open = self.jump.is_some();
+            self.open = self.jump.is_some() || offline;
             self.loading = false;
             cx.notify();
             return;
@@ -78,6 +85,7 @@ impl SearchBox {
             let response = hub.search(query).await;
             let _ = this.update(cx, |this, cx| {
                 this.loading = false;
+                this.failed = response.is_none();
                 this.results = response;
                 this.open = true;
                 cx.notify();
@@ -93,6 +101,13 @@ impl SearchBox {
                 AppState::go(route, cx);
             }
             None => self.schedule(cx),
+        }
+    }
+
+    /// Run again a search that couldn't run.
+    pub(super) fn retry(&mut self, cx: &mut Context<Self>) {
+        if self.failed {
+            self.schedule(cx);
         }
     }
 
@@ -117,7 +132,7 @@ impl Render for SearchBox {
             .border_1()
             .border_color(p.border)
             .child(Input::new(&self.input).appearance(false).cleanable(true).prefix(div().pl(px(12.)).child(glyph(AppIcon::Search, 15., p.ember))).h(px(34.)));
-        let dropdown = (self.open && (self.results.is_some() || self.jump.is_some())).then(|| {
+        let dropdown = (self.open && (self.results.is_some() || self.jump.is_some() || self.failed)).then(|| {
             deferred(
                 anchored().snap_to_window_with_margin(px(8.)).child(
                     div()
@@ -134,6 +149,7 @@ impl Render for SearchBox {
                         .on_mouse_down_out(cx.listener(|this, _, _, cx| this.close(cx)))
                         .child(match self.jump.clone() {
                             Some(route) => search_jump::render(&route, cx),
+                            None if self.failed => search_failed::render(cx),
                             None => search_results::render(self, cx),
                         }),
                 ),
