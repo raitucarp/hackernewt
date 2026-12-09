@@ -170,6 +170,17 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "next",
+        title: "Next story",
+        body: [
+          "When you open a thread from a feed, its end has a card for the story after it in that feed, for example **Next in Top Stories**, with its title, author, points, comments and age. It appears once every reply has shown. Click it to read that story next: it takes this thread's place, so **Back** still returns to the feed where you were.",
+        ],
+        shot: { file: "thread-next.webp", alt: "The end of a thread with a Next in Top Stories card: Our build cache got 40× faster when we stopped hashing timestamps" },
+        controls: [
+          { icon: "chevron-right", name: "Next in …", how: "Click", does: "Opens the next story's thread. Shown for threads opened from Top, New, Best, Ask, Show or Jobs." },
+        ],
+      },
+      {
         id: "find",
         title: "Find in a thread",
         body: [

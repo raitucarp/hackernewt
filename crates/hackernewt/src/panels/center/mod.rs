@@ -45,6 +45,7 @@ mod thread_find;
 mod thread_find_rows;
 mod thread_keys;
 mod thread_new;
+mod thread_next;
 mod thread_replies;
 mod thread_rows;
 mod thread_sticky;
