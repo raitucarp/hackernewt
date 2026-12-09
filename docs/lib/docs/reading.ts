@@ -332,13 +332,25 @@ export const reading: DocPage[] = [
         id: "results",
         title: "Results",
         body: [
-          "Results appear a quarter of a second after you stop typing, 24 at a time. A line on top says how many matched and how long the search took, for example **1.2k results · 18 ms**. Each result is labelled **Story** or **Comment** and shows the author, how long ago it was posted, its points, and a short excerpt with your words highlighted. Comments also say which story they're on.",
+          "Results appear a quarter of a second after you stop typing, 24 at a time; **Show more results** at the bottom of the list adds the next 24. A line on top says how many matched and how long the search took, for example **1.2k results · 18 ms**. Each result is labelled **Story** or **Comment** and shows the author, how long ago it was posted, its points, and a short excerpt with your words highlighted. Comments also say which story they're on.",
         ],
         controls: [
           { name: "Top", how: "Click", does: "Best matches first (the default)." },
           { name: "Latest", how: "Click", does: "Newest first." },
           { icon: "thread", name: "A result", how: "Click", does: "Opens its thread; a comment opens focused on that comment." },
           { name: "Outside the list", how: "Click", does: "Closes the results. Click back in the search box to reopen the last results; clear the text to close them for good." },
+        ],
+      },
+      {
+        id: "more",
+        title: "More results",
+        body: [
+          "The list holds 24 results at first. While there are more, its last row is **Show more results**, with how many you're seeing out of the total, for example **24 of 507k**. Each click adds the next 24 under the ones you have, so you keep your place.",
+        ],
+        shot: { file: "search-more.webp", alt: "The end of the search results for “the”, with a last row “Show more results · 24 of 64”" },
+        controls: [
+          { icon: "plus", name: "Show more results", how: "Click", does: "Adds the next 24 results. It says **Loading more…** while they come, and **More results once Hacker News answers** while HackerNewt is offline." },
+          { name: "Last result", how: "↓", does: "Pressing **↓** on the last result loads the next 24 and moves the highlight onto the first of them." },
         ],
       },
       {
@@ -349,7 +361,7 @@ export const reading: DocPage[] = [
         ],
         shot: { file: "search-keys.webp", alt: "Search results for “sync”, with the second result highlighted and the key hints ↑ ↓ move, Enter open, Esc close under the list" },
         controls: [
-          { name: "Move", how: "↑ ↓", does: "Highlights the next or previous result, wrapping around at the ends; the list scrolls to keep it in view. The first **↓** picks the top result." },
+          { name: "Move", how: "↑ ↓", does: "Highlights the next or previous result, wrapping around at the ends; the list scrolls to keep it in view. The first **↓** picks the top result, and **↓** on the last one loads [more results](#more)." },
           { name: "Open", how: "Enter", does: "Opens the highlighted result and closes the list. With nothing highlighted, Enter searches again right away." },
           { name: "Close", how: "Esc", does: "Closes the results. Your words stay in the box." },
         ],

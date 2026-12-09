@@ -32,7 +32,16 @@ pub fn render(search: &SearchBox, cx: &mut Context<SearchBox>) -> AnyElement {
     } else {
         results.hits.iter().enumerate().map(|(ix, hit)| row(ix, hit, search.selected == Some(ix), &results.query, &p, cx)).collect()
     };
-    let list = div().id("search-rows").max_h(px(520.)).overflow_y_scroll().track_scroll(&search.rows_scroll).vertical_scrollbar(&search.rows_scroll).children(rows);
+    let list = div()
+        .id("search-rows")
+        .max_h(px(520.))
+        .overflow_y_scroll()
+        .track_scroll(&search.rows_scroll)
+        .children(rows)
+        .children(super::search_more::row(search, results, &p, cx))
+        // Last: the scrollbar is a child too, and the arrow keys scroll to a
+        // row by its place among the children.
+        .vertical_scrollbar(&search.rows_scroll);
     let hints = (!results.hits.is_empty()).then(|| key_hints::bar(&p));
     div().flex().flex_col().child(header).child(list).children(hints).into_any_element()
 }
