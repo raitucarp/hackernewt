@@ -80,7 +80,11 @@ pub fn typography(ui_font: &FontState, mono_font: &FontState, p: &Palette, cx: &
         .child(row("Code font", "Code blocks in posts", Select::new(mono_font).w(px(320.)).menu_max_h(gpui_kit::rems(22.)), p))
         .child(row(
             "Text size",
-            "Scales the whole interface",
+            if cfg!(target_os = "macos") {
+                "Scales the whole interface · ⌘= and ⌘- anywhere"
+            } else {
+                "Scales the whole interface · Ctrl+= and Ctrl+- anywhere"
+            },
             div().flex().items_center().gap(px(10.)).child(stepper(size, p)).child(pill("font-reset", "Reset", AppIcon::Refresh, false, p).on_click(cx.listener(
                 |this, _, window, cx| {
                     update_typography(cx, |t| *t = Typography { size: DEFAULT_SIZE, ..Typography::default() });

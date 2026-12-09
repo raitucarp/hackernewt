@@ -608,7 +608,7 @@ export const reading: DocPage[] = [
         controls: [
           { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Saved, Watching, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
           { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
-          { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Go back** when there's somewhere to go back to, and the search and open actions described below." },
+          { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Larger text**, **Smaller text** and **Default text size**, **Go back** when there's somewhere to go back to, and the search and open actions described below." },
           { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },
           { icon: "user-check", name: "Person", does: "Everyone you [follow](/docs/following/)." },
           { icon: "nav-top", name: "Story", does: "Stories already loaded in this session whose title contains the words you type, with their points, comments and author. Up to eight." },

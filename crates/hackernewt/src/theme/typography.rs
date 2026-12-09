@@ -56,6 +56,17 @@ impl Typography {
     }
 }
 
+/// Text `by` px bigger or smaller, or back to the default size with `None`
+/// (the font stays). Saves and applies it; the size it ends up at.
+pub fn step(by: Option<f32>, cx: &mut App) -> f32 {
+    let mut next = Typography::get(cx).clone();
+    next.size = by.map_or(DEFAULT_SIZE, |by| next.size + by).clamp(MIN_SIZE, MAX_SIZE);
+    if &next != Typography::get(cx) {
+        super::set_typography(next.clone(), cx);
+    }
+    next.size
+}
+
 /// Human label for a family name.
 pub fn label(family: &str) -> SharedString {
     match family {

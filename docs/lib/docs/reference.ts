@@ -21,6 +21,9 @@ export const reference: DocPage[] = [
           { icon: "settings", name: "Settings", how: "Ctrl ,", does: "Opens Settings." },
           { icon: "sun", name: "Dark / light theme", how: "Ctrl Shift L", does: "Flips between your last dark and light themes." },
           { icon: "back", name: "Back", how: "Alt ←", does: "Goes back (⌘ [ on macOS)." },
+          { icon: "plus", name: "Larger text", how: "Ctrl =", does: "One pixel bigger, up to 20 px. **Ctrl++** works too. A message says the new size." },
+          { icon: "minus", name: "Smaller text", how: "Ctrl -", does: "One pixel smaller, down to 11 px." },
+          { icon: "type", name: "Default text size", how: "Ctrl 0", does: "Back to 14 px. Your fonts stay as they are." },
         ],
       },
       {
@@ -127,7 +130,7 @@ export const reference: DocPage[] = [
           { icon: "palette", name: "Theme", does: "Default **Ember Night** (dark) and **Ember Day** (light); nine built in, plus your own JSON themes." },
           { icon: "type", name: "Interface font", does: "Default System UI." },
           { icon: "code", name: "Code font", does: "Default: the system monospace." },
-          { name: "Text size", does: "11 to 20 px, default 14." },
+          { name: "Text size", does: "11 to 20 px, default 14. **Ctrl+=**, **Ctrl+-** and **Ctrl+0** change it from anywhere." },
         ],
       },
       {

@@ -1,8 +1,8 @@
 //! App-wide actions and their shortcuts, following reader/IDE conventions.
 //!
 //! * Anywhere: Ctrl+P command palette · Ctrl+, settings · Ctrl+Shift+L
-//!   dark/light · Ctrl+K search · Alt+← back · Ctrl+F find in a thread
-//!   (Cmd on macOS).
+//!   dark/light · Ctrl+K search · Alt+← back · Ctrl+F find in a thread ·
+//!   Ctrl+= / Ctrl+- / Ctrl+0 text size (Cmd on macOS).
 //! * In the reading pane ("Reader" context, so typing in inputs is safe):
 //!   j/k next/previous · Enter open · o open link · r reading mode (threads) ·
 //!   n/p next/previous page (in a thread: next/previous new comment) ·
@@ -13,7 +13,7 @@ use hn_api::StoryList;
 
 use crate::state::{AppState, Route};
 
-actions!(hackernewt, [OpenSettings, ToggleTheme, FocusSearch, GoBack, OpenPalette, FindInThread]);
+actions!(hackernewt, [OpenSettings, ToggleTheme, FocusSearch, GoBack, OpenPalette, FindInThread, TextBigger, TextSmaller, TextReset]);
 actions!(
     reader,
     [SelectNext, SelectPrev, OpenSelected, OpenLink, ToggleReader, NextPage, PrevPage, FeedTop, FeedNew, FeedBest, FeedAsk, FeedShow, FeedJobs, FeedRising, FeedWatching]
@@ -27,6 +27,11 @@ pub fn init(cx: &mut App) {
     } else {
         ("ctrl-,", "ctrl-shift-l", "ctrl-k", "alt-left", "ctrl-p", "ctrl-shift-p", "ctrl-f")
     };
+    let text = if cfg!(target_os = "macos") {
+        ["cmd-=", "cmd-+", "cmd-shift-=", "cmd--", "cmd-0"]
+    } else {
+        ["ctrl-=", "ctrl-+", "ctrl-shift-=", "ctrl--", "ctrl-0"]
+    };
     let r = Some(READER);
     cx.bind_keys([
         KeyBinding::new(settings, OpenSettings, None),
@@ -36,6 +41,11 @@ pub fn init(cx: &mut App) {
         KeyBinding::new(palette, OpenPalette, None),
         KeyBinding::new(palette_alt, OpenPalette, None),
         KeyBinding::new(find, FindInThread, None),
+        KeyBinding::new(text[0], TextBigger, None),
+        KeyBinding::new(text[1], TextBigger, None),
+        KeyBinding::new(text[2], TextBigger, None),
+        KeyBinding::new(text[3], TextSmaller, None),
+        KeyBinding::new(text[4], TextReset, None),
         KeyBinding::new("/", FocusSearch, r),
         KeyBinding::new("backspace", GoBack, r),
         KeyBinding::new("escape", GoBack, r),

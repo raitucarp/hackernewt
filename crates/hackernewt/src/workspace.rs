@@ -5,7 +5,7 @@ use gpui_kit::component::resizable::{h_resizable, resizable_panel};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Render, Subscription, Window, div, px};
 
-use crate::keys::{FocusSearch, OpenPalette};
+use crate::keys::{FocusSearch, OpenPalette, TextBigger, TextReset, TextSmaller};
 use crate::panels::center::CenterPanel;
 use crate::panels::left::LeftPanel;
 use crate::panels::palette::{CommandPalette, SearchFor};
@@ -42,6 +42,13 @@ impl Workspace {
     }
 }
 
+/// Change the text size from the keyboard and say what it is now.
+fn text_size(by: Option<f32>, window: &mut Window, cx: &mut gpui_kit::App) {
+    use gpui_kit::component::WindowExt as _;
+    let size = crate::theme::typography::step(by, cx);
+    window.push_notification(format!("Text size {size:.0} px"), cx);
+}
+
 impl Render for Workspace {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
@@ -49,6 +56,9 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &FocusSearch, window, cx| {
                 this.title_bar.update(cx, |bar, cx| bar.focus_search(window, cx));
             }))
+            .on_action(|_: &TextBigger, window, cx| text_size(Some(1.), window, cx))
+            .on_action(|_: &TextSmaller, window, cx| text_size(Some(-1.), window, cx))
+            .on_action(|_: &TextReset, window, cx| text_size(None, window, cx))
             .on_action(cx.listener(|this, _: &OpenPalette, window, cx| {
                 this.palette.update(cx, |palette, cx| palette.toggle(window, cx));
             }))

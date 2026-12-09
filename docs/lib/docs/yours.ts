@@ -39,7 +39,7 @@ export const yours: DocPage[] = [
         controls: [
           { icon: "type", name: "Interface font", how: "Click", does: "Any installed font, searchable, each shown in itself. Default: System UI." },
           { icon: "code", name: "Code font", how: "Click", does: "For code in posts. Default: your system's monospace." },
-          { name: "Text size − / +", how: "Click", does: "Scales the whole interface, 11 to 20 px (14 by default)." },
+          { name: "Text size − / +", how: "Click", does: "Scales the whole interface, 11 to 20 px (14 by default). From anywhere, **Ctrl+=** and **Ctrl+-** (**⌘=** and **⌘-** on macOS) do the same, and **Ctrl+0** goes back to 14 px." },
           { icon: "refresh", name: "Reset", how: "Click", does: "Back to the default fonts and size." },
         ],
       },

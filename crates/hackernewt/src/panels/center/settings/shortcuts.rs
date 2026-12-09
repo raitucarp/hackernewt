@@ -22,7 +22,16 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
     [
         (
             "Anywhere",
-            vec![(m("P"), "Command palette"), (m("K"), "Search"), (m(","), "Settings"), (vec![MOD.into(), "Shift".into(), "L".into()], "Dark / light theme"), (back, "Back")],
+            vec![
+                (m("P"), "Command palette"),
+                (m("K"), "Search"),
+                (m(","), "Settings"),
+                (vec![MOD.into(), "Shift".into(), "L".into()], "Dark / light theme"),
+                (back, "Back"),
+                (m("="), "Larger text"),
+                (m("-"), "Smaller text"),
+                (m("0"), "Default text size"),
+            ],
         ),
         (
             "Reading a feed, Rising, Watching or a thread",
