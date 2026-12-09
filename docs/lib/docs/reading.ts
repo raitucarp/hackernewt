@@ -325,7 +325,7 @@ export const reading: DocPage[] = [
     icon: "search",
     tone: "text-ember",
     group: "Reading",
-    intro: "The box in the title bar searches all of Hacker News, stories and comments, as you type. It also opens a story or profile straight away from **#8863**, **@pg** or a pasted Hacker News link. **Ctrl+K** (or **/** while reading) puts the cursor there.",
+    intro: "The box in the title bar searches all of Hacker News, stories and comments, as you type. **by:pg** narrows it to [one person's posts](#author). It also opens a story or profile straight away from **#8863**, **@pg** or a pasted Hacker News link. **Ctrl+K** (or **/** while reading) puts the cursor there.",
     hero: { file: "search.webp", alt: "Search results under the title bar" },
     blocks: [
       {
@@ -369,6 +369,19 @@ export const reading: DocPage[] = [
           { name: "Move", how: "↑ ↓", does: "Highlights the next or previous result, wrapping around at the ends; the list scrolls to keep it in view. The first **↓** picks the top result, and **↓** on the last one loads [more results](#more)." },
           { name: "Open", how: "Enter", does: "Opens the highlighted result and closes the list. With nothing highlighted, Enter searches again right away." },
           { name: "Close", how: "Esc", does: "Closes the results. Your words stay in the box." },
+        ],
+      },
+      {
+        id: "author",
+        title: "One person's posts",
+        body: [
+          "Add **by:** and a name to search only that person's stories and comments: **by:pg lisp** finds what pg wrote about Lisp, and **by:pg** alone lists everything they posted, best first (or newest first with **Latest**). The other buttons still apply, so **by:pg** with **Comments** shows only their comments.",
+          "While you search one person, a **by pg** chip sits at the top of the list. Its **×** takes the name out of the box and searches everyone again.",
+        ],
+        shot: { file: "search-author.webp", alt: "Search for “by:brannoch”: a “by brannoch” chip at the top of the list and brannoch's stories and comments under it" },
+        controls: [
+          { name: "by:name", how: "Type", does: "Searches only that person's posts. Names are letters, digits, **-** and **_**; anything else after **by:** is searched as words." },
+          { icon: "user", name: "by name ×", how: "Click ×", does: "Takes **by:name** out of the box and searches again." },
         ],
       },
       {

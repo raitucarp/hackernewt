@@ -4,10 +4,9 @@
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, div, px};
-use hn_api::algolia::{SearchQuery, SearchResponse, SearchSort};
+use hn_api::algolia::{SearchQuery, SearchResponse};
 
 use super::search::SearchBox;
-use super::search_header::SearchKind;
 use crate::state::AppState;
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
@@ -15,11 +14,6 @@ use crate::util::format;
 
 /// Results asked for at a time.
 const PER_PAGE: u32 = 24;
-
-/// The request for page `page` of `text`.
-pub(super) fn query(text: String, sort: SearchSort, kind: SearchKind, page: u32) -> SearchQuery {
-    kind.tags().iter().fold(SearchQuery::new(text).sort(sort), |q, tag| q.tag(*tag)).per_page(PER_PAGE).page(page)
-}
 
 /// Whether there's a page after the ones shown.
 pub(super) fn has_more(results: &SearchResponse) -> bool {
@@ -36,15 +30,25 @@ fn append(shown: &mut SearchResponse, next: SearchResponse) -> usize {
 }
 
 impl SearchBox {
+    /// The request for the first page of `text`, with the box's choices.
+    pub(super) fn ask(&self, text: &str) -> SearchQuery {
+        let words = super::search_words::parse(text);
+        let query = self.kind.tags().iter().fold(SearchQuery::new(words.text).sort(self.sort), |q, tag| q.tag(*tag)).per_page(PER_PAGE);
+        match words.author {
+            Some(name) => query.author(name),
+            None => query,
+        }
+    }
+
     /// Ask for the next page, added under the results shown. With
     /// `advance`, highlight its first result.
     pub(super) fn show_more(&mut self, advance: bool, cx: &mut Context<Self>) {
-        let Some(results) = &self.results else { return };
+        let (Some(results), Some(asked)) = (&self.results, &self.asked) else { return };
         if self.more.is_some() || !has_more(results) || crate::ui::offline_note::offline(cx) {
             return;
         }
         let hub = AppState::hub(cx).clone();
-        let request = query(results.query.clone(), self.sort, self.kind, results.page + 1);
+        let request = asked.clone().page(results.page + 1);
         self.more = Some(cx.spawn(async move |this, cx| {
             let response = hub.search(request).await;
             let _ = this.update(cx, |this, cx| {

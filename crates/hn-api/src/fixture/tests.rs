@@ -84,6 +84,10 @@ fn search_matches_text_tags_and_urls() {
     let site = run(SearchQuery::new("tiny.dev").tag(SearchTag::Story).in_urls().sort(SearchSort::Date));
     assert_eq!(site.total, 1);
     assert_eq!(run(SearchQuery::new("editor").per_page(1).page(1)).hits[0].object_id, "10");
+    // An author narrows any kind: ann's story and her reply, but not bob's.
+    let ann = run(SearchQuery::new("").tag(SearchTag::Story).tag(SearchTag::Comment).author("ann"));
+    assert_eq!(ann.total, 2);
+    assert_eq!(run(SearchQuery::new("").tag(SearchTag::Comment).author("ann")).total, 1);
 }
 
 #[test]

@@ -9,7 +9,7 @@ use std::time::Duration;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Focusable as _, Render, ScrollHandle, Subscription, Task, Window, anchored, deferred, div, px};
-use hn_api::algolia::{SearchResponse, SearchSort};
+use hn_api::algolia::{SearchQuery, SearchResponse, SearchSort};
 
 use super::{search_failed, search_jump, search_results};
 use crate::state::{AppState, Route};
@@ -19,8 +19,10 @@ use crate::ui::icons::{AppIcon, glyph};
 const DEBOUNCE: Duration = Duration::from_millis(260);
 
 pub struct SearchBox {
-    input: Entity<InputState>,
+    pub(super) input: Entity<InputState>,
     pub(super) results: Option<SearchResponse>,
+    /// The request for the results' first page; more pages follow it.
+    pub(super) asked: Option<SearchQuery>,
     /// The page the text names outright, opened on Enter.
     pub(super) jump: Option<Route>,
     /// Search couldn't run: offline, or it didn't answer.
@@ -56,6 +58,7 @@ impl SearchBox {
         Self {
             input,
             results: None,
+            asked: None,
             jump: None,
             failed: false,
             selected: None,
@@ -81,12 +84,12 @@ impl SearchBox {
         self.schedule(cx);
     }
 
-    fn query(&self, cx: &Context<Self>) -> String {
+    pub(super) fn query(&self, cx: &Context<Self>) -> String {
         self.input.read(cx).value().trim().to_string()
     }
 
     /// Debounce: dropping the previous task cancels it.
-    fn schedule(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn schedule(&mut self, cx: &mut Context<Self>) {
         let text = self.query(cx);
         self.jump = crate::util::links::jump(&text);
         let offline = !text.is_empty() && self.jump.is_none() && crate::ui::offline_note::offline(cx);
@@ -103,7 +106,8 @@ impl SearchBox {
         }
         self.loading = true;
         let hub = AppState::hub(cx).clone();
-        let query = super::search_more::query(text, self.sort, self.kind, 0);
+        let query = self.ask(&text);
+        self.asked = Some(query.clone());
         self.pending = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(DEBOUNCE).await;
             let response = hub.search(query).await;

@@ -42,6 +42,7 @@ pub fn render(search: &SearchBox, results: &SearchResponse, p: &Palette, cx: &mu
         .py(px(10.))
         .border_b_1()
         .border_color(p.hairline)
+        .children(super::search_words::chip(search, p, cx))
         .child(div().flex_1().min_w_0().truncate().text_xs().text_color(p.muted).child(format!("{} results · {} ms", format::compact(results.total as i64), results.processing_ms)))
         .child(kind("search-kind-all", "All", SearchKind::All, cx))
         .child(kind("search-kind-stories", "Stories", SearchKind::Stories, cx))
