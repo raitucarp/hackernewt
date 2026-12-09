@@ -5,6 +5,7 @@
 mod controls;
 mod offline;
 mod search;
+mod search_jump;
 mod search_results;
 mod update;
 

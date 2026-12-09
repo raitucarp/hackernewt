@@ -325,7 +325,7 @@ export const reading: DocPage[] = [
     icon: "search",
     tone: "text-ember",
     group: "Reading",
-    intro: "The box in the title bar searches all of Hacker News, stories and comments, as you type. **Ctrl+K** (or **/** while reading) puts the cursor there.",
+    intro: "The box in the title bar searches all of Hacker News, stories and comments, as you type. It also opens a story or profile straight away from **#8863**, **@pg** or a pasted Hacker News link. **Ctrl+K** (or **/** while reading) puts the cursor there.",
     hero: { file: "search.webp", alt: "Search results under the title bar" },
     blocks: [
       {
@@ -339,6 +339,19 @@ export const reading: DocPage[] = [
           { name: "Latest", how: "Click", does: "Newest first." },
           { icon: "thread", name: "A result", how: "Click", does: "Opens its thread; a comment opens focused on that comment." },
           { name: "Outside the list", how: "Click", does: "Closes the results. Click back in the search box to reopen the last results; clear the text to close them for good." },
+        ],
+      },
+      {
+        id: "jump",
+        title: "Open a story or profile directly",
+        body: [
+          "Some text names a page outright, so the box offers to open it instead of searching: an item number written with **#**, for example **#8863**; a name written with **@**, for example **@pg**; or a pasted Hacker News link such as **https://news.ycombinator.com/item?id=8863**. The list under the box then holds a single row, and nothing is sent to search, so it also works offline for anything already cached.",
+          "A number without **#**, for example **1984**, is still searched as words.",
+        ],
+        shot: { file: "search-jump.webp", alt: "A Hacker News link pasted into the search box, with one row under it: “Open item #47100184 · Press Enter to open it”" },
+        controls: [
+          { icon: "thread", name: "Open item #…", how: "Click or press Enter", does: "Opens that story or comment." },
+          { icon: "user", name: "Open …'s profile", how: "Click or press Enter", does: "Opens their profile." },
         ],
       },
     ],

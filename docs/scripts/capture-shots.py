@@ -62,6 +62,7 @@ SHOTS = {
     "offline-empty": (["--open", "item:47199999", "--offline"], []),
     "domain": (["--open", "domain:fernhollow.dev"], []),
     "search": (["--open", "feed:top", "--search", "rust"], []),
+    "search-jump": (["--open", "feed:top", "--search", "https://news.ycombinator.com/item?id=47100184"], []),
     "palette": (["--open", "feed:top", "--palette", ""], []),
     "palette-search": (["--open", "feed:top", "--palette", "notes"], []),
     "saved": (["--open", "saved"], []),
