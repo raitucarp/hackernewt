@@ -40,6 +40,8 @@ pub struct Choices {
     pub since: Since,
     /// The row of times is open under the header.
     pub picking: bool,
+    /// Hits of one thread together (see `search_group`).
+    pub threads: bool,
 }
 
 impl SearchBox {
@@ -70,7 +72,12 @@ pub fn render(search: &SearchBox, results: &SearchResponse, p: &Palette, cx: &mu
         .border_b_1()
         .border_color(p.hairline)
         .children(super::search_words::chip(search, p, cx))
-        .child(div().flex_1().min_w_0().truncate().text_xs().text_color(p.muted).child(format!("{} results · {} ms", format::compact(results.total as i64), results.processing_ms)))
+        .child(div().flex_1().min_w_0().truncate().text_xs().text_color(p.muted).child(if search.local {
+            super::search_local::count(results.total)
+        } else {
+            format!("{} results · {} ms", format::compact(results.total as i64), results.processing_ms)
+        }))
+        .child(super::search_group::toggle(search, p, cx))
         .child(kind("search-kind-all", "All", SearchKind::All))
         .child(kind("search-kind-stories", "Stories", SearchKind::Stories))
         .child(kind("search-kind-comments", "Comments", SearchKind::Comments))

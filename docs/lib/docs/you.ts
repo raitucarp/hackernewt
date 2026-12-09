@@ -127,6 +127,7 @@ export const you: DocPage[] = [
           { name: "All / a collection", how: "Click", does: "Shows every bookmark, or one collection's, with counts." },
           { icon: "plus", name: "New collection", how: "Click", does: "Asks for a name (**Create**) and shows the new, empty collection." },
           { name: "A collection you made", how: "Right-click", does: "**Rename…**, or **Delete collection** (right away; its posts stay in your other collections)." },
+          { icon: "upload", name: "Import", how: "Click", does: "Adds bookmarks from a file you pick (tooltip “Import bookmarks from a Markdown or JSON file”). See [Import](#import)." },
           { icon: "download", name: "Export", how: "Click", does: "Saves the collection on show, or every collection under **All**, to a file you choose (tooltip “Export as Markdown”). See [Export](#export)." },
           { icon: "folder", name: "Folder", how: "Click", does: "Shows `collections.json` in your file manager (“Show the collections file”)." },
         ],
@@ -136,7 +137,7 @@ export const you: DocPage[] = [
         id: "filter",
         title: "Finding a saved post",
         body: [
-          "Type in **Filter saved posts…** in the bar to keep only the bookmarks that hold every word you type, in their title, author, text or link, for example **html** or **mirelle markdown**. It looks within what's on show, so pick a collection first to search just that one. Capital letters don't matter. Clear the box (its **×**) to see them all again.",
+          "Type in **Filter saved posts…** in the bar to keep only the bookmarks that hold every word you type, in their title, author, text, link or [note](#notes), for example **html** or **mirelle markdown**. It looks within what's on show, so pick a collection first to search just that one. Capital letters don't matter. Clear the box (its **×**) to see them all again.",
           "It reads the posts on your computer, so it works offline. A post whose text hasn't loaded yet is matched by the title and author kept when you saved it.",
         ],
         shot: { file: "saved-find.webp", alt: "Saved with “html” in the filter box and one bookmark left, The quiet return of server-rendered HTML" },
@@ -145,12 +146,38 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "notes",
+        title: "Notes on saved posts",
+        body: [
+          "Jot down why you saved something. Right-click a saved post anywhere, choose **Add note…**, type a line and press **Save note** (or Enter). On the Saved page the note sits above the post's card, and clicking it opens it again to change. A post in several collections has one note.",
+          "To take a note away, right-click the post and choose **Remove note**. Unsaving a post from its last collection removes its note too. Notes go into [exports](#export), the [filter](#filter) searches them, and they're kept in `collections.json` beside your bookmarks.",
+        ],
+        shot: { file: "saved-note.webp", alt: "The Note dialog over the Saved page, editing “Try this for the team wiki”, with Cancel and Save note" },
+        controls: [
+          { icon: "quill", name: "Add note… / Edit note…", how: "Right-click a saved post", does: "Opens the **Note** dialog. Shown only for saved posts." },
+          { icon: "quill", name: "A note above a card", how: "Click", does: "Opens the note to edit." },
+          { name: "Save note", how: "Click  Enter", does: "Keeps the note; a message says **Note saved**. An empty box changes nothing." },
+          { name: "Remove note", how: "Right-click a saved post", does: "Takes the note away; a message says **Note removed**." },
+        ],
+      },
+      {
+        id: "import",
+        title: "Import",
+        body: [
+          "Click the **upload** button in the Saved bar and pick a file to add the bookmarks in it. HackerNewt reads its own [exports](#export), Markdown or JSON, with their collections and notes; a `collections.json` from another computer or a backup; and any other text file, taking every Hacker News link in it (`news.ycombinator.com/item?id=…`), for example a reading list from a notes app.",
+          "Each collection in the file goes into the one with the same name, made if you don't have it; links outside a `## heading` go to **Saved**. Posts you've already saved stay as they are, and a note in the file is added only where a post has none. A message says how many bookmarks were new, for example **Imported 12 bookmarks from reading.md**. The posts load like any saved post, and read offline once they have.",
+        ],
+        controls: [
+          { icon: "upload", name: "Import", how: "Click", does: "Opens a file picker; nothing changes until you pick a file." },
+        ],
+      },
+      {
         id: "export",
         title: "Export",
         body: [
           "Click the **download** button at the right of the bar and choose where to save. HackerNewt writes the collection you're looking at, or under **All** every collection, each under its own heading. A message at the bottom of the window says how many bookmarks it wrote, for example “Exported 4 bookmarks to Saved.md”.",
-          "The file is **Markdown** unless its name ends in `.json`. In Markdown every bookmark is a link: a story links to its article, with its discussion on Hacker News beside it, and shows its points, comments, author and the day you saved it; a comment links to Hacker News and quotes its text. Paste it into a notes app or keep it as a reading list.",
-          "Name the file with `.json` instead to get **JSON**: a list of collections, each with its bookmarks' `id`, `title`, `by`, `url`, `hn` (the discussion), `points`, `comments`, `text` and `saved` date, for scripts and other tools. Facts HackerNewt doesn't have for an item (one never loaded, for example) are left out.",
+          "The file is **Markdown** unless its name ends in `.json`. In Markdown every bookmark is a link: a story links to its article, with its discussion on Hacker News beside it, and shows its points, comments, author and the day you saved it; a comment links to Hacker News and quotes its text. Your [note](#notes) follows as **Note:**. Paste it into a notes app or keep it as a reading list.",
+          "Name the file with `.json` instead to get **JSON**: a list of collections, each with its bookmarks' `id`, `title`, `by`, `url`, `hn` (the discussion), `points`, `comments`, `text`, your `note` and `saved` date, for scripts and other tools. Facts HackerNewt doesn't have for an item (one never loaded, for example) are left out.",
         ],
       },
     ],

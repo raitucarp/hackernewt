@@ -108,6 +108,30 @@ export const reading: DocPage[] = [
           { icon: "eye", name: "Hide read / … read hidden", how: "Click", does: "Hides read stories, or shows them again." },
         ],
       },
+      {
+        id: "mark-read",
+        title: "Mark a feed as read",
+        body: [
+          "Caught up? On a feed, open the [command palette](/docs/command-palette/) (**Ctrl K**), type **mark** and pick **Mark Top Stories as read** (or the feed you're on). Every story loaded in that feed then counts as [read](#read): titles dim, and with [Hide read](#hide-read) on the page empties until new stories arrive. A message at the bottom says how many stories it marked.",
+        ],
+        shot: { file: "palette-mark-read.webp", alt: "The command palette over Ask HN with “mark” typed and Mark Ask HN as read at the top" },
+        controls: [
+          { icon: "check", name: "Mark … as read", how: "Command palette", does: "Marks every loaded story in this feed read. Shown only on a feed." },
+        ],
+      },
+      {
+        id: "compact",
+        title: "Compact feeds",
+        body: [
+          "To scan many stories at once, click **Compact** in a feed's header. Each story becomes one line, numbered by its rank: its title and site, then its points, comments, author and age, without the card, link preview or comments under it. Stories you've [read](#read) show dimmed. Click a line to open its thread; **j**, **k** and **Enter** work as before.",
+          "The button turns orange while it's on; click it again for cards. HackerNewt remembers the choice for every feed. The Ask, Show and Jobs boards keep their own layout.",
+        ],
+        shot: { file: "feed-compact.webp", alt: "Top Stories in compact mode: numbered one-line stories with their sites, points, comments, authors and ages" },
+        controls: [
+          { icon: "type", name: "Compact", how: "Click", does: "One line per story, or cards again." },
+          { name: "A story's line", how: "Click", does: "Opens its thread." },
+        ],
+      },
     ],
   },
   {
@@ -156,6 +180,29 @@ export const reading: DocPage[] = [
         ],
         shot: { file: "thread.webp", alt: "Conversation cards: a reply with its replies nested under a rail" },
         controls: cardControls.slice(0, 3),
+      },
+      {
+        id: "collapse",
+        title: "Collapsing replies",
+        body: [
+          "To skim a long thread, click **Collapse replies** beside **Find in thread**, or press **c**. Each direct reply then shows on its own card, without the replies under it, so far more of the thread fits on screen. The button turns orange and reads **Expand replies**; click it or press **c** again for the conversations. HackerNewt remembers the choice for every thread.",
+        ],
+        shot: { file: "thread-collapse.webp", alt: "A thread with its six direct replies collapsed into short cards, and the orange Expand replies button" },
+        controls: [
+          { icon: "minus", name: "Collapse replies", how: "Click  C", does: "Shows each direct reply alone. A message at the bottom says **Replies collapsed: direct replies only**." },
+          { icon: "plus", name: "Expand replies", how: "Click  C", does: "Shows the replies under each one again." },
+        ],
+      },
+      {
+        id: "next",
+        title: "Next story",
+        body: [
+          "When you open a thread from a feed, its end has a card for the story after it in that feed, for example **Next in Top Stories**, with its title, author, points, comments and age. It appears once every reply has shown. Click it to read that story next: it takes this thread's place, so **Back** still returns to the feed where you were.",
+        ],
+        shot: { file: "thread-next.webp", alt: "The end of a thread with a Next in Top Stories card: Our build cache got 40× faster when we stopped hashing timestamps" },
+        controls: [
+          { icon: "chevron-right", name: "Next in …", how: "Click", does: "Opens the next story's thread. Shown for threads opened from Top, New, Best, Ask, Show or Jobs." },
+        ],
       },
       {
         id: "find",
@@ -213,7 +260,9 @@ export const reading: DocPage[] = [
         controls: [
           { name: "Ctrl+F", how: "Key", does: "[Find in this thread](#find)." },
           { name: "r", how: "Key", does: "[Reading mode](#reader): show the article above the comments, or hide it." },
+          { name: "c", how: "Key", does: "[Collapse the replies](#collapse) to direct replies only, or expand them." },
           { name: "n / p", how: "Key", does: "[New since your last visit](#new): list the new comments, then step through them." },
+          { name: "Home / End", how: "Key", does: "Jump the selection to the first or last of those stops." },
           { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection: the comments above the post, the post itself, then each conversation card in reading order, or each match while finding. The first press selects the post you opened. A selected card has an orange outline and scrolls into view." },
           { name: "Enter", how: "Key", does: "On a comment above the post, a conversation card or a match, opens that comment's thread. On the post you opened, opens its link." },
           { name: "o", how: "Key", does: "Opens the post's link in your browser (or its Hacker News page, if it has no link) and marks it read." },
@@ -350,6 +399,7 @@ export const reading: DocPage[] = [
         ],
         shot: { file: "search-kind.webp", alt: "Search results for “sync” with Comments picked: three comments, and the All, Stories, Comments and Top, Latest buttons at the top" },
         controls: [
+          { name: "By thread", how: "Click", does: "Groups the results by their story; see [By thread](#threads)." },
           { name: "All", how: "Click", does: "Stories and comments together (the default)." },
           { name: "Stories", how: "Click", does: "Only stories, Ask HN and Show HN included." },
           { name: "Comments", how: "Click", does: "Only comments." },
@@ -357,6 +407,19 @@ export const reading: DocPage[] = [
           { name: "Latest", how: "Click", does: "Newest first." },
           { icon: "thread", name: "A result", how: "Click", does: "Opens its thread; a comment opens focused on that comment." },
           { name: "Outside the list", how: "Click", does: "Closes the results. Click back in the search box to reopen the last results; clear the text to close them for good." },
+        ],
+      },
+      {
+        id: "threads",
+        title: "By thread",
+        body: [
+          "Click **By thread** at the top of the list to see which conversations a search turned up. Results from the same story then sit together, in the order each story first matched: a heading with the thread's title and how many of its posts matched (for example **2 matches**), then the story and its comments. Under a heading, comments leave out their own **on “…”** line. A story that matched on its own has no heading.",
+          "Click **By thread** again for the plain order. Like the other buttons it stays on for your next search until HackerNewt closes, and [Show more results](#more) groups the next 24 with the rest.",
+        ],
+        shot: { file: "search-threads.webp", alt: "Results for “plain” grouped by thread: Show HN: Driftwood with 2 matches, a story on its own, then two Ask HN threads with one comment each" },
+        controls: [
+          { name: "By thread", how: "Click", does: "Groups results by story, or shows them in plain order again." },
+          { icon: "thread", name: "A thread heading", how: "Read", does: "The story's title and how many of its posts matched." },
         ],
       },
       {
@@ -439,15 +502,17 @@ export const reading: DocPage[] = [
       },
       {
         id: "offline",
-        title: "When search can't run",
+        title: "Searching offline",
         body: [
-          "Search asks Hacker News's search service each time, so it needs a connection. While HackerNewt is [offline](/docs/live-updates/#offline), the list under the box says **Search needs a connection** instead of staying empty. Your words stay in the box, and the search runs again by itself once Hacker News answers. Item numbers with **#**, names with **@** and Hacker News links still open, and so does anything cached.",
+          "While HackerNewt is [offline](/docs/live-updates/#offline), search looks through the posts already on your computer instead: every story and comment loaded lately, and your [saved](/docs/saved/) threads. The line above the results says so, for example **2 posts on this computer · offline**. **by:name**, Stories or Comments, Top or Latest, and the date button all work the same way, and so does **Show more results**.",
+          "When nothing on your computer matches, the list says **Search needs a connection**. Either way your words stay in the box, and once Hacker News answers the search runs again over everything. Item numbers with **#**, names with **@** and Hacker News links still open, and so does anything cached.",
           "If HackerNewt is online but search doesn't respond, the list says **Search didn't answer** with a button to try again.",
         ],
-        shot: { file: "search-offline.webp", alt: "The search box while offline, with “Search needs a connection” under it and Read saved posts and Check now buttons" },
+        shot: { file: "search-offline.webp", alt: "Offline, “local-first sync” finds 2 posts on this computer: the Show HN: Driftwood story and a comment on it" },
         controls: [
-          { icon: "bookmark", name: "Read saved posts", how: "Click", does: "Opens [Saved](/docs/saved/), where every saved post reads in full offline." },
-          { icon: "refresh", name: "Check now", how: "Click", does: "Asks Hacker News right away whether it answers. The search runs as soon as it does." },
+          { name: "Posts on this computer", how: "Read", does: "The count line while offline. Results open like any others; a thread shows what's cached of it." },
+          { icon: "bookmark", name: "Read saved posts", how: "Click", does: "Shown when nothing here matches. Opens [Saved](/docs/saved/), where every saved post reads in full offline." },
+          { icon: "refresh", name: "Check now", how: "Click", does: "Shown when nothing here matches. Asks Hacker News right away whether it answers; the search runs over everything as soon as it does." },
           { icon: "refresh", name: "Try again", how: "Click", does: "Shown when search didn't answer while online. Runs the search again." },
         ],
       },
@@ -609,7 +674,7 @@ export const reading: DocPage[] = [
         controls: [
           { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Saved, Watching, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
           { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
-          { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Larger text**, **Smaller text** and **Default text size**, **Go back** when there's somewhere to go back to, and the search and open actions described below." },
+          { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Larger text**, **Smaller text** and **Default text size**, **Go back** when there's somewhere to go back to, **Mark … as read** on a feed (see [Hide read](/docs/feeds/#hide-read)), and the search and open actions described below." },
           { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },
           { icon: "user-check", name: "Person", does: "Everyone you [follow](/docs/following/)." },
           { icon: "nav-top", name: "Story", does: "Stories already loaded in this session whose title contains the words you type, with their points, comments and author. Up to eight." },

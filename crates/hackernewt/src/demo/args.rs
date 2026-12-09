@@ -116,6 +116,9 @@ pub(super) struct Seed {
     /// Searches run before, newest first.
     #[serde(default)]
     pub recent_searches: Vec<String>,
+    /// Notes on saved posts, by id.
+    #[serde(default)]
+    pub notes: std::collections::BTreeMap<ItemId, String>,
 }
 
 #[derive(Debug, Deserialize)]

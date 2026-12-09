@@ -1,6 +1,6 @@
-//! Algolia search over the fixture's items: the same URL the app sends,
-//! answered with the same JSON shape, so search and the site view work
-//! offline.
+//! Algolia search answered from items on hand: the same URL the app sends,
+//! answered with the same JSON shape. Demo mode's fixture answers every
+//! search this way, and the app searches its cache with it while offline.
 
 use std::cmp::Reverse;
 use std::collections::HashMap;
@@ -8,8 +8,9 @@ use std::collections::HashMap;
 use crate::algolia::{SearchHit, SearchResponse};
 use crate::model::{Item, ItemId, ItemKind};
 
-/// Answer an Algolia search URL from `items` (in fixture order).
-pub(super) fn answer(url: &str, items: &[Item], by_id: &HashMap<ItemId, Item>) -> SearchResponse {
+/// Answer an Algolia search URL from `items` (ties keep their order);
+/// `by_id` finds a comment's story.
+pub fn answer(url: &str, items: &[Item], by_id: &HashMap<ItemId, Item>) -> SearchResponse {
     let parsed = url::Url::parse(url).ok();
     let param = |key: &str| parsed.as_ref().and_then(|u| u.query_pairs().find(|(k, _)| k == key).map(|(_, v)| v.into_owned()));
     let by_date = parsed.as_ref().is_some_and(|u| u.path().ends_with("search_by_date"));
@@ -46,7 +47,7 @@ pub(super) fn answer(url: &str, items: &[Item], by_id: &HashMap<ItemId, Item>) -
 
 /// Algolia's `tags` filter as groups that must all match, each satisfied by
 /// any one of its tags: `(story,comment),author_pg`.
-fn groups(tags: &str) -> Vec<Vec<String>> {
+pub(crate) fn groups(tags: &str) -> Vec<Vec<String>> {
     let (mut groups, mut group, mut word, mut inside) = (Vec::new(), Vec::new(), String::new(), false);
     for c in tags.chars().chain([',']) {
         match c {

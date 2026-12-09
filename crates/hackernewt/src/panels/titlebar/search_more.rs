@@ -48,18 +48,22 @@ impl SearchBox {
     /// `advance`, highlight its first result.
     pub(super) fn show_more(&mut self, advance: bool, cx: &mut Context<Self>) {
         let (Some(results), Some(asked)) = (&self.results, &self.asked) else { return };
-        if self.more.is_some() || !has_more(results) || crate::ui::offline_note::offline(cx) {
+        let local = self.local;
+        if self.more.is_some() || !has_more(results) || (crate::ui::offline_note::offline(cx) && !local) {
             return;
         }
         let hub = AppState::hub(cx).clone();
         let request = asked.clone().page(results.page + 1);
         self.more = Some(cx.spawn(async move |this, cx| {
-            let response = hub.search(request).await;
+            let response = if local { hub.search_local(request).await } else { hub.search(request).await };
             let _ = this.update(cx, |this, cx| {
                 this.more = None;
                 // On failure the row stays, so a click asks again.
                 if let (Some(shown), Some(next)) = (this.results.as_mut(), response) {
                     let first = append(shown, next);
+                    if this.choices.threads {
+                        super::search_group::group(&mut shown.hits);
+                    }
                     if advance && first < shown.hits.len() {
                         this.selected = Some(first);
                         this.rows_scroll.scroll_to_item(first);
@@ -77,7 +81,7 @@ pub(super) fn row(search: &SearchBox, results: &SearchResponse, p: &Palette, cx:
     if !has_more(results) {
         return None;
     }
-    let offline = crate::ui::offline_note::offline(cx);
+    let offline = crate::ui::offline_note::offline(cx) && !search.local;
     let label = match (search.more.is_some(), offline) {
         (true, _) => "Loading more…",
         (false, true) => "More results once Hacker News answers",

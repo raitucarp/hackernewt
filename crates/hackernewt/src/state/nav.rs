@@ -67,6 +67,14 @@ impl Navigator {
         }
     }
 
+    /// Put `route` in the current page's place, keeping the history before it.
+    pub fn replace(&mut self, route: Route, cx: &mut Context<Self>) {
+        if self.can_go_back() {
+            self.stack.pop();
+        }
+        self.push(route, cx);
+    }
+
     /// Where the current history started.
     pub fn root(&self) -> &Route {
         self.stack.first().expect("stack never empty")

@@ -33,7 +33,7 @@ export const explanation: DocPage[] = [
         id: "offline-empty",
         title: "Pages with nothing cached",
         body: [
-          "A feed, thread or profile you've never opened has nothing to show offline, for example on the very first launch without a network. Instead of loading placeholders that never fill, it says so: **Nothing cached for Top Stories yet**, or **this thread**, or **this profile**. The page fills in by itself once Hacker News answers. Panels say it in one line: **Offline. Jobs show up here once Hacker News answers.**, and the same for live activity and profile updates. The search box says **Search needs a connection** and runs your search once Hacker News answers; see [Search](/docs/search/#offline).",
+          "A feed, thread or profile you've never opened has nothing to show offline, for example on the very first launch without a network. Instead of loading placeholders that never fill, it says so: **Nothing cached for Top Stories yet**, or **this thread**, or **this profile**. The page fills in by itself once Hacker News answers. Panels say it in one line: **Offline. Jobs show up here once Hacker News answers.**, and the same for live activity and profile updates. Search looks through the posts already on your computer, and runs over everything again once Hacker News answers; see [Search](/docs/search/#offline).",
         ],
         controls: [
           { icon: "bookmark", name: "Read saved posts", how: "Click", does: "Opens [Saved](/docs/saved/), where every saved post reads in full offline." },

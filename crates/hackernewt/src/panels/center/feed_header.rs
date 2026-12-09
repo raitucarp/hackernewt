@@ -53,6 +53,7 @@ pub fn extras(feed: &Entity<FeedView>, p: &Palette, cx: &App) -> (Option<AnyElem
         .gap(px(8.))
         .text_xs()
         .text_color(p.subtle)
+        .child(super::feed_compact::switch(p, cx))
         .child(super::feed_read::switch(feed, p, cx))
         .child(live_dot(SharedString::from(format!("feed-live-{}", view.kind.key())), view.status, p))
         .child(format!("{} · {} stories", status_label(view.status), format::compact(view.ids.len() as i64)))

@@ -1,5 +1,6 @@
 //! The search dropdown when there are no results to show because search
-//! couldn't run: offline, or Hacker News search didn't answer.
+//! couldn't run: offline with nothing on this computer matching, or Hacker
+//! News search didn't answer.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, div, px};
@@ -13,7 +14,10 @@ use crate::ui::offline_note::{self, button};
 /// The heading and the line under it.
 fn words(offline: bool) -> (&'static str, &'static str) {
     if offline {
-        ("Search needs a connection", "HackerNewt is offline. Saved posts, #123 and @name still open, and search runs again by itself once Hacker News answers.")
+        (
+            "Search needs a connection",
+            "HackerNewt is offline, and nothing on this computer matches. Saved posts, #123 and @name still open, and search runs again by itself once Hacker News answers.",
+        )
     } else {
         ("Search didn't answer", "Hacker News search didn't respond. Try again in a moment.")
     }

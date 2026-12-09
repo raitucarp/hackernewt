@@ -56,6 +56,7 @@ export const appIcons = [
   "sync",
   "thread",
   "type",
+  "upload",
   "upvote",
   "user",
   "user-check",

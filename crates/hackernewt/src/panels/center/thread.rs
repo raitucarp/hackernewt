@@ -35,6 +35,8 @@ pub(super) enum Row {
     Match(ItemId),
     /// Reading mode: the story's linked article, or a bar to open it.
     Article,
+    /// After every reply: the next story in the feed (see `thread_next`).
+    Next,
 }
 
 pub struct ThreadView {
@@ -107,6 +109,8 @@ impl ThreadView {
         let (ancestors, missing) = ancestors(store.read(cx), self.id);
         let mut wanted = vec![self.id];
         wanted.extend(missing);
+        let after = self.next_story(cx).map(|(_, id)| id);
+        wanted.extend(after);
         self.watched = wanted.iter().copied().collect();
         store.update(cx, |store, cx| store.ensure(wanted, cx));
         let found = self.find_matches(cx);
@@ -114,7 +118,7 @@ impl ThreadView {
         if let Some(url) = article.filter(|_| prefs::get(cx).reader) {
             crate::state::articles::ensure(&url, false, cx);
         }
-        let shape = super::cards::Shape::from_prefs(cx);
+        let shape = self.reply_shape(cx);
         let read = store.read(cx);
         let Some(item) = read.get(self.id).cloned() else { return };
         let mut next: Vec<(Row, usize)> = ancestors.into_iter().map(|id| (Row::Ancestor(id), read.get(id).is_some() as usize)).collect();
@@ -139,6 +143,9 @@ impl ThreadView {
             if shown < item.kids.len() {
                 edited.push(false);
                 next.push((Row::More, item.kids.len() - shown));
+            } else if let Some(after) = after {
+                edited.push(changed.is_some_and(|c| c.contains(&after)));
+                next.push((Row::Next, read.get(after).is_some() as usize));
             }
         }
         self.watched.extend(next.iter().filter_map(|(r, _)| match r {

@@ -26,6 +26,14 @@ pub fn mark(id: ItemId, cx: &App) -> Option<ReadMark> {
 }
 
 /// Remember a visit to a story. Comments are not tracked on their own.
+/// Mark the loaded stories among `ids` read; returns how many weren't yet.
+pub fn mark_all(ids: &[hn_api::ItemId], cx: &mut App) -> usize {
+    let items: Vec<Item> = AppState::items(cx).read(cx).many(ids);
+    let fresh = items.iter().filter(|item| item.parent.is_none() && mark(item.id, cx).is_none()).count();
+    items.iter().for_each(|item| mark_read(item, cx));
+    fresh
+}
+
 pub fn mark_read(item: &Item, cx: &mut App) {
     if item.parent.is_some() || !cx.has_global::<Reading>() {
         return;

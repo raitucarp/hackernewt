@@ -44,7 +44,9 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
     let json = serde_json::to_string_pretty(item).unwrap_or_default();
     let mut menu = menu;
     if let Some(text) = text.filter(|t| !t.is_empty()) {
+        let quoted = quote(&html::plain(&text), &author, id);
         menu = menu.item(entry("Copy text", AppIcon::Copy, move |w, cx| copy(html::plain(&text), "text", w, cx)));
+        menu = menu.item(entry("Copy as quote", AppIcon::Quill, move |w, cx| copy(quoted.clone(), "quote", w, cx)));
     }
     if let Some(title) = title.filter(|t| !t.is_empty()) {
         menu = menu.item(entry("Copy title", AppIcon::Copy, move |w, cx| copy(title.clone(), "title", w, cx)));
@@ -98,6 +100,12 @@ fn markdown_link(item: &Item) -> String {
     }
 }
 
+/// `text` as a Markdown quote, credited to `author` with a link to `id`.
+fn quote(text: &str, author: &str, id: hn_api::ItemId) -> String {
+    let lines: Vec<String> = text.lines().map(|l| if l.trim().is_empty() { ">".to_string() } else { format!("> {l}") }).collect();
+    format!("{}\n>\n> — {author}, [on Hacker News]({})", lines.join("\n"), endpoints::item_web(id))
+}
+
 /// Menu for a profile.
 pub fn for_user(menu: PopupMenu, name: &str, user: Option<&User>, followed: bool) -> PopupMenu {
     let (copy_name, web_name, open_name) = (name.to_string(), name.to_string(), name.to_string());
@@ -131,5 +139,6 @@ mod tests {
         assert_eq!(markdown_link(&story), format!(r"[My YC app: Dropbox \[beta\]]({web})"));
         let comment: Item = serde_json::from_str(r#"{"id": 8863, "type": "comment", "by": "pg", "parent": 1, "text": "Hi"}"#).unwrap();
         assert_eq!(markdown_link(&comment), format!("[Comment by pg]({web})"));
+        assert_eq!(quote("One\n\nTwo", "pg", 8863), format!("> One\n>\n> Two\n>\n> — pg, [on Hacker News]({web})"));
     }
 }

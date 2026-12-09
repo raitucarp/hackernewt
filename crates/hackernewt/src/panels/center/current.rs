@@ -16,6 +16,10 @@ pub(super) enum Current {
     Other,
 }
 
+/// A step past either end: Home and End select by it, and it clamps to
+/// the first or last.
+pub const EDGE: isize = 1 << 20;
+
 impl Current {
     /// Whether the reading keys mean anything here.
     pub fn reads(&self) -> bool {
@@ -59,6 +63,13 @@ impl Current {
     pub fn reader(&self, cx: &mut App) {
         if let Current::Thread(thread) = self {
             thread.update(cx, |thread, cx| thread.toggle_reader(cx));
+        }
+    }
+
+    /// C: collapse or expand the thread's replies, if one is showing.
+    pub fn collapse(&self, window: &mut gpui_kit::Window, cx: &mut App) {
+        if let Current::Thread(thread) = self {
+            thread.update(cx, |thread, cx| thread.toggle_collapse(window, cx));
         }
     }
 

@@ -37,6 +37,7 @@ impl ThreadView {
             Row::More => self.more_row(cx),
             Row::Match(id) => self.match_row(id, cx),
             Row::Article => self.article_row(cx),
+            Row::Next => self.next_row(cx),
         }
     }
 }

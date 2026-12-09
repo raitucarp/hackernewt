@@ -100,12 +100,16 @@ impl Render for SavedView {
         let store = AppState::items(cx).read(cx);
         let typed = self.query.read(cx).value().trim().to_string();
         let words = super::saved_find::words(&typed);
+        let lib = collections::library(cx);
         let tiles: Vec<Tile> = marks
             .iter()
-            .filter(|mark| super::saved_find::matches(&words, mark, store.get(mark.id)))
-            .map(|mark| match store.get(mark.id).filter(|i| i.is_visible()) {
-                Some(item) => cards::tile("saved", store, item.clone(), shape, &p),
-                None => stand_in(mark, &p),
+            .filter(|mark| super::saved_find::matches(&words, mark, store.get(mark.id), lib.note(mark.id)))
+            .map(|mark| {
+                let tile = match store.get(mark.id).filter(|i| i.is_visible()) {
+                    Some(item) => cards::tile("saved", store, item.clone(), shape, &p),
+                    None => stand_in(mark, &p),
+                };
+                super::saved_note::noted(tile, mark.id, lib.note(mark.id), &p)
             })
             .collect();
         let empty = tiles.is_empty();

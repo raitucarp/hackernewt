@@ -33,14 +33,20 @@ pub fn export(filter: Option<String>, window: &mut Window, cx: &mut App) {
         Some(c) => (c.name.clone(), vec![c.clone()]),
         None => ("HackerNewt bookmarks".to_string(), lib.collections.clone()),
     };
+    let notes = lib.notes.clone();
     let ids: Vec<ItemId> = chosen.iter().flat_map(|c| c.items.iter().map(|b| b.id)).collect();
     let picked = cx.prompt_for_new_path(&start_dir(), Some(&file_name(&title)));
     let (hub, handle) = (AppState::hub(cx).clone(), window.window_handle());
     cx.spawn(async move |cx| {
         let Ok(Ok(Some(path))) = picked.await else { return };
         let known: HashMap<ItemId, Item> = hub.cached_items(ids).await.into_iter().map(|i| (i.id, i)).collect();
-        let sections: Vec<export::Section> =
-            chosen.iter().map(|c| export::Section { name: c.name.clone(), items: c.items.iter().map(|b| export::Entry::of(b, known.get(&b.id))).collect() }).collect();
+        let sections: Vec<export::Section> = chosen
+            .iter()
+            .map(|c| export::Section {
+                name: c.name.clone(),
+                items: c.items.iter().map(|b| export::Entry::of(b, known.get(&b.id)).noted(notes.get(&b.id).map(String::as_str))).collect(),
+            })
+            .collect();
         let count: usize = sections.iter().map(|s| s.items.len()).sum();
         let as_json = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("json"));
         let body = if as_json {

@@ -25,6 +25,9 @@ pub struct Entry {
     /// A comment's (or Ask HN's) text, as plain text.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text: Option<String>,
+    /// Your note on it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
     pub saved: String,
 }
 
@@ -42,8 +45,14 @@ impl Entry {
             points: item.filter(|_| !comment).map(|i| i.score),
             comments: item.filter(|_| !comment).map(|i| i.descendants),
             text: item.and_then(|i| i.text.as_deref()).map(html::plain).filter(|t| !t.is_empty()),
+            note: None,
             saved: time::day(mark.added),
         }
+    }
+
+    /// With your note on it.
+    pub fn noted(self, note: Option<&str>) -> Self {
+        Self { note: note.map(str::to_string), ..self }
     }
 }
 
@@ -92,6 +101,9 @@ fn line(e: &Entry) -> String {
     facts.push(format!("by {}", e.by));
     facts.push(format!("saved {}", e.saved));
     let mut out = format!("{head}\n  {}\n", facts.join(" · "));
+    if let Some(note) = &e.note {
+        out.push_str(&format!("  Note: {note}\n"));
+    }
     if let Some(text) = &e.text {
         let quoted: Vec<String> = text.lines().filter(|l| !l.trim().is_empty()).map(|l| format!("  > {l}")).collect();
         out.push_str(&format!("{}\n", quoted.join("\n  >\n")));
@@ -130,13 +142,17 @@ mod tests {
     #[test]
     fn comments_quote_their_text_and_unknown_items_keep_the_saved_title() {
         let comment = Item { id: 2, kind: ItemKind::Comment, by: Some("cy".into()), text: Some("One<p>Two".into()), ..Item::default() };
-        let entries = vec![Entry::of(&mark(2), Some(&comment)), Entry::of(&mark(3), None)];
+        let entries = vec![Entry::of(&mark(2), Some(&comment)).noted(Some("Quote this")), Entry::of(&mark(3), None)];
         let md = markdown("All", &[Section { name: "Saved".into(), items: entries.clone() }, Section { name: "Empty".into(), items: vec![] }], "2025-12-06");
-        assert!(md.contains("## Saved\n\n- [Saved title](https://news.ycombinator.com/item?id=2)\n  by cy · saved 2025-12-06\n  > One\n  >\n  > Two\n"), "{md}");
+        assert!(
+            md.contains("## Saved\n\n- [Saved title](https://news.ycombinator.com/item?id=2)\n  by cy · saved 2025-12-06\n  Note: Quote this\n  > One\n  >\n  > Two\n"),
+            "{md}"
+        );
         assert!(md.contains("- [Saved title](https://news.ycombinator.com/item?id=3)\n  by ann"), "{md}");
         assert!(md.contains("## Empty\n\nNothing saved here yet.\n"), "{md}");
         let json = json(&[Section { name: "Saved".into(), items: entries }]);
         assert!(json.contains(r#""text": "One\n\nTwo""#), "{json}");
         assert!(!json.contains("\"points\""), "{json}");
+        assert!(json.contains(r#""note": "Quote this""#), "{json}");
     }
 }

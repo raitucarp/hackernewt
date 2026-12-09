@@ -1,9 +1,9 @@
 //! Responsive search over Algolia: debounced as you type, results in a
 //! dropdown anchored under the field. Text that names a page outright
 //! (`#123`, `@name`, a Hacker News link) offers to open it instead. When
-//! search can't run (offline, or no answer) the dropdown says so.
-//! Up and Down highlight a result, Enter opens it, Esc closes the list.
-//! In an empty box the list offers recent searches (see `search_recent`).
+//! search can't run the dropdown says so; offline, it searches this
+//! computer's posts (`search_local`). Up and Down highlight a result, Enter
+//! opens it, Esc closes; an empty box offers recent searches.
 
 use std::time::Duration;
 
@@ -17,7 +17,7 @@ use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 
-const DEBOUNCE: Duration = Duration::from_millis(260);
+pub(super) const DEBOUNCE: Duration = Duration::from_millis(260);
 
 pub struct SearchBox {
     pub(super) input: Entity<InputState>,
@@ -26,8 +26,10 @@ pub struct SearchBox {
     pub(super) asked: Option<SearchQuery>,
     /// The page the text names outright, opened on Enter.
     pub(super) jump: Option<Route>,
-    /// Search couldn't run: offline, or it didn't answer.
+    /// Search couldn't run: offline with nothing here, or it didn't answer.
     pub(super) failed: bool,
+    /// The results came from this computer's cache, while offline.
+    pub(super) local: bool,
     /// The result picked with the arrow keys, opened on Enter.
     pub(super) selected: Option<usize>,
     pub(super) rows_scroll: ScrollHandle,
@@ -37,7 +39,7 @@ pub struct SearchBox {
     pub(super) recent: Vec<String>,
     pub(super) loading: bool,
     pub(super) open: bool,
-    pending: Option<Task<()>>,
+    pub(super) pending: Option<Task<()>>,
     /// The next page on its way (see `search_more`).
     pub(super) more: Option<Task<()>>,
     _subscriptions: [Subscription; 2],
@@ -63,6 +65,7 @@ impl SearchBox {
             asked: None,
             jump: None,
             failed: false,
+            local: false,
             selected: None,
             rows_scroll: ScrollHandle::new(),
             choices: Default::default(),
@@ -94,22 +97,25 @@ impl SearchBox {
     pub(super) fn schedule(&mut self, cx: &mut Context<Self>) {
         let text = self.query(cx);
         self.jump = crate::util::links::jump(&text);
-        let offline = !text.is_empty() && self.jump.is_none() && crate::ui::offline_note::offline(cx);
-        self.failed = offline;
+        self.failed = false;
+        self.local = false;
         self.selected = None;
         self.more = None;
-        if text.is_empty() || self.jump.is_some() || offline {
+        if text.is_empty() || self.jump.is_some() {
             self.pending = None;
             self.results = None;
-            self.open = self.jump.is_some() || offline || self.showing_recent(cx);
+            self.open = self.jump.is_some() || self.showing_recent(cx);
             self.loading = false;
             cx.notify();
             return;
         }
-        self.loading = true;
-        let hub = AppState::hub(cx).clone();
         let query = self.ask(&text);
         self.asked = Some(query.clone());
+        if crate::ui::offline_note::offline(cx) {
+            return self.search_here(query, cx);
+        }
+        self.loading = true;
+        let hub = AppState::hub(cx).clone();
         self.pending = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(DEBOUNCE).await;
             let response = hub.search(query).await;
@@ -117,7 +123,7 @@ impl SearchBox {
                 this.loading = false;
                 this.failed = response.is_none();
                 this.selected = None;
-                this.results = response;
+                this.results = response.map(|r| this.arranged(r));
                 this.open = true;
                 cx.notify();
             });
@@ -140,9 +146,9 @@ impl SearchBox {
         }
     }
 
-    /// Run again a search that couldn't run.
+    /// Run again a search that couldn't run, or that only searched here.
     pub(super) fn retry(&mut self, cx: &mut Context<Self>) {
-        if self.failed {
+        if self.failed || self.local {
             self.schedule(cx);
         }
     }

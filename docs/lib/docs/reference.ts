@@ -64,11 +64,13 @@ export const reference: DocPage[] = [
         controls: [
           { name: "Next story or post", how: "J  ↓", does: "Selects the next one and scrolls it into view. In a thread, also each [reply card](/docs/threads/#keys)." },
           { name: "Previous story or post", how: "K  ↑", does: "Selects the previous one." },
+          { name: "First / last story or post", how: "Home  End", does: "Selects the first or last on the page, or in a thread the first or last stop, and scrolls to it." },
           { name: "Open the selected thread", how: "Enter", does: "In a thread, opens the selected parent or reply, or the main post's link." },
           { name: "Open the link in your browser", how: "O", does: "And marks the story read." },
           { icon: "keyboard", name: "All keyboard shortcuts", how: "?", does: "Opens the [shortcut sheet](#sheet); **F1** works anywhere." },
           { name: "Save or unsave", how: "S", does: "The selected story, or in a thread the selected post; like its bookmark button. See [Saved](/docs/saved/#saving)." },
           { icon: "type", name: "Reading mode", how: "R", does: "In a thread, shows the [article](/docs/threads/#reader) above the comments, or hides it." },
+          { icon: "minus", name: "Collapse replies", how: "C", does: "In a thread, shows [direct replies only](/docs/threads/#collapse), or the conversations under them again." },
           { name: "Next / previous page", how: "N  P", does: "In a feed; Rising and Watching are one page. In a thread, the next or previous [new comment](/docs/threads/#new)." },
           { name: "Back", how: "Esc  Backspace", does: "Same as the back arrow." },
           { name: "Search", how: "/", does: "Puts the cursor in the search box." },
@@ -96,6 +98,7 @@ export const reference: DocPage[] = [
         body: ["On any card, anywhere. Entries that don't apply (no text, no title, no link) are left out. Copies confirm with a small toast."],
         controls: [
           { icon: "copy", name: "Copy text / Copy title / Copy ID", how: "Click", does: "The body as plain text, the title, or the number." },
+          { icon: "quill", name: "Copy as quote", how: "Click", does: "For a post with text: the text as a Markdown quote, each line starting with `>`, then **— name, [on Hacker News](…)** linking to it. Paste it into notes, a chat or a reply." },
           { icon: "link", name: "Copy Hacker News link / Copy article link", how: "Click", does: "The `news.ycombinator.com/item?id=` link, or the article's own." },
           { icon: "link", name: "Copy as Markdown link", how: "Click", does: "A link ready for notes or chat: a story's title linked to its article, with **(comments)** linking to Hacker News, for example `[Title](https://example.com) ([comments](https://news.ycombinator.com/item?id=8863))`. A story without a link, or a job, links its title to Hacker News; a comment becomes **[Comment by name](…)**." },
           { icon: "thread", name: "Open thread", how: "Click", does: "Opens it in the app." },
@@ -106,6 +109,7 @@ export const reference: DocPage[] = [
           { icon: "globe", name: "More from this site", how: "Click", does: "Opens the [site view](/docs/domains/) for the story's domain." },
           { icon: "shield", name: "Mute <site> / Highlight <site> / Mute @<name>", how: "Click", does: "Stories only: adds the story's site or author to [Mute & highlight](/docs/mute-highlight/). A message confirms it." },
           { icon: "bookmark", name: "Save to ▸", how: "Click", does: "Tick collections on or off, or **New collection…**." },
+          { icon: "quill", name: "Add note… / Edit note…, Remove note", how: "Click", does: "For a saved post: your [note](/docs/saved/#notes) on it." },
           { icon: "code", name: "View as JSON", how: "Click", does: "The raw item from the API in a viewer you can select and copy from (**Copy JSON**)." },
         ],
       },
@@ -211,7 +215,7 @@ export const reference: DocPage[] = [
         id: "elsewhere",
         title: "Remembered elsewhere",
         body: [
-          "Some choices are kept without a Settings row: [Hide read](/docs/feeds/#hide-read) in feeds, the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
+          "Some choices are kept without a Settings row: [Hide read](/docs/feeds/#hide-read) and [Compact](/docs/feeds/#compact) in feeds, [collapsed replies](/docs/threads/#collapse) in threads, the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
           "**Shortcuts** lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
         ],
       },
