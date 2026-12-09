@@ -57,6 +57,8 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
     if let Some(url) = url.clone() {
         menu = menu.item(entry("Copy article link", AppIcon::Link, move |w, cx| copy(url.clone(), "article link", w, cx)));
     }
+    let markdown = markdown_link(item);
+    menu = menu.item(entry("Copy as Markdown link", AppIcon::Link, move |w, cx| copy(markdown.clone(), "Markdown link", w, cx)));
     menu = menu.separator().item(entry("Open thread", AppIcon::Thread, move |_, cx| AppState::go(Route::Item(id), cx))).item(entry(
         "Open on Hacker News",
         AppIcon::Globe,
@@ -84,6 +86,18 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
         .item(entry("View as JSON", AppIcon::Code, move |w, cx| json_view::open(format!("Item {id}"), json.clone(), w, cx)))
 }
 
+/// `item` as a Markdown link: a story's title to its article, with its
+/// comments after; anything else to its Hacker News page.
+fn markdown_link(item: &Item) -> String {
+    let escape = |text: &str| text.replace('\\', r"\\").replace('[', r"\[").replace(']', r"\]");
+    let web = endpoints::item_web(item.id);
+    match (item.title.as_deref().filter(|t| !t.is_empty()), item.url.as_deref()) {
+        (Some(title), Some(url)) => format!("[{}]({url}) ([comments]({web}))", escape(title)),
+        (Some(title), None) => format!("[{}]({web})", escape(title)),
+        (None, _) => format!("[Comment by {}]({web})", escape(item.author())),
+    }
+}
+
 /// Menu for a profile.
 pub fn for_user(menu: PopupMenu, name: &str, user: Option<&User>, followed: bool) -> PopupMenu {
     let (copy_name, web_name, open_name) = (name.to_string(), name.to_string(), name.to_string());
@@ -100,5 +114,22 @@ pub fn for_user(menu: PopupMenu, name: &str, user: Option<&User>, followed: bool
             menu.separator().item(entry("View as JSON", AppIcon::Code, move |w, cx| json_view::open(title.clone(), json.clone(), w, cx)))
         }
         None => menu,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn markdown_links_name_the_post() {
+        let mut story: Item =
+            serde_json::from_str(r#"{"id": 8863, "type": "story", "by": "dhouston", "title": "My YC app: Dropbox [beta]", "url": "http://dropbox.com"}"#).unwrap();
+        let web = endpoints::item_web(8863);
+        assert_eq!(markdown_link(&story), format!(r"[My YC app: Dropbox \[beta\]](http://dropbox.com) ([comments]({web}))"));
+        story.url = None;
+        assert_eq!(markdown_link(&story), format!(r"[My YC app: Dropbox \[beta\]]({web})"));
+        let comment: Item = serde_json::from_str(r#"{"id": 8863, "type": "comment", "by": "pg", "parent": 1, "text": "Hi"}"#).unwrap();
+        assert_eq!(markdown_link(&comment), format!("[Comment by pg]({web})"));
     }
 }
