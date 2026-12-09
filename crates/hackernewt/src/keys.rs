@@ -6,7 +6,8 @@
 //! * In the reading pane ("Reader" context, so typing in inputs is safe):
 //!   j/k next/previous · Enter open · o open link · s save · r reading mode (threads) ·
 //!   n/p next/previous page (in a thread: next/previous new comment) ·
-//!   1–6 switch feed · 7 Rising · 8 Watching · / search · Backspace or Esc back.
+//!   1–6 switch feed · 7 Rising · 8 Watching · / search · ? or F1 every
+//!   shortcut · Backspace or Esc back.
 
 use gpui_kit::{App, KeyBinding, actions};
 use hn_api::StoryList;
@@ -22,6 +23,7 @@ actions!(
         OpenSelected,
         OpenLink,
         SaveSelected,
+        ShowShortcuts,
         ToggleReader,
         NextPage,
         PrevPage,
@@ -73,6 +75,8 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("enter", OpenSelected, r),
         KeyBinding::new("o", OpenLink, r),
         KeyBinding::new("s", SaveSelected, r),
+        KeyBinding::new("?", ShowShortcuts, r),
+        KeyBinding::new("f1", ShowShortcuts, None),
         KeyBinding::new("r", ToggleReader, r),
         KeyBinding::new("n", NextPage, r),
         KeyBinding::new("p", PrevPage, r),

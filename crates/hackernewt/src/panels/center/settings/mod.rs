@@ -18,7 +18,7 @@ mod following;
 mod fonts;
 mod inbox;
 mod rising;
-mod shortcuts;
+pub(crate) mod shortcuts;
 mod tabs;
 mod watching;
 

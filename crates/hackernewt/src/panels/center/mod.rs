@@ -33,7 +33,7 @@ mod save_key;
 mod saved;
 mod saved_bar;
 mod saved_export;
-mod settings;
+pub(crate) mod settings;
 mod submit;
 mod submit_form;
 mod thread;
