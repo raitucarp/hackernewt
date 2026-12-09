@@ -24,6 +24,11 @@ impl SearchBox {
         if len == 0 || self.jump.is_some() {
             return;
         }
+        // Down on the last result fetches the next page and moves into it.
+        if by > 0 && self.selected == Some(len - 1) && self.results.as_ref().is_some_and(super::search_more::has_more) {
+            self.show_more(true, cx);
+            return;
+        }
         let ix = next(self.selected, by, len);
         self.selected = Some(ix);
         self.rows_scroll.scroll_to_item(ix);

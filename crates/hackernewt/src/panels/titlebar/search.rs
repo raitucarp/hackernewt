@@ -9,7 +9,7 @@ use std::time::Duration;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Focusable as _, Render, ScrollHandle, Subscription, Task, Window, anchored, deferred, div, px};
-use hn_api::algolia::{SearchQuery, SearchResponse, SearchSort, SearchTag};
+use hn_api::algolia::{SearchResponse, SearchSort};
 
 use super::{search_failed, search_jump, search_results};
 use crate::state::{AppState, Route};
@@ -32,6 +32,8 @@ pub struct SearchBox {
     pub(super) loading: bool,
     pub(super) open: bool,
     pending: Option<Task<()>>,
+    /// The next page on its way (see `search_more`).
+    pub(super) more: Option<Task<()>>,
     _subscriptions: [Subscription; 2],
 }
 
@@ -60,6 +62,7 @@ impl SearchBox {
             loading: false,
             open: false,
             pending: None,
+            more: None,
             _subscriptions: [subscription, online],
         }
     }
@@ -86,6 +89,7 @@ impl SearchBox {
         let offline = !text.is_empty() && self.jump.is_none() && crate::ui::offline_note::offline(cx);
         self.failed = offline;
         self.selected = None;
+        self.more = None;
         if text.is_empty() || self.jump.is_some() || offline {
             self.pending = None;
             self.results = None;
@@ -96,7 +100,7 @@ impl SearchBox {
         }
         self.loading = true;
         let hub = AppState::hub(cx).clone();
-        let query = SearchQuery::new(text).sort(self.sort).tag(SearchTag::Story).tag(SearchTag::Comment).per_page(24);
+        let query = super::search_more::query(text, self.sort, 0);
         self.pending = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(DEBOUNCE).await;
             let response = hub.search(query).await;

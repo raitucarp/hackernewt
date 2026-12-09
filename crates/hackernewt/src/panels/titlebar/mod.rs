@@ -8,6 +8,7 @@ mod search;
 mod search_failed;
 mod search_jump;
 mod search_keys;
+mod search_more;
 mod search_results;
 mod update;
 
