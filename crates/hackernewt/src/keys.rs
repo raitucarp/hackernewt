@@ -4,7 +4,7 @@
 //!   dark/light · Ctrl+K search · Alt+← back · Ctrl+F find in a thread ·
 //!   Ctrl+= / Ctrl+- / Ctrl+0 text size (Cmd on macOS).
 //! * In the reading pane ("Reader" context, so typing in inputs is safe):
-//!   j/k next/previous · Enter open · o open link · r reading mode (threads) ·
+//!   j/k next/previous · Enter open · o open link · s save · r reading mode (threads) ·
 //!   n/p next/previous page (in a thread: next/previous new comment) ·
 //!   1–6 switch feed · 7 Rising · 8 Watching · / search · Backspace or Esc back.
 
@@ -16,7 +16,24 @@ use crate::state::{AppState, Route};
 actions!(hackernewt, [OpenSettings, ToggleTheme, FocusSearch, GoBack, OpenPalette, FindInThread, TextBigger, TextSmaller, TextReset]);
 actions!(
     reader,
-    [SelectNext, SelectPrev, OpenSelected, OpenLink, ToggleReader, NextPage, PrevPage, FeedTop, FeedNew, FeedBest, FeedAsk, FeedShow, FeedJobs, FeedRising, FeedWatching]
+    [
+        SelectNext,
+        SelectPrev,
+        OpenSelected,
+        OpenLink,
+        SaveSelected,
+        ToggleReader,
+        NextPage,
+        PrevPage,
+        FeedTop,
+        FeedNew,
+        FeedBest,
+        FeedAsk,
+        FeedShow,
+        FeedJobs,
+        FeedRising,
+        FeedWatching
+    ]
 );
 
 pub const READER: &str = "Reader";
@@ -55,6 +72,7 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("up", SelectPrev, r),
         KeyBinding::new("enter", OpenSelected, r),
         KeyBinding::new("o", OpenLink, r),
+        KeyBinding::new("s", SaveSelected, r),
         KeyBinding::new("r", ToggleReader, r),
         KeyBinding::new("n", NextPage, r),
         KeyBinding::new("p", PrevPage, r),

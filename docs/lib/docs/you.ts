@@ -106,8 +106,13 @@ export const you: DocPage[] = [
       {
         id: "saving",
         title: "Saving",
+        body: [
+          "While reading, press **s** to save the story you selected with **j** and **k**, the same as its bookmark button: it goes into **Saved**, or comes out of every collection if it was in one. A message says which, **Saved** or **Removed from your collections**. It works in feeds, Rising and Watching; in a thread it saves the parent or reply you selected, or the post the thread opened on.",
+        ],
+        shot: { file: "save-key.webp", alt: "Top Stories with the third story selected and the message “Saved” in the corner after pressing s" },
         controls: [
           { icon: "bookmark", name: "Bookmark on a card", how: "Click", does: "Adds it to **Saved**, or removes it from every collection when lit." },
+          { icon: "bookmark", name: "s", how: "Key", does: "Saves the selected story, or takes it out of your collections. With nothing selected, a message says to pick one with **j** or **k** first." },
           { icon: "bookmark", name: "Save to ▸", how: "Right-click", does: "In the [item menu](/docs/menus/): tick or untick any collection, or **New collection…** to make one and add the post to it." },
         ],
       },

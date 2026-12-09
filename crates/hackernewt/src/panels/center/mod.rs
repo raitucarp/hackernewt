@@ -29,6 +29,7 @@ mod reply_chain;
 mod rising;
 mod rising_header;
 mod rising_nav;
+mod save_key;
 mod saved;
 mod saved_bar;
 mod saved_export;
@@ -56,7 +57,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyView, Context, Entity, FocusHandle, MouseButton, Render, SharedString, Subscription, Window, div, px};
 use hn_api::StoryList;
 
-use crate::keys::{self, FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SelectNext, SelectPrev, ToggleReader};
+use crate::keys::{self, FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SaveSelected, SelectNext, SelectPrev, ToggleReader};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use current::Current;
@@ -166,6 +167,7 @@ impl Render for CenterPanel {
             .on_action(cx.listener(|this, _: &SelectPrev, _, cx| this.current.select(-1, cx)))
             .on_action(cx.listener(|this, _: &OpenSelected, _, cx| this.current.open(false, cx)))
             .on_action(cx.listener(|this, _: &OpenLink, _, cx| this.current.open(true, cx)))
+            .on_action(cx.listener(|this, _: &SaveSelected, window, cx| this.current.save_selected(window, cx)))
             .on_action(cx.listener(|this, _: &ToggleReader, _, cx| this.current.reader(cx)))
             .on_action(cx.listener(|this, _: &NextPage, _, cx| this.current.page(1, cx)))
             .on_action(cx.listener(|this, _: &PrevPage, _, cx| this.current.page(-1, cx)))

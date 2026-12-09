@@ -217,6 +217,7 @@ export const reading: DocPage[] = [
           { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection: the comments above the post, the post itself, then each conversation card in reading order, or each match while finding. The first press selects the post you opened. A selected card has an orange outline and scrolls into view." },
           { name: "Enter", how: "Key", does: "On a comment above the post, a conversation card or a match, opens that comment's thread. On the post you opened, opens its link." },
           { name: "o", how: "Key", does: "Opens the post's link in your browser (or its Hacker News page, if it has no link) and marks it read." },
+          { name: "s", how: "Key", does: "Saves the selected parent or reply, or the post the thread opened on, to [Saved](/docs/saved/#saving); again to take it out." },
           { name: "Esc, Backspace, Alt+←", how: "Key", does: "Goes back to where you were before." },
         ],
       },
