@@ -53,7 +53,7 @@ pub fn direct(query: &str) -> Vec<Entry> {
         }
     } else if let Some(route) = crate::util::links::hn_route(q) {
         out.push(Entry::new("Open this Hacker News link", q, AppIcon::Link, Kind::Action, Command::Go(route)));
-    } else if let Some(name) = q.strip_prefix('@').filter(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')) {
+    } else if let Some(name) = crate::util::links::handle(q) {
         out.push(Entry::new(format!("Open {name}'s profile"), "Their posts, karma and about text", AppIcon::User, Kind::Person, Command::Go(Route::User(name.to_string()))));
     } else if !q.contains(' ') && q.contains('.') && !q.starts_with('.') && !q.ends_with('.') && !q.contains('/') {
         let host = q.trim_start_matches("www.").to_lowercase();

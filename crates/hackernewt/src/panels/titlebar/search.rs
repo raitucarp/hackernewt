@@ -1,5 +1,6 @@
 //! Responsive search over Algolia: debounced as you type, results in a
-//! dropdown anchored under the field.
+//! dropdown anchored under the field. Text that names a page outright
+//! (`#123`, `@name`, a Hacker News link) offers to open it instead.
 
 use std::time::Duration;
 
@@ -8,8 +9,8 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Focusable as _, Render, Subscription, Task, Window, anchored, deferred, div, px};
 use hn_api::algolia::{SearchQuery, SearchResponse, SearchSort, SearchTag};
 
-use super::search_results;
-use crate::state::AppState;
+use super::{search_jump, search_results};
+use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 
@@ -18,6 +19,8 @@ const DEBOUNCE: Duration = Duration::from_millis(260);
 pub struct SearchBox {
     input: Entity<InputState>,
     pub(super) results: Option<SearchResponse>,
+    /// The page the text names outright, opened on Enter.
+    jump: Option<Route>,
     pub(super) sort: SearchSort,
     pub(super) loading: bool,
     pub(super) open: bool,
@@ -31,13 +34,13 @@ impl SearchBox {
         let subscription = cx.subscribe_in(&input, window, |this, _, event: &InputEvent, _, cx| match event {
             InputEvent::Change => this.schedule(cx),
             InputEvent::Focus => {
-                this.open = this.results.is_some();
+                this.open = this.results.is_some() || this.jump.is_some();
                 cx.notify();
             }
             InputEvent::PressEnter { .. } => this.run_now(cx),
             InputEvent::Blur => {}
         });
-        Self { input, results: None, sort: SearchSort::Relevance, loading: false, open: false, pending: None, _subscription: subscription }
+        Self { input, results: None, jump: None, sort: SearchSort::Relevance, loading: false, open: false, pending: None, _subscription: subscription }
     }
 
     /// Put the caret in the field (Ctrl+K or /).
@@ -58,10 +61,11 @@ impl SearchBox {
     /// Debounce: dropping the previous task cancels it.
     fn schedule(&mut self, cx: &mut Context<Self>) {
         let text = self.query(cx);
-        if text.is_empty() {
+        self.jump = crate::util::links::jump(&text);
+        if text.is_empty() || self.jump.is_some() {
             self.pending = None;
             self.results = None;
-            self.open = false;
+            self.open = self.jump.is_some();
             self.loading = false;
             cx.notify();
             return;
@@ -83,7 +87,13 @@ impl SearchBox {
     }
 
     fn run_now(&mut self, cx: &mut Context<Self>) {
-        self.schedule(cx);
+        match self.jump.clone() {
+            Some(route) => {
+                self.close(cx);
+                AppState::go(route, cx);
+            }
+            None => self.schedule(cx),
+        }
     }
 
     pub(super) fn set_sort(&mut self, sort: SearchSort, cx: &mut Context<Self>) {
@@ -107,7 +117,7 @@ impl Render for SearchBox {
             .border_1()
             .border_color(p.border)
             .child(Input::new(&self.input).appearance(false).cleanable(true).prefix(div().pl(px(12.)).child(glyph(AppIcon::Search, 15., p.ember))).h(px(34.)));
-        let dropdown = (self.open && self.results.is_some()).then(|| {
+        let dropdown = (self.open && (self.results.is_some() || self.jump.is_some())).then(|| {
             deferred(
                 anchored().snap_to_window_with_margin(px(8.)).child(
                     div()
@@ -122,7 +132,10 @@ impl Render for SearchBox {
                         .shadow(gradient::elevation(&p))
                         .overflow_hidden()
                         .on_mouse_down_out(cx.listener(|this, _, _, cx| this.close(cx)))
-                        .child(search_results::render(self, cx)),
+                        .child(match self.jump.clone() {
+                            Some(route) => search_jump::render(&route, cx),
+                            None => search_results::render(self, cx),
+                        }),
                 ),
             )
             .with_priority(1)
