@@ -97,6 +97,7 @@ export const reference: DocPage[] = [
         body: ["On any card, anywhere. Entries that don't apply (no text, no title, no link) are left out. Copies confirm with a small toast."],
         controls: [
           { icon: "copy", name: "Copy text / Copy title / Copy ID", how: "Click", does: "The body as plain text, the title, or the number." },
+          { icon: "quill", name: "Copy as quote", how: "Click", does: "For a post with text: the text as a Markdown quote, each line starting with `>`, then **— name, [on Hacker News](…)** linking to it. Paste it into notes, a chat or a reply." },
           { icon: "link", name: "Copy Hacker News link / Copy article link", how: "Click", does: "The `news.ycombinator.com/item?id=` link, or the article's own." },
           { icon: "link", name: "Copy as Markdown link", how: "Click", does: "A link ready for notes or chat: a story's title linked to its article, with **(comments)** linking to Hacker News, for example `[Title](https://example.com) ([comments](https://news.ycombinator.com/item?id=8863))`. A story without a link, or a job, links its title to Hacker News; a comment becomes **[Comment by name](…)**." },
           { icon: "thread", name: "Open thread", how: "Click", does: "Opens it in the app." },
