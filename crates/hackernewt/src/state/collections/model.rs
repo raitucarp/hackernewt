@@ -1,6 +1,9 @@
 //! Bookmarks grouped into named collections, kept as plain JSON the user
 //! can read, back up or edit. "Saved" always exists and takes plain
-//! bookmarks; an item may sit in several collections.
+//! bookmarks; an item may sit in several collections. A saved post may
+//! carry a note of yours, kept once however many collections hold it.
+
+use std::collections::BTreeMap;
 
 use hn_api::{Item, ItemId};
 use serde::{Deserialize, Serialize};
@@ -39,11 +42,14 @@ pub struct Collection {
 pub struct Library {
     pub version: u32,
     pub collections: Vec<Collection>,
+    /// Your notes on saved posts, by id.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub notes: BTreeMap<ItemId, String>,
 }
 
 impl Default for Library {
     fn default() -> Self {
-        Self { version: VERSION, collections: vec![Collection { id: SAVED.into(), name: "Saved".into(), items: Vec::new() }] }
+        Self { version: VERSION, collections: vec![Collection { id: SAVED.into(), name: "Saved".into(), items: Vec::new() }], notes: BTreeMap::new() }
     }
 }
 
@@ -79,6 +85,9 @@ impl Library {
         match c.items.iter().position(|b| b.id == bookmark.id) {
             Some(ix) => {
                 c.items.remove(ix);
+                if !self.contains(bookmark.id) {
+                    self.notes.remove(&bookmark.id);
+                }
                 false
             }
             None => {
@@ -93,6 +102,20 @@ impl Library {
         for c in &mut self.collections {
             c.items.retain(|b| b.id != item);
         }
+        self.notes.remove(&item);
+    }
+
+    /// Your note on a saved post.
+    pub fn note(&self, item: ItemId) -> Option<&str> {
+        self.notes.get(&item).map(String::as_str)
+    }
+
+    /// Set the note on a saved post; blank takes it away.
+    pub fn set_note(&mut self, item: ItemId, note: &str) {
+        match note.trim() {
+            "" => self.notes.remove(&item),
+            note => self.notes.insert(item, note.to_string()),
+        };
     }
 
     /// A new, empty collection; returns its id.
@@ -157,8 +180,11 @@ mod tests {
         assert_eq!(lib.all().iter().map(|b| b.id).collect::<Vec<_>>(), [1, 2]);
         assert!(!lib.toggle(SAVED, mark(1, 30)));
         assert!(lib.contains(1) && lib.holds(&reads, 1) && !lib.holds(SAVED, 1));
+        lib.set_note(2, "  read on the train ");
+        assert_eq!(lib.note(2), Some("read on the train"));
         lib.forget(1);
         assert!(!lib.contains(1));
+        assert!(!lib.toggle(&reads, mark(2, 0)) && lib.note(2).is_none());
         lib.delete(SAVED);
         lib.delete(&reads);
         assert!(lib.get(SAVED).is_some() && lib.get(&reads).is_none());

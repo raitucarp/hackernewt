@@ -107,6 +107,7 @@ export const reference: DocPage[] = [
           { icon: "globe", name: "More from this site", how: "Click", does: "Opens the [site view](/docs/domains/) for the story's domain." },
           { icon: "shield", name: "Mute <site> / Highlight <site> / Mute @<name>", how: "Click", does: "Stories only: adds the story's site or author to [Mute & highlight](/docs/mute-highlight/). A message confirms it." },
           { icon: "bookmark", name: "Save to ▸", how: "Click", does: "Tick collections on or off, or **New collection…**." },
+          { icon: "quill", name: "Add note… / Edit note…, Remove note", how: "Click", does: "For a saved post: your [note](/docs/saved/#notes) on it." },
           { icon: "code", name: "View as JSON", how: "Click", does: "The raw item from the API in a viewer you can select and copy from (**Copy JSON**)." },
         ],
       },

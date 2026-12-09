@@ -31,9 +31,11 @@ replying are turned off.
 ```jsonc
 {
   "app": { "saved": [47100001], "following": ["oskarv"], "following_new": 2, "inbox": "mirelle",
-           "watching": [{ "id": 47100003, "new": 4 }], "recent_searches": ["sqlite wal"] },
+           "watching": [{ "id": 47100003, "new": 4 }], "recent_searches": ["sqlite wal"],
+           "notes": { "47100001": "Try this for the team wiki" } },
   // bookmarks; people to follow; how many of each one's newest posts start out new; whose replies the Inbox watches;
-  // stories to watch, each with how many of its comments start out unread; searches run before, newest first
+  // stories to watch, each with how many of its comments start out unread; searches run before, newest first;
+  // your notes on saved posts, by id
   "users": [{ "id": "mirelle", "karma": 8421, "joined": "9y", "about": "HTML" }],
   "stories": [
     { "id": 47100001, "by": "mirelle", "ago": "6h", "score": 742, "title": "…", "url": "…", "text": "HTML",
