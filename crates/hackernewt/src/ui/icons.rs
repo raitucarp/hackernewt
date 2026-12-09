@@ -78,6 +78,7 @@ app_icons! {
     Database => "database",
     Dice => "dice",
     Download => "download",
+    Upload => "upload",
     ChevronRight => "chevron-right",
     Snowflake => "snowflake",
     Sprout => "sprout",

@@ -35,6 +35,7 @@ mod saved;
 mod saved_bar;
 mod saved_export;
 mod saved_find;
+mod saved_import;
 mod saved_note;
 pub(crate) mod settings;
 mod submit;

@@ -86,6 +86,7 @@ pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyEle
     let shown = filter.clone();
     let export = icon_pill("saved-export", AppIcon::Download, "Export as Markdown (name the file .json for JSON)", p)
         .on_click(move |_, window, cx| super::saved_export::export(shown.clone(), window, cx));
+    let import = icon_pill("saved-import", AppIcon::Upload, "Import bookmarks from a Markdown or JSON file", p).on_click(|_, window, cx| super::saved_import::import(window, cx));
     let reveal = icon_pill("saved-file", AppIcon::Folder, "Show the collections file", p).on_click(|_, _, cx| cx.reveal_path(&collections::file(cx)));
     div()
         .flex()
@@ -99,6 +100,7 @@ pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyEle
         .child(div().flex_1().min_w_0().flex().flex_wrap().gap(px(6.)).children(chips))
         .child(find)
         .child(create)
+        .child(import)
         .child(export)
         .child(reveal)
         .into_any_element()

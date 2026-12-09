@@ -127,6 +127,7 @@ export const you: DocPage[] = [
           { name: "All / a collection", how: "Click", does: "Shows every bookmark, or one collection's, with counts." },
           { icon: "plus", name: "New collection", how: "Click", does: "Asks for a name (**Create**) and shows the new, empty collection." },
           { name: "A collection you made", how: "Right-click", does: "**Rename…**, or **Delete collection** (right away; its posts stay in your other collections)." },
+          { icon: "upload", name: "Import", how: "Click", does: "Adds bookmarks from a file you pick (tooltip “Import bookmarks from a Markdown or JSON file”). See [Import](#import)." },
           { icon: "download", name: "Export", how: "Click", does: "Saves the collection on show, or every collection under **All**, to a file you choose (tooltip “Export as Markdown”). See [Export](#export)." },
           { icon: "folder", name: "Folder", how: "Click", does: "Shows `collections.json` in your file manager (“Show the collections file”)." },
         ],
@@ -157,6 +158,17 @@ export const you: DocPage[] = [
           { icon: "quill", name: "A note above a card", how: "Click", does: "Opens the note to edit." },
           { name: "Save note", how: "Click  Enter", does: "Keeps the note; a message says **Note saved**. An empty box changes nothing." },
           { name: "Remove note", how: "Right-click a saved post", does: "Takes the note away; a message says **Note removed**." },
+        ],
+      },
+      {
+        id: "import",
+        title: "Import",
+        body: [
+          "Click the **upload** button in the Saved bar and pick a file to add the bookmarks in it. HackerNewt reads its own [exports](#export), Markdown or JSON, with their collections and notes; a `collections.json` from another computer or a backup; and any other text file, taking every Hacker News link in it (`news.ycombinator.com/item?id=…`), for example a reading list from a notes app.",
+          "Each collection in the file goes into the one with the same name, made if you don't have it; links outside a `## heading` go to **Saved**. Posts you've already saved stay as they are, and a note in the file is added only where a post has none. A message says how many bookmarks were new, for example **Imported 12 bookmarks from reading.md**. The posts load like any saved post, and read offline once they have.",
+        ],
+        controls: [
+          { icon: "upload", name: "Import", how: "Click", does: "Opens a file picker; nothing changes until you pick a file." },
         ],
       },
       {
