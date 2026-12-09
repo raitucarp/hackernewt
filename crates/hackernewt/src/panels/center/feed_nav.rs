@@ -24,6 +24,8 @@ impl FeedView {
         }
         let next = match self.selected.and_then(|id| ids.iter().position(|i| *i == id)) {
             Some(at) => (at as isize + delta).clamp(0, ids.len() as isize - 1) as usize,
+            // End with nothing selected goes to the last.
+            None if delta > 1 => ids.len() - 1,
             None => 0,
         };
         self.selected = Some(ids[next]);

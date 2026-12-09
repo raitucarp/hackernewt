@@ -251,6 +251,7 @@ export const reading: DocPage[] = [
           { name: "r", how: "Key", does: "[Reading mode](#reader): show the article above the comments, or hide it." },
           { name: "c", how: "Key", does: "[Collapse the replies](#collapse) to direct replies only, or expand them." },
           { name: "n / p", how: "Key", does: "[New since your last visit](#new): list the new comments, then step through them." },
+          { name: "Home / End", how: "Key", does: "Jump the selection to the first or last of those stops." },
           { name: "j / ↓, k / ↑", how: "Key", does: "Move the selection: the comments above the post, the post itself, then each conversation card in reading order, or each match while finding. The first press selects the post you opened. A selected card has an orange outline and scrolls into view." },
           { name: "Enter", how: "Key", does: "On a comment above the post, a conversation card or a match, opens that comment's thread. On the post you opened, opens its link." },
           { name: "o", how: "Key", does: "Opens the post's link in your browser (or its Hacker News page, if it has no link) and marks it read." },

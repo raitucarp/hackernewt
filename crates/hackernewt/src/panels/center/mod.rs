@@ -63,7 +63,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyView, Context, Entity, FocusHandle, MouseButton, Render, SharedString, Subscription, Window, div, px};
 use hn_api::StoryList;
 
-use crate::keys::{self, FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SaveSelected, SelectNext, SelectPrev, ToggleReader, ToggleReplies};
+use crate::keys::{self, FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SaveSelected, SelectFirst, SelectLast, SelectNext, SelectPrev, ToggleReader, ToggleReplies};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use current::Current;
@@ -170,6 +170,8 @@ impl Render for CenterPanel {
                 }),
             )
             .on_action(cx.listener(|this, _: &SelectNext, _, cx| this.current.select(1, cx)))
+            .on_action(cx.listener(|this, _: &SelectFirst, _, cx| this.current.select(-current::EDGE, cx)))
+            .on_action(cx.listener(|this, _: &SelectLast, _, cx| this.current.select(current::EDGE, cx)))
             .on_action(cx.listener(|this, _: &SelectPrev, _, cx| this.current.select(-1, cx)))
             .on_action(cx.listener(|this, _: &OpenSelected, _, cx| this.current.open(false, cx)))
             .on_action(cx.listener(|this, _: &OpenLink, _, cx| this.current.open(true, cx)))

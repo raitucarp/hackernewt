@@ -64,6 +64,7 @@ export const reference: DocPage[] = [
         controls: [
           { name: "Next story or post", how: "J  ↓", does: "Selects the next one and scrolls it into view. In a thread, also each [reply card](/docs/threads/#keys)." },
           { name: "Previous story or post", how: "K  ↑", does: "Selects the previous one." },
+          { name: "First / last story or post", how: "Home  End", does: "Selects the first or last on the page, or in a thread the first or last stop, and scrolls to it." },
           { name: "Open the selected thread", how: "Enter", does: "In a thread, opens the selected parent or reply, or the main post's link." },
           { name: "Open the link in your browser", how: "O", does: "And marks the story read." },
           { icon: "keyboard", name: "All keyboard shortcuts", how: "?", does: "Opens the [shortcut sheet](#sheet); **F1** works anywhere." },

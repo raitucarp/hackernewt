@@ -45,6 +45,14 @@ impl ThreadView {
         let focus = self.rows.iter().position(|(r, _)| *r == Row::Focus).unwrap_or(0);
         let next = match here.and_then(|h| stops.iter().position(|s| *s == h)) {
             Some(pos) => (pos as isize + delta).clamp(0, stops.len() as isize - 1) as usize,
+            // Home and End with nothing picked go to the first or last.
+            None if delta.abs() > 1 => {
+                if delta > 0 {
+                    stops.len().saturating_sub(1)
+                } else {
+                    0
+                }
+            }
             None => stops.iter().position(|s| *s == Stop::Row(focus)).unwrap_or(0),
         };
         match stops.get(next).copied() {

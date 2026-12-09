@@ -39,6 +39,7 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
             vec![
                 (k(&["J", "↓"]), "Next story, post or reply"),
                 (k(&["K", "↑"]), "Previous story, post or reply"),
+                (k(&["Home", "End"]), "First / last story, post or reply"),
                 (k(&["Enter"]), "Open the selected thread or reply"),
                 (k(&["O"]), "Open the link in your browser"),
                 (k(&["S"]), "Save or unsave the selected story"),

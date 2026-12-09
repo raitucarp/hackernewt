@@ -16,6 +16,10 @@ pub(super) enum Current {
     Other,
 }
 
+/// A step past either end: Home and End select by it, and it clamps to
+/// the first or last.
+pub const EDGE: isize = 1 << 20;
+
 impl Current {
     /// Whether the reading keys mean anything here.
     pub fn reads(&self) -> bool {

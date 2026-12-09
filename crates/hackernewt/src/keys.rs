@@ -20,6 +20,8 @@ actions!(
     [
         SelectNext,
         SelectPrev,
+        SelectFirst,
+        SelectLast,
         OpenSelected,
         OpenLink,
         SaveSelected,
@@ -73,6 +75,8 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("down", SelectNext, r),
         KeyBinding::new("k", SelectPrev, r),
         KeyBinding::new("up", SelectPrev, r),
+        KeyBinding::new("home", SelectFirst, r),
+        KeyBinding::new("end", SelectLast, r),
         KeyBinding::new("enter", OpenSelected, r),
         KeyBinding::new("o", OpenLink, r),
         KeyBinding::new("s", SaveSelected, r),

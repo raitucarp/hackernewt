@@ -87,6 +87,7 @@ export const learn: DocPage[] = [
         ],
         controls: [
           { name: "j / k", how: "Key", does: "Next and previous story." },
+          { name: "Home / End", how: "Key", does: "First and last story on the page." },
           { icon: "external", name: "o", how: "Key", does: "Opens the selected story's link and marks it read." },
           { icon: "bookmark", name: "s", how: "Key", does: "Saves the selected story, or unsaves it." },
         ],
