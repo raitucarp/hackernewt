@@ -387,6 +387,7 @@ export const reading: DocPage[] = [
         ],
         shot: { file: "search-kind.webp", alt: "Search results for “sync” with Comments picked: three comments, and the All, Stories, Comments and Top, Latest buttons at the top" },
         controls: [
+          { name: "By thread", how: "Click", does: "Groups the results by their story; see [By thread](#threads)." },
           { name: "All", how: "Click", does: "Stories and comments together (the default)." },
           { name: "Stories", how: "Click", does: "Only stories, Ask HN and Show HN included." },
           { name: "Comments", how: "Click", does: "Only comments." },
@@ -394,6 +395,19 @@ export const reading: DocPage[] = [
           { name: "Latest", how: "Click", does: "Newest first." },
           { icon: "thread", name: "A result", how: "Click", does: "Opens its thread; a comment opens focused on that comment." },
           { name: "Outside the list", how: "Click", does: "Closes the results. Click back in the search box to reopen the last results; clear the text to close them for good." },
+        ],
+      },
+      {
+        id: "threads",
+        title: "By thread",
+        body: [
+          "Click **By thread** at the top of the list to see which conversations a search turned up. Results from the same story then sit together, in the order each story first matched: a heading with the thread's title and how many of its posts matched (for example **2 matches**), then the story and its comments. Under a heading, comments leave out their own **on “…”** line. A story that matched on its own has no heading.",
+          "Click **By thread** again for the plain order. Like the other buttons it stays on for your next search until HackerNewt closes, and [Show more results](#more) groups the next 24 with the rest.",
+        ],
+        shot: { file: "search-threads.webp", alt: "Results for “plain” grouped by thread: Show HN: Driftwood with 2 matches, a story on its own, then two Ask HN threads with one comment each" },
+        controls: [
+          { name: "By thread", how: "Click", does: "Groups results by story, or shows them in plain order again." },
+          { icon: "thread", name: "A thread heading", how: "Read", does: "The story's title and how many of its posts matched." },
         ],
       },
       {

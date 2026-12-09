@@ -20,7 +20,19 @@ pub fn render(search: &SearchBox, cx: &mut Context<SearchBox>) -> AnyElement {
     let rows: Vec<AnyElement> = if results.hits.is_empty() {
         vec![div().p(px(18.)).text_sm().text_color(p.muted).child("No matches. Try other words.").into_any_element()]
     } else {
-        results.hits.iter().enumerate().map(|(ix, hit)| row(ix, hit, search.selected == Some(ix), &results.query, &p, cx)).collect()
+        results
+            .hits
+            .iter()
+            .enumerate()
+            .map(|(ix, hit)| {
+                let (title, headed) = if search.choices.threads { super::search_group::heading(&results.hits, ix) } else { (None, false) };
+                let row = row(ix, hit, search.selected == Some(ix), headed, &results.query, &p, cx);
+                match title {
+                    Some((text, size)) => div().child(super::search_group::title(text, size, &p)).child(row).into_any_element(),
+                    None => row,
+                }
+            })
+            .collect()
     };
     let list = div()
         .id("search-rows")
@@ -40,7 +52,8 @@ fn marked(text: &str, query: &str, p: &Palette) -> StyledText {
     crate::ui::marked::marked(text, &crate::ui::marked::words(query), p)
 }
 
-fn row(ix: usize, hit: &SearchHit, selected: bool, query: &str, p: &Palette, cx: &mut Context<SearchBox>) -> AnyElement {
+/// One hit; `headed` when a thread heading above names its story.
+fn row(ix: usize, hit: &SearchHit, selected: bool, headed: bool, query: &str, p: &Palette, cx: &mut Context<SearchBox>) -> AnyElement {
     let is_comment = hit.is_comment();
     let title = hit.title.clone().unwrap_or_default();
     let body = hit.body().map(|b| html::excerpt(b, 220)).unwrap_or_default();
@@ -83,7 +96,7 @@ fn row(ix: usize, hit: &SearchHit, selected: bool, query: &str, p: &Palette, cx:
                         .child(div().text_xs().text_color(p.subtle).child(meta)),
                 )
                 .when(is_comment, |el| {
-                    el.child(div().text_xs().text_color(p.muted).truncate().child(format!("on “{}”", hit.display_title())))
+                    el.when(!headed, |el| el.child(div().text_xs().text_color(p.muted).truncate().child(format!("on “{}”", hit.display_title()))))
                         .child(div().text_sm().text_color(p.text).child(marked(&body, query, p)))
                 })
                 .when(!is_comment, |el| {

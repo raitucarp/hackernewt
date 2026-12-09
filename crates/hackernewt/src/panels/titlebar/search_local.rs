@@ -23,7 +23,7 @@ impl SearchBox {
                 this.loading = false;
                 this.local = true;
                 this.failed = response.is_none();
-                this.results = response;
+                this.results = response.map(|r| this.arranged(r));
                 this.open = true;
                 cx.notify();
             });

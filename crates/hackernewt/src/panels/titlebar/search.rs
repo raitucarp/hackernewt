@@ -123,7 +123,7 @@ impl SearchBox {
                 this.loading = false;
                 this.failed = response.is_none();
                 this.selected = None;
-                this.results = response;
+                this.results = response.map(|r| this.arranged(r));
                 this.open = true;
                 cx.notify();
             });

@@ -61,6 +61,9 @@ impl SearchBox {
                 // On failure the row stays, so a click asks again.
                 if let (Some(shown), Some(next)) = (this.results.as_mut(), response) {
                     let first = append(shown, next);
+                    if this.choices.threads {
+                        super::search_group::group(&mut shown.hits);
+                    }
                     if advance && first < shown.hits.len() {
                         this.selected = Some(first);
                         this.rows_scroll.scroll_to_item(first);

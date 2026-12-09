@@ -74,6 +74,7 @@ SHOTS = {
     "shortcut-sheet": (["--open", "feed:top"], [("click", 330, 78), ("key", 0x70, 1)]),
     "saved-note": (["--open", "saved"], [("click", 447, 192)]),
     "saved-find": (["--open", "saved"], [("click", 950, 130), ("text", "html", 0), ("hover", 1570, 970)]),
+    "search-threads": (["--open", "feed:top", "--search", "plain"], [("click", 728, 76)]),
     "search-kind": (["--open", "feed:top", "--search", "sync"], [("click", 916, 75), ("hover", 1570, 970)]),
     "palette": (["--open", "feed:top", "--palette", ""], []),
     "palette-search": (["--open", "feed:top", "--palette", "notes"], []),
