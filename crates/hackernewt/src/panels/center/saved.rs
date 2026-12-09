@@ -1,12 +1,14 @@
 //! The Saved page: bookmarks from every collection, or one collection's,
 //! as framed masonry cards. Items load like anywhere else; until they do,
-//! the title and author kept in the collections file stand in.
+//! the title and author kept in the collections file stand in. A box in
+//! the bar filters them by words (see `saved_find`).
 
 use std::collections::HashSet;
 
+use gpui_kit::component::input::InputState;
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Render, SharedString, Subscription, Window, div, px};
+use gpui_kit::{Context, Entity, Render, SharedString, Subscription, Window, div, px};
 use hn_api::ItemId;
 
 use super::cards::{self, Shape};
@@ -21,6 +23,8 @@ use crate::ui::measure::Width;
 pub struct SavedView {
     /// The collection shown; `None` for every bookmark.
     pub(super) filter: Option<String>,
+    /// Words that every bookmark shown must hold.
+    pub(super) query: Entity<InputState>,
     /// The bookmarks and the replies drawn under them.
     watched: HashSet<ItemId>,
     width: Width,
@@ -29,8 +33,10 @@ pub struct SavedView {
 }
 
 impl SavedView {
-    pub fn new(filter: Option<String>, cx: &mut Context<Self>) -> Self {
+    pub fn new(filter: Option<String>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let mut subs = Vec::from(on_media(cx));
+        let (query, typed) = super::saved_find::input(window, cx);
+        subs.push(typed);
         subs.push(cx.observe_global::<Collections>(|this, cx| this.ensure(cx)));
         subs.push(cx.observe_global::<prefs::Prefs>(|this, cx| this.ensure(cx)));
         subs.push(cx.subscribe(&AppState::items(cx), |this, _, changed: &Changed<ItemId>, cx| {
@@ -38,7 +44,7 @@ impl SavedView {
                 this.ensure(cx);
             }
         }));
-        let mut this = Self { filter, watched: HashSet::new(), width: Width::default(), heights: Heights::new(cx, |_, _| {}), _subs: subs };
+        let mut this = Self { filter, query, watched: HashSet::new(), width: Width::default(), heights: Heights::new(cx, |_, _| {}), _subs: subs };
         this.ensure(cx);
         this
     }
@@ -92,8 +98,11 @@ impl Render for SavedView {
         let marks = self.marks(cx);
         let shape = Shape::from_prefs(cx);
         let store = AppState::items(cx).read(cx);
+        let typed = self.query.read(cx).value().trim().to_string();
+        let words = super::saved_find::words(&typed);
         let tiles: Vec<Tile> = marks
             .iter()
+            .filter(|mark| super::saved_find::matches(&words, mark, store.get(mark.id)))
             .map(|mark| match store.get(mark.id).filter(|i| i.is_visible()) {
                 Some(item) => cards::tile("saved", store, item.clone(), shape, &p),
                 None => stand_in(mark, &p),
@@ -103,7 +112,9 @@ impl Render for SavedView {
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
         div().size_full().flex().flex_col().child(saved_bar::bar(self, &p, cx)).child(div().id("saved-scroll").flex_1().min_h_0().overflow_y_scrollbar().child(
             div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).map(|el| {
-                if empty {
+                if empty && !words.is_empty() {
+                    el.child(div().p(px(8.)).text_sm().text_color(p.muted).child(format!("No saved posts match “{typed}”.")))
+                } else if empty {
                     el.child(div().p(px(8.)).text_sm().text_color(p.muted).child("Nothing here yet. Use the bookmark under any story or comment, or right-click it → Save to."))
                 } else {
                     el.child(masonry(columns, 10., &self.heights, tiles, true))

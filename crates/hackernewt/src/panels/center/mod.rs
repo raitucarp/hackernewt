@@ -33,6 +33,7 @@ mod save_key;
 mod saved;
 mod saved_bar;
 mod saved_export;
+mod saved_find;
 pub(crate) mod settings;
 mod submit;
 mod submit_form;
@@ -114,7 +115,7 @@ impl CenterPanel {
             }
             Route::User(name) => (Current::Other, cx.new(|cx| ProfileView::new(name.clone(), cx)).into(), format!("@{name}").into()),
             Route::Domain(domain) => (Current::Other, cx.new(|cx| DomainView::new(domain.clone(), cx)).into(), domain.into()),
-            Route::Saved(filter) => (Current::Other, cx.new(|cx| SavedView::new(filter.clone(), cx)).into(), "Saved".into()),
+            Route::Saved(filter) => (Current::Other, cx.new(|cx| SavedView::new(filter.clone(), window, cx)).into(), "Saved".into()),
             Route::Inbox => (Current::Other, cx.new(InboxView::new).into(), "Inbox".into()),
             Route::Profiles => (Current::Other, cx.new(ProfilesView::new).into(), "Profile Updates".into()),
             Route::Live => (Current::Other, cx.new(LiveView::new).into(), "Live activity".into()),

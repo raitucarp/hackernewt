@@ -133,6 +133,18 @@ export const you: DocPage[] = [
         tip: "Bookmarks live in `collections.json` in the app's data folder, and saved threads and articles in its database; clearing the cache never touches them.",
       },
       {
+        id: "filter",
+        title: "Finding a saved post",
+        body: [
+          "Type in **Filter saved posts…** in the bar to keep only the bookmarks that hold every word you type, in their title, author, text or link, for example **html** or **mirelle markdown**. It looks within what's on show, so pick a collection first to search just that one. Capital letters don't matter. Clear the box (its **×**) to see them all again.",
+          "It reads the posts on your computer, so it works offline. A post whose text hasn't loaded yet is matched by the title and author kept when you saved it.",
+        ],
+        shot: { file: "saved-find.webp", alt: "Saved with “html” in the filter box and one bookmark left, The quiet return of server-rendered HTML" },
+        controls: [
+          { icon: "search", name: "Filter saved posts…", how: "Type", does: "Keeps the bookmarks with every word. With none left, the page says **No saved posts match “…”**." },
+        ],
+      },
+      {
         id: "export",
         title: "Export",
         body: [
