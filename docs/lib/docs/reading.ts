@@ -354,6 +354,20 @@ export const reading: DocPage[] = [
           { icon: "user", name: "Open …'s profile", how: "Click or press Enter", does: "Opens their profile." },
         ],
       },
+      {
+        id: "offline",
+        title: "When search can't run",
+        body: [
+          "Search asks Hacker News's search service each time, so it needs a connection. While HackerNewt is [offline](/docs/live-updates/#offline), the list under the box says **Search needs a connection** instead of staying empty. Your words stay in the box, and the search runs again by itself once Hacker News answers. Item numbers with **#**, names with **@** and Hacker News links still open, and so does anything cached.",
+          "If HackerNewt is online but search doesn't respond, the list says **Search didn't answer** with a button to try again.",
+        ],
+        shot: { file: "search-offline.webp", alt: "The search box while offline, with “Search needs a connection” under it and Read saved posts and Check now buttons" },
+        controls: [
+          { icon: "bookmark", name: "Read saved posts", how: "Click", does: "Opens [Saved](/docs/saved/), where every saved post reads in full offline." },
+          { icon: "refresh", name: "Check now", how: "Click", does: "Asks Hacker News right away whether it answers. The search runs as soon as it does." },
+          { icon: "refresh", name: "Try again", how: "Click", does: "Shown when search didn't answer while online. Runs the search again." },
+        ],
+      },
     ],
   },
   {

@@ -65,7 +65,8 @@ pub fn note(what: &str, p: &Palette) -> impl IntoElement {
         )
 }
 
-fn button(id: &'static str, icon: AppIcon, label: &'static str, p: &Palette, on: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> impl IntoElement {
+/// A small rounded button with an icon, as the note uses.
+pub fn button(id: &'static str, icon: AppIcon, label: &'static str, p: &Palette, on: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> impl IntoElement {
     let hover = gradient::with_alpha(p.ember, 0.2);
     div()
         .id(id)
