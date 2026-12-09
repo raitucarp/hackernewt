@@ -8,13 +8,10 @@ use super::CommandPalette;
 use super::commands::Entry;
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::glyph;
+use crate::ui::key_hints::{self, keycap};
 
 const ROW: f32 = 52.;
 const ROWS_SHOWN: usize = 8;
-
-fn keycap(text: &str, p: &Palette) -> impl IntoElement {
-    div().px(px(6.)).h(px(20.)).flex().items_center().rounded(px(5.)).border_1().border_color(p.border).bg(p.surface_sunken).text_xs().text_color(p.muted).child(text.to_string())
-}
 
 fn row(ix: usize, entry: &Entry, selected: bool, p: &Palette, cx: &mut Context<CommandPalette>) -> AnyElement {
     let tint = if selected { p.ember } else { p.muted };
@@ -71,20 +68,5 @@ pub(super) fn list(palette: &CommandPalette, cx: &mut Context<CommandPalette>) -
 }
 
 pub(super) fn footer(count: usize, p: &Palette) -> impl IntoElement {
-    let hint = |keys: &'static [&'static str], what: &'static str| {
-        div().flex().items_center().gap(px(4.)).children(keys.iter().map(|k| keycap(k, p))).child(div().text_xs().text_color(p.subtle).child(what))
-    };
-    div()
-        .flex()
-        .items_center()
-        .gap(px(14.))
-        .px(px(16.))
-        .py(px(9.))
-        .border_t_1()
-        .border_color(p.hairline)
-        .child(hint(&["↑", "↓"], "move"))
-        .child(hint(&["Enter"], "open"))
-        .child(hint(&["Esc"], "close"))
-        .child(div().flex_1())
-        .child(div().text_xs().text_color(p.subtle).child(format!("{count} {}", crate::util::format::noun(count, "result", "results"))))
+    key_hints::bar(p).child(div().flex_1()).child(div().text_xs().text_color(p.subtle).child(format!("{count} {}", crate::util::format::noun(count, "result", "results"))))
 }

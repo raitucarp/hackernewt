@@ -1,4 +1,5 @@
-//! The search dropdown: a header with sort tabs and the result rows.
+//! The search dropdown: a header with sort tabs, the result rows (one
+//! highlighted when picked with the arrow keys) and the key hints.
 
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::*;
@@ -6,10 +7,10 @@ use gpui_kit::{AnyElement, Context, StyledText, div, px};
 use hn_api::algolia::{SearchHit, SearchSort};
 
 use super::search::SearchBox;
-use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::chip::{Chip, Tone};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::key_hints;
 use crate::util::{format, html, time};
 
 pub fn render(search: &SearchBox, cx: &mut Context<SearchBox>) -> AnyElement {
@@ -29,9 +30,11 @@ pub fn render(search: &SearchBox, cx: &mut Context<SearchBox>) -> AnyElement {
     let rows: Vec<AnyElement> = if results.hits.is_empty() {
         vec![div().p(px(18.)).text_sm().text_color(p.muted).child("No matches. Try other words.").into_any_element()]
     } else {
-        results.hits.iter().enumerate().map(|(ix, hit)| row(ix, hit, &results.query, &p, cx)).collect()
+        results.hits.iter().enumerate().map(|(ix, hit)| row(ix, hit, search.selected == Some(ix), &results.query, &p, cx)).collect()
     };
-    div().flex().flex_col().child(header).child(div().id("search-rows").max_h(px(520.)).overflow_y_scrollbar().children(rows)).into_any_element()
+    let list = div().id("search-rows").max_h(px(520.)).overflow_y_scroll().track_scroll(&search.rows_scroll).vertical_scrollbar(&search.rows_scroll).children(rows);
+    let hints = (!results.hits.is_empty()).then(|| key_hints::bar(&p));
+    div().flex().flex_col().child(header).child(list).children(hints).into_any_element()
 }
 
 fn tab(label: &'static str, sort: SearchSort, current: SearchSort, p: &Palette, cx: &mut Context<SearchBox>) -> impl IntoElement {
@@ -59,8 +62,7 @@ fn marked(text: &str, query: &str, p: &Palette) -> StyledText {
     crate::ui::marked::marked(text, &crate::ui::marked::words(query), p)
 }
 
-fn row(ix: usize, hit: &SearchHit, query: &str, p: &Palette, cx: &mut Context<SearchBox>) -> AnyElement {
-    let id = hit.id();
+fn row(ix: usize, hit: &SearchHit, selected: bool, query: &str, p: &Palette, cx: &mut Context<SearchBox>) -> AnyElement {
     let is_comment = hit.is_comment();
     let title = hit.title.clone().unwrap_or_default();
     let body = hit.body().map(|b| html::excerpt(b, 220)).unwrap_or_default();
@@ -80,12 +82,8 @@ fn row(ix: usize, hit: &SearchHit, query: &str, p: &Palette, cx: &mut Context<Se
         .border_color(p.hairline)
         .cursor_pointer()
         .hover(|el| el.bg(p.surface_hover))
-        .on_click(cx.listener(move |this, _, _, cx| {
-            if let Some(id) = id {
-                this.close(cx);
-                AppState::go(Route::Item(id), cx);
-            }
-        }))
+        .when(selected, |el| el.bg(gradient::with_alpha(p.ember, 0.12)))
+        .on_click(cx.listener(move |this, _, _, cx| this.open_hit(ix, cx)))
         .child(div().size(px(32.)).flex_none().flex().items_center().justify_center().rounded(px(10.)).bg(gradient::accent_soft(p, 135., 0.18)).child(glyph(
             if is_comment { AppIcon::Comment } else { AppIcon::NavTop },
             15.,

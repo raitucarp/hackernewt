@@ -342,6 +342,19 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "keys",
+        title: "Choosing a result with the keyboard",
+        body: [
+          "With the cursor in the search box, the arrow keys move a highlight through the results, so you can search and open a thread without the mouse: **Ctrl+K**, type, **↓**, **Enter**. A line under the results lists the keys.",
+        ],
+        shot: { file: "search-keys.webp", alt: "Search results for “sync”, with the second result highlighted and the key hints ↑ ↓ move, Enter open, Esc close under the list" },
+        controls: [
+          { name: "Move", how: "↑ ↓", does: "Highlights the next or previous result, wrapping around at the ends; the list scrolls to keep it in view. The first **↓** picks the top result." },
+          { name: "Open", how: "Enter", does: "Opens the highlighted result and closes the list. With nothing highlighted, Enter searches again right away." },
+          { name: "Close", how: "Esc", does: "Closes the results. Your words stay in the box." },
+        ],
+      },
+      {
         id: "jump",
         title: "Open a story or profile directly",
         body: [
