@@ -17,6 +17,8 @@ pub enum Command {
     /// Text a pixel bigger (`Some(1)`), smaller (`Some(-1)`) or the default size.
     TextSize(Option<i32>),
     Back,
+    /// Mark every loaded story in a feed as read.
+    MarkRead(StoryList),
     /// Full-text search on Hacker News, in the title bar's search box.
     Search(String),
 }
@@ -113,6 +115,9 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
     all.push(text("Larger text", Some(1), AppIcon::Plus, ["⌘ =", "Ctrl ="]));
     all.push(text("Smaller text", Some(-1), AppIcon::Minus, ["⌘ -", "Ctrl -"]));
     all.push(text("Default text size", None, AppIcon::Type, ["⌘ 0", "Ctrl 0"]));
+    if let Route::Feed(list) = AppState::nav(cx).read(cx).current().clone() {
+        all.push(Entry::new(format!("Mark {} as read", list.label()), "Every story in this feed, for Hide read", AppIcon::Check, Kind::Action, Command::MarkRead(list)));
+    }
     if AppState::nav(cx).read(cx).can_go_back() {
         all.push(Entry::new("Go back", "To the previous page", AppIcon::Back, Kind::Action, Command::Back).keys(if MAC { "⌘ [" } else { "Alt ←" }));
     }
@@ -129,6 +134,14 @@ pub fn run(command: &Command, cx: &mut App) {
             crate::theme::typography::step(by.map(|by| by as f32), cx);
         }
         Command::Back => AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)),
+        Command::MarkRead(list) => {
+            let ids = AppState::hub(cx).store().list(*list).map(|s| s.value).unwrap_or_default();
+            let marked = crate::state::reading::mark_all(&ids, cx);
+            let said = format!("Marked {marked} {} in {} as read", crate::util::format::noun(marked, "story", "stories"), list.label());
+            if let Some(window) = cx.active_window() {
+                let _ = window.update(cx, |_, window, cx| gpui_kit::component::WindowExt::push_notification(window, said, cx));
+            }
+        }
         Command::Search(_) => {}
     }
 }
