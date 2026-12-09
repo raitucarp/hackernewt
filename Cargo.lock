@@ -3199,7 +3199,7 @@ dependencies = [
 
 [[package]]
 name = "hackernewt"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "anyhow",
  "embed-resource",
@@ -3358,7 +3358,7 @@ dependencies = [
 
 [[package]]
 name = "hn-api"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "futures",
  "html-escape",
@@ -3374,7 +3374,7 @@ dependencies = [
 
 [[package]]
 name = "hn-cache"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "directories",
  "hex",
@@ -3391,7 +3391,7 @@ dependencies = [
 
 [[package]]
 name = "hn-jobs"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "html-escape",
  "regex",
@@ -3400,7 +3400,7 @@ dependencies = [
 
 [[package]]
 name = "hn-sync"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "flume",
  "futures",
@@ -4243,7 +4243,7 @@ checksum = "dae608c151f68243f2b000364e1f7b186d9c29845f7d2d85bd31b9ad77ad552b"
 
 [[package]]
 name = "make-icon"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "resvg 0.50.0",
 ]
