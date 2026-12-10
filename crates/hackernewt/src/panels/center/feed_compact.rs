@@ -1,10 +1,11 @@
 //! Compact feeds: one line per story (rank, title, site, then points,
 //! comments, author and age) instead of a card with its conversation, to
 //! scan many stories at once. A switch in the feed's header turns it on;
-//! the choice is remembered. Stories you've read show dimmed.
+//! the choice is remembered. Stories you've read show dimmed. Resting on
+//! a title shows the story's preview: its page's description and picture,
+//! or for a text post, the post itself (see `ui::link_hover`).
 
 use gpui_kit::component::menu::ContextMenuExt as _;
-use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, SharedString, div, px};
 use hn_api::Item;
@@ -33,11 +34,20 @@ fn facts(story: &Item) -> String {
     )
 }
 
+/// What resting on a title previews: the story's page, or for a post with
+/// no link, the post itself.
+fn peek_url(story: &Item) -> SharedString {
+    match story.url.as_deref().filter(|u| u.starts_with("http")) {
+        Some(url) => url.to_string().into(),
+        None => format!("https://news.ycombinator.com/item?id={}", story.id).into(),
+    }
+}
+
 /// One story's line; `rank` counts from 1 across pages.
 pub(super) fn line(story: &Item, rank: usize, selected: bool, p: &Palette, cx: &App) -> AnyElement {
     let id = story.id;
     let read = reading::mark(id, cx).is_some();
-    let whole: SharedString = story.title().to_string().into();
+    let peek = peek_url(story);
     let for_menu = story.clone();
     let title = div()
         .flex()
@@ -52,10 +62,11 @@ pub(super) fn line(story: &Item, rank: usize, selected: bool, p: &Palette, cx: &
                 .text_base()
                 .font_weight(gpui_kit::FontWeight::SEMIBOLD)
                 .text_color(if read { p.muted } else { p.text })
-                .tooltip(move |window, cx| Tooltip::new(whole.clone()).build(window, cx))
+                .tooltip(move |_, cx| crate::ui::link_hover::LinkHover::view(&peek, cx))
                 .child(story.title().to_string()),
         )
-        .children(story.domain().map(|d| crate::ui::domain::link(format!("line-domain-{id}"), d, p).flex_none().text_xs().text_color(p.subtle)));
+        .children(story.domain().map(|d| crate::ui::domain::link(format!("line-domain-{id}"), d, p).flex_none().text_xs().text_color(p.subtle)))
+        .children(crate::ui::post::heated::tag(story, &SharedString::from(format!("line-{id}"))));
     div()
         .id(SharedString::from(format!("feed-line-{id}")))
         .flex()
@@ -96,5 +107,8 @@ mod tests {
     fn facts_count_and_credit() {
         let story = hn_api::Item { by: Some("pg".into()), score: 1, descendants: 12, time: 0, ..Default::default() };
         assert_eq!(super::facts(&story), "1 point · 12 comments");
+        let link = hn_api::Item { id: 7, url: Some("https://a.example/x".into()), ..Default::default() };
+        assert_eq!(super::peek_url(&link).as_ref(), "https://a.example/x");
+        assert_eq!(super::peek_url(&story).as_ref(), "https://news.ycombinator.com/item?id=0");
     }
 }

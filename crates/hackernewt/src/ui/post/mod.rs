@@ -5,7 +5,7 @@
 mod actions;
 mod builder;
 pub(crate) mod header;
-mod heated;
+pub mod heated;
 mod media;
 mod muted;
 mod title;
