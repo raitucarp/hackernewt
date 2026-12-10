@@ -1,18 +1,20 @@
 //! History: every story you've opened, latest first, under a heading for
 //! each day, with how many comments came since. A box filters it by
-//! title, site or poster; j/k, Enter and o read it from the keyboard; a
+//! title, site or poster, and searches the comments of every thread you
+//! read as kept on this computer (see `hits`); j/k, Enter and o read it from the keyboard; a
 //! row's menu can take a story out of the history again (with Undo).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Context, Entity, Render, Subscription, Window, div, px};
+use gpui_kit::{App, Context, Entity, Render, Subscription, Task, Window, div, px};
 use hn_api::ItemId;
 use hn_cache::ReadMark;
 
 use super::card_nav::{self, CardNav};
-use super::history_rows as rows;
+mod hits;
+mod rows;
 use crate::state::batch::Changed;
 use crate::state::{AppState, reading};
 use crate::theme::Palette;
@@ -26,15 +28,19 @@ pub struct HistoryView {
     pub(super) nav: CardNav,
     /// The listed stories, to redraw when they load or change.
     watched: HashSet<ItemId>,
+    /// Comments matching the search, by story; the search under way.
+    pub(super) hits: HashMap<ItemId, Vec<hn_cache::thread_search::Hit>>,
+    searching: Option<Task<()>>,
     _subs: Vec<Subscription>,
 }
 
 impl HistoryView {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let filter = cx.new(|cx| InputState::new(window, cx).placeholder("Filter history…"));
+        let filter = cx.new(|cx| InputState::new(window, cx).placeholder("Search history, comments too…"));
         let subs = vec![
-            cx.subscribe(&filter, |_, _, event: &InputEvent, cx| {
+            cx.subscribe(&filter, |this, _, event: &InputEvent, cx| {
                 if matches!(event, InputEvent::Change) {
+                    this.search(cx);
                     cx.notify();
                 }
             }),
@@ -48,7 +54,8 @@ impl HistoryView {
                 cx.notify();
             }),
         ];
-        let mut this = Self { visits: Vec::new(), filter, nav: CardNav::default(), watched: HashSet::new(), _subs: subs };
+        let (hits, searching) = (HashMap::new(), None);
+        let mut this = Self { visits: Vec::new(), filter, nav: CardNav::default(), watched: HashSet::new(), hits, searching, _subs: subs };
         this.load(cx);
         this
     }
@@ -61,11 +68,26 @@ impl HistoryView {
         AppState::items(cx).update(cx, |store, cx| store.ensure(ids, cx));
     }
 
+    /// Search the comments of every thread in the history for the filter's words.
+    fn search(&mut self, cx: &mut Context<Self>) {
+        let words: Vec<String> = rows::words(&self.filter.read(cx).value()).into_iter().map(|w| w.to_lowercase()).collect();
+        let stories = self.visits.iter().map(|(id, _)| *id).collect();
+        let found = AppState::hub(cx).search_threads(stories, words);
+        self.searching = Some(cx.spawn(async move |this, cx| {
+            let found = found.await;
+            let _ = this.update(cx, |this, cx| {
+                this.hits = found;
+                cx.notify();
+            });
+        }));
+    }
+
     /// The visits that match the filter, in order.
     pub(super) fn shown(&self, cx: &App) -> Vec<(ItemId, ReadMark)> {
         let words = rows::words(&self.filter.read(cx).value());
         let store = AppState::items(cx).read(cx);
-        self.visits.iter().copied().filter(|(id, _)| words.is_empty() || store.get(*id).is_some_and(|item| rows::matches(&words, item))).collect()
+        let matches = |id: &ItemId| store.get(*id).is_some_and(|item| rows::matches(&words, item)) || self.hits.contains_key(id);
+        self.visits.iter().copied().filter(|(id, _)| words.is_empty() || matches(id)).collect()
     }
 
     pub fn select(&mut self, delta: isize, cx: &mut Context<Self>) {
@@ -89,7 +111,7 @@ impl Render for HistoryView {
         let p = *Palette::get(cx);
         let shown = self.shown(cx);
         let filtering = !self.filter.read(cx).value().trim().is_empty();
-        let list = rows::list(&shown, &self.nav, &p, cx);
+        let list = rows::list(&shown, self, &p, cx);
         let body = div()
             .child(rows::header(self.visits.len(), &self.filter, &p))
             .when(self.visits.is_empty(), |el| el.child(rows::empty(&p)))

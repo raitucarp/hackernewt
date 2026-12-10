@@ -25,7 +25,6 @@ mod header;
 mod hiring;
 mod hiring_card;
 mod history;
-mod history_rows;
 mod inbox;
 mod inbox_posts;
 mod inbox_welcome;

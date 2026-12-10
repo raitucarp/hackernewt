@@ -30,6 +30,7 @@ pub mod prune;
 mod reads;
 mod store;
 mod tables;
+pub mod thread_search;
 
 pub use entry::{Stamped, now};
 pub use error::{CacheError, Result};
