@@ -10,7 +10,8 @@
     },
     "recent_searches": ["local-first sync", "by:tamsin_k build cache", "sqlite wal", "rust profiler", "show hn notes"],
     "notes": { "47100001": "Try this for the team wiki: plain files we can keep in git." },
-    "resume": { "47100001": { "offset": 1100, "shown": 6, "ago": 7200 } }
+    "resume": { "47100001": { "offset": 1100, "shown": 6, "ago": 7200 } },
+    "karma": [[60, 7310], [50, 7480], [42, 7525], [35, 7702], [28, 7790], [21, 7958], [14, 8044], [9, 8131], [5, 8205], [2, 8290], [1, 8352], [0, 8421]]
   },
   "users": [
     { "id": "mirelle", "karma": 8421, "joined": "9y", "about": "Making small tools for writing and thinking.<p>Currently building Driftwood, a local-first notes app that keeps everything in plain Markdown files." },

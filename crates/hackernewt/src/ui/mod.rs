@@ -12,6 +12,7 @@ pub mod follow;
 pub mod icons;
 pub mod item_menu;
 pub mod json_view;
+pub mod karma_chart;
 pub mod key_hints;
 pub mod link_hover;
 pub mod link_preview;

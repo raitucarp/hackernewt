@@ -12,7 +12,6 @@ use hn_sync::INBOX_WATCHED;
 
 use crate::state::batch::{Changed, on_media};
 use crate::state::inbox::{self, Inbox, Status};
-use crate::state::settings_tab::{self, SettingsTab};
 use crate::state::{AppState, Route, account};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
@@ -56,7 +55,7 @@ impl InboxView {
     }
 }
 
-fn ask_name(window: &mut Window, cx: &mut App) {
+pub(super) fn ask_name(window: &mut Window, cx: &mut App) {
     let current = inbox::name(cx).unwrap_or_default();
     name_prompt::ask("Watch replies to", &current, "Hacker News username", "Watch", |name, _, cx| inbox::set_name(&name, cx), window, cx);
 }
@@ -133,39 +132,10 @@ fn bar(name: &str, p: &Palette, cx: &App) -> impl IntoElement {
 }
 
 /// No account and no name yet: what the inbox does and how to start it.
-fn welcome(p: &Palette) -> AnyElement {
-    div()
-        .size_full()
-        .flex()
-        .flex_col()
-        .items_center()
-        .justify_center()
-        .gap(px(12.))
-        .px(px(32.))
-        .child(glyph(AppIcon::Inbox, 36., p.ember))
-        .child(div().text_lg().font_weight(gpui_kit::FontWeight::BOLD).text_color(p.text).child("Know when someone replies"))
-        .child(div().max_w(px(460.)).text_sm().text_color(p.muted).text_center().child(
-            "Hacker News doesn't tell you when someone answers you. HackerNewt can: it watches your newest posts and counts new replies here. \
-             Replies are public, so a username is enough; signing in works too.",
-        ))
-        .child(
-            div()
-                .flex()
-                .gap(px(8.))
-                .child(pill("inbox-watch", "Watch a username", AppIcon::Inbox, true, p).on_click(|_, window, cx| ask_name(window, cx)))
-                .child(pill("inbox-sign-in", "Sign in", AppIcon::User, false, p).on_click(|_, _, cx| settings_tab::open(SettingsTab::Account, cx))),
-        )
-        .into_any_element()
-}
-
-fn note(text: String, p: &Palette) -> AnyElement {
-    div().p(px(20.)).text_sm().text_color(p.muted).child(text).into_any_element()
-}
-
 impl Render for InboxView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
-        let Some(name) = inbox::name(cx) else { return welcome(&p) };
+        let Some(name) = inbox::name(cx) else { return super::inbox_welcome::welcome(&p) };
         let (status, new_after) = (cx.global::<Inbox>().status, cx.global::<Inbox>().new_after);
         let store = AppState::items(cx).read(cx);
         let entries: Vec<AnyElement> = inbox::replies(cx)
@@ -183,9 +153,11 @@ impl Render for InboxView {
             })
             .collect();
         let body = match (inbox::checked(cx), status) {
-            (false, Status::Failed) => vec![note("Could not reach Hacker News. Check now to try again.".into(), &p)],
+            (false, Status::Failed) => vec![super::inbox_welcome::note("Could not reach Hacker News. Check now to try again.".into(), &p)],
             (false, _) => (0..4).map(|_| PostSkeleton::new(2).into_any_element()).collect(),
-            (true, _) if entries.is_empty() => vec![note(format!("No replies to @{name}'s last {INBOX_WATCHED} posts yet. New ones show up here within a few minutes."), &p)],
+            (true, _) if entries.is_empty() => {
+                vec![super::inbox_welcome::note(format!("No replies to @{name}'s last {INBOX_WATCHED} posts yet. New ones show up here within a few minutes."), &p)]
+            }
             (true, _) => entries,
         };
         div()
@@ -193,7 +165,14 @@ impl Render for InboxView {
             .flex()
             .flex_col()
             .child(bar(&name, &p, cx))
-            .child(div().id("inbox-scroll").flex_1().min_h_0().overflow_y_scrollbar().child(div().p(px(12.)).flex().flex_col().gap(px(16.)).children(body)))
+            .child(
+                div()
+                    .id("inbox-scroll")
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_y_scrollbar()
+                    .child(div().p(px(12.)).flex().flex_col().gap(px(16.)).children(super::inbox_posts::strip(&p, cx)).children(body)),
+            )
             .into_any_element()
     }
 }

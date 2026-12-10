@@ -104,6 +104,7 @@ pub(super) fn full(name: &SharedString, user: Option<&User>, p: &Palette, cx: &m
                             format::noun(u.submitted.len(), "submission", "submissions"),
                             &p,
                         )))
+                        .children(crate::ui::karma_chart::chart(name, &p, cx))
                 }),
         )
         .context_menu({

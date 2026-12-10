@@ -90,6 +90,15 @@ pub fn replies(cx: &App) -> Vec<ItemId> {
     inbox.replies.iter().map(|(id, _)| *id).collect()
 }
 
+/// The watched user's newest posts, once checked.
+pub fn posts(cx: &App) -> Vec<ItemId> {
+    let inbox = get(cx);
+    if inbox.found_for != name(cx) {
+        return Vec::new();
+    }
+    inbox.watched.iter().copied().collect()
+}
+
 /// Whether a check for the current name has finished.
 pub fn checked(cx: &App) -> bool {
     let inbox = get(cx);

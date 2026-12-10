@@ -6,7 +6,7 @@ mod model;
 mod panel;
 mod spark;
 
-pub use model::Trend;
+pub use model::{Series, Trend};
 pub use panel::panel;
 pub use spark::Spark;
 

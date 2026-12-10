@@ -13,11 +13,13 @@ mod held;
 pub mod hiring;
 pub mod inbox;
 mod items;
+pub mod karma;
 mod live;
 mod nav;
 pub mod people;
 pub mod prefs;
 mod previews;
+pub mod progress;
 pub mod quiet;
 pub mod reading;
 pub mod recent_searches;
@@ -72,6 +74,8 @@ pub fn init(hub: Hub, cx: &mut App) {
     saved_searches::init(cx);
     quiet::init(cx);
     resume::init(cx);
+    karma::init(cx);
+    progress::init(cx);
 }
 
 impl AppState {
