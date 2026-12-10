@@ -47,6 +47,7 @@ pub fn list(cx: &App) -> &[Highlight] {
 fn change(cx: &mut App, f: impl FnOnce(&mut Vec<Highlight>)) {
     cx.update_global::<Highlights, _>(|h, _| f(&mut h.0));
     cx.refresh_windows();
+    super::highlights_folder::changed(cx);
     if crate::demo::get(cx).is_some() {
         return;
     }
@@ -107,6 +108,9 @@ pub fn set_demo(app: &serde_json::Value, cx: &mut App) {
     let Some(mut all) = app.get("highlights").and_then(|v| serde_json::from_value::<Vec<Highlight>>(v.clone()).ok()) else { return };
     all.iter_mut().for_each(|h| h.added = hn_cache::now() - h.added);
     cx.set_global(Highlights(all));
+    if let Some(folder) = app.get("highlights_folder").and_then(|v| v.as_str()) {
+        super::highlights_folder::set(Some(folder.to_string()), cx, |_, _| {});
+    }
 }
 
 #[cfg(test)]
