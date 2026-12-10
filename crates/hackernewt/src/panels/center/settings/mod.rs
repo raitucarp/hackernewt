@@ -28,6 +28,7 @@ mod rising;
 pub(crate) mod shortcuts;
 mod sync_folder;
 mod tabs;
+mod theme_auto;
 mod watching;
 
 pub(crate) use tabs::meta as tab_meta;
