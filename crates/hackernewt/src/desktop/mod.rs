@@ -15,6 +15,8 @@ use gpui_kit::App;
 use crate::state::Route;
 
 /// What the tray and the hotkey ask for, from the platform's own thread.
+/// Only the tray sends `Go` and `Quit`, and Linux has no tray yet.
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 enum Signal {
     Show,
     Go(Route),
