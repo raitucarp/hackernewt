@@ -8,5 +8,6 @@ pub mod html;
 pub mod html_cache;
 pub mod links;
 pub mod markdown;
+pub mod media_links;
 pub mod speech;
 pub mod time;

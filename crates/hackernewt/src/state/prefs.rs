@@ -28,6 +28,8 @@ pub struct Prefs {
     pub columns: usize,
     /// Fetch and show link previews (images, descriptions).
     pub link_previews: bool,
+    /// Draw the images and videos comments link to under them.
+    pub comment_media: bool,
     /// Draw how each story's points grew, beside its points.
     pub trends: bool,
     /// Fill the "Live activity" column with everything changing on HN.
@@ -93,6 +95,7 @@ impl Default for Prefs {
             chain_depth: 3,
             columns: 3,
             link_previews: true,
+            comment_media: true,
             trends: true,
             live_activity: true,
             avatars: true,

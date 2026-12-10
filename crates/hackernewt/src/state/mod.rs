@@ -5,6 +5,7 @@ pub mod account;
 pub mod articles;
 pub mod batch;
 pub mod collections;
+pub mod comment_media;
 pub mod custom_feeds;
 pub mod digest;
 pub mod discussed;

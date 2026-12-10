@@ -5,6 +5,7 @@
 mod actions;
 mod builder;
 pub(crate) mod header;
+mod media;
 mod muted;
 mod title;
 
@@ -90,6 +91,8 @@ impl RenderOnce for PostCard {
             Density::Compact => Some(5),
             Density::Feed => Some(7),
         };
+        let pictures =
+            (item.kind == ItemKind::Comment && (self.full || !compact) && crate::state::prefs::get(cx).comment_media).then(|| media::strip(&item, &self.key, &p, cx)).flatten();
         let content = div()
             .flex_1()
             .min_w_0()
@@ -110,6 +113,7 @@ impl RenderOnce for PostCard {
             })
             .when_some(title, |el, text| el.child(title::title(&item, text, self.density, &p, cx)))
             .when_some(item.text.clone().filter(|t| !t.is_empty()), |el, text| el.child(RichText::new(format!("{}-body", self.key), &text).clamp(clamp)))
+            .children(pictures)
             .when(item.kind != ItemKind::Comment && !compact && self.preview && crate::state::prefs::get(cx).link_previews, |el| match &item.url {
                 Some(url) => el.child(LinkPreview::new(format!("{}-preview", self.key), url, item.domain()).visiting(item.clone())),
                 None => el,

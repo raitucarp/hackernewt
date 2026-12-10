@@ -111,6 +111,7 @@ app_icons! {
     Focus => "focus",
     Bell => "bell",
     Highlight => "highlight",
+    Play => "play",
     Funnel => "funnel",
     Later => "later",
     News => "news",
