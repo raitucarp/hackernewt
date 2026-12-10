@@ -8,6 +8,7 @@ use gpui_kit::{AnyElement, App, SharedString, div, px};
 use crate::state::person_notes;
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 /// The tag after a name: the note, cut short; the whole note on hover.
 pub fn tag(id: &SharedString, name: &str, p: &Palette, cx: &App) -> Option<AnyElement> {
@@ -50,6 +51,7 @@ pub fn line(name: &str, p: &Palette, cx: &App) -> AnyElement {
         .text_xs()
         .text_color(p.ember)
         .cursor_pointer()
+        .reach(if note.is_some() { "Edit your note" } else { "Add a note" }, p)
         .hover(|el| el.underline())
         .on_click(move |_, window, cx| {
             cx.stop_propagation();
@@ -63,6 +65,7 @@ pub fn line(name: &str, p: &Palette, cx: &App) -> AnyElement {
             .text_xs()
             .text_color(p.subtle)
             .cursor_pointer()
+            .reach("Remove your note", p)
             .hover(|el| el.underline())
             .on_click(move |_, _, cx| {
                 cx.stop_propagation();

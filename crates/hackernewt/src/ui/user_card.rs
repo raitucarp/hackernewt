@@ -12,6 +12,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::avatar::face;
 use crate::ui::banner::banner;
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 use crate::util::{format, time};
 
 #[derive(IntoElement)]
@@ -99,6 +100,7 @@ impl RenderOnce for UserCard {
                 .p(px(16.))
                 .gap(px(12.))
                 .cursor_pointer()
+                .reach(format!("Open {name}'s profile"), &p)
                 .hover(|el| el.border_color(gradient::with_alpha(p.ember, 0.45)).bg(p.surface_hover))
                 .on_click(open)
                 .child(head)
@@ -124,7 +126,14 @@ impl RenderOnce for UserCard {
                             .flex()
                             .items_center()
                             .gap(px(8.))
-                            .child(names(&name, &p).flex_1().id(SharedString::from(format!("card-name-{name}"))).cursor_pointer().on_click(open))
+                            .child(
+                                names(&name, &p)
+                                    .flex_1()
+                                    .id(SharedString::from(format!("card-name-{name}")))
+                                    .cursor_pointer()
+                                    .reach(format!("Open {name}'s profile"), &p)
+                                    .on_click(open),
+                            )
                             .child(crate::ui::follow::button(format!("card-follow-{name}"), &name, true, &p, cx)),
                     )
                     .child(details(&name, "card", &p, cx))

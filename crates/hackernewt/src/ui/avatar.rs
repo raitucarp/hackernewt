@@ -5,6 +5,7 @@ use gpui_kit::{App, ElementId, ObjectFit, SharedString, Window, div, img, px};
 
 use crate::state::{AppState, Route, prefs};
 use crate::theme::{Palette, gradient};
+use crate::ui::reach::Reach as _;
 use crate::ui::user_name::with_card;
 
 #[derive(IntoElement)]
@@ -72,6 +73,8 @@ impl RenderOnce for UserAvatar {
         let trigger = face(&self.name, self.size, cx)
             .id(self.id.clone())
             .cursor_pointer()
+            .reach(format!("{}, open profile", self.name), &p)
+            .focus_visible(move |style| style.shadow(crate::ui::reach::outer_ring(p.ember)))
             .when_some(edge, |el, color| el.border_2().border_color(color))
             .hover(|el| el.opacity(0.88))
             .on_click(move |_, _, cx| {

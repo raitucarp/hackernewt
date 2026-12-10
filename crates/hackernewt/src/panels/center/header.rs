@@ -10,6 +10,7 @@ use super::feed_header;
 use crate::state::AppState;
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 pub(super) fn bar(title: SharedString, feed: Option<&Entity<FeedView>>, p: &Palette, cx: &mut App) -> Div {
     let p = *p;
@@ -48,9 +49,15 @@ pub(super) fn bar(title: SharedString, feed: Option<&Entity<FeedView>>, p: &Pale
 
 /// A round arrow button; `forward` points it right.
 fn arrow(id: &'static str, forward: bool, p: &Palette) -> gpui_kit::Stateful<Div> {
-    div().id(id).size(px(32.)).flex().items_center().justify_center().rounded_full().cursor_pointer().hover(|el| el.bg(p.surface_hover)).child(if forward {
-        glyph(AppIcon::ChevronRight, 16., p.text)
-    } else {
-        glyph(AppIcon::Back, 16., p.text)
-    })
+    div()
+        .id(id)
+        .size(px(32.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded_full()
+        .cursor_pointer()
+        .reach(if forward { "Forward" } else { "Back" }, p)
+        .hover(|el| el.bg(p.surface_hover))
+        .child(if forward { glyph(AppIcon::ChevronRight, 16., p.text) } else { glyph(AppIcon::Back, 16., p.text) })
 }

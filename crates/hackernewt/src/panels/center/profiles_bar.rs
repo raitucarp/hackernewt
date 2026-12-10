@@ -9,6 +9,7 @@ use hn_api::User;
 use crate::state::people::{Circles, People, Show, Sort, matches};
 use crate::state::prefs;
 use crate::theme::{Palette, gradient};
+use crate::ui::reach::Reach as _;
 
 fn chip(id: String, label: &'static str, count: usize, active: bool, p: &Palette) -> Stateful<Div> {
     div()
@@ -21,6 +22,7 @@ fn chip(id: String, label: &'static str, count: usize, active: bool, p: &Palette
         .rounded_full()
         .text_sm()
         .cursor_pointer()
+        .reach(label, p)
         .border_1()
         .map(|el| {
             if active {
@@ -43,6 +45,7 @@ fn sort_tab(sort: Sort, active: bool, p: &Palette) -> Stateful<Div> {
         .rounded_full()
         .text_xs()
         .cursor_pointer()
+        .reach(sort.label(), p)
         .map(|el| {
             if active {
                 el.bg(p.surface).text_color(p.text).font_weight(gpui_kit::FontWeight::MEDIUM).shadow_sm()

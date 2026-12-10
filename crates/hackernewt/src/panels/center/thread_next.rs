@@ -10,6 +10,7 @@ use super::thread::ThreadView;
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 use crate::util::{format, time};
 
 /// The story after `id` in `ids`.
@@ -50,6 +51,7 @@ impl ThreadView {
             .border_color(p.border)
             .bg(gradient::panel(&p, 160.))
             .cursor_pointer()
+            .reach("Open the next story", &p)
             .hover(|el| el.bg(p.surface_hover))
             .on_click(move |_, _, cx| AppState::nav(cx).update(cx, |nav, cx| nav.replace(Route::Item(id), cx)))
             .child(

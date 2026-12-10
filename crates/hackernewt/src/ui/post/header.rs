@@ -9,6 +9,7 @@ use hn_api::{Item, ItemKind};
 use crate::theme::Palette;
 use crate::ui::chip::{Chip, Tone};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 use crate::ui::user_name::UserName;
 
 /// Badge for Ask/Show/Launch HN, jobs and polls.
@@ -34,6 +35,7 @@ fn id_label(id: hn_api::ItemId, key: &SharedString, p: &Palette) -> impl IntoEle
         .text_xs()
         .text_color(p.subtle)
         .cursor_pointer()
+        .reach("Copy ID", p)
         .hover(|el| el.bg(p.surface_hover).text_color(p.text))
         .tooltip(|window, cx| Tooltip::new("Copy ID").build(window, cx))
         .on_click(move |_, window, cx| {

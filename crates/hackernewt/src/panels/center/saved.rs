@@ -19,6 +19,7 @@ use crate::state::{AppState, Route, prefs};
 use crate::theme::{Palette, gradient};
 use crate::ui::masonry::{Heights, Key, Tile, fit, masonry};
 use crate::ui::measure::Width;
+use crate::ui::reach::Reach as _;
 
 pub struct SavedView {
     /// The collection shown; `None` for every bookmark.
@@ -85,6 +86,7 @@ fn stand_in(mark: &Bookmark, p: &Palette) -> Tile {
         .border_color(p.border)
         .bg(gradient::panel(p, 160.))
         .cursor_pointer()
+        .reach("Open thread", p)
         .hover(|el| el.bg(p.surface_hover))
         .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
         .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child(title))

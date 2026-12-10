@@ -11,6 +11,7 @@ use gpui_kit::{Anchor, AnyElement, App, ElementId, FontWeight, Hsla, SharedStrin
 
 use crate::state::{AppState, Route};
 use crate::theme::Palette;
+use crate::ui::reach::Reach as _;
 use crate::ui::user_card::UserCard;
 
 /// Wrap `trigger` so hovering it shows `name`'s profile card, hanging
@@ -73,6 +74,8 @@ impl RenderOnce for UserName {
             .id(self.id.clone())
             .flex_none()
             .cursor_pointer()
+            // The "@name" beside a name opens the same profile: one stop is enough.
+            .map(|el| if bare { el.reach(format!("{}, open profile", self.name), &p) } else { el })
             .text_color(self.color.unwrap_or(p.text))
             .when_some(self.weight, |el, w| el.font_weight(w))
             .hover(|el| el.underline())

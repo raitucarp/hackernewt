@@ -8,6 +8,7 @@ use hn_api::Item;
 use crate::state::filters;
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 pub(super) fn line(item: &Item, key: &str, why: String, p: &Palette) -> AnyElement {
     let id = item.id;
@@ -33,6 +34,7 @@ pub(super) fn line(item: &Item, key: &str, why: String, p: &Palette) -> AnyEleme
                 .rounded_full()
                 .text_color(p.ember)
                 .cursor_pointer()
+                .reach("Show hidden comment", p)
                 .hover(|el| el.bg(p.surface_hover))
                 .on_click(move |_, _, cx| {
                     cx.stop_propagation();

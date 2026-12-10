@@ -10,6 +10,7 @@ use gpui_kit::{App, Div, SharedString, Stateful, div, px};
 use crate::state::follows;
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 /// `small` fits a card's name row; otherwise it matches the profile's
 /// other buttons.
@@ -36,6 +37,7 @@ pub fn button(id: impl Into<SharedString>, name: &str, small: bool, p: &Palette,
         .map(|el| if small { el.text_xs() } else { el.text_sm() })
         .font_weight(gpui_kit::FontWeight::SEMIBOLD)
         .cursor_pointer()
+        .reach(tip.clone(), p)
         .map(|el| {
             if followed {
                 el.border_1().border_color(p.border).bg(p.surface).hover(|el| el.bg(p.surface_hover))

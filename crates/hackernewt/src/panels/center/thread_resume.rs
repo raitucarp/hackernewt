@@ -9,6 +9,7 @@ use super::thread::{Row, ThreadView};
 use crate::state::resume;
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 impl ThreadView {
     /// Note where the reader is; called after each layout.
@@ -62,6 +63,7 @@ impl ThreadView {
             .font_weight(gpui_kit::FontWeight::SEMIBOLD)
             .text_color(p.on_accent)
             .cursor_pointer()
+            .reach("Resume where you stopped", &p)
             .hover(|el| el.opacity(0.9))
             .on_click(cx.listener(|this, _, _, cx| this.resume(cx)))
             .child(glyph(AppIcon::Resume, 13., p.on_accent))

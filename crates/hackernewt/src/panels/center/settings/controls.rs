@@ -7,6 +7,7 @@ use gpui_kit::{AnyElement, App, ClickEvent, Div, SharedString, Stateful, Window,
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::AppIcon;
 use crate::ui::pill::icon_pill;
+use crate::ui::reach::Reach as _;
 
 type OnClick = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 
@@ -46,8 +47,10 @@ pub fn card(rows: impl IntoIterator<Item = AnyElement>, p: &Palette) -> Div {
 
 /// An on/off switch.
 pub fn switch(id: impl Into<SharedString>, on: bool, p: &Palette, toggle: impl Fn(&mut App) + 'static) -> Stateful<Div> {
+    let id: SharedString = id.into();
+    let label = id.replace('-', " ");
     div()
-        .id(id.into())
+        .id(id)
         .w(px(38.))
         .h(px(22.))
         .p(px(3.))
@@ -55,6 +58,7 @@ pub fn switch(id: impl Into<SharedString>, on: bool, p: &Palette, toggle: impl F
         .items_center()
         .rounded_full()
         .cursor_pointer()
+        .reach_as(gpui_kit::Role::Switch, label, p)
         .map(|el| {
             if on {
                 el.bg(gradient::accent(p, 90.)).justify_end()
@@ -79,6 +83,7 @@ pub fn segmented<T: Clone + PartialEq + 'static>(id: &'static str, options: &[(T
             .text_xs()
             .font_weight(gpui_kit::FontWeight::SEMIBOLD)
             .cursor_pointer()
+            .reach(*label, p)
             .map(|el| {
                 if active {
                     el.bg(p.surface).text_color(p.text).shadow_sm()

@@ -8,6 +8,7 @@ use gpui_kit::{App, SharedString, Window, div, px};
 
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 type OnSelect = Rc<dyn Fn(&usize, &mut Window, &mut App)>;
 
@@ -37,7 +38,9 @@ fn arrow(id: &'static str, flip: bool, target: Option<usize>, on: OnSelect, p: &
         .when(!flip, |el| el.child(glyph(AppIcon::Back, 14., p.muted)))
         .when(!enabled, |el| el.opacity(0.35))
         .when(enabled, |el| el.tooltip(move |window, cx| Tooltip::new(if flip { "Next page (N)" } else { "Previous page (P)" }).build(window, cx)))
-        .when_some(target, |el, page| el.cursor_pointer().hover(|el| el.bg(p.surface_hover)).on_click(move |_, window, cx| on(&page, window, cx)))
+        .when_some(target, |el, page| {
+            el.cursor_pointer().reach(if flip { "Next page" } else { "Previous page" }, p).hover(|el| el.bg(p.surface_hover)).on_click(move |_, window, cx| on(&page, window, cx))
+        })
 }
 
 impl RenderOnce for Pager {
@@ -61,6 +64,7 @@ impl RenderOnce for Pager {
                     .w(px(if active { 26. } else { 9. }))
                     .rounded_full()
                     .cursor_pointer()
+                    .reach(format!("Page {}", ix + 1), &p)
                     .map(|el| if active { el.bg(gradient::accent(&p, 90.)) } else { el.bg(p.border) })
                     .hover(|el| el.bg(gradient::with_alpha(p.ember, 0.6)))
                     .tooltip(move |window, cx| Tooltip::new(format!("Page {}", ix + 1)).build(window, cx))

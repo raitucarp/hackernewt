@@ -7,6 +7,7 @@ use gpui_kit::{AnyElement, Context, div, px};
 use super::rising::{LIMIT, RisingView};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 fn count(view: &RisingView) -> String {
     match (view.scanned, view.shown.len()) {
@@ -33,6 +34,7 @@ fn ranking_pill(cx: &mut Context<RisingView>, p: &Palette) -> AnyElement {
         .text_color(p.on_accent)
         .bg(gradient::accent(p, 90.))
         .cursor_pointer()
+        .reach("Show the updated rankings", p)
         .hover(|el| el.opacity(0.9))
         .on_click(cx.listener(|this, _, _, cx| this.show_rankings(cx)))
         .child(glyph(AppIcon::Refresh, 13., p.on_accent))

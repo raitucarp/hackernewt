@@ -13,6 +13,7 @@ use super::past::{PastView, go, today};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::AppIcon;
 use crate::ui::pill::pill;
+use crate::ui::reach::Reach as _;
 use crate::util::browser;
 
 fn chip(id: &'static str, label: &'static str, active: bool, p: &Palette) -> Stateful<Div> {
@@ -25,6 +26,7 @@ fn chip(id: &'static str, label: &'static str, active: bool, p: &Palette) -> Sta
         .rounded_full()
         .text_xs()
         .cursor_pointer()
+        .reach(label, p)
         .border_1()
         .map(|el| {
             if active {

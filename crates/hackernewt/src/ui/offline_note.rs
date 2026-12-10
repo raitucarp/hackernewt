@@ -8,6 +8,7 @@ use gpui_kit::{App, ClickEvent, Window, div, px};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 /// Repaint the view when going offline or back online, and run `back`
 /// (to ask again for what failed) when back online.
@@ -80,6 +81,7 @@ pub fn button(id: &'static str, icon: AppIcon, label: &'static str, p: &Palette,
         .text_color(p.text)
         .bg(p.surface_hover)
         .cursor_pointer()
+        .reach(label, p)
         .hover(move |el| el.bg(hover))
         .on_click(move |ev, window, cx| {
             cx.stop_propagation();

@@ -9,6 +9,7 @@ use hn_api::Item;
 use crate::state::{AppState, reading};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 use crate::util::html;
 
 #[derive(IntoElement)]
@@ -57,6 +58,7 @@ impl RenderOnce for LinkPreview {
             .border_color(p.border)
             .map(|el| if self.tile { el.bg(gradient::panel(&p, 160.)) } else { el.bg(p.surface_sunken) })
             .cursor_pointer()
+            .reach("Open the link", &p)
             .hover(|el| el.border_color(gradient::with_alpha(p.ember, 0.45)))
             .on_click(move |_, _, cx| {
                 cx.stop_propagation();

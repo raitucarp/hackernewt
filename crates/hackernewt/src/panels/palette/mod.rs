@@ -22,6 +22,14 @@ const RECENT: usize = 5;
 /// A search the palette hands to the title bar's search box.
 pub struct SearchFor(pub String);
 
+gpui_kit::actions!(palette, [NextResult, PrevResult]);
+
+/// Tab and Shift+Tab move through the results; bound inside the query field,
+/// which would otherwise take Tab to indent.
+pub fn init(cx: &mut gpui_kit::App) {
+    cx.bind_keys([gpui_kit::KeyBinding::new("tab", NextResult, Some("Palette > Input")), gpui_kit::KeyBinding::new("shift-tab", PrevResult, Some("Palette > Input"))]);
+}
+
 pub struct CommandPalette {
     input: Entity<InputState>,
     pub(super) open: bool,
@@ -141,10 +149,6 @@ impl CommandPalette {
                 self.step(1, cx);
                 true
             }
-            "tab" => {
-                self.step(if event.keystroke.modifiers.shift { -1 } else { 1 }, cx);
-                true
-            }
             _ => false,
         };
         if handled {
@@ -177,6 +181,9 @@ impl Render for CommandPalette {
             .border_color(p.border)
             .shadow(crate::theme::gradient::elevation(&p))
             .overflow_hidden()
+            .key_context("Palette")
+            .on_action(cx.listener(|this, _: &NextResult, _, cx| this.step(1, cx)))
+            .on_action(cx.listener(|this, _: &PrevResult, _, cx| this.step(-1, cx)))
             .capture_key_down(cx.listener(Self::on_key))
             .on_mouse_down_out(cx.listener(|this, _, window, cx| this.close(window, cx)))
             .child(div().border_b_1().border_color(p.hairline).child(field))

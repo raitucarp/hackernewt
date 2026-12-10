@@ -10,6 +10,7 @@ use hn_api::ItemId;
 use crate::state::{AppState, Route, tabs};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 actions!(tabs, [NextTab, PrevTab, CloseTab]);
 
@@ -81,6 +82,7 @@ fn tab(id: ItemId, title: SharedString, active: bool, p: &Palette) -> AnyElement
         .pr(px(4.))
         .rounded(px(8.))
         .cursor_pointer()
+        .reach(title.clone(), p)
         .text_xs()
         .map(|el| {
             if active {

@@ -8,6 +8,7 @@ use gpui_kit::{App, ElementId, SharedString, StyleRefinement, Window, div, px};
 
 use crate::theme::Palette;
 use crate::ui::link_hover::LinkHover;
+use crate::ui::reach::Reach as _;
 use crate::util::{html_cache, links};
 
 /// Characters above which a clamped body gets a "Show more" toggle.
@@ -73,6 +74,7 @@ impl RenderOnce for RichText {
                         .font_weight(gpui_kit::FontWeight::MEDIUM)
                         .text_color(p.ember)
                         .cursor_pointer()
+                        .reach("Show more or less", &p)
                         .hover(|el| el.text_color(p.amber))
                         .child(if is_open { "Show less" } else { "Show more" })
                         .on_click(move |_, _, cx| {

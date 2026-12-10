@@ -13,6 +13,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::icons::AppIcon;
 use crate::ui::link_preview::site_icon;
 use crate::ui::pill::pill;
+use crate::ui::reach::Reach as _;
 use crate::util::{browser, format};
 
 fn sort_chip(label: &'static str, active: bool, p: &Palette) -> Stateful<Div> {
@@ -25,6 +26,7 @@ fn sort_chip(label: &'static str, active: bool, p: &Palette) -> Stateful<Div> {
         .rounded_full()
         .text_sm()
         .cursor_pointer()
+        .reach(label, p)
         .border_1()
         .map(|el| {
             if active {

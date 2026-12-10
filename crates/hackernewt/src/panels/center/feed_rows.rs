@@ -15,6 +15,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::offline_note;
 use crate::ui::pager::Pager;
+use crate::ui::reach::Reach as _;
 use crate::ui::scrollbar;
 use crate::ui::skeleton::PostSkeleton;
 use crate::util::format;
@@ -85,6 +86,7 @@ fn sticky_bar(story: Item, ix: usize, p: &Palette, cx: &mut Context<FeedView>) -
         .border_color(p.border)
         .shadow(gradient::elevation(p))
         .cursor_pointer()
+        .reach(story.title.clone().unwrap_or_default(), p)
         .on_click(cx.listener(move |this, _, _, cx| {
             this.scroll_to_story(ix);
             cx.notify();

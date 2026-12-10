@@ -10,6 +10,7 @@ use crate::state::discussed::{self, Earlier};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 use crate::util::{format, time};
 
 const FIRST: usize = 3;
@@ -31,6 +32,7 @@ impl ThreadView {
                 .text_xs()
                 .text_color(p.ember)
                 .cursor_pointer()
+                .reach("Show every earlier discussion", &p)
                 .hover(|el| el.underline())
                 .on_click(cx.listener(|this, _, _, cx| {
                     this.all_discussed = true;
@@ -85,6 +87,7 @@ fn line(e: &Earlier, p: &Palette) -> AnyElement {
         .py(px(7.))
         .rounded(px(10.))
         .cursor_pointer()
+        .reach(e.title.clone(), p)
         .hover(|el| el.bg(p.surface_hover))
         .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
         .child(div().flex_1().min_w_0().truncate().text_sm().text_color(p.text).child(e.title.clone()))

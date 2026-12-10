@@ -5,6 +5,7 @@ use gpui_kit::{Div, ObjectFit, SharedString, Stateful, div, img, px};
 
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 pub(super) fn chip(id: String, text: String, active: bool, p: &Palette) -> Stateful<Div> {
     div()
@@ -17,6 +18,7 @@ pub(super) fn chip(id: String, text: String, active: bool, p: &Palette) -> State
         .text_xs()
         .font_weight(gpui_kit::FontWeight::SEMIBOLD)
         .cursor_pointer()
+        .reach(text.clone(), p)
         .border_1()
         .map(|el| {
             if active {
@@ -47,6 +49,7 @@ pub(super) fn tile(id: String, name: &str, image: Option<std::path::PathBuf>, ac
         .p(px(6.))
         .rounded(px(12.))
         .cursor_pointer()
+        .reach(name.to_string(), p)
         .border_1()
         .map(|el| {
             if active {

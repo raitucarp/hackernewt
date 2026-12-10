@@ -26,6 +26,7 @@ use gpui_kit::{Context, Entity, MouseButton, Render, Window, WindowControlArea, 
 use crate::assets::LOGO;
 use crate::state::AppState;
 use crate::theme::Palette;
+use crate::ui::reach::Reach as _;
 use search::SearchBox;
 
 pub use search_words::parse as parse_words;
@@ -85,6 +86,8 @@ fn brand(p: &Palette) -> impl IntoElement {
         .items_center()
         .gap(px(10.))
         .cursor_pointer()
+        .reach("HackerNewt, go to Top stories", p)
+        .on_key_press(|cx| AppState::go(crate::state::Route::Feed(hn_api::StoryList::Top), cx))
         .on_mouse_down(MouseButton::Left, on_press(|cx| AppState::go(crate::state::Route::Feed(hn_api::StoryList::Top), cx)))
         .child(img(LOGO).size(px(28.)).flex_none())
         .child(div().text_size(gpui_kit::rems(1.2)).font_weight(gpui_kit::FontWeight::EXTRA_BOLD).text_color(p.text).child("HackerNewt"))

@@ -27,6 +27,7 @@ pub mod panel_header;
 pub mod person_note;
 pub mod pill;
 pub mod post;
+pub mod reach;
 pub mod rich_text;
 pub mod save_menu;
 pub mod scrollbar;

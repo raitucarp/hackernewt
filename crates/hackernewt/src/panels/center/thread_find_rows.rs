@@ -15,6 +15,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::marked::marked;
 use crate::ui::pill::pill;
+use crate::ui::reach::Reach as _;
 use crate::util::{html, time};
 
 /// A small square button in the find bar.
@@ -28,6 +29,7 @@ fn button(id: &'static str, label: &'static str, tip: &'static str, p: &Palette)
         .justify_center()
         .rounded(px(8.))
         .cursor_pointer()
+        .reach(tip, p)
         .text_sm()
         .text_color(p.muted)
         .hover(|el| el.bg(p.surface_hover).text_color(p.text))
@@ -167,6 +169,7 @@ impl ThreadView {
             .border_color(if current { p.ember } else { p.border })
             .bg(gradient::panel(&p, 160.))
             .cursor_pointer()
+            .reach("Open this comment", &p)
             .hover(|el| el.border_color(gradient::with_alpha(p.ember, 0.6)))
             .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
             .when(!above.is_empty(), |el| el.child(div().flex().flex_col().gap(px(3.)).pb(px(4.)).border_b_1().border_color(p.hairline).children(lines)))

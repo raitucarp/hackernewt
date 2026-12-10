@@ -11,6 +11,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::avatar::face;
 use crate::ui::banner::banner;
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 use crate::util::{format, time};
 
 /// Scrolled this far, the full header's name is gone: pin the bar.
@@ -49,6 +50,7 @@ fn button(id: &'static str, icon: AppIcon, label: &'static str, p: &Palette, run
         .text_sm()
         .font_weight(gpui_kit::FontWeight::SEMIBOLD)
         .cursor_pointer()
+        .reach(label, p)
         .hover(|el| el.bg(p.surface_hover))
         .on_click(move |_, _, cx| run(cx))
         .child(glyph(icon, 14., p.text))

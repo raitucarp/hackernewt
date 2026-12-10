@@ -10,6 +10,7 @@ use super::feed::FeedView;
 use crate::state::{AppState, prefs, reading};
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 /// Whether `item` is read and hidden on this page, or under its minimum points.
 pub(super) fn hides(view: &FeedView, item: &Item, cx: &App) -> bool {
@@ -53,6 +54,7 @@ pub(super) fn toggle(id: &'static str, label: SharedString, icon: AppIcon, on: b
         .font_weight(gpui_kit::FontWeight::SEMIBOLD)
         .text_color(if on { p.text } else { p.muted })
         .cursor_pointer()
+        .reach(label.clone(), p)
         .hover(|el| el.bg(p.surface_hover))
         .on_click(move |_, _, cx| run(cx))
         .child(glyph(icon, 13., if on { p.ember } else { p.muted }))

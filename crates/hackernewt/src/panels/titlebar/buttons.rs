@@ -9,6 +9,7 @@ use super::on_press;
 use crate::state::AppState;
 use crate::theme::{self, Palette};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 pub(super) fn palette_button(p: &Palette) -> impl IntoElement {
     let tip = if cfg!(target_os = "macos") { "Command palette (⌘P)" } else { "Command palette (Ctrl+P)" };
@@ -22,6 +23,12 @@ pub(super) fn palette_button(p: &Palette) -> impl IntoElement {
         .rounded_full()
         .cursor_pointer()
         .hover(|el| el.bg(p.surface_hover))
+        .reach("Command palette", p)
+        .on_click(|event, window, cx| {
+            if event.is_keyboard() {
+                window.dispatch_action(Box::new(crate::keys::OpenPalette), cx);
+            }
+        })
         .tooltip(move |window, cx| Tooltip::new(tip).build(window, cx))
         .on_mouse_down(MouseButton::Left, |_, window, cx| {
             window.prevent_default();
@@ -43,6 +50,8 @@ pub(super) fn settings_button(p: &Palette) -> impl IntoElement {
         .cursor_pointer()
         .hover(|el| el.bg(p.surface_hover))
         .tooltip(|window, cx| Tooltip::new(if cfg!(target_os = "macos") { "Settings (⌘,)" } else { "Settings (Ctrl+,)" }).build(window, cx))
+        .reach("Settings", p)
+        .on_key_press(|cx| AppState::go(crate::state::Route::Settings, cx))
         .on_mouse_down(MouseButton::Left, on_press(|cx| AppState::go(crate::state::Route::Settings, cx)))
         .child(glyph(AppIcon::Settings, 17., p.muted))
 }
@@ -61,6 +70,8 @@ pub(super) fn theme_toggle(p: &Palette) -> impl IntoElement {
         .rounded_full()
         .cursor_pointer()
         .hover(|el| el.bg(p.surface_hover))
+        .reach(tip.clone(), p)
+        .on_key_press(theme::toggle)
         .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
         .on_mouse_down(MouseButton::Left, on_press(theme::toggle))
         .child(glyph(icon, 17., p.muted))

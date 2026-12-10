@@ -12,6 +12,7 @@ use hn_api::ItemId;
 use crate::state::{AppState, Route, prefs};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 actions!(split, [ToggleSplit]);
 
@@ -78,6 +79,7 @@ pub(super) fn button(p: &Palette, cx: &App) -> AnyElement {
         .justify_center()
         .rounded_full()
         .cursor_pointer()
+        .reach("Split view", p)
         .when(on, |el| el.bg(gradient::accent_soft(p, 90., 0.16)))
         .hover(|el| el.bg(p.surface_hover))
         .tooltip(move |window, cx| {
@@ -124,6 +126,7 @@ fn icon(id: &'static str, icon: AppIcon, tip: &'static str, p: &Palette) -> gpui
         .justify_center()
         .rounded(px(8.))
         .cursor_pointer()
+        .reach(tip, p)
         .hover(|el| el.bg(p.surface_hover))
         .tooltip(move |window, cx| Tooltip::new(tip).build(window, cx))
         .child(glyph(icon, 13., p.muted))

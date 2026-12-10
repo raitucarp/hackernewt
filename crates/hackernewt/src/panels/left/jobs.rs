@@ -16,6 +16,7 @@ use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::live_dot::live_dot;
 use crate::ui::offline_note;
 use crate::ui::panel_header::PanelHeader;
+use crate::ui::reach::Reach as _;
 use crate::ui::skeleton::PostSkeleton;
 
 pub struct JobsPanel {
@@ -76,6 +77,7 @@ impl JobsPanel {
                 .text_xs()
                 .font_weight(gpui_kit::FontWeight::MEDIUM)
                 .cursor_pointer()
+                .reach(scope.label(), p)
                 .map(|el| {
                     if active {
                         el.bg(p.surface).text_color(p.text).shadow_sm()
@@ -102,6 +104,7 @@ impl JobsPanel {
                 .gap(px(3.))
                 .text_xs()
                 .cursor_pointer()
+                .reach(category_label(category), p)
                 .text_color(if active { p.ember } else { p.muted })
                 .when(active, |el| el.font_weight(gpui_kit::FontWeight::SEMIBOLD))
                 .hover(|el| el.text_color(p.text))

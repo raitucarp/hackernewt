@@ -18,6 +18,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::avatar::UserAvatar;
 use crate::ui::item_menu;
 use crate::ui::link_preview::LinkPreview;
+use crate::ui::reach::Reach as _;
 use crate::ui::rich_text::RichText;
 use crate::ui::user_name::UserName;
 
@@ -121,6 +122,7 @@ impl RenderOnce for PostCard {
             .when(self.connector, |el| el.pb(px(2.)))
             .when(self.follows, |el| el.pt(px(4.)))
             .cursor_pointer()
+            .reach("Open thread", &p)
             .map(|el| {
                 if self.framed {
                     el.rounded(px(16.)).border_1().border_color(p.border).bg(gradient::panel(&p, 160.))

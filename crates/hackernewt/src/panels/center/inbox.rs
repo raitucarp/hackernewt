@@ -18,6 +18,7 @@ use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::name_prompt;
 use crate::ui::pill::pill;
 use crate::ui::post::{Density, PostCard};
+use crate::ui::reach::Reach as _;
 use crate::ui::skeleton::PostSkeleton;
 use crate::util::html;
 
@@ -75,7 +76,9 @@ fn answers(reply: &Item, parent: Option<&Item>, new: bool, p: &Palette) -> impl 
         .px(px(6.))
         .text_xs()
         .text_color(p.muted)
-        .when_some(reply.parent, |el, id| el.cursor_pointer().hover(|el| el.text_color(p.text)).on_click(move |_, _, cx| AppState::go(Route::Item(id), cx)))
+        .when_some(reply.parent, |el, id| {
+            el.cursor_pointer().reach("Open the post this answers", p).hover(|el| el.text_color(p.text)).on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
+        })
         .child(glyph(AppIcon::Comment, 12., p.muted))
         .child(div().flex_none().child(what))
         .when(!quote.is_empty(), |el| el.child(div().min_w_0().truncate().child(format!("“{quote}”"))))

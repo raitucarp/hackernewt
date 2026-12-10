@@ -9,6 +9,7 @@ use gpui_kit::{AnyElement, App, SharedString, div, px};
 use crate::state::saved_searches;
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 use crate::util::format;
 
 /// The heading and one row per saved search; nothing when there are none.
@@ -36,6 +37,7 @@ fn row(ix: usize, text: String, p: &Palette, cx: &App) -> AnyElement {
         .py(px(7.))
         .rounded(px(12.))
         .cursor_pointer()
+        .reach(text.clone(), p)
         .hover(|el| el.bg(p.surface_hover))
         .on_click(move |_, _, cx| {
             saved_searches::opened(&run, cx);

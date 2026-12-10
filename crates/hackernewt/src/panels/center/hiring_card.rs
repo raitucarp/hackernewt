@@ -12,6 +12,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::chip::{Chip, Tone};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::pill::{icon_pill, pill};
+use crate::ui::reach::Reach as _;
 use crate::ui::rich_text::RichText;
 use crate::ui::user_name;
 use crate::util::time;
@@ -27,6 +28,7 @@ fn switch(id: &'static str, label: &'static str, on: bool, p: &Palette) -> State
         .rounded_full()
         .text_sm()
         .cursor_pointer()
+        .reach(label, p)
         .border_1()
         .map(|el| {
             if on {
@@ -134,6 +136,7 @@ pub(super) fn card(posting: &Posting, cx: &App) -> AnyElement {
                 .gap(px(4.))
                 .text_color(p.ember)
                 .cursor_pointer()
+                .reach("Open the posting", &p)
                 .hover(|el| el.underline())
                 .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
                 .child(glyph(AppIcon::Comment, 12., p.ember))

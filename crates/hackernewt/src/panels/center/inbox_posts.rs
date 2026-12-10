@@ -10,6 +10,7 @@ use crate::state::{AppState, Route, progress};
 use crate::theme::{Palette, gradient};
 use crate::ui::chip::{Chip, Tone};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 use crate::util::{format, time};
 
 pub(super) fn strip(p: &Palette, cx: &App) -> Option<AnyElement> {
@@ -68,6 +69,7 @@ fn row(item: &Item, p: &Palette, cx: &App) -> AnyElement {
         .py(px(8.))
         .rounded(px(10.))
         .cursor_pointer()
+        .reach(item.title.clone().unwrap_or_default(), p)
         .hover(|el| el.bg(p.surface_hover))
         .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
         .child(
