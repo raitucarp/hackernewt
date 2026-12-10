@@ -71,7 +71,13 @@ impl RenderOnce for PostCard {
         let id = item.id;
         let watch = crate::state::watching::can_watch(&item).then(|| crate::state::watching::watching(id, cx));
         let for_menu = item.clone();
-        let marks = header::Marks { followed: follows::follows(item.author(), cx), fresh: self.fresh, highlight: crate::state::filters::highlight(&item, cx), op: self.op };
+        let marks = header::Marks {
+            followed: follows::follows(item.author(), cx),
+            fresh: self.fresh,
+            highlight: crate::state::filters::highlight(&item, cx),
+            op: self.op,
+            edited: crate::state::edits::get(item.id, cx).is_some(),
+        };
         let edge = marks.highlight.is_some();
         let title = item.title.clone().filter(|t| !t.is_empty());
         let clamp = match self.density {

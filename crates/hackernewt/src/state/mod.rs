@@ -9,6 +9,7 @@ pub mod custom_feeds;
 pub mod digest;
 pub mod discussed;
 pub mod drafts;
+pub mod edits;
 pub mod filters;
 pub mod follows;
 pub mod followups;
@@ -79,6 +80,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     digest::init(cx);
     custom_feeds::init(cx);
     followups::init(cx);
+    edits::init(cx);
     watching::init(cx);
     filters::init(cx);
     saved_searches::init(cx);

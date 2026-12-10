@@ -1,6 +1,7 @@
 //! Helpers: time, numbers, HTML and Markdown, and where links open.
 
 pub mod browser;
+pub mod diff;
 pub mod format;
 pub mod html;
 pub mod html_cache;
