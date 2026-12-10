@@ -9,7 +9,7 @@ export const reference: DocPage[] = [
     icon: "keyboard",
     tone: "text-amber",
     group: "Reference",
-    intro: "On macOS, use ⌘ where this says Ctrl. Reading keys work when the middle panel has focus: click a story once, or press Esc in a text field.",
+    intro: "On macOS, use ⌘ where this says Ctrl. Reading keys work on every page when the middle panel has focus: click it once, or press Esc in a text field (in the search box, a second Esc after closing the results). Rest the pointer on a page in the left panel to see its key.",
     hero: { file: "settings-shortcuts.webp", alt: "Settings, Shortcuts: the full list" },
     blocks: [
       {
@@ -32,7 +32,9 @@ export const reference: DocPage[] = [
           { icon: "search", name: "Search", how: "Ctrl K", does: "Puts the cursor in the search box." },
           { icon: "settings", name: "Settings", how: "Ctrl ,", does: "Opens Settings." },
           { icon: "sun", name: "Dark / light theme", how: "Ctrl Shift L", does: "Flips between your last dark and light themes." },
-          { icon: "back", name: "Back", how: "Alt ←", does: "Goes back (⌘ [ on macOS)." },
+          { icon: "back", name: "Back", how: "Alt ←", does: "Goes back (⌘ [ on macOS), to the page as you left it: scrolled and selected where you were. The back button on a mouse works too." },
+          { icon: "chevron-right", name: "Forward", how: "Alt →", does: "After going back, goes forward again (⌘ ] on macOS). The forward button on a mouse works too, and an arrow beside the page's title while there's somewhere to go." },
+          { icon: "clock", name: "History", how: "Ctrl H", does: "Opens [History](/docs/history/) (⌘ Y on macOS)." },
           { icon: "plus", name: "Larger text", how: "Ctrl =", does: "One pixel bigger, up to 20 px. **Ctrl++** works too. A message says the new size." },
           { icon: "minus", name: "Smaller text", how: "Ctrl -", does: "One pixel smaller, down to 11 px." },
           { icon: "type", name: "Default text size", how: "Ctrl 0", does: "Back to 14 px. Your fonts stay as they are." },
@@ -60,7 +62,7 @@ export const reference: DocPage[] = [
       },
       {
         id: "reading",
-        title: "Reading a feed, Rising, Watching or a thread",
+        title: "Reading (feeds, threads and every other page)",
         controls: [
           { name: "Next story or post", how: "J  ↓", does: "Selects the next one and scrolls it into view. In a thread, also each [reply card](/docs/threads/#keys)." },
           { name: "Previous story or post", how: "K  ↑", does: "Selects the previous one." },
@@ -77,6 +79,7 @@ export const reference: DocPage[] = [
           { name: "Top, New, Best, Ask HN, Show HN, Jobs", how: "1 – 6", does: "Switches feed." },
           { name: "Rising", how: "7", does: "Opens [Rising](/docs/rising/)." },
           { name: "Watching", how: "8", does: "Opens [Watching](/docs/watching/)." },
+          { icon: "send", name: "Send the reply you're typing", how: "Ctrl Enter", does: "In a thread's [reply box](/docs/threads/#reply-box)." },
         ],
       },
     ],
@@ -98,6 +101,7 @@ export const reference: DocPage[] = [
         body: ["On any card, anywhere. Entries that don't apply (no text, no title, no link) are left out. Copies confirm with a small toast."],
         controls: [
           { icon: "copy", name: "Copy text / Copy title / Copy ID", how: "Click", does: "The body as plain text, the title, or the number." },
+          { icon: "quill", name: "Copy thread as Markdown", how: "Click", does: "For a post with replies: the post and every reply under it as a nested Markdown list, each **author** with a link to the comment, ready to paste into notes. Replies not loaded yet are fetched first; the message says how many replies it copied." },
           { icon: "quill", name: "Copy as quote", how: "Click", does: "For a post with text: the text as a Markdown quote, each line starting with `>`, then **— name, [on Hacker News](…)** linking to it. Paste it into notes, a chat or a reply." },
           { icon: "link", name: "Copy Hacker News link / Copy article link", how: "Click", does: "The `news.ycombinator.com/item?id=` link, or the article's own." },
           { icon: "link", name: "Copy as Markdown link", how: "Click", does: "A link ready for notes or chat: a story's title linked to its article, with **(comments)** linking to Hacker News, for example `[Title](https://example.com) ([comments](https://news.ycombinator.com/item?id=8863))`. A story without a link, or a job, links its title to Hacker News; a comment becomes **[Comment by name](…)**." },
@@ -111,7 +115,9 @@ export const reference: DocPage[] = [
           { icon: "bookmark", name: "Save to ▸", how: "Click", does: "Tick collections on or off, or **New collection…**." },
           { icon: "quill", name: "Add note… / Edit note…, Remove note", how: "Click", does: "For a saved post: your [note](/docs/saved/#notes) on it." },
           { icon: "code", name: "View as JSON", how: "Click", does: "The raw item from the API in a viewer you can select and copy from (**Copy JSON**)." },
+          { icon: "clock", name: "Remove from History", how: "Click", does: "Only on [History](/docs/history/): forgets that you read the story, with **Undo**." },
         ],
+        tip: "The menu is on every card and line: feeds (compact lines too), threads, profiles, Saved, Watching, History, the boards and the job board.",
       },
       {
         id: "json",
@@ -124,7 +130,8 @@ export const reference: DocPage[] = [
         controls: [
           { icon: "link", name: "A link in a post", how: "Hover", does: "A preview of the page (image, title, description), or of the HN story or comment it points to." },
           { icon: "user", name: "An avatar", how: "Hover", does: "The person's profile card." },
-          { icon: "clock", name: "A time", how: "Hover", does: "The full date and time in UTC." },
+          { icon: "user", name: "A name", how: "Hover", does: "The same profile card as the avatar's." },
+          { icon: "clock", name: "A time", how: "Hover", does: "The full date and time, on your computer's clock." },
         ],
       },
     ],
@@ -162,6 +169,7 @@ export const reference: DocPage[] = [
           { icon: "user-check", name: "Following: Following N people, Open Following", does: "How many people you [follow](/docs/following/); opens the Following page." },
           { name: "Notify me when people I follow post", does: "On by default. See [System notifications](/docs/following/#notifications)." },
           { icon: "eye", name: "Watching: Watching N stories, Open Watching", does: "How many stories you [watch](/docs/watching/); opens the Watching page." },
+          { icon: "clock", name: "Quiet hours, From, Until", does: "Holds system notifications between two hours of the day. Off by default; see [Quiet hours](/docs/account/#quiet-hours)." },
           { name: "Notify me about new comments on stories I watch", does: "On by default. See [System notifications](/docs/watching/#notifications)." },
         ],
       },

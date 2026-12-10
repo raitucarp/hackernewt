@@ -17,6 +17,7 @@ pub enum Command {
     /// Text a pixel bigger (`Some(1)`), smaller (`Some(-1)`) or the default size.
     TextSize(Option<i32>),
     Back,
+    Forward,
     /// Mark every loaded story in a feed as read.
     MarkRead(StoryList),
     /// Full-text search on Hacker News, in the title bar's search box.
@@ -86,6 +87,7 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
         page("Rising", "Stories gaining points fastest", AppIcon::Trend, Route::Rising).keys("7"),
         page("Saved", "Your bookmarks and collections", AppIcon::Bookmark, Route::Saved(None)),
         page("Watching", "New comments on stories you watch", AppIcon::Eye, Route::Watching).keys("8"),
+        page("History", "Stories you've read, latest first", AppIcon::Clock, Route::History).keys(if MAC { "⌘ Y" } else { "Ctrl H" }),
         page("Inbox", "Replies to your posts", AppIcon::Inbox, Route::Inbox),
         page("Following", "New posts from people you follow", AppIcon::UserCheck, Route::Following),
         page("Live", "Stories and comments as they are posted", AppIcon::Pulse, Route::Live),
@@ -121,6 +123,9 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
     if AppState::nav(cx).read(cx).can_go_back() {
         all.push(Entry::new("Go back", "To the previous page", AppIcon::Back, Kind::Action, Command::Back).keys(if MAC { "⌘ [" } else { "Alt ←" }));
     }
+    if AppState::nav(cx).read(cx).can_go_forward() {
+        all.push(Entry::new("Go forward", "To the page you went back from", AppIcon::ChevronRight, Kind::Action, Command::Forward).keys(if MAC { "⌘ ]" } else { "Alt →" }));
+    }
     all
 }
 
@@ -134,12 +139,17 @@ pub fn run(command: &Command, cx: &mut App) {
             crate::theme::typography::step(by.map(|by| by as f32), cx);
         }
         Command::Back => AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)),
+        Command::Forward => AppState::nav(cx).update(cx, |nav, cx| nav.forward(cx)),
         Command::MarkRead(list) => {
             let ids = AppState::hub(cx).store().list(*list).map(|s| s.value).unwrap_or_default();
-            let marked = crate::state::reading::mark_all(&ids, cx);
+            use crate::state::reading;
+            // Each story's visit before, so Undo can put it back.
+            let before: Vec<_> = ids.iter().map(|id| (*id, reading::mark(*id, cx))).collect();
+            let marked = reading::mark_all(&ids, cx);
             let said = format!("Marked {marked} {} in {} as read", crate::util::format::noun(marked, "story", "stories"), list.label());
             if let Some(window) = cx.active_window() {
-                let _ = window.update(cx, |_, window, cx| gpui_kit::component::WindowExt::push_notification(window, said, cx));
+                let undo = move |_: &mut gpui_kit::Window, cx: &mut App| before.iter().for_each(|(id, mark)| reading::set(*id, *mark, cx));
+                let _ = window.update(cx, |_, window, cx| crate::ui::undo::offer(said, undo, window, cx));
             }
         }
         Command::Search(_) => {}

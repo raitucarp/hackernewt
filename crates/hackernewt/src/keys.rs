@@ -14,7 +14,7 @@ use hn_api::StoryList;
 
 use crate::state::{AppState, Route};
 
-actions!(hackernewt, [OpenSettings, ToggleTheme, FocusSearch, GoBack, OpenPalette, FindInThread, TextBigger, TextSmaller, TextReset]);
+actions!(hackernewt, [OpenSettings, OpenHistory, ToggleTheme, FocusSearch, FocusReader, GoBack, GoForward, OpenPalette, FindInThread, TextBigger, TextSmaller, TextReset]);
 actions!(
     reader,
     [
@@ -49,6 +49,7 @@ pub fn init(cx: &mut App) {
     } else {
         ("ctrl-,", "ctrl-shift-l", "ctrl-k", "alt-left", "ctrl-p", "ctrl-shift-p", "ctrl-f")
     };
+    let forward = if cfg!(target_os = "macos") { "cmd-]" } else { "alt-right" };
     let text = if cfg!(target_os = "macos") {
         ["cmd-=", "cmd-+", "cmd-shift-=", "cmd--", "cmd-0"]
     } else {
@@ -57,9 +58,11 @@ pub fn init(cx: &mut App) {
     let r = Some(READER);
     cx.bind_keys([
         KeyBinding::new(settings, OpenSettings, None),
+        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-y" } else { "ctrl-h" }, OpenHistory, None),
         KeyBinding::new(theme, ToggleTheme, None),
         KeyBinding::new(search, FocusSearch, None),
         KeyBinding::new(back, GoBack, None),
+        KeyBinding::new(forward, GoForward, None),
         KeyBinding::new(palette, OpenPalette, None),
         KeyBinding::new(palette_alt, OpenPalette, None),
         KeyBinding::new(find, FindInThread, None),
@@ -96,8 +99,10 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("8", FeedWatching, r),
     ]);
     cx.on_action(|_: &OpenSettings, cx| AppState::go(Route::Settings, cx));
+    cx.on_action(|_: &OpenHistory, cx| AppState::go(Route::History, cx));
     cx.on_action(|_: &ToggleTheme, cx| crate::theme::toggle(cx));
     cx.on_action(|_: &GoBack, cx| AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)));
+    cx.on_action(|_: &GoForward, cx| AppState::nav(cx).update(cx, |nav, cx| nav.forward(cx)));
     let feed = |list: StoryList| move |cx: &mut App| AppState::go(Route::Feed(list), cx);
     let (top, new, best, ask, show, jobs) = (feed(StoryList::Top), feed(StoryList::New), feed(StoryList::Best), feed(StoryList::Ask), feed(StoryList::Show), feed(StoryList::Job));
     cx.on_action(move |_: &FeedTop, cx| top(cx));

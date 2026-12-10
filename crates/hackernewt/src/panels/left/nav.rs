@@ -38,8 +38,10 @@ pub fn item(list: StoryList, active: Option<StoryList>, hovered: Option<StoryLis
     let label: SharedString = list.label().into();
     let label_el = div().text_color(if is_active || is_hovered { p.text } else { p.muted }).child(label);
     let icon_color = if is_active || is_hovered { p.ember } else { p.muted };
+    let id = SharedString::from(format!("nav-{}", list.key()));
     div()
-        .id(SharedString::from(format!("nav-{}", list.key())))
+        .id(id.clone())
+        .group(id.clone())
         .relative()
         .flex()
         .items_center()
@@ -73,7 +75,44 @@ pub fn item(list: StoryList, active: Option<StoryList>, hovered: Option<StoryLis
                 .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child(label_el))
                 .child(div().text_xs().text_color(p.subtle).truncate().child(hint(list))),
         )
+        .child(div().flex_1())
+        .children(keys(&Route::Feed(list)).map(|k| kbd(k, id, p)))
         .into_any_element()
+}
+
+/// The key that opens `route` from anywhere, if it has one.
+fn keys(route: &Route) -> Option<&'static str> {
+    Some(match route {
+        Route::Feed(StoryList::Top) => "1",
+        Route::Feed(StoryList::New) => "2",
+        Route::Feed(StoryList::Best) => "3",
+        Route::Feed(StoryList::Ask) => "4",
+        Route::Feed(StoryList::Show) => "5",
+        Route::Feed(StoryList::Job) => "6",
+        Route::Rising => "7",
+        Route::Watching => "8",
+        Route::History if cfg!(target_os = "macos") => "⌘Y",
+        Route::History => "Ctrl+H",
+        _ => return None,
+    })
+}
+
+/// A key hint that shows while the row is hovered.
+fn kbd(text: &'static str, group: SharedString, p: &Palette) -> gpui_kit::Div {
+    div()
+        .flex_none()
+        .invisible()
+        .group_hover(group, |el| el.visible())
+        .px(px(6.))
+        .h(px(20.))
+        .flex()
+        .items_center()
+        .rounded(px(5.))
+        .border_1()
+        .border_color(p.border)
+        .text_xs()
+        .text_color(p.subtle)
+        .child(text)
 }
 
 /// A page row under the feeds (Saved, Inbox).
@@ -91,6 +130,7 @@ pub struct Page {
 
 pub fn page(page: Page, active: bool, p: &Palette) -> AnyElement {
     let Page { id, label, hint, icon, active_icon, route, badge } = page;
+    let route_keys = route.clone();
     div()
         .id(id)
         .group(id)
@@ -131,6 +171,7 @@ pub fn page(page: Page, active: bool, p: &Palette) -> AnyElement {
                 )
                 .child(div().text_xs().text_color(p.subtle).truncate().child(hint)),
         )
+        .when(badge == 0, |el| el.children(keys(&route_keys).map(|k| kbd(k, id.into(), p))))
         .when(badge > 0, |el| {
             el.child(
                 div()

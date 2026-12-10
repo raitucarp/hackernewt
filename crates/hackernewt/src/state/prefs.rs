@@ -54,6 +54,12 @@ pub struct Prefs {
     pub collapse_replies: bool,
     /// Feeds show one line per story instead of cards.
     pub compact_feed: bool,
+    /// Threads list their direct replies newest first, not by ranking.
+    pub newest_first: bool,
+    /// Hold system notifications from the first hour to the second (local).
+    pub quiet_hours: Option<(u8, u8)>,
+    /// Per feed, the fewest points a story needs to be shown.
+    pub min_points: std::collections::HashMap<hn_api::StoryList, i64>,
     /// Points in an hour that count as climbing fast.
     pub rising_gain: i64,
     /// How the Profile Updates page sorts and filters.
@@ -82,6 +88,9 @@ impl Default for Prefs {
             hide_read: false,
             collapse_replies: false,
             compact_feed: false,
+            newest_first: false,
+            min_points: Default::default(),
+            quiet_hours: None,
             rising_gain: 50,
             people: Default::default(),
         }

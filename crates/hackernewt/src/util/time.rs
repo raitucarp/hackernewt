@@ -1,6 +1,9 @@
-//! Relative ("3m", "2h") and calendar dates without a date library.
+//! Relative ("3m", "2h") and calendar dates, worked out by hand; the full
+//! timestamps and day headings use this computer's time zone (via jiff).
 
 use hn_cache::now;
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
 
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -27,6 +30,16 @@ pub fn ago(unix: i64) -> String {
     }
 }
 
+/// [`ago`] as a phrase: `3h ago`, `now`, `on Mar 4`.
+pub fn ago_phrase(unix: i64) -> String {
+    let ago = ago(unix);
+    match ago.as_str() {
+        "now" => ago,
+        _ if ago.starts_with(|c: char| c.is_ascii_digit()) && !ago.contains(' ') => format!("{ago} ago"),
+        _ => format!("on {ago}"),
+    }
+}
+
 /// `Joined March 2007`.
 pub fn joined(unix: i64) -> String {
     let (y, m, _) = civil(unix);
@@ -39,11 +52,33 @@ pub fn day(unix: i64) -> String {
     format!("{y}-{m:02}-{d:02}")
 }
 
-/// Full timestamp for tooltips: `2024-03-04 17:05 UTC`.
+/// A heading for the day of `unix` seen from `now`, on this computer's
+/// calendar: `Today`, `Yesterday`, a weekday within the week, then
+/// `March 4` (or `March 4, 2019`).
+pub fn day_heading(unix: i64, now: i64) -> String {
+    day_heading_in(unix, now, &TimeZone::system())
+}
+
+/// [`day_heading`] in the time zone `tz`.
+fn day_heading_in(unix: i64, now: i64, tz: &TimeZone) -> String {
+    let date = |t: i64| Timestamp::from_second(t).ok().map(|at| at.to_zoned_datetime(tz.clone()).date());
+    let (Some(day), Some(today)) = (date(unix), date(now)) else { return String::new() };
+    match today.since(day).map(|span| span.get_days()).unwrap_or(-1) {
+        0 => "Today".into(),
+        1 => "Yesterday".into(),
+        2..=6 => day.strftime("%A").to_string(),
+        _ if day.year() == today.year() => day.strftime("%B %-d").to_string(),
+        _ => day.strftime("%B %-d, %Y").to_string(),
+    }
+}
+
+/// Full timestamp for tooltips, on this computer's clock:
+/// `Monday, March 4, 2024 at 17:05`.
 pub fn full(unix: i64) -> String {
-    let (y, m, d) = civil(unix);
-    let secs = unix.rem_euclid(86_400);
-    format!("{y}-{m:02}-{d:02} {:02}:{:02} UTC", secs / 3600, secs % 3600 / 60)
+    match Timestamp::from_second(unix) {
+        Ok(at) => at.to_zoned_datetime(TimeZone::system()).strftime("%A, %B %-d, %Y at %H:%M").to_string(),
+        Err(_) => String::new(),
+    }
 }
 
 /// Days-from-epoch to civil date (Howard Hinnant's algorithm).
@@ -69,5 +104,17 @@ mod tests {
         assert_eq!(civil(0), (1970, 1, 1));
         assert_eq!(civil(1_160_418_092), (2006, 10, 9));
         assert_eq!(joined(1_160_418_092), "Joined October 2006");
+    }
+
+    #[test]
+    fn day_headings() {
+        // 2024-03-07 was a Thursday.
+        let now = 1_709_812_800 + 3600;
+        let heading = |unix| day_heading_in(unix, now, &TimeZone::UTC);
+        assert_eq!(heading(now - 60), "Today");
+        assert_eq!(heading(now - 86_400), "Yesterday");
+        assert_eq!(heading(now - 3 * 86_400), "Monday");
+        assert_eq!(heading(now - 30 * 86_400), "February 6");
+        assert_eq!(heading(1_160_418_092), "October 9, 2006");
     }
 }

@@ -5,6 +5,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, Render, Window, div, list, px};
 
 use super::thread::{Row, ThreadView};
+use crate::state::AppState;
 use crate::ui::post::{Density, PostCard};
 use crate::ui::scrollbar;
 use crate::ui::skeleton::PostSkeleton;
@@ -18,14 +19,20 @@ impl ThreadView {
             Some(Row::Ancestor(id)) => self.item(id, cx).map(|i| i.author().to_string()),
             _ => None,
         };
+        let op = AppState::items(cx).read(cx).poster(self.id);
+        let is_op = |item: &hn_api::Item| item.parent.is_some() && op.is_some() && item.by == op;
         match row {
             Row::Ancestor(id) => match self.item(id, cx) {
-                Some(a) => PostCard::new("ancestor", a).density(Density::Compact).reply_to(parent).selected(selected).into_any_element(),
+                Some(a) => {
+                    let mine = is_op(&a);
+                    PostCard::new("ancestor", a).density(Density::Compact).reply_to(parent).selected(selected).op(mine).into_any_element()
+                }
                 None => PostSkeleton::new(2).into_any_element(),
             },
             Row::Focus => match self.item(self.id, cx) {
                 Some(item) => {
-                    let card = PostCard::new("focus", item).density(Density::Focus).reply_to(parent).framed().selected(selected);
+                    let mine = is_op(&item);
+                    let card = PostCard::new("focus", item).density(Density::Focus).reply_to(parent).framed().selected(selected).op(mine);
                     div().p(px(12.)).child(card).into_any_element()
                 }
                 None => PostSkeleton::new(3).into_any_element(),
@@ -46,6 +53,9 @@ impl Render for ThreadView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if self.rows.is_empty() && crate::ui::offline_note::offline(cx) {
             return crate::ui::offline_note::note("this thread", crate::theme::Palette::get(cx)).into_any_element();
+        }
+        if self.rows.is_empty() && AppState::items(cx).read(cx).failed(self.id) {
+            return super::thread_failed::note(self.id, crate::theme::Palette::get(cx));
         }
         if self.rows.is_empty() {
             return div().size_full().children((0..3).map(|_| PostSkeleton::new(3))).into_any_element();

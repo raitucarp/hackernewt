@@ -50,11 +50,12 @@ pub fn weight(chain: &[Item]) -> usize {
 /// `chain` as a masonry tile, keyed by its first post.
 pub fn tile(chain: Vec<Item>, p: &Palette) -> Tile {
     let key = Key::Item(chain.first().map_or(0, |c| c.id));
-    Tile::new(key, weight(&chain), card(chain, None, p))
+    Tile::new(key, weight(&chain), card(chain, None, None, p))
 }
 
-/// `chain` in one card; replies posted after `since` are marked **New**.
-pub fn card(chain: Vec<Item>, since: Option<i64>, p: &Palette) -> AnyElement {
+/// `chain` in one card; replies posted after `since` are marked **New**,
+/// and those by `op`, the story's poster, **OP**.
+pub fn card(chain: Vec<Item>, since: Option<i64>, op: Option<&str>, p: &Palette) -> AnyElement {
     let last = chain.len().saturating_sub(1);
     div()
         .flex()
@@ -66,7 +67,8 @@ pub fn card(chain: Vec<Item>, since: Option<i64>, p: &Palette) -> AnyElement {
         .overflow_hidden()
         .children(chain.into_iter().enumerate().map(|(ix, item)| {
             let fresh = since.is_some_and(|since| item.time > since);
-            PostCard::new("chain", item).density(Density::Compact).full_text().no_divider().connector(ix < last).follows(ix > 0).fresh(fresh)
+            let mine = op.is_some() && item.by.as_deref() == op;
+            PostCard::new("chain", item).density(Density::Compact).full_text().no_divider().connector(ix < last).follows(ix > 0).fresh(fresh).op(mine)
         }))
         .into_any_element()
 }

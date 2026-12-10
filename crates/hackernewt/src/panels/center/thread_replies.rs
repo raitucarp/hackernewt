@@ -92,29 +92,29 @@ fn more(remaining: usize, p: &Palette) -> AnyElement {
 impl ThreadView {
     pub(super) fn replies_row(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let p = *Palette::get(cx);
-        let Some(item) = self.item(self.id, cx) else { return div().into_any_element() };
-        let end = self.shown.min(item.kids.len());
+        let kids = self.kids(cx);
+        let end = self.shown.min(kids.len());
         let shape = self.reply_shape(cx);
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
         let store = AppState::items(cx);
         // What is shown, and the next page's replies ahead of time.
-        let mut wanted = state(store.read(cx), &item.kids[..end], shape).ids;
-        wanted.extend(item.kids.iter().skip(end).take(PAGE));
+        let mut wanted = state(store.read(cx), &kids[..end], shape).ids;
+        wanted.extend(kids.iter().skip(end).take(PAGE));
         store.update(cx, |store, cx| store.ensure(wanted, cx));
-        let tiles = tiles(store.read(cx), &item.kids[..end], shape, &p);
-        render(tiles, columns, &self.heights, end == item.kids.len(), self.picked, &p)
+        let tiles = tiles(store.read(cx), &kids[..end], shape, &p);
+        render(tiles, columns, &self.heights, end == kids.len(), self.picked, &p)
     }
 
     /// How far into the replies row the card for `id` starts.
     pub(super) fn reply_top(&self, id: ItemId, cx: &Context<Self>) -> Option<f32> {
-        let item = self.item(self.id, cx)?;
-        let end = self.shown.min(item.kids.len());
+        let kids = self.kids(cx);
+        let end = self.shown.min(kids.len());
         let shape = self.reply_shape(cx);
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
-        let tiles = tiles(AppState::items(cx).read(cx), &item.kids[..end], shape, Palette::get(cx));
+        let tiles = tiles(AppState::items(cx).read(cx), &kids[..end], shape, Palette::get(cx));
         let ix = tiles.iter().position(|t| t.key == Key::Item(id))?;
         let keys: Vec<(Key, usize)> = tiles.iter().map(|t| (t.key, t.estimate)).collect();
-        Some(top(columns, 10., &self.heights, &keys, end == item.kids.len(), ix))
+        Some(top(columns, 10., &self.heights, &keys, end == kids.len(), ix))
     }
 
     pub(super) fn more_row(&mut self, cx: &mut Context<Self>) -> AnyElement {

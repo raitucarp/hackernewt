@@ -28,7 +28,21 @@ export const you: DocPage[] = [
         id: "voting",
         title: "Voting and replying",
         body: [
-          "The **points** button on any card upvotes; click again to take it back. It lights at once and turns back if Hacker News refuses. Reply in the box under a thread's main post (see [Threads](/docs/threads/)). If your session expires, you're signed out and asked again.",
+          "The **points** button on any card upvotes; click again to take it back. The arrow lights and the number goes up at once. If Hacker News refuses, both turn back and a message says why. Reply in the box under a thread's main post (see [Threads](/docs/threads/)); what you type is kept if you leave, and **Ctrl Enter** sends it. If your session expires, you're signed out, and the message has a **Sign in** button that opens this tab.",
+        ],
+      },
+      {
+        id: "quiet-hours",
+        title: "Quiet hours",
+        body: [
+          "System notifications are welcome in the afternoon and less so at night. Turn on **Quiet hours** at the bottom of **Settings → Account**, and between **From** and **Until** (22:00 to 07:00 to begin with, on your computer's clock) HackerNewt holds every system notification: [replies](/docs/inbox/), [people you follow](/docs/following/), [watched stories](/docs/watching/#notifications), [Rising](/docs/rising/) and [highlights](/docs/mute-highlight/). The counts and badges in the app keep going as usual.",
+          "When the quiet ends, the held notifications arrive. If there are more than three, one notification says how many came in, for example **7 notifications while it was quiet**, and what they were about; clicking it brings HackerNewt forward.",
+        ],
+        shot: { file: "settings-quiet.webp", alt: "Settings, Account: Quiet hours on, from 22:00 until 07:00" },
+        controls: [
+          { name: "Quiet hours", how: "Click", does: "Turns quiet hours on or off. Off by default." },
+          { icon: "clock", name: "From", how: "Click", does: "A menu of the hours of the day; when the quiet starts." },
+          { icon: "clock", name: "Until", how: "Click", does: "When notifications come back. A span past midnight, like 22:00 to 07:00, works." },
         ],
       },
     ],
@@ -111,7 +125,7 @@ export const you: DocPage[] = [
         ],
         shot: { file: "save-key.webp", alt: "Top Stories with the third story selected and the message “Saved” in the corner after pressing s" },
         controls: [
-          { icon: "bookmark", name: "Bookmark on a card", how: "Click", does: "Adds it to **Saved**, or removes it from every collection when lit." },
+          { icon: "bookmark", name: "Bookmark on a card", how: "Click", does: "Adds it to **Saved**, or removes it from every collection when lit. A message offers **Undo** for a few seconds: it puts the post back in the same collections and places, with its note." },
           { icon: "bookmark", name: "s", how: "Key", does: "Saves the selected story, or takes it out of your collections. With nothing selected, a message says to pick one with **j** or **k** first." },
           { icon: "bookmark", name: "Save to ▸", how: "Right-click", does: "In the [item menu](/docs/menus/): tick or untick any collection, or **New collection…** to make one and add the post to it." },
         ],
@@ -126,7 +140,7 @@ export const you: DocPage[] = [
         controls: [
           { name: "All / a collection", how: "Click", does: "Shows every bookmark, or one collection's, with counts." },
           { icon: "plus", name: "New collection", how: "Click", does: "Asks for a name (**Create**) and shows the new, empty collection." },
-          { name: "A collection you made", how: "Right-click", does: "**Rename…**, or **Delete collection** (right away; its posts stay in your other collections)." },
+          { name: "A collection you made", how: "Right-click", does: "**Rename…**, or **Delete collection**. Posts that no other collection holds move to **Saved**, so nothing is lost, and the message says how many; **Undo** brings the collection back as it was." },
           { icon: "upload", name: "Import", how: "Click", does: "Adds bookmarks from a file you pick (tooltip “Import bookmarks from a Markdown or JSON file”). See [Import](#import)." },
           { icon: "download", name: "Export", how: "Click", does: "Saves the collection on show, or every collection under **All**, to a file you choose (tooltip “Export as Markdown”). See [Export](#export)." },
           { icon: "folder", name: "Folder", how: "Click", does: "Shows `collections.json` in your file manager (“Show the collections file”)." },
@@ -157,7 +171,7 @@ export const you: DocPage[] = [
           { icon: "quill", name: "Add note… / Edit note…", how: "Right-click a saved post", does: "Opens the **Note** dialog. Shown only for saved posts." },
           { icon: "quill", name: "A note above a card", how: "Click", does: "Opens the note to edit." },
           { name: "Save note", how: "Click  Enter", does: "Keeps the note; a message says **Note saved**. An empty box changes nothing." },
-          { name: "Remove note", how: "Right-click a saved post", does: "Takes the note away; a message says **Note removed**." },
+          { name: "Remove note", how: "Right-click a saved post", does: "Takes the note away; a message says **Note removed**, with **Undo**." },
         ],
       },
       {
@@ -212,7 +226,7 @@ export const you: DocPage[] = [
         id: "page",
         title: "The Watching page",
         body: [
-          "Open it from the **Watching** row in the left panel, between **Saved** and **Following**, with the **8** key, or from the [command palette](/docs/command-palette/). Under its name the row says how many stories you watch, for example **3 stories**.",
+          "Open it from the **Watching** row in the left panel, between **Saved** and **History**, with the **8** key, or from the [command palette](/docs/command-palette/). Under its name the row says how many stories you watch, for example **3 stories**.",
           "Every story you watch is a card in columns, with its top replies under it, as on [Rising](/docs/rising/). Each card is topped with how many of its comments you haven't read, for example **4 new comments**, or **Nothing new since you read it**. Stories with new comments come first, the most first; the rest follow, newest watch first. While you're on the page cards keep their places, even as counts change. The header counts them, for example **3 stories · 2 with new comments**.",
         ],
         controls: [
@@ -259,6 +273,53 @@ export const you: DocPage[] = [
         title: "Before you watch anything",
         body: ["The page says “You aren't watching any stories yet” and how to start: the eye under any story, or **Watch for new comments** in its right-click menu."],
         tip: "The stories you watch are kept in a small file, `watching.json`, in the app's data folder ([where it is](/docs/files/)). Clearing the cache never touches it.",
+      },
+    ],
+  },
+  {
+    slug: "history",
+    kind: "feature",
+    title: "History",
+    subtitle: "Every story you've opened",
+    icon: "clock",
+    tone: "text-lagoon",
+    group: "You",
+    intro:
+      "History lists the stories you've opened in HackerNewt, the latest first, grouped by day. Each one says how many comments came in since you read it, so it's also the quickest way back to a discussion you were following. It's kept only on this computer.",
+    hero: { file: "history.webp", alt: "The History page: five stories under Today and Yesterday, three with a “+4 new” style chip" },
+    blocks: [
+      {
+        id: "open",
+        title: "Opening History",
+        body: [
+          "Click **History** in the left panel, under **Watching**; its row says how many stories you've read, for example **5 stories read**. **Ctrl H** (⌘ Y on macOS) opens it from anywhere, and so does **History** in the [command palette](/docs/command-palette/).",
+          "A story joins History when it [counts as read](/docs/feeds/#read): you opened its thread or its link. Opening it again moves it to the top.",
+        ],
+        controls: [
+          { icon: "clock", name: "History (left panel)", how: "Click  Ctrl H", does: "Opens the page." },
+        ],
+      },
+      {
+        id: "list",
+        title: "The list",
+        body: [
+          "Stories are grouped under **Today**, **Yesterday**, a weekday for the last week, then dates. Each row shows when you read it, its title and site, who posted it, its points and comments, and **+3 new** when comments came in since. The newest 500 show; type in **Filter history…** to find older ones by words from the title, the site or the poster's name.",
+        ],
+        shot: { file: "history.webp", alt: "History rows with read times, titles, sites, posters and new-comment chips" },
+        controls: [
+          { name: "A row", how: "Click", does: "Opens the story's thread." },
+          { name: "Time (“5h”)", how: "Hover", does: "The full date and time you read it." },
+          { name: "Title", how: "Hover", does: "The whole title, when it's cut short." },
+          { icon: "globe", name: "Site", how: "Click", does: "Opens the [site view](/docs/domains/)." },
+          { name: "Poster's name", how: "Click  Hover", does: "Opens their profile; hovering shows their profile card." },
+          { icon: "search", name: "Filter history…", how: "Type", does: "Shows only the stories whose title, site or poster has every word you type. The **×** at its end clears it." },
+          { name: "Remove from History", how: "Right-click a row", does: "Below the usual [item menu](/docs/menus/). The story counts as unread again; the message has **Undo**." },
+        ],
+      },
+      {
+        id: "keys",
+        title: "From the keyboard",
+        body: ["Click the page once and the [reading keys](/docs/shortcuts/#reading) work: **j** and **k** select rows, **Enter** opens the story and **o** its link."],
       },
     ],
   },

@@ -9,7 +9,7 @@ export const people: DocPage[] = [
     icon: "user",
     tone: "text-violet",
     group: "People",
-    intro: "Click any name or avatar to open that person's profile: who they are, the badges they've earned, and their 30 latest posts as conversation cards with the replies they got.",
+    intro: "Click any name or avatar to open that person's profile: who they are, the badges they've earned, and their latest posts as conversation cards with the replies they got.",
     hero: { file: "profile.webp", alt: "A profile with the user's badges and recent posts and their replies" },
     blocks: [
       {
@@ -45,20 +45,39 @@ export const people: DocPage[] = [
         id: "activity",
         title: "Recent activity",
         body: [
-          "Under the header are their 30 newest stories and comments, each as a conversation card: the post, then up to three of the replies it got, each followed by its first reply, one per level. Each card goes into whichever column is shortest, so the columns stay even. Every card works the same as in a [feed](/docs/feeds/#story).",
+          "Under the header are their 30 newest stories and comments, each as a conversation card: the post, then up to three of the replies it got, each followed by its first reply, one per level. Each card goes into whichever column is shortest, so the columns stay even. Every card works the same as in a [feed](/docs/feeds/#story). **Show more** under the cards adds the 30 before them.",
+          "Instead of cards, the page can say **No activity yet** for someone who has never posted, **Nothing to show** when their recent posts were all deleted or flagged, or **No user named …** when Hacker News has no account by that name.",
+        ],
+        shot: { file: "profile-missing.webp", alt: "The profile of a name Hacker News doesn't know: No user named nobody_here, and a Try again button" },
+        controls: [
+          { icon: "plus", name: "Show more", how: "Click", does: "Shows 30 more of their posts, older ones. Only while there are more." },
+          { icon: "clock", name: "Look further back", how: "Click", does: "Under **Nothing to show**: looks at 30 older posts." },
+          { icon: "refresh", name: "Try again", how: "Click", does: "Under **No user named …**: asks Hacker News again." },
         ],
       },
       {
         id: "hover-card",
         title: "Profile cards on hover",
         body: [
-          "Rest the pointer on any avatar for under half a second: on a post, in the row of faces under **Profile Updates**, or on your account row. A card opens with their banner, badges, karma, number of submissions, join date and the start of their about text. Move the pointer away and it closes.",
+          "Rest the pointer on any avatar or name for under half a second: a post's author and their @name, **Replying to @name**, the poster on a job or launch board, a compact feed line, a search result, a find-in-thread match, the pinned bar over a thread, the row of faces under **Profile Updates**, or your account row. Names underline under the pointer, and clicking one opens the profile, wherever it is. A card opens with their banner, badges, karma, number of submissions, join date and the start of their about text. Move the pointer away and it closes.",
         ],
         shot: { file: "hovercard.webp", alt: "A profile card shown while hovering an avatar" },
         controls: [
           { name: "Name and @name", how: "Click", does: "Opens the profile." },
           { icon: "user-plus", name: "Follow / Following", how: "Click", does: "Follows this person, or stops following them, without leaving the page. See [Following](/docs/following/)." },
           { icon: "medal", name: "A badge", how: "Hover", does: "Says what earned it." },
+        ],
+      },
+      {
+        id: "names",
+        title: "Names work like faces",
+        body: [
+          "A name is as good as an avatar. Rest the pointer on any name and the same card opens, hanging from the name's left edge so it stays over what you're reading; click the name for the profile. That holds everywhere a name is shown, not just on posts.",
+        ],
+        shot: { file: "hovercard-name.webp", alt: "A profile card hanging from a post author's name in a thread" },
+        controls: [
+          { icon: "user", name: "A name or @name", how: "Hover", does: "Opens the profile card after a moment; it closes when the pointer leaves both." },
+          { icon: "user", name: "A name or @name", how: "Click", does: "Opens the profile." },
         ],
       },
     ],
@@ -191,9 +210,11 @@ export const people: DocPage[] = [
         id: "page",
         title: "The Following page",
         body: [
-          "Open it from the **Following** row in the left panel, between **Watching** and **Inbox**. Under its name the row says how many people you follow, for example **3 people**.",
+          "Open it from the **Following** row in the left panel, between **History** and **Inbox**. Under its name the row says how many people you follow, for example **3 people**.",
           "The page shows the 12 newest stories and comments of each person you follow, all mixed together with the newest first (up to 120 cards). The cards are the same as in a [feed](/docs/feeds/#story), laid out in columns. A line at the top counts them, for example **3 people · 36 recent posts**. While HackerNewt fetches their posts the page says “Loading their newest posts…”. Each time you open the page it asks Hacker News again, so it's always current.",
+          "Over each post that has replies, a line says how many and when the latest came in, for example **3 replies · latest 11s ago**, in orange while the latest is under an hour old, so you can see at a glance which conversations are going on. For a story you've read, it adds how many came since, for example **· 4 new since you read it**.",
         ],
+        shot: { file: "following-replies.webp", alt: "The Following page with reply lines such as “1 reply · latest 13s ago” in orange over the cards" },
         controls: [
           { icon: "users", name: "Following (left panel)", how: "Click", does: "Opens the Following page. The icon turns into a ticked person while the page is open. When people you follow have posted, the row shows how many posts are new (see [New posts](#new-posts))." },
           { name: "Everyone", how: "Click", does: "Shows the posts of everyone you follow. This is where the page starts." },
@@ -261,7 +282,7 @@ export const people: DocPage[] = [
         body: [
           "The panel keeps the latest 80 of those stories and comments, newest at the top. Its header says how many it holds, for example **34 updates**. When an item is a reply, the comment it answers is shown above it, joined by a line.",
           "The first batch shows as soon as it arrives. After that, new items wait behind a pill floating over the top of the list, for example **6 new updates · show**, so what you're reading never moves. [How live updates work](/docs/live-updates/) explains why.",
-          "Every card works the same as in a [feed](/docs/feeds/#story). To turn this list off, switch off **Live activity column** in [Data & sync](/docs/data/); the panel then says “Live activity is off”.",
+          "Every card works the same as in a [feed](/docs/feeds/#story). To turn this list off, switch off **Live activity column** in [Data & sync](/docs/data/); the panel then says live activity is off, with a **Turn on live activity** button.",
         ],
         controls: [
           { icon: "pulse", name: "Live activity header", how: "Click", does: "Opens the **Live activity** page in the middle (tooltip “Open as a page”)." },

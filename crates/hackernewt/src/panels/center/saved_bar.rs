@@ -2,7 +2,6 @@
 //! click one of yours to rename or delete it), "New collection", Export,
 //! and a button that shows the collections file on disk.
 
-use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, Div, SharedString, Stateful, div, px};
@@ -54,15 +53,20 @@ pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyEle
         let view = cx.weak_entity();
         chips.push(
             el.context_menu(move |menu, _, _| {
-                let (rename_id, rename_name, delete_id, delete_name, view) = (id.clone(), name.clone(), id.clone(), name.clone(), view.clone());
+                let (rename_id, rename_name, delete_id, view) = (id.clone(), name.clone(), id.clone(), view.clone());
                 menu.item(PopupMenuItem::new("Rename…").on_click(move |_, window, cx| {
                     let id = rename_id.clone();
                     name_prompt::open("Rename collection", &rename_name, "Rename", move |name, _, cx| collections::update(cx, |lib| lib.rename(&id, &name)), window, cx);
                 }))
                 .item(PopupMenuItem::new("Delete collection").on_click(move |_, window, cx| {
-                    collections::update(cx, |lib| lib.delete(&delete_id));
+                    let Some(deleted) = collections::update(cx, |lib| lib.delete_keeping(&delete_id)) else { return };
                     let _ = view.update(cx, |this, cx| this.show(None, cx));
-                    window.push_notification(format!("Deleted {delete_name}; its posts stay in your other collections"), cx);
+                    let message = match deleted.moved() {
+                        0 => format!("Deleted “{}”. Its posts are still in your other collections", deleted.name()),
+                        1 => format!("Deleted “{}”. 1 post only it held moved to Saved", deleted.name()),
+                        n => format!("Deleted “{}”. {n} posts only it held moved to Saved", deleted.name()),
+                    };
+                    crate::ui::undo::offer(message, move |_, cx| collections::update(cx, |lib| lib.restore(deleted.clone())), window, cx);
                 }))
             })
             .into_any_element(),

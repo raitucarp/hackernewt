@@ -140,7 +140,7 @@ export const howto: DocPage[] = [
         body: [
           "1. Press **Ctrl+,** → **Data & sync**.",
           "2. Under **Real-time**, pick **Polling** and a **Poll every** interval (10 s to 1 hour), or **Paused** to fetch nothing in the background. Cached data stays on screen.",
-          "3. Switch off **Live activity column** to empty the lower right panel; it then says “Live activity is off”.",
+          "3. Switch off **Live activity column** to empty the lower right panel; it then says live activity is off, with a **Turn on live activity** button to bring it back.",
         ],
         tip: "Inbox checks pause too while sync is paused. See [Data & sync](/docs/data/) and [How live updates work](/docs/live-updates/).",
       },

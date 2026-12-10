@@ -58,6 +58,23 @@ impl CacheStore {
         Ok(mark)
     }
 
+    /// Put back a visit exactly as it was (undoing [`Self::forget_read`]).
+    pub fn put_read(&self, id: ItemId, mark: ReadMark) -> Result<()> {
+        let bytes = serde_json::to_vec(&mark)?;
+        let tx = self.db().begin_write()?;
+        tx.open_table(READS)?.insert(id, bytes.as_slice())?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Forget the visit to `id`: it reads as unread again.
+    pub fn forget_read(&self, id: ItemId) -> Result<()> {
+        let tx = self.db().begin_write()?;
+        tx.open_table(READS)?.remove(id)?;
+        tx.commit()?;
+        Ok(())
+    }
+
     /// Forget visits older than `max_age_secs`; returns how many went.
     pub fn prune_reads(&self, max_age_secs: i64) -> Result<usize> {
         let cutoff = now() - max_age_secs;

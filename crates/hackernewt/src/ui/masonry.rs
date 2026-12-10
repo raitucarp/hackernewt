@@ -117,11 +117,12 @@ impl Heights {
 
 /// Which column each tile goes in: the shortest so far, in reading order.
 /// With `level`, the last few tiles are placed tallest first instead, so
-/// the columns end as close to flush as the tiles allow.
+/// the columns end as close to flush as the tiles allow; at most half are
+/// reordered, so the first row always reads in order (say, newest first).
 fn place(columns: usize, gap: f32, heights: &[f32], level: bool) -> Vec<usize> {
     let mut filled = vec![0f32; columns.max(1)];
     let mut slots = vec![0; heights.len()];
-    let tail = if level { heights.len().min(2 * filled.len()) } else { 0 };
+    let tail = if level { (heights.len() / 2).min(2 * filled.len()) } else { 0 };
     let head = heights.len() - tail;
     let mut order: Vec<usize> = (0..head).collect();
     let mut rest: Vec<usize> = (head..heights.len()).collect();
@@ -179,6 +180,8 @@ mod tests {
         assert_eq!(place(2, 10., &[300., 100., 100., 50.], false), vec![0, 1, 1, 1]);
         assert_eq!(place(3, 0., &[10., 10., 10., 10.], false), vec![0, 1, 2, 0]);
         assert_eq!(place(1, 10., &[5., 5.], true), vec![0, 0]);
+        // Leveling a short list still leaves its first row in order.
+        assert_eq!(place(3, 0., &[10., 50., 20., 30., 40., 60.], true)[..3], [0, 1, 2]);
     }
 
     #[test]

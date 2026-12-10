@@ -16,6 +16,8 @@ pub struct UserStore {
     /// When each user last posted: the time of their newest submission.
     active: HashMap<String, i64>,
     pending_users: HashSet<String>,
+    /// Names Hacker News had no user for, last time it was asked.
+    missing: HashSet<String>,
     batch: Batch<String>,
 }
 
@@ -31,6 +33,18 @@ impl Batched<String> for UserStore {
 impl UserStore {
     pub fn user(&self, name: &str) -> Option<&User> {
         self.users.get(name)
+    }
+
+    /// Whether Hacker News has no user called `name` (as of the last ask).
+    pub fn missing(&self, name: &str) -> bool {
+        self.missing.contains(name)
+    }
+
+    /// Ask Hacker News about `name` again, even if it had no such user.
+    pub fn retry(&mut self, name: &str, cx: &mut Context<Self>) {
+        self.missing.remove(name);
+        self.ensure_user(name, cx);
+        self.mark([name.to_string()], cx);
     }
 
     /// When `name` last posted, once their newest submission has loaded.
@@ -107,6 +121,10 @@ impl UserStore {
             let user = hub.user(name.clone()).await;
             let _ = this.update(cx, |this, cx| {
                 this.pending_users.remove(&name);
+                // Offline, nothing is known either way.
+                if user.is_none() && !crate::ui::offline_note::offline(cx) && this.missing.insert(name.clone()) {
+                    this.mark([name.clone()], cx);
+                }
                 if let Some(user) = user
                     && this.users.get(&name) != Some(&user)
                 {

@@ -11,6 +11,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::chip::{Chip, Tone};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::key_hints;
+use crate::ui::user_name::UserName;
 use crate::util::{format, html, time};
 
 pub fn render(search: &SearchBox, cx: &mut Context<SearchBox>) -> AnyElement {
@@ -57,12 +58,8 @@ fn row(ix: usize, hit: &SearchHit, selected: bool, headed: bool, query: &str, p:
     let is_comment = hit.is_comment();
     let title = hit.title.clone().unwrap_or_default();
     let body = hit.body().map(|b| html::excerpt(b, 220)).unwrap_or_default();
-    let meta = format!(
-        "{} · {}{}",
-        hit.author.clone().unwrap_or_default(),
-        time::ago(hit.created_at_i),
-        hit.points.map(|n| format!(" · {} points", format::compact(n))).unwrap_or_default()
-    );
+    let author = hit.author.clone().unwrap_or_default();
+    let meta = format!("· {}{}", time::ago(hit.created_at_i), hit.points.map(|n| format!(" · {} points", format::compact(n))).unwrap_or_default());
     div()
         .id(("hit", ix))
         .flex()
@@ -93,7 +90,7 @@ fn row(ix: usize, hit: &SearchHit, selected: bool, headed: bool, query: &str, p:
                         .gap(px(6.))
                         .items_center()
                         .child(Chip::new(if is_comment { "Comment" } else { "Story" }, if is_comment { Tone::Lagoon } else { Tone::Ember }))
-                        .child(div().text_xs().text_color(p.subtle).child(meta)),
+                        .child(div().flex().gap(px(4.)).text_xs().text_color(p.subtle).child(UserName::new(format!("hit-{ix}"), author).color(p.subtle)).child(meta)),
                 )
                 .when(is_comment, |el| {
                     el.when(!headed, |el| el.child(div().text_xs().text_color(p.muted).truncate().child(format!("on “{}”", hit.display_title()))))

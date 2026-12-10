@@ -10,7 +10,7 @@ use gpui_kit::{Context, Render, ScrollHandle, Subscription, Window, div, px};
 use hn_api::{Item, ItemId};
 
 use super::cards::{self, Shape};
-use super::following_parts::{chip, empty};
+use super::following_parts::{chip, empty, replies};
 use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, follows, prefs};
 use crate::theme::Palette;
@@ -132,7 +132,12 @@ impl Render for FollowingView {
             .into_iter()
             .map(|item| {
                 let marked = self.fresh.contains(&item.id);
-                cards::tile_marked("following", store, item, shape, marked, &p)
+                let line = replies(&item, &p, cx);
+                let Tile { key, estimate, element } = cards::tile_marked("following", store, item, shape, marked, &p);
+                match line {
+                    Some(line) => Tile::new(key, estimate + 1, div().flex().flex_col().gap(px(6.)).child(line).child(element)),
+                    None => Tile::new(key, estimate, element),
+                }
             })
             .collect();
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);

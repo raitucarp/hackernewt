@@ -2,6 +2,7 @@
 //! the command palette, settings, theme toggle and window controls.
 //! Empty spacers drag the window; buttons act on press.
 
+mod buttons;
 mod controls;
 mod offline;
 mod search;
@@ -12,6 +13,7 @@ mod search_jump;
 mod search_keys;
 mod search_local;
 mod search_more;
+mod search_pin;
 mod search_recent;
 mod search_results;
 mod search_since;
@@ -23,9 +25,10 @@ use gpui_kit::{Context, Entity, MouseButton, Render, Window, WindowControlArea, 
 
 use crate::assets::LOGO;
 use crate::state::AppState;
-use crate::theme::{self, Palette};
-use crate::ui::icons::{AppIcon, glyph};
+use crate::theme::Palette;
 use search::SearchBox;
+
+pub use search_words::parse as parse_words;
 
 pub const HEIGHT: f32 = 52.;
 
@@ -87,58 +90,6 @@ fn brand(p: &Palette) -> impl IntoElement {
         .child(div().text_size(gpui_kit::rems(1.2)).font_weight(gpui_kit::FontWeight::EXTRA_BOLD).text_color(p.text).child("HackerNewt"))
 }
 
-fn palette_button(p: &Palette) -> impl IntoElement {
-    let tip = if cfg!(target_os = "macos") { "Command palette (⌘P)" } else { "Command palette (Ctrl+P)" };
-    div()
-        .id("palette-button")
-        .occlude()
-        .size(px(34.))
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded_full()
-        .cursor_pointer()
-        .hover(|el| el.bg(p.surface_hover))
-        .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(tip).build(window, cx))
-        .on_mouse_down(MouseButton::Left, |_, window, cx| {
-            window.prevent_default();
-            cx.stop_propagation();
-            window.dispatch_action(Box::new(crate::keys::OpenPalette), cx);
-        })
-        .child(glyph(AppIcon::Command, 17., p.muted))
-}
-
-fn settings_button(p: &Palette) -> impl IntoElement {
-    div()
-        .id("settings-button")
-        .occlude()
-        .size(px(34.))
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded_full()
-        .cursor_pointer()
-        .hover(|el| el.bg(p.surface_hover))
-        .on_mouse_down(MouseButton::Left, on_press(|cx| AppState::go(crate::state::Route::Settings, cx)))
-        .child(glyph(AppIcon::Settings, 17., p.muted))
-}
-
-fn theme_toggle(p: &Palette) -> impl IntoElement {
-    let icon = if p.dark { AppIcon::Sun } else { AppIcon::Moon };
-    div()
-        .id("theme-toggle")
-        .occlude()
-        .size(px(34.))
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded_full()
-        .cursor_pointer()
-        .hover(|el| el.bg(p.surface_hover))
-        .on_mouse_down(MouseButton::Left, on_press(theme::toggle))
-        .child(glyph(icon, 17., p.muted))
-}
-
 impl AppTitleBar {
     /// Empty stretch of the bar that moves the window. Only these spacers are
     /// drag regions, so no button ever sits inside a caption hit-test area.
@@ -187,9 +138,9 @@ impl Render for AppTitleBar {
                     .child(self.drag_spacer("drag-end", cx))
                     .children(offline::badge(&p, cx))
                     .children(update::button(&p, cx))
-                    .child(palette_button(&p))
-                    .child(settings_button(&p))
-                    .child(theme_toggle(&p))
+                    .child(buttons::palette_button(&p))
+                    .child(buttons::settings_button(&p))
+                    .child(buttons::theme_toggle(&p))
                     .child(controls::WindowControls::new(window.is_maximized())),
             )
     }

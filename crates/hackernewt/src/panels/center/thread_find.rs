@@ -22,6 +22,8 @@ pub struct Find {
     pub input: Option<Entity<InputState>>,
     /// Showing the comments posted after this (Unix seconds) instead.
     pub since: Option<i64>,
+    /// Showing this person's comments instead: the story's poster.
+    pub by: Option<String>,
     /// What is searched for, lowercase; empty shows the thread as usual.
     pub query: String,
     pub matches: Vec<ItemId>,
@@ -40,9 +42,9 @@ pub struct Find {
 }
 
 impl Find {
-    fn new(input: Option<Entity<InputState>>, since: Option<i64>, sub: Option<Subscription>) -> Self {
+    pub(super) fn new(input: Option<Entity<InputState>>, since: Option<i64>, sub: Option<Subscription>) -> Self {
         let jump = since.is_some();
-        Find { input, since, query: String::new(), matches: Vec::new(), current: 0, jump, scroll: false, searched: 0, loading: 0, texts: HashMap::new(), _sub: sub }
+        Find { input, since, by: None, query: String::new(), matches: Vec::new(), current: 0, jump, scroll: false, searched: 0, loading: 0, texts: HashMap::new(), _sub: sub }
     }
 
     /// The comments new since `since`, in reading order.
@@ -52,7 +54,7 @@ impl Find {
 
     /// Whether anything is being looked for.
     pub fn active(&self) -> bool {
-        self.since.is_some() || !self.query.is_empty()
+        self.since.is_some() || self.by.is_some() || !self.query.is_empty()
     }
 
     /// Search what is loaded under `root`; returns the ids to fetch next.
@@ -60,13 +62,14 @@ impl Find {
         let (found, missing) = walk(store, root);
         self.searched = found.len();
         self.loading = missing.len();
-        let (texts, query, since) = (&mut self.texts, &self.query, self.since);
+        let (texts, query, since, by) = (&mut self.texts, &self.query, self.since, self.by.as_deref());
         self.matches = found
             .into_iter()
             .filter(|item| item.is_visible())
-            .filter(|item| match since {
-                Some(since) => item.time > since,
-                None => texts.entry(item.id).or_insert_with(|| html::plain(item.text.as_deref().unwrap_or_default()).to_ascii_lowercase()).contains(query.as_str()),
+            .filter(|item| match (since, by) {
+                (Some(since), _) => item.time > since,
+                (_, Some(by)) => item.by.as_deref() == Some(by),
+                _ => texts.entry(item.id).or_insert_with(|| html::plain(item.text.as_deref().unwrap_or_default()).to_ascii_lowercase()).contains(query.as_str()),
             })
             .map(|item| item.id)
             .collect();
@@ -181,7 +184,10 @@ impl ThreadView {
         match event.keystroke.key.as_str() {
             "f3" => self.step_find(back, cx),
             "enter" if typing => self.step_find(back, cx),
-            "escape" if typing => self.close_find(cx),
+            "escape" if typing => {
+                self.close_find(cx);
+                window.dispatch_action(Box::new(crate::keys::FocusReader), cx);
+            }
             _ => return,
         }
         cx.stop_propagation();

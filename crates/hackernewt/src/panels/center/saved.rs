@@ -88,7 +88,15 @@ fn stand_in(mark: &Bookmark, p: &Palette) -> Tile {
         .hover(|el| el.bg(p.surface_hover))
         .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
         .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child(title))
-        .child(div().text_xs().text_color(p.muted).child(if mark.by.is_empty() { format!("#{id}") } else { format!("by {} · #{id}", mark.by) }));
+        .child(
+            div()
+                .flex()
+                .gap(px(4.))
+                .text_xs()
+                .text_color(p.muted)
+                .when(!mark.by.is_empty(), |el| el.child("by").child(crate::ui::user_name::UserName::new(format!("pending-{id}"), mark.by.clone()).color(p.muted)).child("·"))
+                .child(format!("#{id}")),
+        );
     Tile::new(Key::Pending(id), 4, card)
 }
 

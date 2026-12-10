@@ -35,7 +35,7 @@ pub(super) fn announce(news: Vec<ItemId>, cx: &mut App) {
         cx.update(|cx| {
             log::info!("following: notifying about {} new posts", posts.len());
             for note in compose(&posts) {
-                cx.show_system_notification(note);
+                crate::state::quiet::show(note, ("new post", "new posts"), cx);
             }
         });
     })

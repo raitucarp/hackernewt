@@ -42,7 +42,8 @@ pub fn row(view: &mut FeedView, ix: usize, cx: &mut Context<FeedView>) -> AnyEle
         Some(_) => div().h(px(1.)).into_any_element(),
         None => PostSkeleton::new(3).into_any_element(),
     };
-    div().w_full().child(block).into_any_element()
+    let hidden = if ix == 0 { super::feed_hidden::note(view, &p, cx) } else { None };
+    div().w_full().children(hidden).child(block).into_any_element()
 }
 
 /// Ask, Show and Jobs: a board entry, with the board's title above the
@@ -57,7 +58,8 @@ fn board_row(view: &FeedView, board: Board, ix: usize, id: hn_api::ItemId, cx: &
         Some(_) => div().h(px(1.)).into_any_element(),
         None => PostSkeleton::new(2).into_any_element(),
     };
-    div().w_full().when(ix == 0, |el| el.child(boards::intro(board, view.ids.len(), &p))).child(entry).into_any_element()
+    let hidden = if ix == 0 { super::feed_hidden::note(view, &p, cx) } else { None };
+    div().w_full().when(ix == 0, |el| el.child(boards::intro(board, view.ids.len(), &p))).children(hidden).child(entry).into_any_element()
 }
 
 /// The story being read, pinned while its comments scroll by.

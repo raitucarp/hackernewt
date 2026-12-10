@@ -88,9 +88,12 @@ pub fn tile_marked(scope: &str, store: &ItemStore, root: Item, shape: Shape, fre
     let estimate = own_estimate(&root) + branches.iter().map(|c| reply_chain::weight(c) + 1).sum::<usize>();
     let (key, total) = (Key::Item(root.id), root.descendants.max(root.kids.len() as i64));
     let compact = root.is_comment();
+    // Replies by whoever posted the story get an OP tag; the story itself doesn't need one.
+    let op = if compact { store.poster(root.id) } else { root.by.clone() };
     // The rail runs down from the post's avatar, past its replies.
     let rail = if compact { 12. + 16. - 1. } else { 16. + 21. - 1. };
-    let card = PostCard::new(scope, root).density(if compact { Density::Compact } else { Density::Feed }).full_text().no_divider().fresh(fresh);
+    let mine = compact && op.as_deref() == root.by.as_deref();
+    let card = PostCard::new(scope, root).density(if compact { Density::Compact } else { Density::Feed }).full_text().no_divider().fresh(fresh).op(mine);
     let replies = (!branches.is_empty()).then(|| {
         let label = if total == 1 { "1 reply".to_string() } else { format!("{total} replies") };
         div()
@@ -114,7 +117,7 @@ pub fn tile_marked(scope: &str, store: &ItemStore, root: Item, shape: Shape, fre
                     .child(glyph(AppIcon::Thread, 13., p.ember))
                     .child(label),
             )
-            .children(branches.into_iter().map(|chain| reply_chain::card(chain, shape.since, p)))
+            .children(branches.into_iter().map(|chain| reply_chain::card(chain, shape.since, op.as_deref(), p)))
     });
     let element = div()
         .flex()

@@ -1,6 +1,7 @@
 //! A small dialog asking for a name: a new or renamed collection, or the
 //! username the inbox watches.
-//! Enter or the primary button confirms; an empty name is ignored.
+//! Enter or the primary button confirms. While the name is empty the
+//! button is dimmed and a line under the field says a name is needed.
 
 use std::rc::Rc;
 
@@ -47,8 +48,11 @@ pub fn ask(
     let (on_enter, enter_input) = (done.clone(), input.clone());
     window
         .subscribe(&input, cx, move |_, event: &InputEvent, window, cx| {
-            if matches!(event, InputEvent::PressEnter { .. }) {
-                submit(&enter_input, &on_enter, window, cx);
+            match event {
+                InputEvent::PressEnter { .. } => submit(&enter_input, &on_enter, window, cx),
+                // The button and the hint follow what's typed.
+                InputEvent::Change => window.refresh(),
+                _ => {}
             }
         })
         .detach();
@@ -56,13 +60,19 @@ pub fn ask(
     window.open_dialog(cx, move |dialog, _, cx| {
         let p = *Palette::get(cx);
         let (ok_input, ok_done) = (input.clone(), done.clone());
-        dialog.title(div().font_weight(gpui_kit::FontWeight::SEMIBOLD).child(title.clone())).w(px(420.)).child(Input::new(&input)).footer(
-            div()
-                .flex()
-                .justify_end()
-                .gap(px(8.))
-                .child(pill("name-cancel", "Cancel", AppIcon::WinClose, false, &p).on_click(|_, window, cx| window.close_dialog(cx)))
-                .child(pill("name-ok", confirm, AppIcon::Check, true, &p).on_click(move |_, window, cx| submit(&ok_input, &ok_done, window, cx))),
+        let empty = input.read(cx).value().trim().is_empty();
+        let field = div()
+            .flex()
+            .flex_col()
+            .gap(px(6.))
+            .child(Input::new(&input))
+            .when(empty, |el| el.child(div().text_xs().text_color(p.subtle).child(format!("Type a name to {}", confirm.to_lowercase()))));
+        dialog.title(div().font_weight(gpui_kit::FontWeight::SEMIBOLD).child(title.clone())).w(px(420.)).child(field).footer(
+            div().flex().justify_end().gap(px(8.)).child(pill("name-cancel", "Cancel", AppIcon::WinClose, false, &p).on_click(|_, window, cx| window.close_dialog(cx))).child(
+                pill("name-ok", confirm, AppIcon::Check, true, &p)
+                    .when(empty, |el| el.opacity(0.45).cursor_default())
+                    .on_click(move |_, window, cx| submit(&ok_input, &ok_done, window, cx)),
+            ),
         )
     });
     window.focus(&focus, cx);

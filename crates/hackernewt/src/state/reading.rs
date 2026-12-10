@@ -10,7 +10,7 @@ use hn_cache::ReadMark;
 use super::AppState;
 
 #[derive(Default)]
-struct Reading(HashMap<ItemId, ReadMark>);
+pub struct Reading(HashMap<ItemId, ReadMark>);
 
 impl Global for Reading {}
 
@@ -25,7 +25,6 @@ pub fn mark(id: ItemId, cx: &App) -> Option<ReadMark> {
     cx.try_global::<Reading>().and_then(|r| r.0.get(&id).copied())
 }
 
-/// Remember a visit to a story. Comments are not tracked on their own.
 /// Mark the loaded stories among `ids` read; returns how many weren't yet.
 pub fn mark_all(ids: &[hn_api::ItemId], cx: &mut App) -> usize {
     let items: Vec<Item> = AppState::items(cx).read(cx).many(ids);
@@ -34,6 +33,7 @@ pub fn mark_all(ids: &[hn_api::ItemId], cx: &mut App) -> usize {
     fresh
 }
 
+/// Remember a visit to a story. Comments are not tracked on their own.
 pub fn mark_read(item: &Item, cx: &mut App) {
     if item.parent.is_some() || !cx.has_global::<Reading>() {
         return;
@@ -47,6 +47,41 @@ pub fn mark_read(item: &Item, cx: &mut App) {
     cx.background_spawn(async move {
         if let Err(err) = store.mark_read(id, seen) {
             log::warn!("could not save read mark for {id}: {err}");
+        }
+    })
+    .detach();
+    cx.refresh_windows();
+}
+
+/// How many stories you've read.
+pub fn count(cx: &App) -> usize {
+    cx.try_global::<Reading>().map_or(0, |r| r.0.len())
+}
+
+/// Every visit, the latest first.
+pub fn history(cx: &App) -> Vec<(ItemId, ReadMark)> {
+    let mut all: Vec<(ItemId, ReadMark)> = cx.try_global::<Reading>().map(|r| r.0.iter().map(|(id, m)| (*id, *m)).collect()).unwrap_or_default();
+    all.sort_by_key(|(id, m)| (std::cmp::Reverse(m.at), *id));
+    all
+}
+
+/// Forget the visit to `id`, or with `mark` put it back as it was.
+pub fn set(id: ItemId, mark: Option<ReadMark>, cx: &mut App) {
+    if !cx.has_global::<Reading>() {
+        return;
+    }
+    let store = AppState::hub(cx).store().clone();
+    match mark {
+        Some(mark) => cx.global_mut::<Reading>().0.insert(id, mark),
+        None => cx.global_mut::<Reading>().0.remove(&id),
+    };
+    cx.background_spawn(async move {
+        let saved = match mark {
+            Some(mark) => store.put_read(id, mark),
+            None => store.forget_read(id),
+        };
+        if let Err(err) = saved {
+            log::warn!("could not change read mark for {id}: {err}");
         }
     })
     .detach();

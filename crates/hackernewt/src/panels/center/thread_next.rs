@@ -34,7 +34,7 @@ impl ThreadView {
         let facts = item.map(|i| {
             let points = format!("{} {}", format::compact(i.score), format::noun(i.score.max(0) as usize, "point", "points"));
             let comments = format!("{} {}", format::compact(i.descendants), format::noun(i.descendants.max(0) as usize, "comment", "comments"));
-            format!("by {} · {points} · {comments} · {}", i.author(), time::ago(i.time))
+            (i.author().to_string(), format!("· {points} · {comments} · {}", time::ago(i.time)))
         });
         let card = div()
             .id("thread-next")
@@ -61,7 +61,9 @@ impl ThreadView {
                     .gap(px(4.))
                     .child(div().text_xs().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.ember).child(format!("Next in {}", list.label())))
                     .child(div().text_base().font_weight(gpui_kit::FontWeight::BOLD).text_color(p.text).child(title))
-                    .children(facts.map(|f| div().text_xs().text_color(p.muted).child(f))),
+                    .children(facts.map(|(by, rest)| {
+                        div().flex().gap(px(4.)).text_xs().text_color(p.muted).child("by").child(crate::ui::user_name::UserName::new("next", by).color(p.muted)).child(rest)
+                    })),
             )
             .child(glyph(AppIcon::ChevronRight, 18., p.muted));
         card.into_any_element()

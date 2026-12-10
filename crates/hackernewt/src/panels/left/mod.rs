@@ -6,6 +6,7 @@ pub(crate) mod job_filter;
 mod jobs;
 mod nav;
 mod pages;
+mod searches;
 
 use gpui_kit::component::resizable::{resizable_panel, v_resizable};
 use gpui_kit::component::scroll::ScrollableElement as _;
@@ -58,6 +59,7 @@ impl Render for LeftPanel {
         let saved = pages::saved(collections::library(cx).all().len());
         let following = pages::following(crate::state::follows::list(cx).people.len(), crate::state::follows::unseen_count(cx));
         let watched = pages::watching(watching::list(cx).stories.len(), watching::fresh_count(cx));
+        let history = pages::history(crate::state::reading::count(cx));
         let replies = pages::inbox(inbox::name(cx).as_deref(), inbox::unread(cx));
         let navigation = div()
             .size_full()
@@ -90,8 +92,10 @@ impl Render for LeftPanel {
                     .child(div().mx(px(12.)).my(px(6.)).h(px(1.)).bg(p.hairline))
                     .child(nav::page(saved, matches!(root, Route::Saved(_)), &p))
                     .child(nav::page(watched, root == Route::Watching, &p))
+                    .child(nav::page(history, root == Route::History, &p))
                     .child(nav::page(following, root == Route::Following, &p))
-                    .child(nav::page(replies, root == Route::Inbox, &p)),
+                    .child(nav::page(replies, root == Route::Inbox, &p))
+                    .children(searches::section(&p, cx)),
             )
             .child(div().px(px(16.)).py(px(10.)).border_t_1().border_color(p.hairline).child(crate::ui::credits::byline("nav-byline", &p)));
         v_resizable("left-split")

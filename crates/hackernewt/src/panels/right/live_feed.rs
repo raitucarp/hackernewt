@@ -165,7 +165,21 @@ impl Render for LiveFeed {
             )
             .child(div().flex_1().min_h_0().map(|el| {
                 if !prefs::get(cx).live_activity {
-                    el.child(div().p(px(16.)).text_sm().text_color(p.muted).child("Live activity is off. Turn it on in Settings → Data & sync."))
+                    el.child(
+                        div()
+                            .p(px(16.))
+                            .flex()
+                            .flex_col()
+                            .items_start()
+                            .gap(px(10.))
+                            .text_sm()
+                            .text_color(p.muted)
+                            .child("Live activity is off, so new stories and comments don't stream in here.")
+                            .child(
+                                crate::ui::pill::pill("live-turn-on", "Turn on live activity", AppIcon::Pulse, true, &p)
+                                    .on_click(|_, _, cx| prefs::update(cx, |p| p.live_activity = true)),
+                            ),
+                    )
                 } else if count == 0 {
                     el.child(div().p(px(16.)).text_sm().text_color(p.muted).child(offline_note::waiting(
                         status,

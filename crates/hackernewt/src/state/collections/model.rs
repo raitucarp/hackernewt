@@ -139,13 +139,6 @@ impl Library {
         }
     }
 
-    /// Remove a collection ("Saved" stays).
-    pub fn delete(&mut self, collection: &str) {
-        if collection != SAVED {
-            self.collections.retain(|c| c.id != collection);
-        }
-    }
-
     /// Every bookmark once, newest first.
     pub fn all(&self) -> Vec<Bookmark> {
         let mut out: Vec<Bookmark> = Vec::new();
@@ -185,8 +178,8 @@ mod tests {
         lib.forget(1);
         assert!(!lib.contains(1));
         assert!(!lib.toggle(&reads, mark(2, 0)) && lib.note(2).is_none());
-        lib.delete(SAVED);
-        lib.delete(&reads);
+        assert!(lib.delete_keeping(SAVED).is_none());
+        assert!(lib.delete_keeping(&reads).is_some_and(|gone| gone.moved() == 0));
         assert!(lib.get(SAVED).is_some() && lib.get(&reads).is_none());
     }
 

@@ -1,14 +1,11 @@
 //! A user's DiceBear avatar: hover for a profile card, click for the profile.
 
-use std::time::Duration;
-
-use gpui_kit::component::hover_card::HoverCard;
 use gpui_kit::prelude::*;
 use gpui_kit::{App, ElementId, ObjectFit, SharedString, Window, div, img, px};
 
 use crate::state::{AppState, Route, prefs};
 use crate::theme::{Palette, gradient};
-use crate::ui::user_card::UserCard;
+use crate::ui::user_name::with_card;
 
 #[derive(IntoElement)]
 pub struct UserAvatar {
@@ -81,20 +78,6 @@ impl RenderOnce for UserAvatar {
                 cx.stop_propagation();
                 AppState::go(Route::User(name.to_string()), cx);
             });
-        let name = self.name.clone();
-        HoverCard::new(self.id)
-            .open_delay(Duration::from_millis(380))
-            .close_delay(Duration::from_millis(160))
-            .trigger(trigger)
-            .on_open_change({
-                let name = self.name.clone();
-                move |open, _, cx| {
-                    if *open {
-                        AppState::users(cx).update(cx, |store, cx| store.ensure_user(&name, cx));
-                    }
-                }
-            })
-            .content(move |_, _, _| UserCard::new(name.clone()))
-            .into_any_element()
+        with_card(self.id, self.name, gpui_kit::Anchor::TopCenter, trigger)
     }
 }

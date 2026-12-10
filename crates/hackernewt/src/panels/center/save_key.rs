@@ -9,7 +9,7 @@ use hn_api::ItemId;
 
 use super::current::Current;
 use super::thread::{Row, ThreadView};
-use crate::state::{AppState, collections};
+use crate::state::AppState;
 
 impl ThreadView {
     /// The selected parent, match or reply; else the post opened.
@@ -32,6 +32,7 @@ impl Current {
             Current::Thread(thread) => Some(thread.read(cx).selected_id()),
             Current::Rising(rising) => rising.read(cx).nav.selected,
             Current::Watching(page) => page.read(cx).nav.selected,
+            Current::History(page) => page.read(cx).nav.selected,
             Current::Other => None,
         }
     }
@@ -43,7 +44,6 @@ impl Current {
             return;
         };
         let Some(item) = AppState::items(cx).read(cx).get(id).cloned() else { return };
-        let said = collections::toggle_bookmark(&item, cx);
-        window.push_notification(said, cx);
+        crate::ui::save_menu::bookmark(&item, window, cx);
     }
 }

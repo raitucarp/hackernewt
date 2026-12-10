@@ -21,7 +21,7 @@ enum Stop {
 impl ThreadView {
     fn stops(&self, cx: &Context<Self>) -> Vec<Stop> {
         let store = AppState::items(cx).read(cx);
-        let kids = self.item(self.id, cx).map(|i| i.kids).unwrap_or_default();
+        let kids = self.kids(cx);
         let shown = &kids[..self.shown.min(kids.len())];
         let mut stops = Vec::new();
         for (ix, (row, _)) in self.rows.iter().enumerate() {

@@ -18,6 +18,8 @@ pub struct ItemStore {
     items: HashMap<ItemId, Item>,
     trends: HashMap<ItemId, Arc<[Sample]>>,
     pending: HashSet<ItemId>,
+    /// Asked for while online, and Hacker News sent nothing back.
+    failed: HashSet<ItemId>,
     batch: Batch<ItemId>,
 }
 
@@ -34,6 +36,18 @@ impl ItemStore {
         self.items.get(&id)
     }
 
+    /// Whether loading `id` failed (it may not exist), last time it was tried.
+    pub fn failed(&self, id: ItemId) -> bool {
+        self.failed.contains(&id) && !self.items.contains_key(&id)
+    }
+
+    /// Try loading `id` again after it failed.
+    pub fn retry(&mut self, id: ItemId, cx: &mut Context<Self>) {
+        self.failed.remove(&id);
+        self.ensure([id], cx);
+        self.mark([id], cx);
+    }
+
     /// Put `items` in directly, without events, for tests.
     #[cfg(test)]
     pub fn insert_for_test(&mut self, items: impl IntoIterator<Item = Item>) {
@@ -43,6 +57,18 @@ impl ItemStore {
     /// Every loaded story and poll.
     pub fn stories(&self) -> impl Iterator<Item = &Item> {
         self.items.values().filter(|i| hn_cache::history::tracked(i) && i.title.is_some())
+    }
+
+    /// Who posted the story `id` sits under, walking up loaded parents.
+    pub fn poster(&self, mut id: ItemId) -> Option<String> {
+        for _ in 0..64 {
+            let item = self.items.get(&id)?;
+            match item.parent {
+                Some(parent) => id = parent,
+                None => return item.by.clone(),
+            }
+        }
+        None
     }
 
     /// Present items among `ids`, in order.
@@ -105,6 +131,11 @@ impl ItemStore {
             let _ = this.update(cx, |this, cx| {
                 for id in &missing {
                     this.pending.remove(id);
+                }
+                if !crate::ui::offline_note::offline(cx) {
+                    let gone: Vec<ItemId> = missing.iter().copied().filter(|id| !fresh.iter().any(|item| item.id == *id) && !this.items.contains_key(id)).collect();
+                    this.failed.extend(gone.iter().copied());
+                    this.mark(gone, cx);
                 }
                 this.insert_with(fresh, trends, cx);
             });

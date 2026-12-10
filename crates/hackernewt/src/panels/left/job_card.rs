@@ -15,7 +15,6 @@ use super::jobs::JobsPanel;
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
-use crate::util::time;
 
 /// Posted within this many seconds counts as new.
 const FRESH: i64 = 48 * 3600;
@@ -94,7 +93,7 @@ impl RenderOnce for JobCard {
             .when_some(posting.cohort, |el, c| el.child(job_cohort::chip(c, &p)))
             .child(div().flex_1())
             .when(fresh, |el| el.child(div().flex_none().text_color(p.ember).font_weight(gpui_kit::FontWeight::SEMIBOLD).child("New")))
-            .child(div().flex_none().text_color(p.subtle).child(time::ago(item.time)))
+            .child(crate::ui::ago::ago(SharedString::from(format!("job-card-time-{}", item.id)), item.time).text_color(p.subtle))
             .child(save);
         div()
             .id(SharedString::from(format!("job-{id}")))

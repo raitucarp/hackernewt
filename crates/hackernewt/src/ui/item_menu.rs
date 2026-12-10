@@ -61,6 +61,9 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
     }
     let markdown = markdown_link(item);
     menu = menu.item(entry("Copy as Markdown link", AppIcon::Link, move |w, cx| copy(markdown.clone(), "Markdown link", w, cx)));
+    if !item.kids.is_empty() {
+        menu = menu.item(entry("Copy thread as Markdown", AppIcon::Thread, move |w, cx| super::thread_markdown::copy(id, w, cx)));
+    }
     menu = menu.separator().item(entry("Open thread", AppIcon::Thread, move |_, cx| AppState::go(Route::Item(id), cx))).item(entry(
         "Open on Hacker News",
         AppIcon::Globe,
