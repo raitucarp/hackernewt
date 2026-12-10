@@ -71,6 +71,8 @@ pub struct Marks {
     pub fresh: bool,
     /// Matches one of your highlights: the word, site or `@name`.
     pub highlight: Option<String>,
+    /// Posted by the person who posted the thread's story.
+    pub op: bool,
 }
 
 /// A small tick after the name of someone you follow.
@@ -87,6 +89,15 @@ fn followed_tick(author: &str, key: &SharedString, p: &Palette) -> impl IntoElem
 /// `relative`.
 pub fn highlight_edge(p: &Palette) -> gpui_kit::Div {
     div().absolute().left_0().top(px(10.)).bottom(px(10.)).w(px(3.)).rounded_full().bg(p.amber)
+}
+
+/// **OP**: the thread's own poster, so their answers stand out.
+fn op_tag(key: &SharedString) -> impl IntoElement {
+    div()
+        .id(SharedString::from(format!("{key}-op")))
+        .flex_none()
+        .tooltip(|window, cx| Tooltip::new("Original poster: posted the story this thread is about").build(window, cx))
+        .child(Chip::new("OP", Tone::Lagoon))
 }
 
 /// The highlight that matched, with a tooltip saying so.

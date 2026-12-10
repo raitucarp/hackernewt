@@ -45,6 +45,18 @@ impl ItemStore {
         self.items.values().filter(|i| hn_cache::history::tracked(i) && i.title.is_some())
     }
 
+    /// Who posted the story `id` sits under, walking up loaded parents.
+    pub fn poster(&self, mut id: ItemId) -> Option<String> {
+        for _ in 0..64 {
+            let item = self.items.get(&id)?;
+            match item.parent {
+                Some(parent) => id = parent,
+                None => return item.by.clone(),
+            }
+        }
+        None
+    }
+
     /// Present items among `ids`, in order.
     pub fn many(&self, ids: &[ItemId]) -> Vec<Item> {
         ids.iter().filter_map(|id| self.items.get(id).cloned()).collect()

@@ -86,7 +86,9 @@ impl ThreadView {
                                 .text_xs()
                                 .text_color(p.ember)
                                 .child(glyph(AppIcon::Thread, 11., p.ember))
-                                .child(div().truncate().child(format!("Reading @{}'s comment", f.author()))),
+                                .child("Reading")
+                                .child(crate::ui::user_name::UserName::new("pinned-reading", f.author().to_string()).label(format!("@{}'s", f.author())).color(p.ember))
+                                .child("comment"),
                         )
                     }),
             )

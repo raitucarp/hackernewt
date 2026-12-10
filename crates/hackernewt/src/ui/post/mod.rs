@@ -44,6 +44,7 @@ pub struct PostCard {
     selected: bool,
     preview: bool,
     fresh: bool,
+    op: bool,
 }
 
 impl PostCard {
@@ -51,65 +52,7 @@ impl PostCard {
     pub fn new(scope: &str, item: Item) -> Self {
         let key = format!("{scope}-{}", item.id).into();
         let (framed, divider, full, connector, follows, selected, preview, fresh) = (false, true, false, false, false, false, true, false);
-        Self { item, key, density: Density::Feed, reply_to: None, framed, divider, full, connector, follows, selected, preview, fresh }
-    }
-
-    pub fn density(mut self, density: Density) -> Self {
-        self.density = density;
-        self
-    }
-
-    pub fn reply_to(mut self, author: Option<String>) -> Self {
-        self.reply_to = author;
-        self
-    }
-
-    /// No bottom hairline (the caller draws its own separator).
-    pub fn no_divider(mut self) -> Self {
-        self.divider = false;
-        self
-    }
-
-    /// Never clamp the body: the card grows to fit its text.
-    pub fn full_text(mut self) -> Self {
-        self.full = true;
-        self
-    }
-
-    /// Draw a thread line under the avatar, down to the next post in a chain.
-    pub fn connector(mut self, on: bool) -> Self {
-        self.connector = on;
-        self
-    }
-
-    /// Sits right under a post with a connector: tighter top edge.
-    pub fn follows(mut self, on: bool) -> Self {
-        self.follows = on;
-        self
-    }
-
-    /// Keyboard selection: tinted background and an accent edge.
-    pub fn selected(mut self, on: bool) -> Self {
-        self.selected = on;
-        self
-    }
-
-    /// Leave the link preview out (the caller shows it elsewhere).
-    pub fn no_preview(mut self) -> Self {
-        self.preview = false;
-        self
-    }
-
-    /// Mark it **New** (a post you haven't seen from someone you follow).
-    pub fn fresh(mut self, on: bool) -> Self {
-        self.fresh = on;
-        self
-    }
-
-    /// Draw as a standalone rounded card instead of a flat feed row.
-    pub fn framed(mut self) -> Self {
-        self.framed = true;
-        self
+        Self { item, key, density: Density::Feed, reply_to: None, framed, divider, full, connector, follows, selected, preview, fresh, op: false }
     }
 }
 
@@ -122,7 +65,7 @@ impl RenderOnce for PostCard {
         let id = item.id;
         let watch = crate::state::watching::can_watch(&item).then(|| crate::state::watching::watching(id, cx));
         let for_menu = item.clone();
-        let marks = header::Marks { followed: follows::follows(item.author(), cx), fresh: self.fresh, highlight: crate::state::filters::highlight(&item, cx) };
+        let marks = header::Marks { followed: follows::follows(item.author(), cx), fresh: self.fresh, highlight: crate::state::filters::highlight(&item, cx), op: self.op };
         let edge = marks.highlight.is_some();
         let title = item.title.clone().filter(|t| !t.is_empty());
         let clamp = match self.density {
