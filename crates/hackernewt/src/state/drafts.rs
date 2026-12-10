@@ -86,3 +86,14 @@ fn save(cx: &mut App) {
     })
     .detach();
 }
+
+/// Demo mode: `"drafts": { "<parent id>": "text" }`, typed a while ago.
+pub fn set_demo(app: &serde_json::Value, cx: &mut App) {
+    let Some(map) = app.get("drafts").and_then(|v| v.as_object()) else { return };
+    for (n, (id, text)) in map.iter().enumerate() {
+        if let (Ok(id), Some(text)) = (id.parse(), text.as_str()) {
+            let at = hn_cache::now() - 1800 - n as i64 * 600;
+            cx.default_global::<Drafts>().by_parent.insert(id, Draft { text: text.to_string(), at });
+        }
+    }
+}
