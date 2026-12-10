@@ -45,6 +45,7 @@ pub enum Kind {
     Story,
     Person,
     Collection,
+    Draft,
 }
 
 impl Kind {
@@ -56,6 +57,7 @@ impl Kind {
             Kind::Story => "Story",
             Kind::Person => "Person",
             Kind::Collection => "Collection",
+            Kind::Draft => "Draft",
         }
     }
 }

@@ -76,6 +76,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     saved_searches::init(cx);
     quiet::init(cx);
     resume::init(cx);
+    drafts::init(cx);
     karma::init(cx);
     person_notes::init(cx);
     progress::init(cx);
