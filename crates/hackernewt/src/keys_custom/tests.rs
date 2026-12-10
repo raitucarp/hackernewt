@@ -5,7 +5,8 @@ use gpui_kit::Keystroke;
 fn keys_read_in_plain_words() {
     assert_eq!(shown("ctrl-shift-k"), ["Ctrl", "Shift", "K"]);
     assert_eq!(shown("ctrl--"), ["Ctrl", "-"]);
-    assert_eq!(shown("alt-left"), ["Alt", "←"]);
+    // macOS names the Alt key by its symbol.
+    assert_eq!(shown("alt-left"), [if cfg!(target_os = "macos") { "⌥" } else { "Alt" }, "←"]);
     assert_eq!(shown("f11"), ["F11"]);
     assert_eq!(shown("j"), ["J"]);
 }
