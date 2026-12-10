@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use gpui_kit::{App, BorrowAppContext as _, Global};
 use hn_api::Item;
-pub use rules::{Kind, Rules, clean};
+pub use rules::{Kind, Rules, clean, has_words};
 use serde::{Deserialize, Serialize};
 
 use super::AppState;

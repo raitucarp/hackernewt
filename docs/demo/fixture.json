@@ -4,6 +4,11 @@
     "inbox": "mirelle", "following": ["oskarv", "tamsin_k", "jun_ito"], "following_new": 2,
     "watching": [{ "id": 47100003, "new": 4 }, { "id": 47100002, "new": 2 }, { "id": 47100008, "new": 0 }],
     "visited": [{ "id": 47100013, "new": 4 }, { "id": 47100006, "new": 2 }, { "id": 47100011, "new": 0 }, { "id": 47100009, "new": 0 }, { "id": 47100012, "new": 1 }, { "id": 47090001, "ago": "26h" }, { "id": 47090031, "ago": "29h" }, { "id": 47090002, "ago": "50h" }, { "id": 47090032, "ago": "52h" }, { "id": 47090004, "ago": "74h" }, { "id": 47090020, "ago": "97h" }, { "id": 47090003, "ago": "100h" }, { "id": 47090011, "ago": "122h" }, { "id": 47090021, "ago": "145h" }, { "id": 47090013, "ago": "171h" }, { "id": 47090014, "ago": "196h" }, { "id": 47090016, "ago": "219h" }, { "id": 47090017, "ago": "245h" }, { "id": 47090022, "ago": "268h" }, { "id": 47090010, "ago": "291h" }, { "id": 47090012, "ago": "316h" }],
+    "word_alerts": { "words": ["markdown", "syncthing", "local-first"], "found": [
+      { "id": 47100123, "word": "markdown", "by": "tamsin_k", "story": "Show HN: Driftwood – a local-first notes app that syncs over plain files", "text": "Does it handle images and PDFs in the folder, or just Markdown?", "time": 40 },
+      { "id": 47100119, "word": "local-first", "by": "oskarv", "story": "Show HN: Driftwood – a local-first notes app that syncs over plain files", "text": "Lovely UI. Is there a reason it's not open source? The local-first pitch would land even better if I could read the sync code.", "time": 10800 },
+      { "id": 47100211, "word": "syncthing", "by": "quietlamp", "story": "Poll: Where do you keep your notes?", "text": "Plain files, synced with Syncthing. Every app I tried before that is gone.", "time": 14400 }
+    ], "seen": 0 },
     "filters": {
       "mute": { "words": ["blockchain", "nft"], "sites": ["medium.com"], "people": ["growthhacker"] },
       "highlight": { "words": ["rust"], "sites": ["inkwell.press"] }

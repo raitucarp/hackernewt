@@ -45,7 +45,7 @@ pub fn clean(kind: Kind, text: &str) -> Option<String> {
 }
 
 /// Whether `phrase` (lowercase) is in `title` as whole words.
-fn has_words(title: &str, phrase: &str) -> bool {
+pub fn has_words(title: &str, phrase: &str) -> bool {
     let title = title.to_lowercase();
     let word = |c: Option<char>| c.is_some_and(char::is_alphanumeric);
     title.match_indices(phrase).any(|(at, _)| !word(title[..at].chars().next_back()) && !word(title[at + phrase.len()..].chars().next()))

@@ -45,6 +45,7 @@ pub mod tabs;
 pub mod update;
 mod users;
 pub mod watching;
+pub mod word_alerts;
 
 pub use held::Held;
 pub use items::ItemStore;
@@ -86,6 +87,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     custom_feeds::init(cx);
     followups::init(cx);
     reminders::init(cx);
+    word_alerts::init(cx);
     edits::init(cx);
     folder_sync::init(cx);
     watching::init(cx);

@@ -6,6 +6,9 @@ use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, Entity, Render, SharedString, Subscription, Window, div, px};
 
+#[path = "word_alerts.rs"]
+mod word_alerts;
+
 use super::controls::{card, heading, row, switch};
 use super::filter_rows::{RuleRow, rule_row};
 use crate::state::filters::{self, Kind, Which};
@@ -16,6 +19,7 @@ use crate::theme::Palette;
 pub struct FiltersPane {
     mute: Vec<Entity<InputState>>,
     highlight: Vec<Entity<InputState>>,
+    alerts: Entity<word_alerts::WordAlertsPane>,
     _subs: Vec<Subscription>,
 }
 
@@ -47,7 +51,8 @@ impl FiltersPane {
         };
         let mute = inputs(Which::Mute, &mut subs, cx);
         let highlight = inputs(Which::Highlight, &mut subs, cx);
-        Self { mute, highlight, _subs: subs }
+        let alerts = cx.new(|cx| word_alerts::WordAlertsPane::new(window, cx));
+        Self { mute, highlight, alerts, _subs: subs }
     }
 
     fn input(&self, which: Which, kind: Kind) -> &Entity<InputState> {
@@ -114,6 +119,8 @@ impl Render for FiltersPane {
                 .into_any_element()],
                 &p,
             ))
+            .child(div().h(px(18.)))
+            .child(self.alerts.clone())
             .child(div().pt(px(10.)).text_xs().text_color(p.subtle).child("Words match whole words, ignoring case. Sites include their subdomains. Saved on this computer only."))
     }
 }
