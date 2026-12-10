@@ -26,6 +26,11 @@ pub fn later(unread: usize, total: usize) -> Page {
     Page { id: "nav-later", label: "Read later", hint, icon: AppIcon::Later, active_icon: AppIcon::Later, route, badge: 0 }
 }
 
+/// The Daily digest row: the day's top stories you haven't opened.
+pub fn digest() -> Page {
+    Page { id: "nav-digest", label: "Daily digest", hint: "Top stories you missed".into(), icon: AppIcon::News, active_icon: AppIcon::News, route: Route::Digest, badge: 0 }
+}
+
 /// The Rising row, under the feeds: how many stories are climbing fast.
 pub fn rising(climbing: usize) -> Page {
     let hint = match climbing {

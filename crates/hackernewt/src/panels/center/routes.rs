@@ -16,7 +16,7 @@ use super::profiles::ProfilesView;
 use super::saved::SavedView;
 use super::settings::SettingsView;
 use super::thread::ThreadView;
-use super::{CenterPanel, following, history, rising, submit, watching};
+use super::{CenterPanel, following, history, rising, stories, submit, watching};
 use crate::state::Route;
 
 /// Pages kept for Back and Forward.
@@ -65,6 +65,10 @@ impl CenterPanel {
             Route::Rising => {
                 let rising = cx.new(rising::RisingView::new);
                 (Current::Rising(rising.clone()), rising.into(), "Rising".into())
+            }
+            Route::Digest => {
+                let page = cx.new(|cx| stories::StoriesView::new(stories::Listing::Digest, cx));
+                (Current::Stories(page.clone()), page.into(), "Daily digest".into())
             }
             Route::Watching => {
                 let page = cx.new(watching::WatchingView::new);

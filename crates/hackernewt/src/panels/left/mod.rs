@@ -74,6 +74,7 @@ impl Render for LeftPanel {
         ];
         let mut feeds: Vec<(&'static str, gpui_kit::AnyElement)> = StoryList::ALL.iter().map(|list| (list.key(), nav::item(*list, active, self.hovered, &p, cx))).collect();
         feeds.push(("rising", nav::page(pages::rising(crate::state::rising::climbing(cx)), root == Route::Rising, &p)));
+        feeds.push(("digest", nav::page(pages::digest(), root == Route::Digest, &p)));
         feeds.push(("past", nav::page(pages::past(), matches!(root, Route::Past(_)), &p)));
         feeds.push(("hiring", nav::page(pages::hiring(), root == Route::Hiring, &p)));
         let feeds = arrange::ordered(&left_rows::feeds(), &mut feeds, &p, cx);

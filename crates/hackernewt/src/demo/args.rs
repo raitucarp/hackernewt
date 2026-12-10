@@ -62,6 +62,7 @@ fn open(what: &str) -> Result<Open, String> {
         ("live", "") => Route::Live,
         ("following", "") => Route::Following,
         ("rising", "") => Route::Rising,
+        ("digest", "") => Route::Digest,
         ("watching", "") => Route::Watching,
         ("history", "") => Route::History,
         ("hiring", "") => Route::Hiring,

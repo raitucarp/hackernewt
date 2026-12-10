@@ -5,6 +5,7 @@ pub mod account;
 pub mod articles;
 pub mod batch;
 pub mod collections;
+pub mod digest;
 pub mod discussed;
 pub mod drafts;
 pub mod filters;
@@ -73,6 +74,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     inbox::init(cx);
     follows::init(cx);
     rising::init(cx);
+    digest::init(cx);
     watching::init(cx);
     filters::init(cx);
     saved_searches::init(cx);

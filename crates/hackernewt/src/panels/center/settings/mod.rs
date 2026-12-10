@@ -13,6 +13,7 @@ mod controls;
 mod data;
 mod data_rows;
 mod desktop;
+mod digest;
 mod filter_rows;
 mod filters;
 mod following;
@@ -132,6 +133,7 @@ impl SettingsView {
                 .child(inbox::section(p, cx))
                 .child(following::section(p, cx))
                 .child(watching::section(p, cx))
+                .child(digest::section(p, cx))
                 .child(quiet::section(p, cx))
                 .child(desktop::tray_section(p, cx))
                 .into_any_element(),

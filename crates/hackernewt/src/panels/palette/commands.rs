@@ -99,6 +99,7 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
         feed("Show HN", "Things people made", AppIcon::NavShow, StoryList::Show, "5"),
         feed("Jobs", "Hiring posts", AppIcon::NavJobs, StoryList::Job, "6"),
         page("Rising", "Stories gaining points fastest", AppIcon::Trend, Route::Rising).keys("7"),
+        page("Daily digest", "The day's top stories you haven't opened", AppIcon::News, Route::Digest),
         page("Past front pages", "Any day's front page, yesterday's first", AppIcon::Calendar, Route::Past(crate::panels::center::yesterday())),
         page("Who is hiring", "This month's job postings, with filters", AppIcon::Briefcase, Route::Hiring),
         page("Saved", "Your bookmarks and collections", AppIcon::Bookmark, Route::Saved(None)),
