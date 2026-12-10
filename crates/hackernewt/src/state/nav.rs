@@ -28,6 +28,8 @@ pub enum Route {
     History,
     /// The front page of a day gone by.
     Past(jiff::civil::Date),
+    /// This month's Who is hiring postings.
+    Hiring,
     /// The form to submit a story.
     Submit,
     Settings,
@@ -76,7 +78,7 @@ impl Navigator {
             self.stack.pop();
         }
         // Feeds, Rising, Saved, Watching, Inbox and Following are roots: going to one resets the history.
-        if matches!(route, Route::Feed(_) | Route::Rising | Route::Saved(_) | Route::Watching | Route::History | Route::Inbox | Route::Following | Route::Past(_)) {
+        if matches!(route, Route::Feed(_) | Route::Rising | Route::Saved(_) | Route::Watching | Route::History | Route::Inbox | Route::Following | Route::Past(_) | Route::Hiring) {
             self.stack.clear();
         }
         self.stack.push(route);

@@ -10,6 +10,7 @@ pub mod drafts;
 pub mod filters;
 pub mod follows;
 mod held;
+pub mod hiring;
 pub mod inbox;
 mod items;
 mod live;

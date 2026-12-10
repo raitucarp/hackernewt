@@ -52,6 +52,8 @@ pub struct SearchQuery {
     pub since: Option<i64>,
     /// Only posts made before this Unix time.
     pub until: Option<i64>,
+    /// Only this story and the comments in it.
+    pub story: Option<crate::model::ItemId>,
 }
 
 impl SearchQuery {
@@ -78,6 +80,12 @@ impl SearchQuery {
     /// Only posts made at or after `unix`.
     pub fn since(mut self, unix: i64) -> Self {
         self.since = Some(unix);
+        self
+    }
+
+    /// Only `id` and the comments in its thread.
+    pub fn in_story(mut self, id: crate::model::ItemId) -> Self {
+        self.story = Some(id);
         self
     }
 
@@ -126,6 +134,9 @@ impl SearchQuery {
             }
             if let Some(name) = &self.author {
                 groups.push(format!("author_{name}"));
+            }
+            if let Some(id) = self.story {
+                groups.push(format!("story_{id}"));
             }
             if !groups.is_empty() {
                 q.append_pair("tags", &groups.join(","));

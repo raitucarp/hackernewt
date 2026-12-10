@@ -90,6 +90,7 @@ impl Render for LeftPanel {
                     .children(StoryList::ALL.iter().map(|list| nav::item(*list, active, self.hovered, &p, cx)))
                     .child(nav::page(pages::rising(crate::state::rising::climbing(cx)), root == Route::Rising, &p))
                     .child(nav::page(pages::past(), matches!(root, Route::Past(_)), &p))
+                    .child(nav::page(pages::hiring(), root == Route::Hiring, &p))
                     .child(div().mx(px(12.)).my(px(6.)).h(px(1.)).bg(p.hairline))
                     .child(nav::page(saved, matches!(root, Route::Saved(_)), &p))
                     .child(nav::page(watched, root == Route::Watching, &p))

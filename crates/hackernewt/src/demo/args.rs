@@ -63,6 +63,7 @@ fn open(what: &str) -> Result<Open, String> {
         ("rising", "") => Route::Rising,
         ("watching", "") => Route::Watching,
         ("history", "") => Route::History,
+        ("hiring", "") => Route::Hiring,
         // `past:` is yesterday, `past:7` a week ago, `past:2024-03-04` that day.
         ("past", day) => Route::Past(past_day(day).ok_or_else(|| format!("past:{day} is not a day"))?),
         ("submit", "") => Route::Submit,

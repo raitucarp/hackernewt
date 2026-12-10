@@ -31,6 +31,12 @@ pub fn past() -> Page {
     Page { id: "nav-past", label: "Past", hint, icon: AppIcon::Calendar, active_icon: AppIcon::Calendar, route: Route::Past(yesterday), badge: 0 }
 }
 
+/// The Who is hiring row: this month's job postings.
+pub fn hiring() -> Page {
+    let hint = "This month's job postings".to_string();
+    Page { id: "nav-hiring", label: "Who is hiring", hint, icon: AppIcon::Briefcase, active_icon: AppIcon::Briefcase, route: Route::Hiring, badge: 0 }
+}
+
 /// The Watching row: stories you watch, with how many have new comments.
 pub fn watching(count: usize, fresh: usize) -> Page {
     let hint = match (count, fresh) {

@@ -26,6 +26,9 @@ pub struct SearchHit {
     pub story_id: Option<ItemId>,
     #[serde(default)]
     pub story_title: Option<String>,
+    /// What a comment replies to: its story for a top-level comment.
+    #[serde(default)]
+    pub parent_id: Option<ItemId>,
     #[serde(default)]
     pub created_at_i: i64,
     #[serde(rename = "_tags", default)]

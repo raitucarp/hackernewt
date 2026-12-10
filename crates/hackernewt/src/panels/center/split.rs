@@ -29,7 +29,10 @@ pub fn toggle(cx: &mut App) {
 
 /// Whether `root` is a page that lists stories to open.
 fn lists(root: &Route) -> bool {
-    matches!(root, Route::Feed(_) | Route::Rising | Route::Saved(_) | Route::Watching | Route::History | Route::Following | Route::Inbox | Route::Domain(_) | Route::Past(_))
+    matches!(
+        root,
+        Route::Feed(_) | Route::Rising | Route::Saved(_) | Route::Watching | Route::History | Route::Following | Route::Inbox | Route::Domain(_) | Route::Past(_) | Route::Hiring
+    )
 }
 
 /// The thread to show beside `root`'s list, when split view applies.

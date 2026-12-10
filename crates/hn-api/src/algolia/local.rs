@@ -26,7 +26,7 @@ pub fn answer(url: &str, items: &[Item], by_id: &HashMap<ItemId, Item>) -> Searc
         .iter()
         .filter(|item| item.is_visible() && (since..until).contains(&item.time))
         .filter(|item| {
-            let tags = tags(item);
+            let tags = tags(item, by_id);
             wanted.iter().all(|group| group.iter().any(|t| tags.contains(t)))
         })
         .filter(|item| {
@@ -84,8 +84,8 @@ fn searchable(item: &Item) -> String {
     [item.title(), item.text.as_deref().unwrap_or_default(), item.url.as_deref().unwrap_or_default(), item.author()].join(" ")
 }
 
-/// Algolia's `_tags` for an item.
-fn tags(item: &Item) -> Vec<String> {
+/// Algolia's `_tags` for an item, `story_<id>` naming the story it is in.
+fn tags(item: &Item, by_id: &HashMap<ItemId, Item>) -> Vec<String> {
     let kind = match item.kind {
         ItemKind::Story => "story",
         ItemKind::Comment => "comment",
@@ -93,7 +93,7 @@ fn tags(item: &Item) -> Vec<String> {
         ItemKind::Poll => "poll",
         ItemKind::Pollopt => "pollopt",
     };
-    let mut tags = vec![kind.to_string(), format!("author_{}", item.author())];
+    let mut tags = vec![kind.to_string(), format!("author_{}", item.author()), format!("story_{}", root(item, by_id).id)];
     if item.title().starts_with("Ask HN") {
         tags.push("ask_hn".into());
     }
@@ -121,8 +121,9 @@ fn hit(item: &Item, by_id: &HashMap<ItemId, Item>) -> SearchHit {
         num_comments: (!comment).then_some(item.descendants),
         story_id: Some(story.id),
         story_title: comment.then(|| story.title().to_string()),
+        parent_id: item.parent,
         created_at_i: item.time,
-        tags: tags(item),
+        tags: tags(item, by_id),
     }
 }
 
