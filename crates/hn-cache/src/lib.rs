@@ -16,6 +16,7 @@
 #![allow(clippy::result_large_err)]
 
 mod active;
+mod article_search;
 mod articles;
 pub mod clear;
 mod entry;
@@ -32,6 +33,7 @@ mod store;
 mod tables;
 pub mod thread_search;
 
+pub use article_search::ArticleHit;
 pub use entry::{Stamped, now};
 pub use error::{CacheError, Result};
 pub use history::Sample;

@@ -1,5 +1,9 @@
 //! The search dropdown: a header (see `search_header`), the result rows (one
-//! highlighted when picked with the arrow keys) and the key hints.
+//! highlighted when picked with the arrow keys), matches inside the
+//! articles you kept (see `search_articles`) and the key hints.
+
+#[path = "search_articles.rs"]
+mod search_articles;
 
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::*;
@@ -42,6 +46,7 @@ pub fn render(search: &SearchBox, cx: &mut Context<SearchBox>) -> AnyElement {
         .track_scroll(&search.rows_scroll)
         .children(rows)
         .children(super::search_more::row(search, results, &p, cx))
+        .children(search_articles::section(&results.query, &p, cx))
         // Last: the scrollbar is a child too, and the arrow keys scroll to a
         // row by its place among the children.
         .vertical_scrollbar(&search.rows_scroll);

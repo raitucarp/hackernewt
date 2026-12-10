@@ -134,4 +134,11 @@ impl Hub {
         let store = self.store.clone();
         self.spawn_blocking(move || store.search_local(&query))
     }
+
+    /// Kept articles holding every one of `words` (lowercase).
+    pub fn search_articles(&self, words: Vec<String>, limit: usize) -> impl Future<Output = Vec<hn_cache::ArticleHit>> + use<> {
+        let store = self.store.clone();
+        let task = self.spawn_blocking(move || store.search_articles(&words, limit));
+        async move { task.await.unwrap_or_default() }
+    }
 }
