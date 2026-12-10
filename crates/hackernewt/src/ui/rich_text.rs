@@ -56,7 +56,9 @@ impl RenderOnce for RichText {
         let is_open = *expanded.read(cx);
         let clamp = self.clamp.filter(|_| self.long && !is_open);
         let toggle = self.long && self.clamp.is_some();
+        let family = crate::theme::typography::Typography::get(cx).reading_family();
         div()
+            .when_some(family, |el, family| el.font_family(family))
             .flex()
             .flex_col()
             .gap(px(4.))

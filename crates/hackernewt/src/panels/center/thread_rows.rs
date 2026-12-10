@@ -72,6 +72,9 @@ impl Render for ThreadView {
         let pinned = self.pinned(cx);
         let body = div().flex_1().min_h_0().relative().child(probe).child(rows).child(scrollbar::overlay("thread-scrollbar", &self.list)).children(pinned);
         let bar = self.find_bar(cx);
-        div().size_full().flex().flex_col().capture_key_down(cx.listener(Self::find_key)).children(bar).child(body).into_any_element()
+        // Reading width: the thread keeps a column of its own in the middle.
+        let column = div().size_full().flex().flex_col().when_some(crate::state::prefs::get(cx).reading_width.max(), |el, w| el.max_w(px(w)));
+        let column = column.children(bar).child(body);
+        div().size_full().flex().justify_center().capture_key_down(cx.listener(Self::find_key)).child(column).into_any_element()
     }
 }
