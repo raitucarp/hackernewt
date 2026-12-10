@@ -19,7 +19,11 @@ pub(super) fn tray_section(p: &Palette, cx: &App) -> AnyElement {
         rows.push(
             row(
                 if cfg!(target_os = "macos") { "Menu bar icon" } else { "Tray icon" },
-                "Shows how many replies are unread and how many new posts people you follow have made. Click it to bring HackerNewt forward; its menu opens Inbox or Following.",
+                if cfg!(target_os = "linux") {
+                    "Shows how many replies are unread and how many new posts people you follow have made. Click it to bring HackerNewt forward; its menu opens Inbox or Following. On GNOME it needs the AppIndicator extension."
+                } else {
+                    "Shows how many replies are unread and how many new posts people you follow have made. Click it to bring HackerNewt forward; its menu opens Inbox or Following."
+                },
                 switch("desktop-tray", tray, p, move |cx| desktop::update(cx, |d| d.tray = !tray)),
                 p,
             )
@@ -37,7 +41,7 @@ pub(super) fn tray_section(p: &Palette, cx: &App) -> AnyElement {
             );
         }
     } else {
-        rows.push(row("Tray icon", "Not on Linux yet: closing the window quits HackerNewt.", div(), p).into_any_element());
+        rows.push(row("Tray icon", "Not on this system: closing the window quits HackerNewt.", div(), p).into_any_element());
     }
     div().child(heading("Tray and window", p)).child(card(rows, p)).into_any_element()
 }

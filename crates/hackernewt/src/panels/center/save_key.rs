@@ -33,6 +33,7 @@ impl Current {
             Current::Rising(rising) => rising.read(cx).nav.selected,
             Current::Watching(page) => page.read(cx).nav.selected,
             Current::History(page) => page.read(cx).nav.selected,
+            Current::Stories(page) => page.read(cx).nav.selected,
             Current::Other => None,
         }
     }

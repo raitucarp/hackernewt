@@ -1,14 +1,14 @@
-//! Keyboard reading on Rising (see [`super::card_nav`]): j/k move through
+//! Keyboard reading on Rising (see [`crate::panels::center::card_nav`]): j/k move through
 //! the ranking (#1, #2, …), Enter opens the story, o its link.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, div, px};
 use hn_api::Item;
 
-use super::card_nav;
-use super::cards::{self, Shape};
-use super::rising::RisingView;
-use super::rising_header;
+use super::RisingView;
+use super::header as rising_header;
+use crate::panels::center::card_nav;
+use crate::panels::center::cards::{self, Shape};
 use crate::state::ItemStore;
 use crate::theme::Palette;
 use crate::ui::masonry::Tile;

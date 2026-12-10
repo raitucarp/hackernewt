@@ -31,7 +31,7 @@ pub struct DomainView {
     pub(super) domain: SharedString,
     pub(super) sort: SearchSort,
     /// Stories found so far, in the order Algolia gave them.
-    ids: Vec<ItemId>,
+    pub(super) ids: Vec<ItemId>,
     /// Those and the replies drawn under them.
     watched: HashSet<ItemId>,
     /// Stories from the site on HN, as Algolia counts them.

@@ -9,7 +9,7 @@ use gpui_kit::{AnyElement, App, Entity, SharedString, div, px};
 use hn_api::{Item, ItemId};
 use hn_cache::ReadMark;
 
-use super::card_nav::CardNav;
+use super::HistoryView;
 use crate::state::{AppState, Route, reading};
 use crate::theme::{Palette, gradient};
 use crate::ui::chip::{Chip, Tone};
@@ -80,12 +80,13 @@ pub(super) fn empty(p: &Palette) -> AnyElement {
 }
 
 pub(super) fn no_match(p: &Palette) -> AnyElement {
-    note(["No story in your history matches.", "The filter looks at titles, sites and who posted them."], p)
+    note(["No story in your history matches.", "The search looks at titles, sites, who posted them, and the comments of each thread as kept on this computer."], p)
 }
 
 /// The rows, with a heading where the day changes.
-pub(super) fn list(visits: &[(ItemId, ReadMark)], nav: &CardNav, p: &Palette, cx: &App) -> Vec<AnyElement> {
-    let (now, store) = (hn_cache::now(), AppState::items(cx).read(cx));
+pub(super) fn list(visits: &[(ItemId, ReadMark)], view: &HistoryView, p: &Palette, cx: &App) -> Vec<AnyElement> {
+    let (now, store, nav) = (hn_cache::now(), AppState::items(cx).read(cx), &view.nav);
+    let words = words(&view.filter.read(cx).value());
     let mut out = Vec::new();
     let mut last = String::new();
     for &(id, mark) in visits {
@@ -99,16 +100,17 @@ pub(super) fn list(visits: &[(ItemId, ReadMark)], nav: &CardNav, p: &Palette, cx
             last = day;
         }
         out.push(match item {
-            Some(item) => nav.ring(id, div().child(row(item, mark, p)), p).into_any_element(),
+            Some(item) => nav.ring(id, div().child(row(item, mark, crate::state::followups::get(id, cx), p)), p).into_any_element(),
             None => div().px(px(12.)).py(px(8.)).text_sm().text_color(p.subtle).child(format!("Loading story #{id}…")).into_any_element(),
         });
+        out.extend(view.hits.get(&id).filter(|_| !words.is_empty()).map(|hits| super::hits::lines(hits, &words, p)));
     }
     out
 }
 
 /// One story: when you read it, its title and site, the poster and counts,
-/// and how many comments came since.
-fn row(item: Item, mark: ReadMark, p: &Palette) -> AnyElement {
+/// how many comments came since, and whether the poster answered.
+fn row(item: Item, mark: ReadMark, follow: Option<crate::state::followups::FollowUp>, p: &Palette) -> AnyElement {
     let id = item.id;
     let fresh = mark.new_since(u32::try_from(item.descendants.max(0)).unwrap_or(u32::MAX));
     let title: SharedString = item.title().to_string().into();
@@ -180,6 +182,7 @@ fn row(item: Item, mark: ReadMark, p: &Palette) -> AnyElement {
                         .child(facts),
                 ),
         )
+        .children(follow.map(|f| Chip::new(format!("{} answered ×{}", f.poster, f.count), Tone::Violet)))
         .when(fresh > 0, |el| el.child(Chip::new(format!("+{fresh} new"), Tone::Accent)))
         .into_any_element()
 }

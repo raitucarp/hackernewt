@@ -8,6 +8,9 @@
 //!   n/p next/previous page (in a thread: next/previous new comment) ·
 //!   1–6 switch feed · 7 Rising · 8 Watching · / search · ? or F1 every
 //!   shortcut · Backspace or Esc back.
+//! * With vim-style keys on ("Vim" joins the reader's context): gg / G
+//!   first / last · Ctrl+D / Ctrl+U five down / up · h back · l open ·
+//!   / find in a thread (search elsewhere).
 
 use gpui_kit::{App, KeyBinding, actions};
 use hn_api::StoryList;
@@ -41,7 +44,14 @@ actions!(
     ]
 );
 
+actions!(vim, [VimSlash, HalfDown, HalfUp]);
+
 pub const READER: &str = "Reader";
+
+/// The reader's key context: with vim-style keys on, "Vim" joins it.
+pub fn reader_context(cx: &App) -> &'static str {
+    if crate::state::prefs::get(cx).vim_keys { "Reader Vim" } else { READER }
+}
 
 pub fn init(cx: &mut App) {
     let (settings, theme, search, back, palette, palette_alt, find) = if cfg!(target_os = "macos") {
@@ -97,6 +107,17 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("6", FeedJobs, r),
         KeyBinding::new("7", FeedRising, r),
         KeyBinding::new("8", FeedWatching, r),
+    ]);
+    // Bound after the reading keys, so `/` and the rest win while "Vim" is on.
+    let v = Some("Vim");
+    cx.bind_keys([
+        KeyBinding::new("g g", SelectFirst, v),
+        KeyBinding::new("shift-g", SelectLast, v),
+        KeyBinding::new("ctrl-d", HalfDown, v),
+        KeyBinding::new("ctrl-u", HalfUp, v),
+        KeyBinding::new("h", GoBack, v),
+        KeyBinding::new("l", OpenSelected, v),
+        KeyBinding::new("/", VimSlash, v),
     ]);
     crate::panels::center::split::init(cx);
     crate::panels::palette::init(cx);

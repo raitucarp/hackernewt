@@ -21,7 +21,21 @@ export const you: DocPage[] = [
         controls: [
           { name: "Username, Password", how: "Type", does: "Your Hacker News login. **Enter** in the password field signs in." },
           { icon: "user", name: "Sign in", how: "Click", does: "Shows “Signing in…”, then “Signed in as @you”, or the error. The password field is cleared either way." },
-          { icon: "user", name: "Sign out", how: "Click", does: "Forgets the session cookie and this session's votes." },
+          { icon: "user", name: "Sign out", how: "Click", does: "Forgets the session cookie and this session's votes. If you keep [another account](#accounts) here, it's signed in instead." },
+        ],
+      },
+      {
+        id: "accounts",
+        title: "More than one account",
+        body: [
+          "Signed in, click **Add account** and sign in with another username: the first account stays, listed under the one in use, and you can switch between them. As with one account, only session cookies are kept, never passwords.",
+          "Switching changes who votes, replies and submits, and the [Inbox](/docs/inbox/) checks for the new name's replies. **Sign out** forgets only the account in use and signs in the next one, saying so, for example **Signed out of @jun_ito; now @newt_at_work**.",
+        ],
+        shot: { file: "settings-accounts.webp", alt: "Settings, Account: signed in as @jun_ito, with @newt_at_work kept below it with Switch and Forget buttons" },
+        controls: [
+          { icon: "user-plus", name: "Add account", how: "Click", does: "Shows the sign-in form, with **Cancel** to go back." },
+          { icon: "swap", name: "Switch", how: "Click", does: "Signs in as that account; the message says **Switched to @name**. The [command palette](/docs/command-palette/) has **Switch to @name** too." },
+          { icon: "close", name: "Forget", how: "Click", does: "Forgets that account's cookie on this computer." },
         ],
       },
       {
@@ -30,6 +44,15 @@ export const you: DocPage[] = [
         body: [
           "The **points** button on any card upvotes; click again to take it back. The arrow lights and the number goes up at once. If Hacker News refuses, both turn back and a message says why. Reply in the box under a thread's main post (see [Threads](/docs/threads/)); what you type is kept if you leave, and **Ctrl Enter** sends it. If your session expires, you're signed out, and the message has a **Sign in** button that opens this tab.",
         ],
+      },
+      {
+        id: "drafts",
+        title: "Unsent replies",
+        body: [
+          "A reply you start and don't send is saved a few seconds after you stop typing, so the box finds it again when you come back to the thread, even after quitting. Sending the reply clears it. The newest 50 drafts are kept, for 30 days.",
+          "To find them, open the [command palette](/docs/command-palette/) and type **draft** or **reply**: each shows as **Reply: …** with when you typed it, tagged **Draft**, and opens the thread it answers.",
+        ],
+        shot: { file: "palette-draft.webp", alt: "The command palette with “draft” typed: “Reply: We have a few thousand notes too and…”, typed 30m ago, tagged Draft" },
       },
       {
         id: "quiet-hours",
@@ -145,7 +168,7 @@ export const you: DocPage[] = [
           { icon: "download", name: "Export", how: "Click", does: "Saves the collection on show, or every collection under **All**, to a file you choose (tooltip “Export as Markdown”). See [Export](#export)." },
           { icon: "folder", name: "Folder", how: "Click", does: "Shows `collections.json` in your file manager (“Show the collections file”)." },
         ],
-        tip: "Bookmarks live in `collections.json` in the app's data folder, and saved threads and articles in its database; clearing the cache never touches them.",
+        tip: "Bookmarks live in `collections.json` in the app's data folder, and saved threads and articles in its database; clearing the cache never touches them. [Read later](/docs/read-later/) is one of the collections, with a row of its own.",
       },
       {
         id: "filter",
@@ -192,6 +215,43 @@ export const you: DocPage[] = [
           "Click the **download** button at the right of the bar and choose where to save. HackerNewt writes the collection you're looking at, or under **All** every collection, each under its own heading. A message at the bottom of the window says how many bookmarks it wrote, for example “Exported 4 bookmarks to Saved.md”.",
           "The file is **Markdown** unless its name ends in `.json`. In Markdown every bookmark is a link: a story links to its article, with its discussion on Hacker News beside it, and shows its points, comments, author and the day you saved it; a comment links to Hacker News and quotes its text. Your [note](#notes) follows as **Note:**. Paste it into a notes app or keep it as a reading list.",
           "Name the file with `.json` instead to get **JSON**: a list of collections, each with its bookmarks' `id`, `title`, `by`, `url`, `hn` (the discussion), `points`, `comments`, `text`, your `note` and `saved` date, for scripts and other tools. Facts HackerNewt doesn't have for an item (one never loaded, for example) are left out.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "read-later",
+    kind: "feature",
+    title: "Read later",
+    subtitle: "A queue of stories that reads offline",
+    icon: "later",
+    tone: "text-rose",
+    group: "You",
+    intro:
+      "Found a long read you don't have time for now? Queue it in Read later. Like saving, it keeps the story's whole thread and its article, so the queue reads on a train or a plane.",
+    hero: { file: "read-later.webp", alt: "The Read later page: the Read later tab lit among All and Saved, with three queued stories as conversation cards" },
+    blocks: [
+      {
+        id: "queue",
+        title: "Queueing a story",
+        body: [
+          "Right-click any story and choose **Read later**. HackerNewt fetches its whole thread and, for a link, the article text that [reading mode](/docs/threads/#reader) shows, and keeps them. **Remove from Read later** in the same menu takes it off.",
+        ],
+        controls: [
+          { icon: "later", name: "Read later", how: "Right-click a story", does: "Queues it; a message confirms it." },
+          { icon: "later", name: "Remove from Read later", how: "Right-click", does: "Takes it off the queue." },
+        ],
+      },
+      {
+        id: "page",
+        title: "The queue",
+        body: [
+          "The **Read later** row in the left panel, under Saved, says how many queued stories you haven't opened, for example **2 to read**, or **All read**, and opens the queue. Like the other rows it can be [moved or hidden](/docs/appearance/#left-panel).",
+          "The queue is a collection of its own, so it's also a tab on the [Saved](/docs/saved/) page and works like any collection there: the filter box, notes, export and import.",
+        ],
+        controls: [
+          { icon: "later", name: "Read later (left panel)", how: "Click", does: "Opens the queue." },
+          { name: "A story", how: "Click", does: "Opens its thread, from the cache when offline." },
         ],
       },
     ],
@@ -312,8 +372,28 @@ export const you: DocPage[] = [
           { name: "Title", how: "Hover", does: "The whole title, when it's cut short." },
           { icon: "globe", name: "Site", how: "Click", does: "Opens the [site view](/docs/domains/)." },
           { name: "Poster's name", how: "Click  Hover", does: "Opens their profile; hovering shows their profile card." },
-          { icon: "search", name: "Filter history…", how: "Type", does: "Shows only the stories whose title, site or poster has every word you type. The **×** at its end clears it." },
+          { icon: "search", name: "Search history, comments too…", how: "Type", does: "Shows only the stories whose title, site or poster has every word you type, or with a comment that has them. See [Searching comments](#search). The **×** at its end clears it." },
+          { name: "“brannoch answered ×2”", how: "Look", does: "The poster commented in their own thread after your visit. See [Follow-ups](#followups)." },
           { name: "Remove from History", how: "Right-click a row", does: "Below the usual [item menu](/docs/menus/). The story counts as unread again; the message has **Undo**." },
+        ],
+      },
+      {
+        id: "search",
+        title: "Searching comments",
+        body: [
+          "The box also searches the text of every comment kept on this computer under the stories you've read, offline. A story shows when its title, site or poster matches, or when any comment in its thread holds every word you typed. Under it, up to three matching comments show who wrote them and a piece of the text around the first word, the words marked.",
+        ],
+        shot: { file: "history-search.webp", alt: "History with “checkpoint” typed: the SQLite WAL story, and under it quietlamp's comment with “checkpoint” marked" },
+        controls: [
+          { icon: "comment", name: "A matching comment", how: "Click", does: "Opens that comment." },
+        ],
+      },
+      {
+        id: "followups",
+        title: "Follow-ups",
+        body: [
+          "When the person who posted a story you read comments in its thread afterwards, often answering questions, History marks the story, for example **brannoch answered ×2**, next to its **+4 new** count. Opening the story clears it; the answers are marked **New** there.",
+          "Every 20 minutes HackerNewt checks the stories you read in the last 3 days (up to 25) with Hacker News search. While it's in the background, a system notification says so, for example **brannoch answered in their thread**; clicking it opens the story. Turn it off in **Settings → Account → Watching → Notify me when a poster answers in a thread I read**.",
         ],
       },
       {

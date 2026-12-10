@@ -106,6 +106,13 @@ app_icons! {
     ArrowDown => "arrow-down",
     Resume => "resume",
     Chart => "chart",
+    Volume => "volume",
+    Outline => "outline",
+    Funnel => "funnel",
+    Later => "later",
+    News => "news",
+    Pencil => "pencil",
+    Swap => "swap",
 }
 
 impl IconNamed for AppIcon {

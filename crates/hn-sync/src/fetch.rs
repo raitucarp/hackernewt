@@ -73,6 +73,14 @@ impl Hub {
         async move { task.await.unwrap_or_default() }
     }
 
+    /// Comments in the cached threads of `stories` holding all of `words`
+    /// (see [`hn_cache::thread_search`]).
+    pub fn search_threads(&self, stories: Vec<ItemId>, words: Vec<String>) -> impl Future<Output = HashMap<ItemId, Vec<hn_cache::thread_search::Hit>>> + use<> {
+        let store = self.store.clone();
+        let task = self.spawn_blocking(move || store.search_threads(&stories, &words));
+        async move { task.await.unwrap_or_default() }
+    }
+
     /// Stories whose score moved at or after `since`, newest change first.
     pub fn active_since(&self, since: i64, limit: usize) -> impl Future<Output = Vec<ItemId>> + use<> {
         let store = self.store.clone();

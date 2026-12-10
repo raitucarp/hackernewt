@@ -7,6 +7,7 @@ pub mod banner;
 pub mod chip;
 pub mod credits;
 pub mod domain;
+pub mod edit_diff;
 pub mod filter_menu;
 pub mod follow;
 pub mod icons;

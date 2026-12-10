@@ -108,7 +108,9 @@ impl ItemStore {
             self.pending.remove(&item.id);
             if self.items.get(&item.id) != Some(&item) {
                 changed.push(item.id);
-                self.items.insert(item.id, item);
+                if let Some(before) = self.items.insert(item.id, item.clone()) {
+                    super::edits::note(&before, &item, cx);
+                }
             }
         }
         self.mark(changed, cx);

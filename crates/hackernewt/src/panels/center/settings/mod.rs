@@ -13,16 +13,19 @@ mod controls;
 mod data;
 mod data_rows;
 mod desktop;
+mod digest;
 mod filter_rows;
 mod filters;
 mod following;
 mod fonts;
 mod inbox;
+mod keys_tab;
 mod left_panel;
 mod quiet;
 mod reading;
 mod rising;
 pub(crate) mod shortcuts;
+mod sync_folder;
 mod tabs;
 mod watching;
 
@@ -131,6 +134,7 @@ impl SettingsView {
                 .child(inbox::section(p, cx))
                 .child(following::section(p, cx))
                 .child(watching::section(p, cx))
+                .child(digest::section(p, cx))
                 .child(quiet::section(p, cx))
                 .child(desktop::tray_section(p, cx))
                 .into_any_element(),
@@ -138,7 +142,7 @@ impl SettingsView {
             SettingsTab::Data => self.data.clone().into_any_element(),
             SettingsTab::Browser => self.browser.clone().into_any_element(),
             SettingsTab::Filters => self.filters.clone().into_any_element(),
-            SettingsTab::Shortcuts => div().flex().flex_col().gap(px(28.)).child(desktop::hotkey_section(p, cx)).child(shortcuts::list(p)).into_any_element(),
+            SettingsTab::Shortcuts => keys_tab::tab(p, cx),
             SettingsTab::About => about::page(p, cx),
         }
     }

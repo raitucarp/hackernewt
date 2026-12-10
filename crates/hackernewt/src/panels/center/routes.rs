@@ -16,7 +16,7 @@ use super::profiles::ProfilesView;
 use super::saved::SavedView;
 use super::settings::SettingsView;
 use super::thread::ThreadView;
-use super::{CenterPanel, following, history, rising, submit, watching};
+use super::{CenterPanel, following, history, rising, stories, submit, watching};
 use crate::state::Route;
 
 /// Pages kept for Back and Forward.
@@ -54,7 +54,10 @@ impl CenterPanel {
             }
             Route::User(name) => (Current::Other, cx.new(|cx| ProfileView::new(name.clone(), cx)).into(), format!("@{name}").into()),
             Route::Domain(domain) => (Current::Other, cx.new(|cx| DomainView::new(domain.clone(), cx)).into(), domain.into()),
-            Route::Saved(filter) => (Current::Other, cx.new(|cx| SavedView::new(filter.clone(), window, cx)).into(), "Saved".into()),
+            Route::Saved(filter) => {
+                let title = if filter.as_deref() == Some(crate::state::read_later::ID) { "Read later" } else { "Saved" };
+                (Current::Other, cx.new(|cx| SavedView::new(filter.clone(), window, cx)).into(), title.into())
+            }
             Route::Inbox => (Current::Other, cx.new(InboxView::new).into(), "Inbox".into()),
             Route::Profiles => (Current::Other, cx.new(ProfilesView::new).into(), "Profile Updates".into()),
             Route::Live => (Current::Other, cx.new(LiveView::new).into(), "Live activity".into()),
@@ -62,6 +65,15 @@ impl CenterPanel {
             Route::Rising => {
                 let rising = cx.new(rising::RisingView::new);
                 (Current::Rising(rising.clone()), rising.into(), "Rising".into())
+            }
+            Route::Digest => {
+                let page = cx.new(|cx| stories::StoriesView::new(stories::Listing::Digest, cx));
+                (Current::Stories(page.clone()), page.into(), "Daily digest".into())
+            }
+            Route::Custom(id) => {
+                let name = crate::state::custom_feeds::get(&id, cx).map_or_else(|| "Feed".to_string(), |f| f.name);
+                let page = cx.new(|cx| stories::StoriesView::new(stories::Listing::Custom(id.clone()), cx));
+                (Current::Stories(page.clone()), page.into(), name.into())
             }
             Route::Watching => {
                 let page = cx.new(watching::WatchingView::new);

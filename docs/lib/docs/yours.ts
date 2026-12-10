@@ -132,7 +132,7 @@ export const yours: DocPage[] = [
     icon: "sync",
     tone: "text-lagoon",
     group: "Make it yours",
-    intro: "Settings → **Data & sync** decides how fresh data arrives, how many comments and columns you see, and manages the local cache.",
+    intro: "Settings → **Data & sync** decides how fresh data arrives, how many comments and columns you see, syncs your library between computers, and manages the local cache.",
     hero: { file: "settings-data.webp", alt: "Settings, Data & sync" },
     blocks: [
       {
@@ -164,6 +164,22 @@ export const yours: DocPage[] = [
           { icon: "trend", name: "Notify me when a story climbs fast", how: "Click", does: "A system notification while HackerNewt is in the background (off). See [Rising alerts](/docs/rising/#alerts)." },
           { name: "Climbing fast means", how: "Click", does: "**+25**, **+50** (default), **+100** or **+200** points gained in the last hour. The line under it says the choice in words. The count on the [Rising row](/docs/rising/#open) uses it too, even with alerts off." },
           { icon: "trend", name: "Open Rising", how: "Click", does: "Opens the [Rising](/docs/rising/) page." },
+        ],
+      },
+      {
+        id: "sync",
+        title: "Sync through a folder",
+        body: [
+          "Use HackerNewt on more than one computer and keep one library: choose a folder that Dropbox, Syncthing, iCloud Drive, OneDrive or a network share keeps in step between them. Each computer writes its own file there, for example `laptop-3f2a.hackernewt-sync.json`, with your saved posts and collections ([Read later](/docs/read-later/) too), notes, follows, saved searches, [your feeds](/docs/custom-feeds/) and the latest 500 stories you read, and adds what the other computers' files hold. No account, no server.",
+          "Syncing only adds: a collection, bookmark, note, follow, search or feed you don't have is added, and a story counts as read if any computer read it. Removing something on one computer doesn't remove it on the others, so a stale file never loses you anything. HackerNewt syncs 20 seconds after it starts, every two minutes, and when you press **Sync now**.",
+        ],
+        shot: { file: "settings-data.webp", alt: "Settings, Data & sync: the Sync through a folder card for ~/Dropbox/HackerNewt, synced 1m ago with 2 other computers, with Sync now, Change… and Stop" },
+        controls: [
+          { icon: "folder", name: "Choose folder…", how: "Click", does: "Pick the folder (the picker's button says **Sync here**); the first sync runs at once." },
+          { name: "The folder line", how: "Look", does: "The folder's name, then its path and how the last sync went, for example **Synced 1m ago · 2 other computers, 6 things added**, or the error if the folder can't be used." },
+          { icon: "sync", name: "Sync now", how: "Click", does: "Writes this computer's file if anything changed and adds what the others wrote." },
+          { icon: "folder", name: "Change…", how: "Click", does: "Pick another folder." },
+          { icon: "close", name: "Stop", how: "Click", does: "Stops syncing. The files stay in the folder." },
         ],
       },
       {
@@ -298,8 +314,8 @@ export const yours: DocPage[] = [
         id: "tray",
         title: "The tray icon",
         body: [
-          "On Windows and macOS, HackerNewt's icon sits in the tray while it runs. Hover it for a summary, for example **HackerNewt: 3 unread replies, 2 new posts from people you follow**, or **HackerNewt: nothing new**. On macOS the count also shows beside the icon in the menu bar.",
-          "Not on Linux yet: tray icons there need extra system libraries, so the switch says so and closing the window quits.",
+          "HackerNewt's icon sits in the tray while it runs. Hover it for a summary, for example **HackerNewt: 3 unread replies, 2 new posts from people you follow**, or **HackerNewt: nothing new**. On macOS the count also shows beside the icon in the menu bar.",
+          "On Linux the icon is a StatusNotifierItem, which KDE Plasma, Xfce, Cinnamon and most other desktops show; on GNOME it needs the AppIndicator extension. Where no tray takes the icon, closing the window quits, even with [Keep running](#window) on, so HackerNewt never runs where you can't reach it.",
         ],
         controls: [
           { name: "The icon", how: "Click", does: "Brings the window forward, opening it again if you closed it. On macOS a click opens the menu, as menu bar items do." },
@@ -316,7 +332,7 @@ export const yours: DocPage[] = [
           "Normally closing the window quits HackerNewt. Turn on **Keep running when the window closes** and it stays in the tray instead: replies, people you follow, watched stories and Rising keep being checked, and their system notifications keep arriving. Open the window again from the icon or the [global hotkey](#hotkey); **Quit HackerNewt** in the icon's menu quits.",
         ],
         controls: [
-          { name: "Tray icon", how: "Click", does: "In **Settings → Account → Tray and window** (**Menu bar icon** on macOS). On by default; off removes the icon." },
+          { name: "Tray icon", how: "Click", does: "In **Settings → Account → Tray and window** (**Menu bar icon** on macOS). On by default; off removes the icon. On a system with no tray, the row says “Not on this system”." },
           { name: "Keep running when the window closes", how: "Click", does: "Off by default. Needs the tray icon, so it only shows while the icon is on." },
         ],
       },

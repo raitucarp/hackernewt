@@ -44,7 +44,9 @@ VK_J = 0x4A  # the j key: next story
 VK_R = 0x52  # the r key: reading mode
 VK_N = 0x4E  # the n key: next page, or a thread's next new comment
 VK_TAB = 0x09
-COMPACT = 888  # the feed header's Compact pill
+COMPACT = 853  # the feed header's Compact pill
+ANY_POINTS = (945, 79)  # the feed header's minimum points pill
+SAVE_FEED = (1012, 79)  # the feed header's funnel: save as your feed
 SPLIT = (1240, 78)  # the center header's split view button
 BACK = (308, 78)  # the center header's back arrow
 COMPACT_ROW = [(560, 124), (566, 186), (480, 306)]  # titles of the first, second and fourth compact rows
@@ -89,8 +91,8 @@ SHOTS = {
     "following": (["--open", "following"], []),
     "rising": (["--open", "rising"], [("wheel", *LEFT_NAV, -150)]),
     "rising-keys": (["--open", "rising"], [("key", VK_J, 2)]),
-    "following-new": (["--open", "feed:top"], [("wheel", *LEFT_NAV, -360)]),
-    "watching": (["--open", "watching"], [("wheel", *LEFT_NAV, -240)]),
+    "following-new": (["--open", "feed:top"], [("wheel", *LEFT_NAV, -450)]),
+    "watching": (["--open", "watching"], [("wheel", *LEFT_NAV, -330)]),
     "watch": (["--open", "item:47100001"], [("click", *WATCH_EYE), ("hover", *FEED_MIDDLE)]),
     "ask": (["--open", "feed:ask"], []),
     "show": (["--open", "feed:show"], []),
@@ -118,8 +120,8 @@ SHOTS = {
     "thread-poster": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -420), ("click", 938, 313)]),
     "hovercard-name": (["--open", "item:47100001"], [("hover", 382, 143)]),
     "history": (["--open", "history"], [("hover", 1570, 970)]),
-    "feed-min-points": (["--open", "feed:top"], [("click", 1023, 79)]),
-    "feed-all-hidden": (["--open", "feed:ask"], [("click", 1027, 79), ("click", 1034, 235), ("hover", 1570, 970)]),
+    "feed-min-points": (["--open", "feed:top"], [("click", *ANY_POINTS)]),
+    "feed-all-hidden": (["--open", "feed:ask"], [("click", *ANY_POINTS), ("click", ANY_POINTS[0] + 11, 235), ("hover", 1570, 970)]),
     "thread-newest": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -420), ("click", 950, 314), ("hover", 1570, 970)]),
     "settings-quiet": (["--open", "settings:account"], [("wheel", *FEED_MIDDLE, -1500), ("click", 1211, 906), ("wheel", *FEED_MIDDLE, -1500), ("hover", 1570, 970)]),
     "search-saved": (["--open", "feed:top", "--search", "rust"], [("click", 652, 75), ("key", 0x1B, 1), ("wheel", 140, 150, -3000), ("hover", 1570, 970)]),
@@ -129,7 +131,7 @@ SHOTS = {
     "thread-new": (["--open", "item:47100013"], [("click", 800, 79), ("wheel", *FEED_MIDDLE, -240)]),
     "highlight": (["--open", "feed:show"], []),
     "menu-filters": (["--open", "feed:show"], [("right", 420, 433)]),
-    "settings-rising": (["--open", "settings:data"], [("click", 1211, 784), ("click", 1074, 845), ("wheel", *LEFT_NAV, -150)]),
+    "settings-rising": (["--open", "settings:data"], [("wheel", 880, 600, -400), ("click", 1210, 540), ("click", 1072, 600), ("wheel", *LEFT_NAV, -150)]),
     "split-view": (["--open", "feed:top"], [("click", COMPACT, 78), ("click", *SPLIT), ("click", *COMPACT_ROW[0]), ("hover", 1570, 970)]),
     # The tab strip appears with the second thread and moves the rows down by its height.
     "thread-tabs": (["--open", "feed:top"], [("click", COMPACT, 78), ("click", *COMPACT_ROW[0]), ("click", *BACK), ("click", *COMPACT_ROW[1]), ("click", *BACK), ("click", COMPACT_ROW[2][0], COMPACT_ROW[2][1] + 41), ("hover", 1570, 970)]),
@@ -149,6 +151,19 @@ SHOTS = {
     "focus-ring": (["--open", "feed:top"], [("hover", 1570, 970), ("key", VK_TAB, 5)]),
     "settings-tray": (["--open", "settings:account"], [("wheel", 880, 600, -4000), ("hover", 1570, 970)]),
     "settings-hotkey": (["--open", "settings:shortcuts"], [("hover", 1570, 970)]),
+    "read-later": (["--open", "saved:read-later"], [("hover", 1570, 970)]),
+    "digest": (["--open", "digest"], [("hover", 1570, 970)]),
+    "custom-feed": (["--open", "feed:feed-1"], [("hover", 1570, 970)]),
+    "custom-feed-save": (["--open", "feed:top"], [("click", *SAVE_FEED)]),
+    "history-search": (["--open", "history"], [("click", 1130, 158), ("text", "checkpoint", 0), ("hover", 1570, 970)]),
+    # The outline strip and Best of thread sit on the line over the replies.
+    "thread-outline": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("hover", 441, 427)]),
+    "thread-best": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 850, 398), ("hover", 1570, 970)]),
+    # brannoch's first reply carries the demo's edit; its Edited chip opens what changed.
+    "edited": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 542, 460)]),
+    "settings-digest": (["--open", "settings:account"], [("wheel", 880, 600, -1500), ("click", 1210, 495), ("hover", 1570, 970)]),
+    "settings-accounts": (["--open", "settings:account", "--as", "jun_ito"], [("hover", 1570, 970)]),
+    "palette-draft": (["--open", "feed:top", "--palette", "draft"], []),
 }
 
 user32 = ctypes.windll.user32

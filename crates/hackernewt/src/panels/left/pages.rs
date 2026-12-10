@@ -15,6 +15,22 @@ pub fn saved(count: usize) -> Page {
     Page { id: "nav-saved", label: "Saved", hint, icon: AppIcon::Bookmark, active_icon: AppIcon::BookmarkFilled, route: Route::Saved(None), badge: 0 }
 }
 
+/// The Read later row: how many queued stories you haven't opened.
+pub fn later(unread: usize, total: usize) -> Page {
+    let hint = match (unread, total) {
+        (_, 0) => "Stories to come back to".to_string(),
+        (0, _) => "All read".to_string(),
+        (n, _) => format!("{n} to read"),
+    };
+    let route = Route::Saved(Some(crate::state::read_later::ID.to_string()));
+    Page { id: "nav-later", label: "Read later", hint, icon: AppIcon::Later, active_icon: AppIcon::Later, route, badge: 0 }
+}
+
+/// The Daily digest row: the day's top stories you haven't opened.
+pub fn digest() -> Page {
+    Page { id: "nav-digest", label: "Daily digest", hint: "Top stories you missed".into(), icon: AppIcon::News, active_icon: AppIcon::News, route: Route::Digest, badge: 0 }
+}
+
 /// The Rising row, under the feeds: how many stories are climbing fast.
 pub fn rising(climbing: usize) -> Page {
     let hint = match climbing {

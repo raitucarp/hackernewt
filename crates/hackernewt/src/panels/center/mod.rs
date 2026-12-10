@@ -9,6 +9,7 @@ mod composer;
 mod current;
 mod domain;
 mod domain_header;
+mod domain_stats;
 mod feed;
 mod feed_compact;
 mod feed_header;
@@ -24,7 +25,6 @@ mod header;
 mod hiring;
 mod hiring_card;
 mod history;
-mod history_rows;
 mod inbox;
 mod inbox_posts;
 mod inbox_welcome;
@@ -40,8 +40,6 @@ mod profiles_bar;
 mod reader_keys;
 mod reply_chain;
 mod rising;
-mod rising_header;
-mod rising_nav;
 mod routes;
 mod save_key;
 mod saved;
@@ -52,16 +50,19 @@ mod saved_import;
 mod saved_note;
 pub(crate) mod settings;
 pub(crate) mod split;
+mod stories;
 mod submit;
 mod submit_form;
 pub(crate) mod tabs;
 mod thread;
 mod thread_article;
+mod thread_branches;
 mod thread_collapse;
 mod thread_discussed;
 mod thread_failed;
 mod thread_find;
 mod thread_find_rows;
+mod thread_header;
 mod thread_keys;
 mod thread_new;
 mod thread_next;
@@ -73,7 +74,6 @@ mod thread_rows;
 mod thread_sticky;
 mod thread_tree;
 mod watching;
-mod watching_header;
 
 pub(crate) use settings::tab_meta;
 
@@ -173,7 +173,7 @@ impl Render for CenterPanel {
         let reading = self.focus.is_focused(window);
         div()
             .track_focus(&self.focus)
-            .when(reading, |el| el.key_context(keys::READER))
+            .when(reading, |el| el.key_context(keys::reader_context(cx)))
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|this, _, window, cx| {

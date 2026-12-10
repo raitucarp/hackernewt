@@ -1,6 +1,6 @@
 //! Putting the demo's choices on screen.
 
-use gpui_kit::{App, Context, Entity, Window};
+use gpui_kit::{App, AppContext as _, Context, Entity, Window};
 
 use super::{Demo, Open};
 use crate::panels::palette::CommandPalette;
@@ -35,9 +35,20 @@ pub fn apply(demo: Demo, cx: &mut App) {
     }
     watching::set_demo(&demo.watching, cx);
     crate::state::reading::set_demo(&demo.visited, cx);
+    // Their threads in the cache, as if read, so History can search them.
+    for (id, _) in &demo.visited {
+        cx.background_spawn(AppState::hub(cx).load_thread(*id)).detach();
+    }
     crate::state::resume::set_demo(&demo.extra, cx);
     crate::state::karma::set_demo(&demo.extra, cx);
     crate::state::person_notes::set_demo(&demo.extra, cx);
+    crate::state::read_later::set_demo(&demo.extra, cx);
+    crate::state::custom_feeds::set_demo(&demo.extra, cx);
+    crate::state::followups::set_demo(&demo.extra, cx);
+    crate::state::edits::set_demo(&demo.extra, cx);
+    crate::state::folder_sync::set_demo(&demo.extra, cx);
+    crate::state::drafts::set_demo(&demo.extra, cx);
+    crate::state::account::accounts::set_demo(&demo.extra, cx);
     if let Some(name) = &demo.signed_in {
         crate::state::account::set_demo_user(name, cx);
     }

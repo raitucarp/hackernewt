@@ -25,11 +25,16 @@ anyhow = "1"
 jiff = "1"
 global-hotkey = "0.11"
 
-# The tray icon: Linux would need GTK and appindicator, so it is left out there.
+# The tray icon on Windows and macOS (on Linux tray-icon would need GTK).
 [target.'cfg(any(windows, target_os = "macos"))'.dependencies]
 tray-icon = { version = "0.28", default-features = false }
 
-[target.'cfg(target_os = "macos")'.dependencies]
+# The tray icon on Linux: a StatusNotifierItem over D-Bus, in pure Rust.
+[target.'cfg(target_os = "linux")'.dependencies]
+ksni = { version = "0.3", features = ["blocking"] }
+
+# The tray icon's image, decoded from the bundled PNG.
+[target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
 png = "0.18"
 
 [dev-dependencies]

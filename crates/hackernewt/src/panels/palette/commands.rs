@@ -22,6 +22,8 @@ pub enum Command {
     MarkRead(StoryList),
     /// Full-text search on Hacker News, in the title bar's search box.
     Search(String),
+    /// Sign in as another account kept on this device.
+    Switch(String),
     /// Anything else: a plain function to call.
     Run(Runner),
 }
@@ -45,6 +47,7 @@ pub enum Kind {
     Story,
     Person,
     Collection,
+    Draft,
 }
 
 impl Kind {
@@ -56,6 +59,7 @@ impl Kind {
             Kind::Story => "Story",
             Kind::Person => "Person",
             Kind::Collection => "Collection",
+            Kind::Draft => "Draft",
         }
     }
 }
@@ -97,6 +101,7 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
         feed("Show HN", "Things people made", AppIcon::NavShow, StoryList::Show, "5"),
         feed("Jobs", "Hiring posts", AppIcon::NavJobs, StoryList::Job, "6"),
         page("Rising", "Stories gaining points fastest", AppIcon::Trend, Route::Rising).keys("7"),
+        page("Daily digest", "The day's top stories you haven't opened", AppIcon::News, Route::Digest),
         page("Past front pages", "Any day's front page, yesterday's first", AppIcon::Calendar, Route::Past(crate::panels::center::yesterday())),
         page("Who is hiring", "This month's job postings, with filters", AppIcon::Briefcase, Route::Hiring),
         page("Saved", "Your bookmarks and collections", AppIcon::Bookmark, Route::Saved(None)),
@@ -181,6 +186,7 @@ pub fn run(command: &Command, cx: &mut App) {
             }
         }
         Command::Run(Runner(_, run)) => run(cx),
+        Command::Switch(name) => crate::state::account::accounts::switch(name, cx),
         Command::Search(_) => {}
     }
 }

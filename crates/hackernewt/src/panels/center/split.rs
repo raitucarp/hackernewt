@@ -32,7 +32,18 @@ pub fn toggle(cx: &mut App) {
 fn lists(root: &Route) -> bool {
     matches!(
         root,
-        Route::Feed(_) | Route::Rising | Route::Saved(_) | Route::Watching | Route::History | Route::Following | Route::Inbox | Route::Domain(_) | Route::Past(_) | Route::Hiring
+        Route::Feed(_)
+            | Route::Rising
+            | Route::Digest
+            | Route::Custom(_)
+            | Route::Saved(_)
+            | Route::Watching
+            | Route::History
+            | Route::Following
+            | Route::Inbox
+            | Route::Domain(_)
+            | Route::Past(_)
+            | Route::Hiring
     )
 }
 

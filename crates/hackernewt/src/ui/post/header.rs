@@ -55,6 +55,8 @@ pub struct Marks {
     pub highlight: Option<String>,
     /// Posted by the person who posted the thread's story.
     pub op: bool,
+    /// Its text changed since HackerNewt first saw it.
+    pub edited: bool,
 }
 
 /// A small tick after the name of someone you follow.
@@ -80,6 +82,20 @@ fn op_tag(key: &SharedString) -> impl IntoElement {
         .flex_none()
         .tooltip(|window, cx| Tooltip::new("Original poster: posted the story this thread is about").build(window, cx))
         .child(Chip::new("OP", Tone::Lagoon))
+}
+
+/// **Edited**: clicking it shows what changed.
+fn edited_tag(id: hn_api::ItemId, key: &SharedString) -> impl IntoElement {
+    div()
+        .id(SharedString::from(format!("{key}-edited")))
+        .flex_none()
+        .cursor_pointer()
+        .tooltip(|window, cx| Tooltip::new("Edited since HackerNewt first saw it: click to see what changed").build(window, cx))
+        .on_click(move |_, window, cx| {
+            cx.stop_propagation();
+            crate::ui::edit_diff::open(id, window, cx);
+        })
+        .child(Chip::new("Edited", Tone::Violet).icon(AppIcon::Pencil))
 }
 
 /// The highlight that matched, with a tooltip saying so.
@@ -108,6 +124,7 @@ pub fn header(item: &Item, key: &SharedString, marks: Marks, p: &Palette) -> Any
         .child(crate::ui::ago::ago(SharedString::from(format!("{key}-time")), item.time).text_color(p.subtle))
         .when_some(item.domain(), |el, domain| el.child(div().text_color(p.subtle).child("·")).child(crate::ui::domain::link(format!("{key}-domain"), domain, p)))
         .child(div().flex_1())
+        .when(marks.edited, |el| el.child(edited_tag(item.id, key)))
         .when(marks.fresh, |el| el.child(Chip::new("New", Tone::Accent)))
         .when_some(marks.highlight, |el, why| el.child(highlight_tag(why, key)))
         .child(id_label(item.id, key, p))

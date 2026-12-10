@@ -5,6 +5,9 @@ mod job_card;
 pub(crate) mod job_cohort;
 pub(crate) mod job_filter;
 mod jobs;
+mod my_feeds;
+
+pub use my_feeds::remove as remove_feed;
 mod nav;
 mod pages;
 mod searches;
@@ -61,9 +64,12 @@ impl Render for LeftPanel {
         let following = pages::following(crate::state::follows::list(cx).people.len(), crate::state::follows::unseen_count(cx));
         let watched = pages::watching(watching::list(cx).stories.len(), watching::fresh_count(cx));
         let history = pages::history(crate::state::reading::count(cx));
+        let (unread, queued) = crate::state::read_later::counts(cx);
+        let later_route = Route::Saved(Some(crate::state::read_later::ID.to_string()));
         let replies = pages::inbox(inbox::name(cx).as_deref(), inbox::unread(cx));
         let mut mine = vec![
-            ("saved", nav::page(saved, matches!(root, Route::Saved(_)), &p)),
+            ("saved", nav::page(saved, matches!(root, Route::Saved(_)) && root != later_route, &p)),
+            ("later", nav::page(pages::later(unread, queued), root == later_route, &p)),
             ("watching", nav::page(watched, root == Route::Watching, &p)),
             ("history", nav::page(history, root == Route::History, &p)),
             ("following", nav::page(following, root == Route::Following, &p)),
@@ -71,6 +77,7 @@ impl Render for LeftPanel {
         ];
         let mut feeds: Vec<(&'static str, gpui_kit::AnyElement)> = StoryList::ALL.iter().map(|list| (list.key(), nav::item(*list, active, self.hovered, &p, cx))).collect();
         feeds.push(("rising", nav::page(pages::rising(crate::state::rising::climbing(cx)), root == Route::Rising, &p)));
+        feeds.push(("digest", nav::page(pages::digest(), root == Route::Digest, &p)));
         feeds.push(("past", nav::page(pages::past(), matches!(root, Route::Past(_)), &p)));
         feeds.push(("hiring", nav::page(pages::hiring(), root == Route::Hiring, &p)));
         let feeds = arrange::ordered(&left_rows::feeds(), &mut feeds, &p, cx);
@@ -102,6 +109,7 @@ impl Render for LeftPanel {
                     .px(px(8.))
                     .pb(px(8.))
                     .children(feeds)
+                    .children(my_feeds::section(&root, &p, cx))
                     .child(div().mx(px(12.)).my(px(6.)).h(px(1.)).bg(p.hairline))
                     .children(mine)
                     .children(searches::section(&p, cx)),

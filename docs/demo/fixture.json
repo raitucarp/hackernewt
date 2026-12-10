@@ -11,6 +11,13 @@
     "recent_searches": ["local-first sync", "by:tamsin_k build cache", "sqlite wal", "rust profiler", "show hn notes"],
     "notes": { "47100001": "Try this for the team wiki: plain files we can keep in git." },
     "resume": { "47100001": { "offset": 1100, "shown": 6, "ago": 7200 } },
+    "read_later": [47100004, 47100009, 47100016, 47100011],
+    "sync_folder": "~/Dropbox/HackerNewt",
+    "other_accounts": ["newt_at_work"],
+    "drafts": { "47100114": "We have a few thousand notes too and search stays instant. The trick was keeping the index in a hidden folder next to the notes" },
+    "edits": { "47100109": "The plain-files approach is the right call. I've lost notes to a sync service shutting down; plain Markdown outlives everything.<p>How do you handle two devices editing the same note?" },
+    "followups": { "47100006": { "poster": "brannoch", "count": 2, "ago": 1200 } },
+    "custom_feeds": [{ "id": "feed-1", "name": "Databases & caches", "base": "Top", "words": ["cache", "sqlite", "postgres", "database"], "min_points": 0 }],
     "person_notes": { "oskarv": "Postgres person, very helpful", "tamsin_k": "Build systems" },
     "karma": [[60, 7310], [50, 7480], [42, 7525], [35, 7702], [28, 7790], [21, 7958], [14, 8044], [9, 8131], [5, 8205], [2, 8290], [1, 8352], [0, 8421]]
   },

@@ -13,7 +13,8 @@ use hn_api::ItemId;
 
 use super::card_nav::{self, CardNav};
 use super::cards::{self, Shape};
-use super::watching_header as header;
+mod header;
+
 use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, prefs, watching};
 use crate::theme::Palette;

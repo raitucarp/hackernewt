@@ -6,6 +6,7 @@ use gpui_kit::{App, Entity};
 use super::feed::FeedView;
 use super::history::HistoryView;
 use super::rising::RisingView;
+use super::stories::StoriesView;
 use super::thread::ThreadView;
 use super::watching::WatchingView;
 
@@ -16,6 +17,7 @@ pub(super) enum Current {
     Thread(Entity<ThreadView>),
     Rising(Entity<RisingView>),
     Watching(Entity<WatchingView>),
+    Stories(Entity<StoriesView>),
     Other,
 }
 
@@ -39,6 +41,7 @@ impl Current {
             Current::Rising(rising) => rising.update(cx, |rising, cx| rising.select(delta, cx)),
             Current::Watching(page) => page.update(cx, |page, cx| page.select(delta, cx)),
             Current::History(page) => page.update(cx, |page, cx| page.select(delta, cx)),
+            Current::Stories(page) => page.update(cx, |page, cx| page.select(delta, cx)),
             Current::Other => {}
         }
     }
@@ -56,6 +59,8 @@ impl Current {
             Current::Watching(page) => page.update(cx, |page, cx| page.open_selected(cx)),
             Current::History(page) if link => page.update(cx, |page, cx| page.open_link(cx)),
             Current::History(page) => page.update(cx, |page, cx| page.open_selected(cx)),
+            Current::Stories(page) if link => page.update(cx, |page, cx| page.open_link(cx)),
+            Current::Stories(page) => page.update(cx, |page, cx| page.open_selected(cx)),
             Current::Other => {}
         }
     }

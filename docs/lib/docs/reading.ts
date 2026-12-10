@@ -46,9 +46,11 @@ export const reading: DocPage[] = [
           { icon: "nav-show", name: "Show HN", how: "5", does: "“Things people built”. Opens the [Show HN board](/docs/show-hn/)." },
           { icon: "nav-jobs", name: "Jobs", how: "6", does: "“YC companies hiring”. Opens the [Jobs board](/docs/jobs/)." },
           { icon: "trend", name: "Rising", how: "7", does: "“Climbing fastest right now”: the stories that gained the most points in the last hour. See [Rising](/docs/rising/)." },
+          { icon: "news", name: "Daily digest", how: "Click", does: "“Top stories you missed”: the last day's top stories you haven't opened. See [Daily digest](/docs/digest/)." },
           { icon: "eye", name: "Watching", how: "8", does: "“Stories you watch”: new comments on the stories you watch. See [Watching](/docs/watching/)." },
           { icon: "calendar", name: "Past", how: "Click", does: "“Front pages of days gone by”. See [Past front pages](/docs/past/)." },
           { icon: "briefcase", name: "Who is hiring", how: "Click", does: "“This month's job postings”. See [Who is hiring](/docs/who-is-hiring/)." },
+          { icon: "funnel", name: "YOUR FEEDS", how: "Click", does: "Feeds you saved, narrowed to your words, under the feeds. Each row says what it narrows, for example **Top Stories · rust, sqlite · 100+ points**. See [Your own feeds](/docs/custom-feeds/)." },
         ],
         tip: "The feed you came from stays highlighted while you read one of its threads. Clicking a feed starts a fresh back history. Drag the rows into your own order, or hide some: see [Arranging the left panel](/docs/appearance/#left-panel).",
       },
@@ -314,6 +316,45 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "outline",
+        title: "The thread's outline",
+        body: [
+          "Under the line over the replies, a strip shows the shape of the discussion: one bar per top-level reply, in the thread's order, as wide as the discussion under it and brighter the bigger it is. A long bright bar is where people argued; a row of thin ones is a thread of short answers. It shows when a thread has three or more replies.",
+        ],
+        shot: { file: "thread-outline.webp", alt: "The outline strip over a thread's replies, the pointer on the first bar with the tooltip “brannoch · 4 replies. Click to jump to it.”" },
+        controls: [
+          { icon: "outline", name: "A bar", how: "Hover", does: "Says who wrote that reply and how many replies are under it, for example **brannoch · 4 replies**." },
+          { icon: "outline", name: "A bar", how: "Click", does: "Jumps to that reply, revealing it if it was past **Show more**, and selects it, so **j** and **k** carry on from there." },
+        ],
+      },
+      {
+        id: "best",
+        title: "Best of the thread",
+        body: [
+          "**Best of thread**, over the replies, lists the comments that drew the most direct replies (then the most replies in all), up to 12, each as a card with the replies leading down to it, like [Find](#find). HackerNewt loads the rest of the thread as it goes. A bar above it reads **Best of the thread: the comments that drew the most replies**, with **1 of 12**.",
+        ],
+        shot: { file: "thread-best.webp", alt: "Best of the thread: the bar above the thread and brannoch's comment, the one that drew the most replies, outlined in orange" },
+        controls: [
+          { icon: "medal", name: "Best of thread", how: "Click", does: "Shows the list; click again to go back to the conversation cards." },
+          { name: "Next / previous", how: "N  P  ↓  ↑", does: "Steps through the list. **↓** and **↑** are the buttons in the bar." },
+          { name: "Close", how: "Esc  ×", does: "Back to the conversation cards." },
+          { name: "A comment", how: "Click", does: "Opens that comment's own thread, with its parents above it." },
+        ],
+      },
+      {
+        id: "edited",
+        title: "Edited comments",
+        body: [
+          "Hacker News lets people edit a comment for two hours and doesn't show it. HackerNewt does: when a comment's text changes after it first saw it, the comment gets an **Edited** chip next to its author's name, in threads, cards and feeds alike.",
+          "Click the chip to see what changed: the text as it is now, with words taken out struck through in red and words put in marked, and when HackerNewt noticed. The first text it saw is kept through later edits. Edits are remembered on this computer for 30 days (the latest 300).",
+        ],
+        shot: { file: "edited.webp", alt: "The “brannoch edited this comment” dialog: “sync service” struck through, “different sync services” marked as added" },
+        controls: [
+          { icon: "pencil", name: "Edited", how: "Click", does: "Opens the dialog; its tooltip says “Edited since HackerNewt first saw it: click to see what changed”." },
+          { name: "Close", how: "Esc  ×", does: "Closes the dialog." },
+        ],
+      },
+      {
         id: "reader",
         title: "Reading mode",
         body: [
@@ -326,8 +367,21 @@ export const reading: DocPage[] = [
           { icon: "type", name: "Read here", how: "Click  R", does: "Turns reading mode on and shows the article above the comments." },
           { icon: "external", name: "Open in browser", how: "Click", does: "Opens the link in your browser." },
           { name: "Hide article", how: "Click  R", does: "Turns reading mode off; threads show the bar again." },
+          { icon: "volume", name: "Listen", how: "Click", does: "Your computer's voice reads the article's title and text aloud (code blocks left out). While it reads, the button is a lit **Stop**." },
         ],
         tip: "To keep long lines short on a wide window, pick a narrower **Reading width** and a **Reading font** in [Settings → Appearance](/docs/appearance/#reading).",
+      },
+      {
+        id: "aloud",
+        title: "Read aloud",
+        body: [
+          "Besides the article's **Listen** button, any post with text has **Read aloud** in its right-click menu: an Ask HN's title and question, or a comment (“mirelle wrote: …”). One thing reads at a time; starting another, **Stop**, **Stop reading aloud** in the menu, or quitting HackerNewt ends it.",
+          "The voice is your system's own: Windows' speech synthesizer, `say` on macOS, and `espeak-ng`, `espeak` or `spd-say` on Linux. If none is installed, a message says so.",
+        ],
+        controls: [
+          { icon: "volume", name: "Read aloud", how: "Right-click a post", does: "Reads its title and text." },
+          { icon: "close", name: "Stop reading aloud", how: "Right-click", does: "Shown while something reads; stops it." },
+        ],
       },
       {
         id: "discussed",
@@ -500,6 +554,17 @@ export const reading: DocPage[] = [
           { icon: "globe", name: "View on HN", how: "Click", does: "Opens the site's page on Hacker News, for example `news.ycombinator.com/from?site=fernhollow.dev`." },
           { name: "Newest", how: "Click", does: "Newest first (the default)." },
           { name: "Popular", how: "Click", does: "Most relevant and popular first. Switching reloads from the first page." },
+        ],
+      },
+      {
+        id: "stats",
+        title: "Site stats",
+        body: [
+          "Under the header, a strip sums up the stories loaded so far, in the order you picked: the median points and comments a story, how many reached 100 points, the top story, and who posts the site most (people with two or more of its stories). A line under it says what was counted, for example **From the 30 stories shown. Show more to count more.**",
+        ],
+        controls: [
+          { icon: "medal", name: "Top story", how: "Click", does: "Opens its thread." },
+          { icon: "user", name: "A poster", how: "Click", does: "Opens their profile." },
         ],
       },
       {
@@ -826,6 +891,96 @@ export const reading: DocPage[] = [
     ],
   },
   {
+    slug: "digest",
+    kind: "feature",
+    title: "Daily digest",
+    subtitle: "The top stories you missed",
+    icon: "news",
+    tone: "text-ember",
+    group: "Reading",
+    intro:
+      "Away for a day? The Daily digest lists the last day's top stories that you haven't opened, from the front page and Best, most points first, at most 20. It can also come as one notification a day, at an hour you pick.",
+    hero: { file: "digest.webp", alt: "The Daily digest page: 10 top stories of the last day you haven't opened, as conversation cards, with a Daily notification button in its header" },
+    blocks: [
+      {
+        id: "page",
+        title: "The page",
+        body: [
+          "Open **Daily digest** in the left panel, under Rising (“Top stories you missed”), or from the [command palette](/docs/command-palette/). Its header says how many stories it found, for example **10 top stories of the last day you haven't opened**. Stories your [mute rules](/docs/mute-highlight/) hide are left out, and so is anything you've read, so the list shrinks as you catch up.",
+          "Each story is a conversation card. The [reading keys](/docs/shortcuts/#reading) work: **j** and **k** select, **Enter** opens the thread and **o** the link.",
+        ],
+        controls: [
+          { icon: "news", name: "Daily digest (left panel)", how: "Click", does: "Opens the page." },
+          { icon: "clock", name: "Daily notification", how: "Click", does: "Opens **Settings → Account**, where the [notification](#notification) is set." },
+        ],
+      },
+      {
+        id: "notification",
+        title: "The daily notification",
+        body: [
+          "Turn on **Daily digest** in **Settings → Account** and once a day HackerNewt sends a notification with how many top stories you missed and the top one, for example **Your daily digest: 12 top stories you missed**. If HackerNewt starts later in the day than the hour you picked, it comes then. It never comes twice in one day, and [quiet hours](/docs/account/#quiet-hours) hold it like any other notification. Clicking it opens the page.",
+        ],
+        shot: { file: "settings-digest.webp", alt: "Settings, Account: the Daily digest card switched on, At 08:00, and Open Daily digest" },
+        controls: [
+          { icon: "news", name: "Daily digest", how: "Click", does: "Turns the notification on or off. Off by default." },
+          { icon: "clock", name: "At", how: "Click", does: "A menu of the hours of the day, on your computer's clock; 08:00 when first turned on." },
+          { icon: "news", name: "Open Daily digest", how: "Click", does: "Opens the page, any time." },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "custom-feeds",
+    kind: "feature",
+    title: "Your own feeds",
+    subtitle: "A feed narrowed to the words you care about",
+    icon: "funnel",
+    tone: "text-violet",
+    group: "Reading",
+    intro:
+      "Save any feed narrowed to words you type, for example Top Stories about **sqlite, postgres**, and it gets a row of its own in the left panel. Its page lists only the stories whose title or site holds one of your words, in the feed's own order.",
+    hero: { file: "custom-feed.webp", alt: "A feed of your own, “Databases & caches”: 2 stories match from Top Stories for cache, sqlite, postgres, redis, database, with Words…, Rename… and Remove" },
+    blocks: [
+      {
+        id: "save",
+        title: "Saving a feed",
+        body: [
+          "In any feed's header, click the **funnel** (“Save as a feed of your own…”). Type the words to narrow it to, separated by commas, for example **rust, sqlite, wasm**, or ***** for every story, and click **Save feed**. The feed's [minimum points](/docs/feeds/#min-points) come along, so **100+ points** stays part of it. Its page opens at once, named after your words; [rename](#page) it any time.",
+        ],
+        shot: { file: "custom-feed-save.webp", alt: "Top Stories with the dialog “A feed of Top Stories stories matching…” open under the funnel button, the words box empty, with Cancel and Save feed" },
+        controls: [
+          { icon: "funnel", name: "Funnel", how: "Click", does: "Opens the dialog for the feed you're on." },
+          { name: "Words", how: "Type", does: "Commas between them. A story matches when its title or site holds any of them; capitals don't matter." },
+          { name: "Save feed", how: "Click  Enter", does: "Saves it and opens its page. **Cancel** or **Esc** closes the dialog." },
+        ],
+      },
+      {
+        id: "left",
+        title: "In the left panel",
+        body: [
+          "Your feeds get a **YOUR FEEDS** section under the feeds. Each row has its name and what it narrows, for example **Top Stories · rust, sqlite · 100+ points**.",
+        ],
+        controls: [
+          { icon: "funnel", name: "A feed", how: "Click", does: "Opens its page." },
+          { icon: "close", name: "×", how: "Click", does: "Removes the feed (“Remove this feed”). The message says **Removed …**, with **Undo**." },
+        ],
+      },
+      {
+        id: "page",
+        title: "A feed's page",
+        body: [
+          "The header names the feed, how many stories match, and what it narrows, for example **2 stories match** · **Top Stories · cache, sqlite, postgres. Updated each time you open it.** Stories keep the order of the feed they come from; your [mute rules](/docs/mute-highlight/) apply too. The [reading keys](/docs/shortcuts/#reading) work as in any feed.",
+        ],
+        controls: [
+          { icon: "pencil", name: "Words…", how: "Click", does: "Change the words; ***** means every story." },
+          { icon: "type", name: "Rename…", how: "Click", does: "Give it another name." },
+          { icon: "close", name: "Remove", how: "Click", does: "Removes it, with **Undo**." },
+        ],
+        tip: "Your feeds are kept on this computer, and go along with [folder sync](/docs/data/#sync) to your other computers.",
+      },
+    ],
+  },
+  {
     slug: "command-palette",
     kind: "feature",
     title: "Command palette",
@@ -851,11 +1006,13 @@ export const reading: DocPage[] = [
           "With nothing typed, the list starts with what you ran recently (up to five, for this session), then every page and setting. Each row has an icon, a name, a line about it, its keyboard shortcut if it has one, and a tag on the right saying what it is.",
         ],
         controls: [
-          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Past front pages, Who is hiring, Saved, Watching, History, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
+          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Daily digest, Past front pages, Who is hiring, Saved, Watching, History, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
           { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
           { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Larger text**, **Smaller text** and **Default text size**, **Turn split view on** (or off), **Go back** and **Go forward** when there's somewhere to go, **Next thread tab**, **Previous thread tab** and **Close this thread tab** while two or more [tabs](/docs/split-view/#tabs) are open, **Mark … as read** on a feed (see [Hide read](/docs/feeds/#hide-read)), and the search and open actions described below." },
           { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },
           { icon: "user-check", name: "Person", does: "Everyone you [follow](/docs/following/)." },
+          { icon: "quill", name: "Draft", does: "Each reply you started and didn't send, for example **Reply: We have a few thousand notes too…**; it opens the thread, where the box has your text. Type **draft** or **reply** to find them. See [Unsent replies](/docs/account/#drafts)." },
+          { icon: "swap", name: "Switch to @name", does: "An Action for each [other account](/docs/account/#accounts) signed in on this computer." },
           { icon: "nav-top", name: "Story", does: "Stories already loaded in this session whose title contains the words you type, with their points, comments and author. Up to eight." },
         ],
       },

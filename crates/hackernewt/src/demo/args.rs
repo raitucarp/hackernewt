@@ -51,16 +51,19 @@ fn read(args: &[String], at: usize) -> Result<Demo, String> {
 fn open(what: &str) -> Result<Open, String> {
     let (kind, arg) = what.split_once(':').unwrap_or((what, ""));
     let route = match (kind, arg) {
+        ("feed", id) if id.starts_with("feed-") => Route::Custom(id.to_string()),
         ("feed", list) => Route::Feed(feed(list).ok_or_else(|| format!("unknown feed {list:?}"))?),
         ("item", id) => Route::Item(id.parse().map_err(|_| format!("item:{id} is not an id"))?),
         ("user", name) if !name.is_empty() => Route::User(name.to_string()),
         ("domain", host) if !host.is_empty() => Route::Domain(host.to_string()),
         ("saved", "") => Route::Saved(None),
+        ("saved", collection) => Route::Saved(Some(collection.to_string())),
         ("inbox", "") => Route::Inbox,
         ("profiles", "") => Route::Profiles,
         ("live", "") => Route::Live,
         ("following", "") => Route::Following,
         ("rising", "") => Route::Rising,
+        ("digest", "") => Route::Digest,
         ("watching", "") => Route::Watching,
         ("history", "") => Route::History,
         ("hiring", "") => Route::Hiring,
