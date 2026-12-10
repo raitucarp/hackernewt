@@ -347,6 +347,19 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "your-posts",
+        title: "Your posts",
+        body: [
+          "When the watched name has posted stories in the last two days, a **Your posts** card at the top of the Inbox follows each one: its title, points, comments and age, a small line of its points over time, and where it stands, for example **#4 on the front page** or **Not on the front page**. The stories are checked every five minutes, so the line fills in as they climb.",
+          "When one of them reaches the front page (the first 30 of Top Stories), you hear about it once: a message in the app, for example **Your story is on the front page at #12: …**, or a system notification, **Your story reached the front page at #12**, while HackerNewt is in the background.",
+        ],
+        controls: [
+          { icon: "thread", name: "A story", how: "Click", does: "Opens its thread." },
+          { icon: "trend", name: "The points line", how: "Hover", does: "Shows how many points it gained in the last hour. See [Score trends](/docs/score-trends/)." },
+        ],
+        tip: "How the watched person's karma grows is drawn on [their profile](/docs/profiles/#karma).",
+      },
+      {
         id: "replies",
         title: "Replies",
         body: [
@@ -397,6 +410,47 @@ export const you: DocPage[] = [
           { name: "j / k, Enter, o", how: "Key", does: "Select an opening, open its thread, or open its link." },
         ],
         tip: "To search, filter by Remote or role, or bookmark jobs, use the [Job board](/docs/job-board/) in the left panel: it lists the same posts.",
+      },
+    ],
+  },
+  {
+    slug: "who-is-hiring",
+    kind: "feature",
+    title: "Who is hiring",
+    subtitle: "This month's job postings, filtered",
+    icon: "briefcase",
+    tone: "text-lagoon",
+    group: "You",
+    intro:
+      "At the start of each month, Hacker News posts **Ask HN: Who is hiring?**, and hundreds of companies answer, one comment each. **Who is hiring** in the left panel turns this month's thread into a board you can filter: one card per posting, with its company, role, place and terms as tags.",
+    hero: { file: "hiring.webp", alt: "The Who is hiring board for December 2026: 10 postings, a filter box, Remote, Onsite and Visa switches, and cards for Quillstack, Pebblestat and Slowcraft" },
+    blocks: [
+      {
+        id: "board",
+        title: "The board",
+        body: [
+          "The header names the thread, for example **Who is hiring? (December 2026)**, and how many postings it has. Each card starts with the company, then the parts of the posting's first line as tags (role, city, salary), with **Remote**, **Onsite** and **Visa** lit when the posting says so. Under them is the posting's text and who posted it.",
+          "The thread is read once each time HackerNewt starts. If it can't be found, the board says so; click the refresh button to try again.",
+        ],
+        controls: [
+          { icon: "briefcase", name: "Who is hiring (left panel)", how: "Click", does: "Opens the board. **Who is hiring** in the [command palette](/docs/command-palette/) does too." },
+          { icon: "thread", name: "Open thread", how: "Click", does: "Opens the whole Ask HN thread." },
+          { icon: "refresh", name: "Read the thread again", how: "Click", does: "Fetches this month's thread again." },
+          { icon: "comment", name: "Open the posting", how: "Click", does: "Opens that comment as a thread, to read the replies or answer it." },
+        ],
+      },
+      {
+        id: "filter",
+        title: "Filtering",
+        body: [
+          "Type in **Filter: rust, berlin, senior…** to keep the postings that mention every word you type, anywhere in the text: a language, a city, a company. The switches narrow it further. With nothing left, the board says **No postings match. Try fewer words or switches.**",
+        ],
+        shot: { file: "hiring-filter.webp", alt: "The Who is hiring board filtered by “rust” with Remote on, leaving the postings that mention Rust and remote work" },
+        controls: [
+          { icon: "search", name: "Filter box", how: "Type", does: "Keeps the postings that have every word, ignoring case." },
+          { name: "Remote / Onsite / Visa", how: "Click", does: "Keeps only the postings that say so. Click again to turn the switch off." },
+        ],
+        tip: "The [Jobs board](/docs/jobs/) and the [job board](/docs/job-board/) in the left panel list YC companies' own job posts; Who is hiring is the much larger monthly thread.",
       },
     ],
   },

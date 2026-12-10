@@ -5,11 +5,11 @@ export const yours: DocPage[] = [
     slug: "appearance",
     kind: "feature",
     title: "Themes and fonts",
-    subtitle: "Nine themes, your own, any font",
+    subtitle: "Nine themes, your own, any font, your left panel",
     icon: "palette",
     tone: "text-violet",
     group: "Make it yours",
-    intro: "Settings → **Appearance** picks the theme, the interface and code fonts, and the text size. Everything applies as you click.",
+    intro: "Settings → **Appearance** picks the theme, the interface, reading and code fonts, the text size, how wide threads grow, and the order of the left panel. Everything applies as you click.",
     hero: { file: "settings-appearance.webp", alt: "Settings, Appearance: the theme gallery" },
     blocks: [
       {
@@ -41,6 +41,50 @@ export const yours: DocPage[] = [
           { icon: "code", name: "Code font", how: "Click", does: "For code in posts. Default: your system's monospace." },
           { name: "Text size − / +", how: "Click", does: "Scales the whole interface, 11 to 20 px (14 by default). From anywhere, **Ctrl+=** and **Ctrl+-** (**⌘=** and **⌘-** on macOS) do the same, and **Ctrl+0** goes back to 14 px." },
           { icon: "refresh", name: "Reset", how: "Click", does: "Back to the default fonts and size." },
+        ],
+      },
+      {
+        id: "reading",
+        title: "Reading font and width",
+        body: [
+          "The **Reading** card sets how posts, comments and the [article reader](/docs/threads/#reader) look, apart from the rest of the interface: a serif for long reads, say, while buttons and labels keep the interface font.",
+          "On a wide window a thread's lines can run very long. **Reading width** stops threads and the article reader growing past a width, and centres them in the column.",
+        ],
+        shot: { file: "settings-reading.webp", alt: "Settings, Appearance: the Reading card with Reading font “Same as interface” and Reading width “Full width”" },
+        controls: [
+          { icon: "type", name: "Reading font", how: "Click", does: "Any installed font, searchable. Default **Same as interface**." },
+          { name: "Reading width", how: "Click", does: "**Full width** (default) fills the column, **Wide** stops at 1,040 px, **Comfortable** at 760 px for short lines." },
+        ],
+      },
+      {
+        id: "left-panel",
+        title: "Arranging the left panel",
+        body: [
+          "The left panel has two groups of rows: the feeds (Top to Jobs, Rising, Past and Who is hiring) and your pages (Saved, Watching, History, Following, Inbox). Put the rows of each group in any order and hide the ones you never use. The order is remembered.",
+          "Drag a row onto another in the same group to move it there; while you drag, a small label with the row's name follows the pointer, and the row it would land on is outlined.",
+        ],
+        shot: { file: "left-drag.webp", alt: "The left panel while New Stories is dragged: a “New Stories” label under the pointer and an orange edge on the row it would land on" },
+        controls: [{ name: "A row", how: "Drag", does: "Moves it to where you drop it, within its group. Dropped on a row of the other group, it stays where it was." }],
+      },
+      {
+        id: "left-panel-menu",
+        title: "The row menu",
+        body: ["Right-click any row in the left panel to move it one step or hide it, without dragging."],
+        shot: { file: "left-menu.webp", alt: "The left panel with New Stories' menu open: Move up, Move down, Hide this row" },
+        controls: [
+          { icon: "arrow-up", name: "Move up", how: "Right-click, then Click", does: "Swaps it with the row above. Not shown on the first row." },
+          { icon: "arrow-down", name: "Move down", how: "Right-click, then Click", does: "Swaps it with the row below. Not shown on the last row." },
+          { icon: "eye-off", name: "Hide this row", how: "Right-click, then Click", does: "Takes it out of the left panel. Its page still opens from the [command palette](/docs/command-palette/) and its keys." },
+        ],
+      },
+      {
+        id: "left-panel-settings",
+        title: "Left panel settings",
+        body: ["The **Left panel** card under Appearance lists every row you hid, so you can bring it back."],
+        shot: { file: "settings-left-panel.webp", alt: "Settings, Appearance: the Left panel card with Rows and Reset order, and New Stories hidden with a Show button" },
+        controls: [
+          { icon: "refresh", name: "Reset order", how: "Click", does: "Puts both groups back in their first order. Hidden rows stay hidden." },
+          { icon: "eye", name: "Show", how: "Click", does: "On a hidden row (“Hidden from the left panel”): puts it back where it was." },
         ],
       },
     ],
@@ -149,7 +193,7 @@ export const yours: DocPage[] = [
         title: "Words, sites and people",
         body: [
           "Each list has three kinds of rule. A **word** matches whole words or phrases in a story's title, ignoring case: “rust” matches “A tiny Rust profiler” but not “trust”. A **site** matches the story's link and its subdomains: “example.com” also matches “blog.example.com”. A **person** matches the stories they post.",
-          "Rules match stories, jobs and polls by their title, site and author. Comments are never muted or highlighted.",
+          "Rules match stories, jobs and polls by their title, site and author. Comments can be muted too: see [Muted comments](#comments). They are never highlighted.",
         ],
       },
       {
@@ -182,6 +226,18 @@ export const yours: DocPage[] = [
         body: [
           "Muted stories are left out of the six feeds and their boards, [Rising](/docs/rising/) (its count and alerts too) and [Live activity](/docs/profile-updates/). They still show where you went looking for them: a thread you open from a link, a profile, a site's page, search, Saved, Watching and Following.",
           "With the keyboard, **J** and **K** skip muted stories.",
+        ],
+      },
+      {
+        id: "comments",
+        title: "Muted comments",
+        body: [
+          "Turn on **Also hide comments** and comments by a muted person, or holding a muted word, fold into one line in threads, for example **Hidden comment · muted @growthhacker**. Their replies still show under the line, so the conversation reads in order. Muted sites don't hide comments.",
+        ],
+        shot: { file: "muted-comment.webp", alt: "A thread where one comment is folded into “Hidden comment · muted @growthhacker” with a Show button" },
+        controls: [
+          { name: "Also hide comments", how: "Click", does: "In **Settings → Mute & highlight**, under Mute. On by default." },
+          { icon: "eye", name: "Show", how: "Click", does: "Opens that one comment (tooltip “Show hidden comment”) until you quit." },
         ],
       },
       {
@@ -223,6 +279,58 @@ export const yours: DocPage[] = [
           { name: "Private window", how: "Click", does: "Incognito, InPrivate or a private window, for a browser chosen above." },
           { icon: "globe", name: "Test: open Hacker News", how: "Click", does: "Opens news.ycombinator.com the way links will open." },
         ],
+      },
+    ],
+  },
+  {
+    slug: "tray-and-hotkey",
+    kind: "feature",
+    title: "Tray icon and hotkey",
+    subtitle: "Keep it running, bring it back from anywhere",
+    icon: "keyboard",
+    tone: "text-ember",
+    group: "Make it yours",
+    intro:
+      "HackerNewt can sit in the tray (the menu bar on macOS) with your unread replies and new posts from people you follow, keep running with its window closed, and come forward from any app with one key.",
+    hero: { file: "settings-tray.webp", alt: "Settings, Account: the Tray and window card with Tray icon on and Keep running when the window closes off" },
+    blocks: [
+      {
+        id: "tray",
+        title: "The tray icon",
+        body: [
+          "On Windows and macOS, HackerNewt's icon sits in the tray while it runs. Hover it for a summary, for example **HackerNewt: 3 unread replies, 2 new posts from people you follow**, or **HackerNewt: nothing new**. On macOS the count also shows beside the icon in the menu bar.",
+          "Not on Linux yet: tray icons there need extra system libraries, so the switch says so and closing the window quits.",
+        ],
+        controls: [
+          { name: "The icon", how: "Click", does: "Brings the window forward, opening it again if you closed it. On macOS a click opens the menu, as menu bar items do." },
+          { name: "Open HackerNewt", how: "Right-click, then Click", does: "The same as clicking the icon." },
+          { icon: "inbox", name: "Inbox: …", how: "Right-click, then Click", does: "Says how many replies are unread, for example **Inbox: 3 unread replies** or **Inbox: no unread replies**, and opens the [Inbox](/docs/inbox/)." },
+          { icon: "user-check", name: "Following: …", how: "Right-click, then Click", does: "Says how many new posts people you follow have made, for example **Following: 2 new posts**, and opens [Following](/docs/following/)." },
+          { icon: "win-close", name: "Quit HackerNewt", how: "Right-click, then Click", does: "Quits, even while it keeps running with the window closed." },
+        ],
+      },
+      {
+        id: "window",
+        title: "Keep running with the window closed",
+        body: [
+          "Normally closing the window quits HackerNewt. Turn on **Keep running when the window closes** and it stays in the tray instead: replies, people you follow, watched stories and Rising keep being checked, and their system notifications keep arriving. Open the window again from the icon or the [global hotkey](#hotkey); **Quit HackerNewt** in the icon's menu quits.",
+        ],
+        controls: [
+          { name: "Tray icon", how: "Click", does: "In **Settings → Account → Tray and window** (**Menu bar icon** on macOS). On by default; off removes the icon." },
+          { name: "Keep running when the window closes", how: "Click", does: "Off by default. Needs the tray icon, so it only shows while the icon is on." },
+        ],
+      },
+      {
+        id: "hotkey",
+        title: "Global hotkey",
+        body: [
+          "Press **Ctrl+Alt+N** (⌃⌥N on macOS) in any app and HackerNewt comes to the front with the cursor in the search box, ready to type: from the tray, from behind other windows, or with its window closed. It works on Windows, macOS and Linux desktops running X11.",
+        ],
+        shot: { file: "settings-hotkey.webp", alt: "Settings, Shortcuts: the Global hotkey card, “Bring HackerNewt forward” set to Ctrl+Alt+N" },
+        controls: [
+          { icon: "keyboard", name: "Bring HackerNewt forward", how: "Click", does: "In **Settings → Shortcuts → Global hotkey**: pick **Ctrl+Alt+N** (default), **Ctrl+Alt+Space**, **Ctrl+Shift+Space** or **Ctrl+Alt+H**, or **Off**." },
+        ],
+        tip: "If another app already holds the keys you picked, the card says “Another app already uses this hotkey: pick another.” On a desktop without global hotkeys, such as Wayland, it says they aren't available.",
       },
     ],
   },

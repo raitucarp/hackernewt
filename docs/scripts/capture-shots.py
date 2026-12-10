@@ -43,6 +43,12 @@ WATCH_EYE = (550, 560)
 VK_J = 0x4A  # the j key: next story
 VK_R = 0x52  # the r key: reading mode
 VK_N = 0x4E  # the n key: next page, or a thread's next new comment
+VK_TAB = 0x09
+COMPACT = 888  # the feed header's Compact pill
+SPLIT = (1240, 78)  # the center header's split view button
+BACK = (308, 78)  # the center header's back arrow
+COMPACT_ROW = [(560, 124), (566, 186), (480, 306)]  # titles of the first, second and fourth compact rows
+LEFT_ROW = (110, 170)  # New Stories in the left panel
 
 # name -> (flags, steps); a step is (action, x, y[, amount]).
 SHOTS = {
@@ -69,7 +75,7 @@ SHOTS = {
     "search-author": (["--open", "feed:top", "--search", "by:brannoch"], [("hover", 1570, 970)]),
     "search-since": (["--open", "feed:top", "--search", "the"], [("click", 1110, 76), ("click", 632, 118), ("click", 1110, 76), ("hover", 1570, 970)]),
     "search-recent": (["--open", "feed:top"], [("click", 800, 24), ("key", 0x28, 2)]),
-    "feed-hide-read": (["--open", "feed:ask"], [("click", 1120, 78), ("hover", 1570, 970)]),
+    "feed-hide-read": (["--open", "feed:ask"], [("click", 1076, 78), ("hover", 1570, 970)]),
     "save-key": (["--open", "feed:top"], [("click", 330, 78), ("key", 0x4A, 3), ("key", 0x53, 1)]),
     "shortcut-sheet": (["--open", "feed:top"], [("click", 330, 78), ("key", 0x70, 1)]),
     "saved-note": (["--open", "saved"], [("click", 447, 192)]),
@@ -107,7 +113,7 @@ SHOTS = {
     "reader": (["--open", "item:47100002"], [("click", 800, 79), ("key", VK_R, 1), ("wheel", *FEED_MIDDLE, -240)]),
     "thread-collapse": (["--open", "item:47100001"], [("click", 330, 78), ("key", 0x43, 1), ("wheel", *FEED_MIDDLE, -900)]),
     "thread-next": (["--open", "feed:top"], [("click", 330, 78), ("key", VK_J, 1), ("key", 0x0D, 1), ("wheel", *FEED_MIDDLE, -3000), ("wheel", *FEED_MIDDLE, -3000)]),
-    "feed-compact": (["--open", "feed:top"], [("click", 929, 78), ("hover", 1570, 970)]),
+    "feed-compact": (["--open", "feed:top"], [("click", COMPACT, 78), ("hover", 1570, 970)]),
     "palette-mark-read": (["--open", "feed:ask", "--palette", "mark"], []),
     "thread-poster": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -420), ("click", 938, 313)]),
     "hovercard-name": (["--open", "item:47100001"], [("hover", 382, 143)]),
@@ -124,6 +130,25 @@ SHOTS = {
     "highlight": (["--open", "feed:show"], []),
     "menu-filters": (["--open", "feed:show"], [("right", 420, 433)]),
     "settings-rising": (["--open", "settings:data"], [("click", 1211, 784), ("click", 1074, 845), ("wheel", *LEFT_NAV, -150)]),
+    "split-view": (["--open", "feed:top"], [("click", COMPACT, 78), ("click", *SPLIT), ("click", *COMPACT_ROW[0]), ("hover", 1570, 970)]),
+    # The tab strip appears with the second thread and moves the rows down by its height.
+    "thread-tabs": (["--open", "feed:top"], [("click", COMPACT, 78), ("click", *COMPACT_ROW[0]), ("click", *BACK), ("click", *COMPACT_ROW[1]), ("click", *BACK), ("click", COMPACT_ROW[2][0], COMPACT_ROW[2][1] + 41), ("hover", 1570, 970)]),
+    "resume": (["--open", "item:47100001"], [("hover", 1570, 970)]),
+    "settings-reading": (["--open", "settings:appearance"], [("wheel", 880, 600, -2400), ("hover", 1570, 970)]),
+    "left-menu": (["--open", "feed:top"], [("hover", *LEFT_ROW), ("right", *LEFT_ROW)]),
+    "left-drag": (["--open", "feed:top"], [("hover", *LEFT_ROW), ("press", *LEFT_ROW), ("drag", LEFT_ROW[0], 290)]),
+    "settings-left-panel": (["--open", "feed:top"], [("hover", *LEFT_ROW), ("right", *LEFT_ROW), ("hover", 150, 241), ("click", 150, 241), ("click", 240, 72), ("wheel", 880, 600, -2400), ("hover", 1570, 970)]),
+    "discussed": (["--open", "item:47100001"], [("wheel", 780, 600, -360), ("hover", 1570, 970)]),
+    "past": (["--open", "past:"], [("hover", 1570, 970)]),
+    "past-calendar": (["--open", "past:"], [("click", 510, 206)]),
+    "hiring": (["--open", "hiring:"], [("hover", 1570, 970)]),
+    "hiring-filter": (["--open", "hiring:"], [("click", 480, 206), ("text", "rust", 0), ("click", 704, 206), ("hover", 1570, 970)]),
+    "muted-comment": (["--open", "item:47100016"], [("wheel", 780, 600, -500), ("hover", 1570, 970)]),
+    # oskarv's name on the first reply; the demo's note on oskarv shows on the card.
+    "person-note": (["--open", "item:47100018"], [("wheel", 780, 600, -300), ("hover", 368, 836)]),
+    "focus-ring": (["--open", "feed:top"], [("hover", 1570, 970), ("key", VK_TAB, 5)]),
+    "settings-tray": (["--open", "settings:account"], [("wheel", 880, 600, -4000), ("hover", 1570, 970)]),
+    "settings-hotkey": (["--open", "settings:shortcuts"], [("hover", 1570, 970)]),
 }
 
 user32 = ctypes.windll.user32
@@ -220,6 +245,21 @@ def step(hwnd, action, x, y, amount=0):
             post(hwnd, WM_KEYUP, x, 0xC0000001)
             time.sleep(0.4)
         time.sleep(1.0)
+        return
+    if action in ("press", "drag", "release"):
+        # Dragging: press the left button, move with it held, let go.
+        held = 1  # MK_LBUTTON
+        if action == "press":
+            post(hwnd, WM_MOUSEMOVE, 0, lparam(x, y))
+            time.sleep(0.1)
+            post(hwnd, WM_LBUTTONDOWN, held, lparam(x, y))
+        elif action == "drag":
+            for i in range(1, 11):
+                post(hwnd, WM_MOUSEMOVE, held, lparam(x, y + (i - 10) * 2))
+                time.sleep(0.05)
+        else:
+            post(hwnd, WM_LBUTTONUP, 0, lparam(x, y))
+        time.sleep(0.8)
         return
     post(hwnd, WM_MOUSEMOVE, 0, lparam(x, y))
     time.sleep(0.1)
