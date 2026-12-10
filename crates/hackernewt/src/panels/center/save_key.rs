@@ -32,6 +32,7 @@ impl Current {
             Current::Thread(thread) => Some(thread.read(cx).selected_id()),
             Current::Rising(rising) => rising.read(cx).nav.selected,
             Current::Watching(page) => page.read(cx).nav.selected,
+            Current::History(page) => page.read(cx).nav.selected,
             Current::Other => None,
         }
     }

@@ -14,7 +14,7 @@ use hn_api::StoryList;
 
 use crate::state::{AppState, Route};
 
-actions!(hackernewt, [OpenSettings, ToggleTheme, FocusSearch, GoBack, OpenPalette, FindInThread, TextBigger, TextSmaller, TextReset]);
+actions!(hackernewt, [OpenSettings, OpenHistory, ToggleTheme, FocusSearch, FocusReader, GoBack, GoForward, OpenPalette, FindInThread, TextBigger, TextSmaller, TextReset]);
 actions!(
     reader,
     [
@@ -57,6 +57,7 @@ pub fn init(cx: &mut App) {
     let r = Some(READER);
     cx.bind_keys([
         KeyBinding::new(settings, OpenSettings, None),
+        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-y" } else { "ctrl-h" }, OpenHistory, None),
         KeyBinding::new(theme, ToggleTheme, None),
         KeyBinding::new(search, FocusSearch, None),
         KeyBinding::new(back, GoBack, None),
@@ -96,6 +97,7 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("8", FeedWatching, r),
     ]);
     cx.on_action(|_: &OpenSettings, cx| AppState::go(Route::Settings, cx));
+    cx.on_action(|_: &OpenHistory, cx| AppState::go(Route::History, cx));
     cx.on_action(|_: &ToggleTheme, cx| crate::theme::toggle(cx));
     cx.on_action(|_: &GoBack, cx| AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)));
     let feed = |list: StoryList| move |cx: &mut App| AppState::go(Route::Feed(list), cx);

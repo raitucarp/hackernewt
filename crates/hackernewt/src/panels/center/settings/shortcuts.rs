@@ -14,8 +14,8 @@ type Shortcut = (Vec<String>, &'static str);
 
 fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
     let m = |k: &str| vec![MOD.to_string(), k.to_string()];
-    let back = if cfg!(target_os = "macos") {
-        vec!["⌘".into(), "[".into()]
+    let (back, forward, history) = if cfg!(target_os = "macos") {
+        (vec!["⌘".into(), "[".into()], vec!["⌘".into(), "]".into()], vec!["⌘".into(), "Y".into()])
     } else {
         vec!["Alt".into(), "←".into()]
     };
@@ -29,6 +29,8 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
                 (m(","), "Settings"),
                 (vec![MOD.into(), "Shift".into(), "L".into()], "Dark / light theme"),
                 (back, "Back"),
+                (forward, "Forward"),
+                (history, "History"),
                 (m("="), "Larger text"),
                 (m("-"), "Smaller text"),
                 (m("0"), "Default text size"),

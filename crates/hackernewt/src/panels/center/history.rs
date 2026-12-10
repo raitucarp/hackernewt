@@ -1,0 +1,104 @@
+//! History: every story you've opened, latest first, under a heading for
+//! each day, with how many comments came since. A box filters it by
+//! title, site or poster; j/k, Enter and o read it from the keyboard; a
+//! row's menu can take a story out of the history again (with Undo).
+
+use std::collections::HashSet;
+
+use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::prelude::*;
+use gpui_kit::{App, Context, Entity, Render, Subscription, Window, div, px};
+use hn_api::ItemId;
+use hn_cache::ReadMark;
+
+use super::card_nav::{self, CardNav};
+use super::history_rows as rows;
+use crate::state::batch::Changed;
+use crate::state::{AppState, reading};
+use crate::theme::Palette;
+
+/// The most visits listed; older ones are still remembered.
+const SHOWN: usize = 500;
+
+pub struct HistoryView {
+    pub(super) visits: Vec<(ItemId, ReadMark)>,
+    pub(super) filter: Entity<InputState>,
+    pub(super) nav: CardNav,
+    /// The listed stories, to redraw when they load or change.
+    watched: HashSet<ItemId>,
+    _subs: Vec<Subscription>,
+}
+
+impl HistoryView {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let filter = cx.new(|cx| InputState::new(window, cx).placeholder("Filter history…"));
+        let subs = vec![
+            cx.subscribe(&filter, |_, _, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Change) {
+                    cx.notify();
+                }
+            }),
+            cx.subscribe(&AppState::items(cx), |this, _, changed: &Changed<ItemId>, cx| {
+                if changed.touches(&this.watched) {
+                    cx.notify();
+                }
+            }),
+            cx.observe_global::<reading::Reading>(|this, cx| {
+                this.load(cx);
+                cx.notify();
+            }),
+        ];
+        let mut this = Self { visits: Vec::new(), filter, nav: CardNav::default(), watched: HashSet::new(), _subs: subs };
+        this.load(cx);
+        this
+    }
+
+    /// Read the history again and fetch the stories not loaded yet.
+    fn load(&mut self, cx: &mut Context<Self>) {
+        self.visits = reading::history(cx).into_iter().take(SHOWN).collect();
+        let ids: Vec<ItemId> = self.visits.iter().map(|(id, _)| *id).collect();
+        self.watched = ids.iter().copied().collect();
+        AppState::items(cx).update(cx, |store, cx| store.ensure(ids, cx));
+    }
+
+    /// The visits that match the filter, in order.
+    pub(super) fn shown(&self, cx: &App) -> Vec<(ItemId, ReadMark)> {
+        let words = rows::words(&self.filter.read(cx).value());
+        let store = AppState::items(cx).read(cx);
+        self.visits.iter().copied().filter(|(id, _)| words.is_empty() || store.get(*id).is_some_and(|item| rows::matches(&words, item))).collect()
+    }
+
+    pub fn select(&mut self, delta: isize, cx: &mut Context<Self>) {
+        let ids: Vec<ItemId> = self.shown(cx).into_iter().map(|(id, _)| id).collect();
+        if self.nav.select(&card_nav::visible(&ids, cx), delta) {
+            cx.notify();
+        }
+    }
+
+    pub fn open_selected(&mut self, cx: &mut Context<Self>) {
+        self.nav.open(cx);
+    }
+
+    pub fn open_link(&mut self, cx: &mut Context<Self>) {
+        self.nav.open_link(cx);
+    }
+}
+
+impl Render for HistoryView {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = *Palette::get(cx);
+        let shown = self.shown(cx);
+        let filtering = !self.filter.read(cx).value().trim().is_empty();
+        let list = rows::list(&shown, &self.nav, &p, cx);
+        let body = div()
+            .child(rows::header(self.visits.len(), &self.filter, &p))
+            .when(self.visits.is_empty(), |el| el.child(rows::empty(&p)))
+            .when(filtering && shown.is_empty() && !self.visits.is_empty(), |el| el.child(rows::no_match(&p)))
+            .child(div().px(px(12.)).pb(px(24.)).flex().flex_col().gap(px(2.)).children(list));
+        div()
+            .size_full()
+            .relative()
+            .child(div().id("history").size_full().overflow_y_scroll().track_scroll(&self.nav.scroll).child(body))
+            .child(crate::ui::scrollbar::overlay("history-scrollbar", &self.nav.scroll))
+    }
+}

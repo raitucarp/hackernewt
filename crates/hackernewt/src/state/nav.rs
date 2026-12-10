@@ -24,6 +24,8 @@ pub enum Route {
     Rising,
     /// The stories you watch, with their unread comments.
     Watching,
+    /// The stories you've read, latest first.
+    History,
     /// The form to submit a story.
     Submit,
     Settings,
@@ -53,7 +55,7 @@ impl Navigator {
             return;
         }
         // Feeds, Rising, Saved, Watching, Inbox and Following are roots: going to one resets the history.
-        if matches!(route, Route::Feed(_) | Route::Rising | Route::Saved(_) | Route::Watching | Route::Inbox | Route::Following) {
+        if matches!(route, Route::Feed(_) | Route::Rising | Route::Saved(_) | Route::Watching | Route::History | Route::Inbox | Route::Following) {
             self.stack.clear();
         }
         self.stack.push(route);

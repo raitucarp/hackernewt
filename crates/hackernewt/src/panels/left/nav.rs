@@ -76,6 +76,41 @@ pub fn item(list: StoryList, active: Option<StoryList>, hovered: Option<StoryLis
         .into_any_element()
 }
 
+/// The key that opens `route` from anywhere, if it has one.
+fn keys(route: &Route) -> Option<&'static str> {
+    Some(match route {
+        Route::Feed(StoryList::Top) => "1",
+        Route::Feed(StoryList::New) => "2",
+        Route::Feed(StoryList::Best) => "3",
+        Route::Feed(StoryList::Ask) => "4",
+        Route::Feed(StoryList::Show) => "5",
+        Route::Feed(StoryList::Job) => "6",
+        Route::Rising => "7",
+        Route::Watching => "8",
+        Route::History if cfg!(target_os = "macos") => "⌘Y",
+        Route::History => "Ctrl+H",
+        _ => return None,
+    })
+}
+
+/// A key hint that shows while the row is hovered.
+fn kbd(text: &'static str, group: SharedString, p: &Palette) -> gpui_kit::Div {
+    div()
+        .flex_none()
+        .invisible()
+        .group_hover(group, |el| el.visible())
+        .px(px(6.))
+        .h(px(20.))
+        .flex()
+        .items_center()
+        .rounded(px(5.))
+        .border_1()
+        .border_color(p.border)
+        .text_xs()
+        .text_color(p.subtle)
+        .child(text)
+}
+
 /// A page row under the feeds (Saved, Inbox).
 pub struct Page {
     pub id: &'static str,

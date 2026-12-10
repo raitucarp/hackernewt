@@ -51,9 +51,10 @@ pub fn day(unix: i64) -> String {
 
 /// Full timestamp for tooltips: `2024-03-04 17:05 UTC`.
 pub fn full(unix: i64) -> String {
-    let (y, m, d) = civil(unix);
-    let secs = unix.rem_euclid(86_400);
-    format!("{y}-{m:02}-{d:02} {:02}:{:02} UTC", secs / 3600, secs % 3600 / 60)
+    match chrono::DateTime::from_timestamp(unix, 0) {
+        Some(at) => at.with_timezone(&chrono::Local).format("%A, %B %-d, %Y at %H:%M").to_string(),
+        None => String::new(),
+    }
 }
 
 /// Days-from-epoch to civil date (Howard Hinnant's algorithm).
@@ -79,5 +80,17 @@ mod tests {
         assert_eq!(civil(0), (1970, 1, 1));
         assert_eq!(civil(1_160_418_092), (2006, 10, 9));
         assert_eq!(joined(1_160_418_092), "Joined October 2006");
+    }
+
+    #[test]
+    fn day_headings() {
+        // 2024-03-07 was a Thursday.
+        let now = 1_709_812_800 + 3600;
+        let heading = |unix| day_heading_in(unix, now, &chrono::Utc);
+        assert_eq!(heading(now - 60), "Today");
+        assert_eq!(heading(now - 86_400), "Yesterday");
+        assert_eq!(heading(now - 3 * 86_400), "Monday");
+        assert_eq!(heading(now - 30 * 86_400), "February 6");
+        assert_eq!(heading(1_160_418_092), "October 9, 2006");
     }
 }

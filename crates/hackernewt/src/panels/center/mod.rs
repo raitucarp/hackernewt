@@ -20,6 +20,8 @@ mod feed_story;
 mod following;
 mod following_parts;
 mod header;
+mod history;
+mod history_rows;
 mod inbox;
 mod live;
 mod profile;
@@ -30,6 +32,7 @@ mod reply_chain;
 mod rising;
 mod rising_header;
 mod rising_nav;
+mod routes;
 mod save_key;
 mod saved;
 mod saved_bar;
@@ -81,6 +84,8 @@ use thread::ThreadView;
 
 pub struct CenterPanel {
     feeds: HashMap<StoryList, Entity<FeedView>>,
+    /// Recent pages, oldest first, for Back and Forward (see `routes`).
+    kept: Vec<(Route, routes::Page)>,
     view: AnyView,
     current: Current,
     focus: FocusHandle,
@@ -111,33 +116,7 @@ impl CenterPanel {
 
     fn sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let route = AppState::nav(cx).read(cx).current().clone();
-        let (current, view, title): (Current, AnyView, SharedString) = match route {
-            Route::Feed(list) => {
-                let feed = self.feeds.entry(list).or_insert_with(|| cx.new(|cx| FeedView::new(list, cx))).clone();
-                (Current::Feed(feed.clone()), feed.into(), list.label().into())
-            }
-            Route::Item(id) => {
-                let thread = cx.new(|cx| ThreadView::new(id, window, cx));
-                (Current::Thread(thread.clone()), thread.into(), "Thread".into())
-            }
-            Route::User(name) => (Current::Other, cx.new(|cx| ProfileView::new(name.clone(), cx)).into(), format!("@{name}").into()),
-            Route::Domain(domain) => (Current::Other, cx.new(|cx| DomainView::new(domain.clone(), cx)).into(), domain.into()),
-            Route::Saved(filter) => (Current::Other, cx.new(|cx| SavedView::new(filter.clone(), window, cx)).into(), "Saved".into()),
-            Route::Inbox => (Current::Other, cx.new(InboxView::new).into(), "Inbox".into()),
-            Route::Profiles => (Current::Other, cx.new(ProfilesView::new).into(), "Profile Updates".into()),
-            Route::Live => (Current::Other, cx.new(LiveView::new).into(), "Live activity".into()),
-            Route::Following => (Current::Other, cx.new(following::FollowingView::new).into(), "Following".into()),
-            Route::Rising => {
-                let rising = cx.new(rising::RisingView::new);
-                (Current::Rising(rising.clone()), rising.into(), "Rising".into())
-            }
-            Route::Watching => {
-                let page = cx.new(watching::WatchingView::new);
-                (Current::Watching(page.clone()), page.into(), "Watching".into())
-            }
-            Route::Submit => (Current::Other, cx.new(|cx| submit::SubmitView::new(window, cx)).into(), "Submit a story".into()),
-            Route::Settings => (Current::Other, cx.new(|cx| SettingsView::new(window, cx)).into(), "Settings".into()),
-        };
+        let (current, view, title) = self.view_for(route, window, cx);
         self._feed = match &current {
             Current::Feed(feed) => Some(cx.observe(feed, |_, _, cx| cx.notify())),
             _ => None,

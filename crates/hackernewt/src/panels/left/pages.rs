@@ -36,6 +36,16 @@ pub fn watching(count: usize, fresh: usize) -> Page {
     Page { id: "nav-watching", label: "Watching", hint, icon: AppIcon::Eye, active_icon: AppIcon::EyeOn, route: Route::Watching, badge: fresh }
 }
 
+/// The History row: the stories you've read.
+pub fn history(count: usize) -> Page {
+    let hint = match count {
+        0 => "Stories you've read".to_string(),
+        1 => "1 story read".to_string(),
+        n => format!("{n} stories read"),
+    };
+    Page { id: "nav-history", label: "History", hint, icon: AppIcon::Clock, active_icon: AppIcon::Clock, route: Route::History, badge: 0 }
+}
+
 /// The Following row: recent posts by the people you follow.
 pub fn following(count: usize, unseen: usize) -> Page {
     let hint = match (count, unseen) {

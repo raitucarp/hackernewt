@@ -62,6 +62,7 @@ fn open(what: &str) -> Result<Open, String> {
         ("following", "") => Route::Following,
         ("rising", "") => Route::Rising,
         ("watching", "") => Route::Watching,
+        ("history", "") => Route::History,
         ("submit", "") => Route::Submit,
         ("settings", tab) => return tab_named(tab).map(Open::Settings).ok_or_else(|| format!("unknown settings tab {tab:?}")),
         _ => return Err(format!("cannot open {what:?}")),
