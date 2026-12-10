@@ -3,7 +3,7 @@
     "saved": [47100002, 47100001, 47100005, 47100007, 47100004],
     "inbox": "mirelle", "following": ["oskarv", "tamsin_k", "jun_ito"], "following_new": 2,
     "watching": [{ "id": 47100003, "new": 4 }, { "id": 47100002, "new": 2 }, { "id": 47100008, "new": 0 }],
-    "visited": [{ "id": 47100013, "new": 4 }, { "id": 47100006, "new": 2 }, { "id": 47100011, "new": 0 }, { "id": 47100009, "new": 0 }, { "id": 47100012, "new": 1 }],
+    "visited": [{ "id": 47100013, "new": 4 }, { "id": 47100006, "new": 2 }, { "id": 47100011, "new": 0 }, { "id": 47100009, "new": 0 }, { "id": 47100012, "new": 1 }, { "id": 47090001, "ago": "26h" }, { "id": 47090031, "ago": "29h" }, { "id": 47090002, "ago": "50h" }, { "id": 47090032, "ago": "52h" }, { "id": 47090004, "ago": "74h" }, { "id": 47090020, "ago": "97h" }, { "id": 47090003, "ago": "100h" }, { "id": 47090011, "ago": "122h" }, { "id": 47090021, "ago": "145h" }, { "id": 47090013, "ago": "171h" }, { "id": 47090014, "ago": "196h" }, { "id": 47090016, "ago": "219h" }, { "id": 47090017, "ago": "245h" }, { "id": 47090022, "ago": "268h" }, { "id": 47090010, "ago": "291h" }, { "id": 47090012, "ago": "316h" }],
     "filters": {
       "mute": { "words": ["blockchain", "nft"], "sites": ["medium.com"], "people": ["growthhacker"] },
       "highlight": { "words": ["rust"], "sites": ["inkwell.press"] }

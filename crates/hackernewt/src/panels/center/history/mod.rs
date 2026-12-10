@@ -15,6 +15,7 @@ use hn_cache::ReadMark;
 use super::card_nav::{self, CardNav};
 mod hits;
 mod rows;
+mod stats;
 use crate::state::batch::Changed;
 use crate::state::{AppState, reading};
 use crate::theme::Palette;
@@ -82,6 +83,13 @@ impl HistoryView {
         }));
     }
 
+    /// Reading stats over every visit, with the sites of those loaded.
+    fn stats(&self, cx: &App) -> crate::state::reading_stats::Stats {
+        let store = AppState::items(cx).read(cx);
+        let visits: Vec<(i64, Option<String>)> = reading::history(cx).into_iter().map(|(id, m)| (m.at, store.get(id).and_then(|i| i.domain()))).collect();
+        crate::state::reading_stats::of(&visits, hn_cache::now(), &jiff::tz::TimeZone::system())
+    }
+
     /// The visits that match the filter, in order.
     pub(super) fn shown(&self, cx: &App) -> Vec<(ItemId, ReadMark)> {
         let words = rows::words(&self.filter.read(cx).value());
@@ -114,6 +122,7 @@ impl Render for HistoryView {
         let list = rows::list(&shown, self, &p, cx);
         let body = div()
             .child(rows::header(self.visits.len(), &self.filter, &p))
+            .when(!filtering && !self.visits.is_empty(), |el| el.child(stats::card(&self.stats(cx), &p)))
             .when(self.visits.is_empty(), |el| el.child(rows::empty(&p)))
             .when(filtering && shown.is_empty() && !self.visits.is_empty(), |el| el.child(rows::no_match(&p)))
             .child(div().px(px(12.)).pb(px(24.)).flex().flex_col().gap(px(2.)).children(list));

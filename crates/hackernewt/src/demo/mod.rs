@@ -100,7 +100,7 @@ impl Demo {
         self.recent_searches = seed.recent_searches;
         self.notes = seed.notes;
         self.watching = seed.watching.into_iter().filter_map(|w| Some((item(w.id)?, w.new))).collect();
-        self.visited = seed.visited.into_iter().filter_map(|v| visit(&item, v.id, v.new)).collect();
+        self.visited = seed.visited.into_iter().filter_map(|v| visit(&item, v.id, v.new, v.ago.as_deref())).collect();
         self.json_text = self.json.and_then(item).and_then(|i| serde_json::to_string_pretty(&i).ok());
         self.trends = trends::curves(fixture.items(), hn_cache::now());
         self.extra = args::raw(&self.fixture);
@@ -111,7 +111,7 @@ impl Demo {
 }
 
 /// A last visit to `id` that leaves its `new` newest comments after it.
-fn visit(item: &impl Fn(ItemId) -> Option<Item>, id: ItemId, new: i64) -> Option<(ItemId, hn_cache::ReadMark)> {
+fn visit(item: &impl Fn(ItemId) -> Option<Item>, id: ItemId, new: i64, ago: Option<&str>) -> Option<(ItemId, hn_cache::ReadMark)> {
     let story = item(id)?;
     let (mut times, mut todo) = (Vec::new(), story.kids.clone());
     while let Some(kid) = todo.pop() {
@@ -121,9 +121,23 @@ fn visit(item: &impl Fn(ItemId) -> Option<Item>, id: ItemId, new: i64) -> Option
         }
     }
     times.sort_unstable_by(|a, b| b.cmp(a));
-    let at = times.get(usize::try_from(new).unwrap_or(0)).copied().unwrap_or(story.time);
+    let before = times.get(usize::try_from(new).unwrap_or(0)).copied().unwrap_or(story.time);
+    let at = ago.and_then(seconds).map_or(before, |secs| hn_cache::now() - secs);
     let seen = u32::try_from((story.descendants - new).max(0)).unwrap_or(0);
     Some((id, hn_cache::ReadMark { at, seen }))
+}
+
+/// Seconds in "45m", "5h", "3d" or "2w".
+fn seconds(ago: &str) -> Option<i64> {
+    let (n, unit) = ago.split_at(ago.find(|c: char| !c.is_ascii_digit())?);
+    let unit = match unit {
+        "m" => 60,
+        "h" => 3600,
+        "d" => 86_400,
+        "w" => 604_800,
+        _ => return None,
+    };
+    Some(n.parse::<i64>().ok()? * unit)
 }
 
 /// An empty data folder: the last demo's is wiped first.
@@ -174,8 +188,8 @@ mod tests {
             };
             Some(Item { id, time: id as i64 * 100, kids, descendants: 3, ..Item::default() })
         };
-        let (_, mark) = visit(&item, 1, 2).unwrap();
+        let (_, mark) = visit(&item, 1, 2, None).unwrap();
         assert_eq!((mark.at, mark.seen), (200, 1));
-        assert_eq!(visit(&item, 1, 9).unwrap().1.at, 100);
+        assert_eq!(visit(&item, 1, 9, None).unwrap().1.at, 100);
     }
 }

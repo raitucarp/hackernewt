@@ -31,6 +31,7 @@ pub mod progress;
 pub mod quiet;
 pub mod read_later;
 pub mod reading;
+pub mod reading_stats;
 mod reading_width;
 pub mod recent_searches;
 pub mod related;

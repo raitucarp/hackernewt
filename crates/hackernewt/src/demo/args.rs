@@ -142,6 +142,10 @@ pub(super) struct WatchSeed {
     pub id: ItemId,
     #[serde(default)]
     pub new: i64,
+    /// For a visit: how long ago, as "5h" or "3d", instead of just before
+    /// its `new` newest comments.
+    #[serde(default)]
+    pub ago: Option<String>,
 }
 
 /// The fixture's `app` section as written, for features that read their
