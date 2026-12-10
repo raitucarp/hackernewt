@@ -6,7 +6,6 @@
 
 use std::time::Duration;
 
-use chrono::Timelike as _;
 use gpui_kit::{App, BorrowAppContext as _, Global, SystemNotification};
 
 use super::prefs;
@@ -52,7 +51,7 @@ pub fn within(hour: u8, (start, end): (u8, u8)) -> bool {
 
 /// Whether it's quiet hours now, on this computer's clock.
 pub fn now(cx: &App) -> bool {
-    prefs::get(cx).quiet_hours.is_some_and(|span| within(chrono::Local::now().hour() as u8, span))
+    prefs::get(cx).quiet_hours.is_some_and(|span| within(jiff::ZonedDateTime::now().hour() as u8, span))
 }
 
 /// Show `note` now, or hold it until quiet hours end.

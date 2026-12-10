@@ -1,7 +1,9 @@
 //! Relative ("3m", "2h") and calendar dates, worked out by hand; the full
-//! timestamps in tooltips use this computer's time zone (via chrono).
+//! timestamps and day headings use this computer's time zone (via jiff).
 
 use hn_cache::now;
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
 
 const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -54,29 +56,28 @@ pub fn day(unix: i64) -> String {
 /// calendar: `Today`, `Yesterday`, a weekday within the week, then
 /// `March 4` (or `March 4, 2019`).
 pub fn day_heading(unix: i64, now: i64) -> String {
-    day_heading_in(unix, now, &chrono::Local)
+    day_heading_in(unix, now, &TimeZone::system())
 }
 
 /// [`day_heading`] in the time zone `tz`.
-fn day_heading_in<Tz: chrono::TimeZone>(unix: i64, now: i64, tz: &Tz) -> String {
-    use chrono::Datelike as _;
-    let date = |t: i64| chrono::DateTime::from_timestamp(t, 0).map(|at| at.with_timezone(tz).date_naive());
+fn day_heading_in(unix: i64, now: i64, tz: &TimeZone) -> String {
+    let date = |t: i64| Timestamp::from_second(t).ok().map(|at| at.to_zoned_datetime(tz.clone()).date());
     let (Some(day), Some(today)) = (date(unix), date(now)) else { return String::new() };
-    match (today - day).num_days() {
+    match today.since(day).map(|span| span.get_days()).unwrap_or(-1) {
         0 => "Today".into(),
         1 => "Yesterday".into(),
-        2..=6 => day.format("%A").to_string(),
-        _ if day.year() == today.year() => day.format("%B %-d").to_string(),
-        _ => day.format("%B %-d, %Y").to_string(),
+        2..=6 => day.strftime("%A").to_string(),
+        _ if day.year() == today.year() => day.strftime("%B %-d").to_string(),
+        _ => day.strftime("%B %-d, %Y").to_string(),
     }
 }
 
 /// Full timestamp for tooltips, on this computer's clock:
 /// `Monday, March 4, 2024 at 17:05`.
 pub fn full(unix: i64) -> String {
-    match chrono::DateTime::from_timestamp(unix, 0) {
-        Some(at) => at.with_timezone(&chrono::Local).format("%A, %B %-d, %Y at %H:%M").to_string(),
-        None => String::new(),
+    match Timestamp::from_second(unix) {
+        Ok(at) => at.to_zoned_datetime(TimeZone::system()).strftime("%A, %B %-d, %Y at %H:%M").to_string(),
+        Err(_) => String::new(),
     }
 }
 
@@ -109,7 +110,7 @@ mod tests {
     fn day_headings() {
         // 2024-03-07 was a Thursday.
         let now = 1_709_812_800 + 3600;
-        let heading = |unix| day_heading_in(unix, now, &chrono::Utc);
+        let heading = |unix| day_heading_in(unix, now, &TimeZone::UTC);
         assert_eq!(heading(now - 60), "Today");
         assert_eq!(heading(now - 86_400), "Yesterday");
         assert_eq!(heading(now - 3 * 86_400), "Monday");

@@ -3202,7 +3202,6 @@ name = "hackernewt"
 version = "0.1.26"
 dependencies = [
  "anyhow",
- "chrono",
  "embed-resource",
  "env_logger",
  "flume",
@@ -3212,6 +3211,7 @@ dependencies = [
  "hn-jobs",
  "hn-sync",
  "html-escape",
+ "jiff",
  "log",
  "regex",
  "serde",
