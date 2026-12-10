@@ -18,6 +18,7 @@ mod previews;
 pub mod reading;
 pub mod recent_searches;
 pub mod rising;
+pub mod saved_searches;
 pub mod settings_tab;
 pub mod submit;
 pub mod update;
@@ -62,6 +63,8 @@ pub fn init(hub: Hub, cx: &mut App) {
     rising::init(cx);
     watching::init(cx);
     filters::init(cx);
+    saved_searches::init(cx);
+    quiet::init(cx);
 }
 
 impl AppState {

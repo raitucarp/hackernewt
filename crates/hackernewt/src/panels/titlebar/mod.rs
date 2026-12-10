@@ -12,6 +12,7 @@ mod search_jump;
 mod search_keys;
 mod search_local;
 mod search_more;
+mod search_pin;
 mod search_recent;
 mod search_results;
 mod search_since;
@@ -26,6 +27,8 @@ use crate::state::AppState;
 use crate::theme::{self, Palette};
 use crate::ui::icons::{AppIcon, glyph};
 use search::SearchBox;
+
+pub use search_words::parse as parse_words;
 
 pub const HEIGHT: f32 = 52.;
 

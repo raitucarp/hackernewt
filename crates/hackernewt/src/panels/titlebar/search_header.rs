@@ -77,6 +77,7 @@ pub fn render(search: &SearchBox, results: &SearchResponse, p: &Palette, cx: &mu
         } else {
             format!("{} results · {} ms", format::compact(results.total as i64), results.processing_ms)
         }))
+        .child(super::search_pin::toggle(search, p, cx))
         .child(super::search_group::toggle(search, p, cx))
         .child(kind("search-kind-all", "All", SearchKind::All))
         .child(kind("search-kind-stories", "Stories", SearchKind::Stories))
