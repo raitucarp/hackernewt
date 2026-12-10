@@ -23,6 +23,7 @@ mod items;
 pub mod karma;
 pub mod left_rows;
 mod live;
+pub mod morning;
 mod nav;
 pub mod people;
 pub mod person_notes;
@@ -79,6 +80,8 @@ pub fn init(hub: Hub, cx: &mut App) {
     prefs::init(cx);
     update::init(cx);
     reading::init(cx);
+    // Before collections, whose tidying keeps the downloaded articles.
+    morning::init(cx);
     collections::init(cx);
     account::init(cx);
     inbox::init(cx);

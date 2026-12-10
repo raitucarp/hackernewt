@@ -114,6 +114,7 @@ impl Render for DataPane {
             .child(super::sync_folder::section(&p, cx))
             .child(heading("Reading", &p))
             .child(reading)
+            .child(super::morning::section(&p, cx))
             .child(super::rising::section(&p, cx))
             .child(heading("Cache", &p))
             .child(cache)

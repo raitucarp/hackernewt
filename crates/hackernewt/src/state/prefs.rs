@@ -81,6 +81,8 @@ pub struct Prefs {
     pub vim_keys: bool,
     /// The daily digest's hour (local), or `None` for no digest.
     pub digest_hour: Option<u8>,
+    /// The hour of the day's offline download (see `morning`); `None`: off.
+    pub offline_hour: Option<u8>,
 }
 
 impl Default for Prefs {
@@ -118,6 +120,7 @@ impl Default for Prefs {
             people: Default::default(),
             vim_keys: false,
             digest_hour: None,
+            offline_hour: None,
         }
     }
 }
