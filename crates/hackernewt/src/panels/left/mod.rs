@@ -1,4 +1,5 @@
-//! Left column: navigation on top (compact), live job board below.
+//! Left column: navigation on top (compact; pinned threads first, see
+//! `pinned`), live job board below.
 
 mod arrange;
 mod job_card;
@@ -10,6 +11,7 @@ mod my_feeds;
 pub use my_feeds::remove as remove_feed;
 mod nav;
 mod pages;
+mod pinned;
 mod searches;
 
 use gpui_kit::component::resizable::{resizable_panel, v_resizable};
@@ -32,6 +34,8 @@ pub struct LeftPanel {
     _inbox: Subscription,
     _watching: Subscription,
     _rising: Subscription,
+    _pinned: Subscription,
+    _items: Subscription,
 }
 
 impl LeftPanel {
@@ -41,7 +45,15 @@ impl LeftPanel {
         let inbox = cx.observe_global::<inbox::Inbox>(|_, cx| cx.notify());
         let watched = cx.observe_global::<watching::Watching>(|_, cx| cx.notify());
         let rising = cx.observe_global::<crate::state::rising::Announced>(|_, cx| cx.notify());
-        Self { hovered: None, jobs: cx.new(|cx| JobsPanel::new(window, cx)), _nav: nav, _saved: saved, _inbox: inbox, _watching: watched, _rising: rising }
+        let pins = cx.observe_global::<crate::state::pinned::Pinned>(|_, cx| cx.notify());
+        // A pinned story's title and new comments come with it.
+        let items = cx.subscribe(&AppState::items(cx), |_, _, changed: &crate::state::batch::Changed<hn_api::ItemId>, cx| {
+            if changed.touches(crate::state::pinned::list(cx).iter().map(|p| &p.id)) {
+                cx.notify();
+            }
+        });
+        let jobs = cx.new(|cx| JobsPanel::new(window, cx));
+        Self { hovered: None, jobs, _nav: nav, _saved: saved, _inbox: inbox, _watching: watched, _rising: rising, _pinned: pins, _items: items }
     }
 
     pub(crate) fn set_hovered(&mut self, list: Option<StoryList>, cx: &mut Context<Self>) {
@@ -109,6 +121,7 @@ impl Render for LeftPanel {
                     .overflow_y_scrollbar()
                     .px(px(8.))
                     .pb(px(8.))
+                    .children(pinned::section(&root, &p, cx))
                     .children(feeds)
                     .children(my_feeds::section(&root, &p, cx))
                     .child(div().mx(px(12.)).my(px(6.)).h(px(1.)).bg(p.hairline))

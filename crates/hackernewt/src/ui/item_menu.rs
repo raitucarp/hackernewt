@@ -91,6 +91,18 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
             w.push_notification(said, cx);
         }));
     }
+    if item.title.is_some() && !item.is_comment() {
+        let story = item.clone();
+        let label = if crate::state::pinned::is_pinned(id, cx) {
+            "Unpin from the left panel"
+        } else {
+            "Pin to the left panel"
+        };
+        menu = menu.item(entry(label, AppIcon::Pin, move |w, cx| {
+            let said = crate::state::pinned::toggle(&story, cx);
+            w.push_notification(said, cx);
+        }));
+    }
     if crate::state::watching::can_watch(item) {
         let (on, story) = (crate::state::watching::watching(id, cx), item.clone());
         let (label, icon) = if on { ("Stop watching", AppIcon::EyeOn) } else { ("Watch for new comments", AppIcon::Eye) };

@@ -33,6 +33,7 @@ pub mod muted_chains;
 mod nav;
 pub mod people;
 pub mod person_notes;
+pub mod pinned;
 pub mod prefs;
 mod previews;
 pub mod progress;
@@ -115,6 +116,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     highlights_folder::init(cx);
     muted_chains::init(cx);
     weekly::init(cx);
+    pinned::init(cx);
     progress::init(cx);
 }
 
