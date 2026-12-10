@@ -47,7 +47,7 @@ pub(super) fn init(cx: &mut App) {
                     log::info!("highlights: notifying about {} new stories", found.len());
                 }
                 for note in compose(&found) {
-                    cx.show_system_notification(note);
+                    crate::state::quiet::show(note, ("highlighted story", "highlighted stories"), cx);
                 }
             });
         })

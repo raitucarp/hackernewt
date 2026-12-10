@@ -15,6 +15,7 @@ mod nav;
 pub mod people;
 pub mod prefs;
 mod previews;
+pub mod quiet;
 pub mod reading;
 pub mod recent_searches;
 pub mod rising;

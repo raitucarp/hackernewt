@@ -26,7 +26,7 @@ pub(super) fn announce(found: &[(Item, i64)], cx: &mut App) {
     }
     log::info!("rising: notifying about {} climbing stories", found.len());
     for note in compose(found) {
-        cx.show_system_notification(note);
+        crate::state::quiet::show(note, ("rising story", "rising stories"), cx);
     }
 }
 

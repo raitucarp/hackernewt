@@ -16,6 +16,11 @@ const REPLY: &str = "reply-";
 
 pub(super) fn init(cx: &mut App) {
     cx.on_system_notification_response(|response, cx| {
+        // The quiet-hours summary only brings HackerNewt forward.
+        if response.tag.as_ref() == crate::state::quiet::SUMMARY {
+            cx.activate(true);
+            return;
+        }
         let route = crate::state::follows::alerts::route(&response.tag)
             .or_else(|| crate::state::rising::alerts::route(&response.tag))
             .or_else(|| crate::state::watching::alerts::route(&response.tag))
@@ -39,7 +44,7 @@ pub(super) fn announce(name: &str, news: &[ItemId], found: &Replies, cx: &mut Ap
     let notes = compose(name, &replies, |id| found.posts.iter().find(|post| post.id == id));
     log::info!("inbox: notifying about {} new replies", replies.len());
     for note in notes {
-        cx.show_system_notification(note);
+        crate::state::quiet::show(note, ("reply", "replies"), cx);
     }
 }
 

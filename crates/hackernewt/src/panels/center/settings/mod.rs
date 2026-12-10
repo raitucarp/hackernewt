@@ -17,6 +17,7 @@ mod filters;
 mod following;
 mod fonts;
 mod inbox;
+mod quiet;
 mod rising;
 pub(crate) mod shortcuts;
 mod tabs;
@@ -129,6 +130,7 @@ impl SettingsView {
                 .child(inbox::section(p, cx))
                 .child(following::section(p, cx))
                 .child(watching::section(p, cx))
+                .child(quiet::section(p, cx))
                 .into_any_element(),
             SettingsTab::Avatars => self.avatars.clone().into_any_element(),
             SettingsTab::Data => self.data.clone().into_any_element(),

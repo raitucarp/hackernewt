@@ -32,7 +32,7 @@ pub(super) fn announce(news: Vec<(ItemId, i64)>, cx: &mut App) {
     stories.sort_by_key(|(story, n)| std::cmp::Reverse((*n, story.id)));
     log::info!("watching: notifying about new comments on {} stories", stories.len());
     for note in compose(&stories) {
-        cx.show_system_notification(note);
+        crate::state::quiet::show(note, ("watched story", "watched stories"), cx);
     }
 }
 
