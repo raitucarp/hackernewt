@@ -4,8 +4,8 @@ import type { Control, DocPage } from "@/lib/types";
 export const cardControls: Control[] = [
   { name: "The card", how: "Click", does: "Opens the thread. Right-click it for the [item menu](/docs/menus/). When you select it with the **j** and **k** keys, it gets an orange edge." },
   { icon: "user", name: "Avatar", how: "Hover", does: "Rest the pointer on it for under half a second and a profile card appears: badges, karma, submissions, join date and about text. Click the avatar, or the name in the card, to open the profile." },
-  { name: "Author name", how: "Click", does: "Opens the author's profile." },
-  { icon: "clock", name: "Time (“3h”)", how: "Hover", does: "Shows the full time, e.g. `2026-12-07 05:39 UTC`." },
+  { name: "Author name", how: "Click  Hover", does: "Click to open the author's profile. Rest the pointer on it and the same profile card as the avatar's appears, with a **Follow** button." },
+  { icon: "clock", name: "Time (“3h”)", how: "Hover", does: "Shows the full date and time on your computer's clock, e.g. “Monday, December 7, 2026 at 12:39”. Every relative time in HackerNewt does this." },
   { icon: "globe", name: "Domain", how: "Click", does: "Opens the [site view](/docs/domains/): every story HN has from that site. Its tooltip names the site, for example “More from fernhollow.dev”." },
   { icon: "copy", name: "#id", how: "Click", does: "Copies the item's number; a toast says “Copied ID …”." },
   { name: "Badge", does: "**Ask HN**, **Show HN**, **Launch HN**, **Job** or **Poll**, when it applies." },
@@ -13,9 +13,9 @@ export const cardControls: Control[] = [
   { name: "Show more / Show less", how: "Click", does: "In feeds, long text is cut off after 7 lines (5 on small cards). Click **Show more** to read the rest, and **Show less** to fold it again. Conversation cards and a thread's main post always show the full text." },
   { icon: "link", name: "Links in the text", how: "Hover", does: "A preview pops up: the linked page's card, or the Hacker News story or comment it points to. Clicking a link to a Hacker News item or user opens it in the app; other links open in your browser." },
   { icon: "comment", name: "Reply count", how: "Click", does: "Opens the thread (tooltip “Open thread”). On a story, the number counts every comment; on a comment, only its direct replies." },
-  { icon: "upvote", name: "Points", how: "Click", does: "Upvotes, or takes your vote back. Signed out, it opens Settings → Account (“Sign in to vote”)." },
+  { icon: "upvote", name: "Points", how: "Click", does: "Upvotes, or takes your vote back; the arrow lights and the number goes up at once. If Hacker News refuses, both go back and a message says why, with a **Sign in** button when your session has expired. Signed out, it opens Settings → Account (“Sign in to vote”)." },
   { icon: "external", name: "Open link", how: "Click", does: "Opens the article in your browser and marks the story read. Only on items with a link." },
-  { icon: "bookmark", name: "Bookmark", how: "Click", does: "Saves to the **Saved** collection (“Saved”), or removes it from every collection when it's lit." },
+  { icon: "bookmark", name: "Bookmark", how: "Click", does: "Saves to the **Saved** collection (“Saved”), or removes it from every collection when it's lit. Removing shows a message with **Undo**, which puts it back in the same collections with its note." },
   { icon: "eye", name: "Eye", how: "Click", does: "Stories and polls only: [watches](/docs/watching/) the story for new comments (“Watch for new comments”), or stops when it's lit (“Stop watching”)." },
   { icon: "copy", name: "Copy", how: "Click", does: "Copies the `news.ycombinator.com/item?id=…` link." },
   { icon: "globe", name: "Globe", how: "Click", does: "Opens the item on news.ycombinator.com in your browser." },
@@ -112,7 +112,7 @@ export const reading: DocPage[] = [
         id: "mark-read",
         title: "Mark a feed as read",
         body: [
-          "Caught up? On a feed, open the [command palette](/docs/command-palette/) (**Ctrl K**), type **mark** and pick **Mark Top Stories as read** (or the feed you're on). Every story loaded in that feed then counts as [read](#read): titles dim, and with [Hide read](#hide-read) on the page empties until new stories arrive. A message at the bottom says how many stories it marked.",
+          "Caught up? On a feed, open the [command palette](/docs/command-palette/) (**Ctrl K**), type **mark** and pick **Mark Top Stories as read** (or the feed you're on). Every story loaded in that feed then counts as [read](#read): titles dim, and with [Hide read](#hide-read) on the page empties until new stories arrive. A message at the bottom says how many stories it marked; its **Undo** button puts back what you had read before.",
         ],
         shot: { file: "palette-mark-read.webp", alt: "The command palette over Ask HN with “mark” typed and Mark Ask HN as read at the top" },
         controls: [
@@ -120,16 +120,43 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "min-points",
+        title: "Minimum points",
+        body: [
+          "To see only the stories people are voting for, pick a floor from **Any points** in a feed's header: **10+**, **50+**, **100+**, **250+** or **500+ points**. Stories under it leave the page and the arrow keys skip them; the button turns orange and says how many it hides, for example **500+ points · 16 hidden**. Each feed keeps its own floor, so New can show everything while Top shows only 100+, and HackerNewt remembers them. Pick **Any points** to show every story again.",
+        ],
+        shot: { file: "feed-min-points.webp", alt: "Top Stories with the Any points menu open: Any points, 10+, 50+, 100+, 250+ and 500+ points" },
+        controls: [
+          { icon: "trend", name: "Any points / 100+ points · N hidden", how: "Click", does: "Opens the menu of floors; the one in use is ticked." },
+        ],
+      },
+      {
+        id: "all-hidden",
+        title: "When every story is hidden",
+        body: [
+          "If [Hide read](#hide-read), a [points floor](#min-points) or your [mutes](/docs/mute-highlight/) leave nothing on a page, a card says so instead of a blank page, for example **All 5 stories on this page are hidden** over **5 under 500 points**. Its buttons undo whichever of those is hiding them.",
+        ],
+        shot: { file: "feed-all-hidden.webp", alt: "Ask HN with 500+ points chosen: All 5 stories on this page are hidden, 5 under 500 points, and a Show every story button" },
+        controls: [
+          { icon: "eye-on", name: "Show read stories", how: "Click", does: "Turns Hide read off." },
+          { icon: "trend", name: "Show every story", how: "Click", does: "Sets this feed back to Any points." },
+          { icon: "shield", name: "Open filters", how: "Click", does: "Opens Settings → Mute & highlight." },
+          { icon: "chevron-right", name: "Next page", how: "Click", does: "When the feed has more pages." },
+        ],
+      },
+      {
         id: "compact",
         title: "Compact feeds",
         body: [
-          "To scan many stories at once, click **Compact** in a feed's header. Each story becomes one line, numbered by its rank: its title and site, then its points, comments, author and age, without the card, link preview or comments under it. Stories you've [read](#read) show dimmed. Click a line to open its thread; **j**, **k** and **Enter** work as before.",
+          "To scan many stories at once, click **Compact** in a feed's header. Each story becomes one line, numbered by its rank: its title and site, then its points, comments, author and age, without the card, link preview or comments under it. Stories you've [read](#read) show dimmed. Click a line to open its thread; **j**, **k** and **Enter** work as before. Rest the pointer on a cut-off title to read all of it.",
           "The button turns orange while it's on; click it again for cards. HackerNewt remembers the choice for every feed. The Ask, Show and Jobs boards keep their own layout.",
         ],
         shot: { file: "feed-compact.webp", alt: "Top Stories in compact mode: numbered one-line stories with their sites, points, comments, authors and ages" },
         controls: [
           { icon: "type", name: "Compact", how: "Click", does: "One line per story, or cards again." },
-          { name: "A story's line", how: "Click", does: "Opens its thread." },
+          { name: "A story's line", how: "Click", does: "Opens its thread. Right-click it for the [item menu](/docs/menus/)." },
+          { name: "Title", how: "Hover", does: "Shows the whole title when it's cut short." },
+          { icon: "globe", name: "Site", how: "Click", does: "Opens the [site view](/docs/domains/)." },
         ],
       },
     ],
@@ -151,6 +178,11 @@ export const reading: DocPage[] = [
         title: "Parents and the main post",
         body: [
           "If you opened a comment rather than a story, the comments it answers come first (up to 16 of them), oldest at the top. Each says who it replies to, for example **Replying to @mirelle**. Then comes the post you opened, in a framed card that always shows its full text. Opening a story's thread marks the story as read.",
+          "If Hacker News sends nothing back for the post, because it was removed or the link is wrong, the thread says **Post #… couldn't be loaded** instead of loading forever.",
+        ],
+        controls: [
+          { icon: "refresh", name: "Try again", how: "Click", does: "Asks Hacker News for the post again." },
+          { icon: "external", name: "Open on Hacker News", how: "Click", does: "Opens the post's page in your browser." },
         ],
       },
       {
@@ -166,6 +198,9 @@ export const reading: DocPage[] = [
       {
         id: "reply-box",
         title: "Replying",
+        body: [
+          "What you type is kept: leave the thread and come back, and your unsent reply is still in the box (until HackerNewt closes). **Ctrl Enter** sends it, as **Reply** does; the line under the box says so until there's news.",
+        ],
         controls: [
           { icon: "comment", name: "Sign in", how: "Click", does: "Signed out, the box reads “Sign in to Hacker News to reply and vote.”; this opens Settings → Account." },
           { icon: "send", name: "Post your reply → Reply", how: "Click", does: "Signed in: type your reply (the box grows up to 12 lines tall) and click **Reply**. The box shows “Posting…”, then “Reply posted. It shows up here within a few seconds.” If posting fails, the reason appears in red under the box." },
@@ -176,7 +211,7 @@ export const reading: DocPage[] = [
         title: "Conversation cards",
         body: [
           "Under a heading such as **16 replies**, with a **Find in thread** button at its right, each direct reply to the post gets one card. Inside the card, a line runs down from the reply's avatar, labelled with its own reply count (for example **3 replies**). Under it come up to three of its replies. Each of those continues with its first reply, one per level, down to the **Reply chain depth** setting. All of them are drawn at the same indent and joined by the line.",
-          "Each card goes into whichever column is shortest, by the card's real height, and the last few are arranged so the columns end at about the same level. A long thread shows 24 replies at first. Scroll to the end and **Loading 24 more replies…** appears while the next 24 load, without moving what you're reading.",
+          "Each card goes into whichever column is shortest, by the card's real height, and the last few (never the first row) are arranged so the columns end at about the same level. A long thread shows 24 replies at first. Scroll to the end and **Loading 24 more replies…** appears while the next 24 load, without moving what you're reading.",
         ],
         shot: { file: "thread.webp", alt: "Conversation cards: a reply with its replies nested under a rail" },
         controls: cardControls.slice(0, 3),
@@ -191,6 +226,32 @@ export const reading: DocPage[] = [
         controls: [
           { icon: "minus", name: "Collapse replies", how: "Click  C", does: "Shows each direct reply alone. A message at the bottom says **Replies collapsed: direct replies only**." },
           { icon: "plus", name: "Expand replies", how: "Click  C", does: "Shows the replies under each one again." },
+        ],
+      },
+      {
+        id: "order",
+        title: "Newest replies first",
+        body: [
+          "Replies come in Hacker News's order, best first. To follow a lively thread as it grows, click **Newest first** beside **Collapse replies**: the newest replies then come first, in the first row of cards and down from there. The button turns orange; click it again for Hacker News's order. A message says which order you're in, and HackerNewt remembers the choice for every thread.",
+        ],
+        shot: { file: "thread-newest.webp", alt: "A thread with Newest first on: the replies from 52 seconds, 1 hour and 3 hours ago across the first row" },
+        controls: [
+          { icon: "clock", name: "Newest first", how: "Click", does: "Newest replies first, or Hacker News's order again." },
+        ],
+      },
+      {
+        id: "poster",
+        title: "The poster's comments",
+        body: [
+          "Whoever posted the story wears an **OP** tag on every comment they write in its thread, on the conversation cards and in the feed's comment previews alike. To read only what they said, click **Poster's comments** beside **Collapse replies**. HackerNewt loads the whole thread and lists each of their comments with the one it answers above it, which is the quickest way through an Ask HN or a Show HN where the author replies to questions.",
+          "The bar at the top says whose comments they are and which one you're on; **↑** and **↓** step through them, and **×** or **Esc** goes back to the thread.",
+        ],
+        shot: { file: "thread-poster.webp", alt: "Five comments by the poster of a Show HN, each under the question it answers" },
+        controls: [
+          { icon: "user", name: "OP", how: "Hover", does: "Says it marks the original poster, who posted the story." },
+          { icon: "user", name: "Poster's comments", how: "Click", does: "Lists every comment by the story's poster, with the comment each one answers. Shown on a story's thread." },
+          { name: "↑ / ↓", how: "Click", does: "The previous or next of their comments." },
+          { name: "×", how: "Click  Esc", does: "Back to the whole thread." },
         ],
       },
       {
@@ -338,8 +399,9 @@ export const reading: DocPage[] = [
           { name: "The launch", how: "Click", does: "Opens its thread." },
           { name: "The launch", how: "Right-click", does: "The [item menu](/docs/menus/), including **Open article** to visit the project." },
           { icon: "user", name: "Maker's name", how: "Click", does: "Opens their profile." },
+          { icon: "globe", name: "Site", how: "Click", does: "Opens the [site view](/docs/domains/): everything else posted from the project's site." },
           { icon: "comment", name: "Comment box", how: "Click", does: "Opens the discussion (tooltip “Open the discussion”). Shows the number of comments." },
-          { icon: "upvote", name: "Upvote box", how: "Click", does: "Signed in: upvotes, or takes your vote back (“Upvote” / “Take back your upvote”); it fills in once you've voted. Signed out: opens Settings → Account (“Sign in to vote”)." },
+          { icon: "upvote", name: "Upvote box", how: "Click", does: "Signed in: upvotes, or takes your vote back (“Upvote” / “Take back your upvote”); it fills in and its number goes up at once. Signed out: opens Settings → Account (“Sign in to vote”)." },
           { name: "j / k, Enter, o", how: "Key", does: "**j** and **k** select the next or previous launch. **Enter** opens its thread. **o** opens the project's link in your browser." },
         ],
       },
@@ -485,6 +547,20 @@ export const reading: DocPage[] = [
           { icon: "clock", name: "A recent search", how: "Click, or ↑ ↓ and Enter", does: "Puts it back in the box and searches it again." },
           { name: "×", how: "Click", does: "Forgets that one search." },
           { name: "Clear", how: "Click", does: "Forgets them all." },
+        ],
+      },
+      {
+        id: "saved",
+        title: "Saved searches",
+        body: [
+          "A search you come back to, such as **local-first** or **by:tamsin_k**, can stay in the left panel. With its results open, click **Save search** at the start of the results' header. It moves into **Saved searches** under the pages, and the tab reads **Saved**; click it again to remove it.",
+          "Every ten minutes HackerNewt asks Hacker News's search how many posts matched each saved search since you last ran it, and shows the count beside it in orange. Click the search to run it again, which also resets its count.",
+        ],
+        shot: { file: "search-saved.webp", alt: "Search results for “rust” with the Saved tab lit, and “rust” under Saved searches in the left panel" },
+        controls: [
+          { icon: "pin", name: "Save search / Saved", how: "Click", does: "Keeps this search in the left panel, or removes it. A message confirms either." },
+          { icon: "search", name: "A saved search (left panel)", how: "Click", does: "Runs it in the search box, and clears its count of new posts." },
+          { name: "×", how: "Hover, click", does: "Appears at the end of a saved search's row; removes it." },
         ],
       },
       {
