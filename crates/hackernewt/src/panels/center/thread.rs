@@ -119,6 +119,7 @@ impl ThreadView {
             crate::state::articles::ensure(&url, false, cx);
         }
         let shape = self.reply_shape(cx);
+        let newest = prefs::get(cx).newest_first;
         let read = store.read(cx);
         let Some(item) = read.get(self.id).cloned() else { return };
         let mut next: Vec<(Row, usize)> = ancestors.into_iter().map(|id| (Row::Ancestor(id), read.get(id).is_some() as usize)).collect();
@@ -131,18 +132,19 @@ impl ThreadView {
         }
         next.extend([Row::Composer, Row::Header].map(|r| (r, 1)));
         let mut edited: Vec<bool> = next.iter().map(|(r, _)| matches!(r, Row::Ancestor(id) if changed.is_some_and(|c| c.contains(id)))).collect();
-        let shown = self.shown.min(item.kids.len());
+        let kids = super::thread_order::ordered(&item.kids, newest);
+        let shown = self.shown.min(kids.len());
         if let Some(found) = found {
             edited.extend(found.iter().map(|id| changed.is_some_and(|c| c.contains(id))));
             next.extend(found.into_iter().map(|id| (Row::Match(id), 1)));
         } else {
-            let replies = thread_replies::state(read, &item.kids[..shown], shape);
+            let replies = thread_replies::state(read, &kids[..shown], shape);
             edited.push(changed.is_some_and(|c| replies.ids.iter().any(|id| c.contains(id))));
             self.watched.extend(replies.ids);
             next.push((Row::Replies, replies.loaded));
-            if shown < item.kids.len() {
+            if shown < kids.len() {
                 edited.push(false);
-                next.push((Row::More, item.kids.len() - shown));
+                next.push((Row::More, kids.len() - shown));
             } else if let Some(after) = after {
                 edited.push(changed.is_some_and(|c| c.contains(&after)));
                 next.push((Row::Next, read.get(after).is_some() as usize));
