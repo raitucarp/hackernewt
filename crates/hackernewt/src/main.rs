@@ -32,6 +32,13 @@ fn main() {
     let paths = started.as_ref().map_or_else(hn_cache::AppPaths::resolve, |(paths, _)| paths.clone());
     logging::init(&paths.logs());
     log::info!("HackerNewt {} starting on {} {}", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH);
+    // Another copy on the same files: it comes forward instead (demo runs never share).
+    let ask = desktop::instance::Ask::from_args(&std::env::args().collect::<Vec<_>>());
+    let instance = desktop::instance::file(&paths.database());
+    if demo.is_none() && desktop::instance::hand_off(&instance, ask) {
+        log::info!("HackerNewt is already running: passed it {ask:?}");
+        return;
+    }
     let hub = match started {
         Some((paths, fixture)) => hn_sync::Hub::start_demo(paths, fixture),
         None => hn_sync::Hub::start(),
@@ -58,8 +65,12 @@ fn main() {
         if let Some(demo) = demo.take() {
             demo::apply(demo, cx);
         }
-        desktop::init(cx);
+        desktop::init(instance, cx);
         window::open_main(cx);
+        // Started from a jump list task with no copy running: do it now.
+        if let Some(route) = ask.route().filter(|_| crate::demo::get(cx).is_none()) {
+            state::AppState::go(route, cx);
+        }
     });
 }
 
