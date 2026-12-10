@@ -3,6 +3,7 @@
 pub mod browser;
 pub mod diff;
 pub mod format;
+pub mod hn_format;
 pub mod html;
 pub mod html_cache;
 pub mod links;
