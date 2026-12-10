@@ -17,6 +17,7 @@ use super::thread_tree::walk;
 use crate::state::{AppState, ItemStore};
 use crate::util::html;
 
+#[derive(Default)]
 pub struct Find {
     /// The search box; `None` while showing new comments.
     pub input: Option<Entity<InputState>>,
@@ -24,6 +25,8 @@ pub struct Find {
     pub since: Option<i64>,
     /// Showing this person's comments instead: the story's poster.
     pub by: Option<String>,
+    /// Showing Best of the thread instead (see `thread_branches`).
+    pub best: bool,
     /// What is searched for, lowercase; empty shows the thread as usual.
     pub query: String,
     pub matches: Vec<ItemId>,
@@ -43,8 +46,7 @@ pub struct Find {
 
 impl Find {
     pub(super) fn new(input: Option<Entity<InputState>>, since: Option<i64>, sub: Option<Subscription>) -> Self {
-        let jump = since.is_some();
-        Find { input, since, by: None, query: String::new(), matches: Vec::new(), current: 0, jump, scroll: false, searched: 0, loading: 0, texts: HashMap::new(), _sub: sub }
+        Find { input, since, jump: since.is_some(), _sub: sub, ..Find::default() }
     }
 
     /// The comments new since `since`, in reading order.
@@ -54,7 +56,7 @@ impl Find {
 
     /// Whether anything is being looked for.
     pub fn active(&self) -> bool {
-        self.since.is_some() || self.by.is_some() || !self.query.is_empty()
+        self.since.is_some() || self.by.is_some() || self.best || !self.query.is_empty()
     }
 
     /// Search what is loaded under `root`; returns the ids to fetch next.
@@ -63,16 +65,19 @@ impl Find {
         self.searched = found.len();
         self.loading = missing.len();
         let (texts, query, since, by) = (&mut self.texts, &self.query, self.since, self.by.as_deref());
-        self.matches = found
-            .into_iter()
-            .filter(|item| item.is_visible())
-            .filter(|item| match (since, by) {
-                (Some(since), _) => item.time > since,
-                (_, Some(by)) => item.by.as_deref() == Some(by),
-                _ => texts.entry(item.id).or_insert_with(|| html::plain(item.text.as_deref().unwrap_or_default()).to_ascii_lowercase()).contains(query.as_str()),
-            })
-            .map(|item| item.id)
-            .collect();
+        let best = self.best.then(|| super::thread_branches::rank(&found));
+        self.matches = best.unwrap_or_else(|| {
+            found
+                .into_iter()
+                .filter(|item| item.is_visible())
+                .filter(|item| match (since, by) {
+                    (Some(since), _) => item.time > since,
+                    (_, Some(by)) => item.by.as_deref() == Some(by),
+                    _ => texts.entry(item.id).or_insert_with(|| html::plain(item.text.as_deref().unwrap_or_default()).to_ascii_lowercase()).contains(query.as_str()),
+                })
+                .map(|item| item.id)
+                .collect()
+        });
         self.current = self.current.min(self.matches.len().saturating_sub(1));
         missing
     }

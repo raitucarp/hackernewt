@@ -14,8 +14,9 @@ use hn_api::ItemId;
 
 use super::card_nav::CardNav;
 use super::cards::{self, Shape};
-use super::rising_header;
-use super::rising_nav;
+mod header;
+mod nav;
+
 use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, prefs};
 use crate::theme::Palette;
@@ -23,6 +24,8 @@ use crate::ui::masonry::{Heights, Key, Tile, fit, masonry};
 use crate::ui::measure::Width;
 use crate::ui::skeleton::PostSkeleton;
 use crate::ui::trend::{self, HOUR};
+use header as rising_header;
+use nav as rising_nav;
 
 /// Stories shown at most.
 pub const LIMIT: usize = 30;

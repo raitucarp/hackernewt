@@ -4,7 +4,7 @@
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, div, px};
 
-use super::rising::{LIMIT, RisingView};
+use super::{LIMIT, RisingView};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::reach::Reach as _;

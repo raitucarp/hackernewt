@@ -14,7 +14,6 @@ use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::marked::marked;
-use crate::ui::pill::pill;
 use crate::ui::reach::Reach as _;
 use crate::util::{html, time};
 
@@ -44,17 +43,20 @@ impl ThreadView {
         let status = match (find.active(), find.matches.len()) {
             (false, _) => String::new(),
             (true, 0) if find.loading > 0 => if find.input.is_none() { "Loading…" } else { "Searching…" }.to_string(),
-            (true, 0) if find.by.is_some() => "None yet".to_string(),
+            (true, 0) if find.by.is_some() || find.best => "None yet".to_string(),
             (true, 0) => if find.since.is_some() { "None loaded" } else { "No matches" }.to_string(),
             (true, n) => format!("{} of {n}", find.current + 1),
         };
         let fresh = find.since.is_some();
         let what = match (&find.input, find.since, &find.by) {
             (Some(input), _, _) => div().flex_1().child(Input::new(input).appearance(false).cleanable(true)),
+            (None, _, _) if find.best => div().flex_1().text_sm().text_color(p.text).child("Best of the thread: the comments that drew the most replies"),
             (None, _, Some(by)) => div().flex_1().text_sm().text_color(p.text).child(format!("Comments by {by}, who posted the story")),
             (None, since, None) => div().flex_1().text_sm().text_color(p.text).child(format!("New since your last visit {}", time::ago_phrase(since.unwrap_or_default()))),
         };
-        let tips = if find.by.is_some() {
+        let tips = if find.best {
+            ["Previous comment", "Next comment"]
+        } else if find.by.is_some() {
             ["Previous comment by the poster", "Next comment by the poster"]
         } else if fresh {
             ["Previous new comment (P)", "Next new comment (N)"]
@@ -72,7 +74,9 @@ impl ThreadView {
             .border_color(p.hairline)
             .bg(p.surface)
             .child(glyph(
-                if find.by.is_some() {
+                if find.best {
+                    AppIcon::Medal
+                } else if find.by.is_some() {
                     AppIcon::User
                 } else if fresh {
                     AppIcon::Sparkles
@@ -88,52 +92,6 @@ impl ThreadView {
             .child(button("find-next", "↓", tips[1], &p).on_click(cx.listener(|this, _, _, cx| this.step_find(1, cx))))
             .child(button("find-close", "×", "Close (Esc)", &p).on_click(cx.listener(|this, _, _, cx| this.close_find(cx))));
         Some(bar.into_any_element())
-    }
-
-    /// The line over the replies: their count and the Find button, or
-    /// while finding, how many matched.
-    pub(super) fn header_row(&self, cx: &mut Context<Self>) -> AnyElement {
-        let p = *Palette::get(cx);
-        let total = self.item(self.id, cx).map(|i| i.kids.len()).unwrap_or_default();
-        let fresh = self.new_count(cx);
-        let label = match self.find.as_ref().filter(|f| f.active()) {
-            Some(f) if f.since.is_some() && f.loading > 0 => format!("{} new so far · loading {} more comments…", f.matches.len(), f.loading),
-            Some(f) if f.since.is_some() => format!("{} new since your last visit", f.matches.len()),
-            Some(f) if f.by.is_some() && f.loading > 0 => format!("{} by the poster so far · loading {} more comments…", f.matches.len(), f.loading),
-            Some(f) if f.by.is_some() => format!("{} {} by the poster", f.matches.len(), crate::util::format::noun(f.matches.len(), "comment", "comments")),
-            Some(f) if f.loading > 0 => format!("{} matches so far · loading {} more comments…", f.matches.len(), f.loading),
-            Some(f) if f.matches.len() == 1 => format!("1 match in {} comments", f.searched),
-            Some(f) => format!("{} matches in {} comments", f.matches.len(), f.searched),
-            None if fresh > 0 => format!("{total} replies · {fresh} new since your last visit"),
-            None => format!("{total} replies"),
-        };
-        let find = pill("thread-find", "Find in thread", AppIcon::Search, false, &p).on_click(cx.listener(|this, _, window, cx| this.open_find(window, cx)));
-        let show_new = pill("thread-new", "Show new", AppIcon::Sparkles, true, &p).on_click(cx.listener(|this, _, _, cx| this.step_new(1, cx)));
-        div()
-            .flex()
-            .items_center()
-            .gap(px(8.))
-            .px(px(16.))
-            .py(px(10.))
-            .text_sm()
-            .text_color(p.muted)
-            .child(glyph(
-                if self.showing_poster() {
-                    AppIcon::User
-                } else if self.showing_new() {
-                    AppIcon::Sparkles
-                } else if self.find.is_some() {
-                    AppIcon::Search
-                } else {
-                    AppIcon::Comment
-                },
-                14.,
-                p.ember,
-            ))
-            .child(div().flex_1().child(label))
-            .when(self.find.is_none() && fresh > 0, |el| el.child(show_new))
-            .when(self.find.is_none() && total > 0, |el| el.children(self.poster_pill(&p, cx)).child(self.order_pill(&p, cx)).child(self.collapse_pill(&p, cx)).child(find))
-            .into_any_element()
     }
 
     /// One match: the replies above it, one line each, then the match with
