@@ -8,6 +8,7 @@ use hn_sync::SyncMode;
 use serde::{Deserialize, Serialize};
 
 use super::AppState;
+pub use super::reading_width::ReadingWidth;
 
 const KEY: &str = "prefs";
 pub const MAX_COMMENTS: usize = 10;
@@ -72,6 +73,10 @@ pub struct Prefs {
     pub rising_gain: i64,
     /// How the Profile Updates page sorts and filters.
     pub people: super::people::People,
+    /// Vim-style keys while reading: gg, G, Ctrl+D, Ctrl+U, h, l and / to find.
+    pub vim_keys: bool,
+    /// The daily digest's hour (local), or `None` for no digest.
+    pub digest_hour: Option<u8>,
 }
 
 impl Default for Prefs {
@@ -105,43 +110,13 @@ impl Default for Prefs {
             left_hidden: Vec::new(),
             rising_gain: 50,
             people: Default::default(),
+            vim_keys: false,
+            digest_hour: None,
         }
     }
 }
 
 impl Global for Prefs {}
-
-/// How wide threads and the article reader may grow.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ReadingWidth {
-    /// The whole column.
-    #[default]
-    Full,
-    Wide,
-    /// A comfortable line length for long reads.
-    Comfortable,
-}
-
-impl ReadingWidth {
-    pub const ALL: [ReadingWidth; 3] = [ReadingWidth::Full, ReadingWidth::Wide, ReadingWidth::Comfortable];
-
-    /// The widest the content gets, in pixels; `None` fills the column.
-    pub fn max(self) -> Option<f32> {
-        match self {
-            ReadingWidth::Full => None,
-            ReadingWidth::Wide => Some(1040.),
-            ReadingWidth::Comfortable => Some(760.),
-        }
-    }
-
-    pub fn label(self) -> &'static str {
-        match self {
-            ReadingWidth::Full => "Full width",
-            ReadingWidth::Wide => "Wide",
-            ReadingWidth::Comfortable => "Comfortable",
-        }
-    }
-}
 
 impl Prefs {
     fn clamped(mut self) -> Self {

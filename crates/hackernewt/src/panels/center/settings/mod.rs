@@ -18,6 +18,7 @@ mod filters;
 mod following;
 mod fonts;
 mod inbox;
+mod keys_tab;
 mod left_panel;
 mod quiet;
 mod reading;
@@ -138,7 +139,7 @@ impl SettingsView {
             SettingsTab::Data => self.data.clone().into_any_element(),
             SettingsTab::Browser => self.browser.clone().into_any_element(),
             SettingsTab::Filters => self.filters.clone().into_any_element(),
-            SettingsTab::Shortcuts => div().flex().flex_col().gap(px(28.)).child(desktop::hotkey_section(p, cx)).child(shortcuts::list(p)).into_any_element(),
+            SettingsTab::Shortcuts => keys_tab::tab(p, cx),
             SettingsTab::About => about::page(p, cx),
         }
     }

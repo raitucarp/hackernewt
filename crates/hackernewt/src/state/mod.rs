@@ -24,6 +24,7 @@ mod previews;
 pub mod progress;
 pub mod quiet;
 pub mod reading;
+mod reading_width;
 pub mod recent_searches;
 pub mod resume;
 pub mod rising;

@@ -173,7 +173,7 @@ impl Render for CenterPanel {
         let reading = self.focus.is_focused(window);
         div()
             .track_focus(&self.focus)
-            .when(reading, |el| el.key_context(keys::READER))
+            .when(reading, |el| el.key_context(keys::reader_context(cx)))
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|this, _, window, cx| {
