@@ -33,6 +33,7 @@ pub mod read_later;
 pub mod reading;
 mod reading_width;
 pub mod recent_searches;
+pub mod related;
 pub mod resume;
 pub mod rising;
 pub mod saved_searches;

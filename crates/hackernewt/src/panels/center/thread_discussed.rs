@@ -68,7 +68,7 @@ impl ThreadView {
 }
 
 /// One earlier thread: its title, then points, comments and the day.
-fn line(e: &Earlier, p: &Palette) -> AnyElement {
+pub(super) fn line(e: &Earlier, p: &Palette) -> AnyElement {
     let id = e.id;
     let meta = format!(
         "{} {} · {} {} · {}",
@@ -93,4 +93,37 @@ fn line(e: &Earlier, p: &Palette) -> AnyElement {
         .child(div().flex_1().min_w_0().truncate().text_sm().text_color(p.text).child(e.title.clone()))
         .child(div().flex_none().text_xs().text_color(p.muted).child(meta))
         .into_any_element()
+}
+
+impl ThreadView {
+    /// "Related discussions": other stories whose titles share this one's
+    /// telling words (see `state::related`), most points first.
+    pub(super) fn related_row(&self, cx: &mut Context<Self>) -> AnyElement {
+        let Some(related) = self.item(self.id, cx).filter(|i| !i.is_comment()).and_then(|item| crate::state::related::of(&item, cx)) else { return div().into_any_element() };
+        let p = *Palette::get(cx);
+        let words = self.item(self.id, cx).map(|i| crate::state::related::words(i.title(), 3).join(", ")).unwrap_or_default();
+        div()
+            .mx(px(12.))
+            .mb(px(8.))
+            .p(px(14.))
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .rounded(px(16.))
+            .border_1()
+            .border_color(p.border)
+            .bg(gradient::panel(&p, 160.))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(8.))
+                    .child(glyph(AppIcon::Thread, 15., p.lagoon))
+                    .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child("Related discussions"))
+                    .child(div().flex_1())
+                    .child(div().text_xs().text_color(p.subtle).truncate().child(format!("Other stories about {words}"))),
+            )
+            .children(related.iter().map(|e| line(e, &p)))
+            .into_any_element()
+    }
 }

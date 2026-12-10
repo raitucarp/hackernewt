@@ -27,6 +27,8 @@ pub(super) enum Row {
     Trend,
     /// Earlier threads about the same link.
     Discussed,
+    /// Other stories on the same subject.
+    Related,
     Composer,
     Header,
     /// The first `shown` direct replies, as one masonry.
@@ -82,6 +84,7 @@ impl ThreadView {
         // An article arrived for reading mode.
         subs.push(cx.observe_global::<crate::state::articles::Articles>(|this, cx| this.sync(None, cx)));
         subs.push(cx.observe_global::<crate::state::discussed::Discussed>(|this, cx| this.sync(None, cx)));
+        subs.push(cx.observe_global::<crate::state::related::Related>(|this, cx| this.sync(None, cx)));
         // Columns or chain depth changed: chunks change shape and height.
         subs.push(cx.observe_global::<prefs::Prefs>(|this, cx| {
             this.sync(None, cx);
@@ -130,6 +133,7 @@ impl ThreadView {
         let shape = self.reply_shape(cx);
         let newest = prefs::get(cx).newest_first;
         let earlier = store.read(cx).get(self.id).cloned().and_then(|item| crate::state::discussed::of(&item, cx));
+        let related = store.read(cx).get(self.id).filter(|i| !i.is_comment()).cloned().and_then(|item| crate::state::related::of(&item, cx));
         let read = store.read(cx);
         let Some(item) = read.get(self.id).cloned() else { return };
         let mut next: Vec<(Row, usize)> = ancestors.into_iter().map(|id| (Row::Ancestor(id), read.get(id).is_some() as usize)).collect();
@@ -143,6 +147,9 @@ impl ThreadView {
         if let Some(earlier) = earlier {
             // Its size changes with "Show all", so that re-measures it too.
             next.push((Row::Discussed, earlier.len() * 2 + usize::from(self.all_discussed)));
+        }
+        if let Some(related) = related {
+            next.push((Row::Related, related.len()));
         }
         next.extend([Row::Composer, Row::Header].map(|r| (r, 1)));
         let mut edited: Vec<bool> = next.iter().map(|(r, _)| matches!(r, Row::Ancestor(id) if changed.is_some_and(|c| c.contains(id)))).collect();
