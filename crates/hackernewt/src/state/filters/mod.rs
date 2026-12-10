@@ -117,6 +117,11 @@ struct Revealed(std::collections::HashSet<hn_api::ItemId>);
 impl Global for Revealed {}
 
 /// Show a hidden comment.
+/// Whether Show opened folded comment `id` this session.
+pub fn revealed(id: hn_api::ItemId, cx: &App) -> bool {
+    cx.try_global::<Revealed>().is_some_and(|r| r.0.contains(&id))
+}
+
 pub fn reveal(id: hn_api::ItemId, cx: &mut App) {
     cx.update_default_global::<Revealed, _>(|r, _| r.0.insert(id));
     cx.refresh_windows();

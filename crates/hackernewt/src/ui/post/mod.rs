@@ -46,6 +46,7 @@ pub struct PostCard {
     selected: bool,
     preview: bool,
     fresh: bool,
+    seen: bool,
     op: bool,
 }
 
@@ -54,7 +55,7 @@ impl PostCard {
     pub fn new(scope: &str, item: Item) -> Self {
         let key = format!("{scope}-{}", item.id).into();
         let (framed, divider, full, connector, follows, selected, preview, fresh) = (false, true, false, false, false, false, true, false);
-        Self { item, key, density: Density::Feed, reply_to: None, framed, divider, full, connector, follows, selected, preview, fresh, op: false }
+        Self { item, key, density: Density::Feed, reply_to: None, framed, divider, full, connector, follows, selected, preview, fresh, seen: false, op: false }
     }
 }
 
@@ -65,6 +66,9 @@ impl RenderOnce for PostCard {
         let item = Item { score: account::score(&self.item, cx), ..self.item };
         if let Some(why) = crate::state::filters::muted_comment(&item, cx) {
             return muted::line(&item, &self.key, why, &p);
+        }
+        if self.seen && crate::state::prefs::get(cx).fold_read && !crate::state::filters::revealed(item.id, cx) {
+            return muted::read_line(&item, &self.key, &p);
         }
         let compact = self.density == Density::Compact;
         let avatar_px = if compact { 32. } else { 42. };
