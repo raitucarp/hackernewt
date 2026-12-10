@@ -22,6 +22,20 @@ export const yours: DocPage[] = [
         shot: { file: "light.webp", alt: "HackerNewt in the Ember Day light theme" },
       },
       {
+        id: "light-and-dark",
+        title: "Light by day, dark by night",
+        body: [
+          "The **Light and dark** card over the themes decides when HackerNewt changes between your last light and dark themes. **By hand** leaves it to you. **Follow the system** matches Windows', macOS' or your desktop's light or dark mode, as it changes. **By the clock** is light from 07:00 and dark from 19:00 to begin with; pick other hours with **Light from** and **Dark from**.",
+          "Flipping the theme yourself (the sun/moon button, **Ctrl+Shift+L**) still works and holds until the next change comes due.",
+        ],
+        shot: { file: "settings-theme-auto.webp", alt: "Settings, Appearance: the Light and dark card on By the clock, with Light from 07:00 and Dark from 19:00" },
+        controls: [
+          { icon: "sun", name: "By hand / Follow the system / By the clock", how: "Click", does: "When the theme changes. Default **By hand**." },
+          { icon: "sun", name: "Light from", how: "Click", does: "The hour your last light theme comes on." },
+          { icon: "moon", name: "Dark from", how: "Click", does: "The hour your last dark theme comes on." },
+        ],
+      },
+      {
         id: "custom",
         title: "Your own themes",
         body: [
@@ -96,6 +110,19 @@ export const yours: DocPage[] = [
         controls: [
           { icon: "refresh", name: "Reset order", how: "Click", does: "Puts both groups back in their first order. Hidden rows stay hidden." },
           { icon: "eye", name: "Show", how: "Click", does: "On a hidden row (“Hidden from the left panel”): puts it back where it was." },
+        ],
+      },
+      {
+        id: "pinned",
+        title: "Pinned threads",
+        body: [
+          "Keep the threads you return to at hand: right-click a story and choose **Pin to the left panel**. Up to eight show under **PINNED** at the top of the left panel, with **+N** when comments came in since you last opened them. Click one to open it; **×** at its end (or **Unpin from the left panel** in the menu) takes it off.",
+        ],
+        shot: { file: "left-pinned.webp", alt: "The left panel with a PINNED section at the top: Show HN: Driftwood just pinned" },
+        controls: [
+          { icon: "pin", name: "Pin to the left panel / Unpin from the left panel", how: "Right-click a story", does: "In the [item menu](/docs/menus/)." },
+          { icon: "thread", name: "A pinned thread", how: "Click", does: "Opens it. **+4** says how many comments are new since you read it." },
+          { icon: "close", name: "×", how: "Click", does: "Unpins it (tooltip “Unpin this thread”)." },
         ],
       },
     ],
@@ -283,12 +310,37 @@ export const yours: DocPage[] = [
         ],
       },
       {
+        id: "conversations",
+        title: "Muting a conversation",
+        body: [
+          "When one argument under a story isn't worth your time, mute it rather than the people in it: right-click any comment in it and choose **Mute this conversation**. Its first comment folds into one line, for example **Muted conversation · pellucid · Tried it this morning…**, and every reply under it is hidden, in this thread and wherever it shows again. The rest of the thread reads as usual.",
+          "Right-click the line, or any comment in the conversation, and choose **Unmute this conversation** to bring it all back.",
+        ],
+        shot: { file: "thread-muted.webp", alt: "The Driftwood thread with pellucid's conversation folded into “Muted conversation · pellucid · Tried it this morning…”" },
+        controls: [
+          { icon: "shield", name: "Mute / Unmute this conversation", how: "Right-click a comment", does: "Mutes the whole conversation it belongs to, from its first comment down." },
+          { icon: "eye", name: "Show", how: "Click", does: "Opens the first comment until you quit." },
+        ],
+      },
+      {
         id: "highlight",
         title: "What highlighting shows",
         body: [
           "A highlighted story gets a thin amber edge on its left and, beside its id, an amber tag with what matched: the word, the site, or @name. Hover the tag to read “Highlighted: matches …”. On the boards of Ask HN, Show HN and the other feeds the row gets the edge.",
+          "In comments and post text, every highlighted word is lit in amber where it appears, as a whole word with any capitals, so a long thread shows at a glance where your topics come up. Code and links are left as they are.",
+        ],
+        controls: [
+          { icon: "highlight", name: "A lit word", how: "Look", does: "A highlighted word in a comment or post. Add words under **Highlight** in **Settings → Mute & highlight**." },
         ],
         shot: { file: "highlight.webp", alt: "The Show HN board with the Pebble row marked by an amber edge on its left, because its title has the highlighted word “rust”" },
+      },
+      {
+        id: "lit-words",
+        title: "Words lit in comments",
+        body: [
+          "Highlighted words also light up inside comments, so you can skim a thread for them: here **markdown** and **local-first** stand out in amber wherever they're written.",
+        ],
+        shot: { file: "comments-lit.webp", alt: "The Driftwood thread with “Markdown” and “local-first” lit in amber inside several comments" },
       },
       {
         id: "notifications",

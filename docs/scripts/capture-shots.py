@@ -185,6 +185,24 @@ SHOTS = {
     "shortcut-change": (["--open", "settings:shortcuts"], [("wheel", 880, 600, -240), ("click", 1185, 663), ("key", 0x4B, 1), ("hover", 1570, 970)]),
     # A ("window",) step captures the window the steps opened instead of the main one.
     "thread-window": (["--open", "item:47100001"], [("click", *NEW_WINDOW), ("window", 0, 0)]),
+    # Batch 4: saved tags and select, article search, highlights folder, go-to keys, muted conversations,
+    # lit words, reading time, weekly report, heated badge, front-page history, pins, listening,
+    # timed theme and hover previews.
+    "saved-tags": (["--open", "saved"], [("click", 336, 176), ("hover", 1570, 970)]),
+    "saved-select": (["--open", "saved"], [("click", 986, 130), ("click", 460, 330), ("click", 840, 330), ("hover", 1570, 970)]),
+    "search-articles": (["--open", "feed:top", "--search", "modification time"], []),
+    "highlights-folder": (["--open", "highlights"], [("click", 1208, 156)]),
+    "keys-goto": (["--open", "feed:top"], [("click", 330, 78), ("key", 0x70, 1)]),
+    "thread-muted": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("right", 760, 640), ("click", 840, 894), ("hover", 1570, 970)]),
+    "comments-lit": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -700), ("hover", 1570, 970)]),
+    "reading-time": (["--open", "item:47100002"], []),
+    "history-week": (["--open", "history"], [("click", 1185, 241), ("hover", 1570, 970)]),
+    "thread-heated": (["--open", "item:47100004"], [("hover", 1570, 970)]),
+    "front-page": (["--open", "item:47100004"], [("wheel", *FEED_MIDDLE, -200), ("hover", 1570, 970)]),
+    "left-pinned": (["--open", "feed:top"], [("right", 440, 156), ("click", 516, 454), ("hover", 1570, 970)]),
+    "later-listen": (["--open", "saved:read-later"], [("click", 1185, 179), ("hover", 1570, 970)]),
+    "settings-theme-auto": (["--open", "settings:appearance"], [("click", 1187, 260), ("hover", 1570, 970)]),
+    "feed-compact-peek": (["--open", "feed:top"], [("click", COMPACT, 78), ("hover", *COMPACT_ROW[1]), ("hover", COMPACT_ROW[1][0] + 2, COMPACT_ROW[1][1])]),
 }
 
 user32 = ctypes.windll.user32
@@ -337,6 +355,9 @@ def shoot(name, flags, steps, tries=3):
     """Capture one shot; a window that opened at the wrong size is retried."""
     for _ in range(tries):
         image = attempt(flags, steps)
+        if not image.convert("L").getbbox():
+            print(f"{name}: the capture came back black, trying again")
+            continue
         if image.size == SIZE or any(s[0] == "window" for s in steps):
             image.save(OUT / f"{name}.webp", "WEBP", quality=86, method=6)
             print(f"{name}: {image.width}x{image.height}")

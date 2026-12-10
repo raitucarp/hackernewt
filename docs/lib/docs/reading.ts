@@ -152,15 +152,39 @@ export const reading: DocPage[] = [
         id: "compact",
         title: "Compact feeds",
         body: [
-          "To scan many stories at once, click **Compact** in a feed's header. Each story becomes one line, numbered by its rank: its title and site, then its points, comments, author and age, without the card, link preview or comments under it. Stories you've [read](#read) show dimmed. Click a line to open its thread; **j**, **k** and **Enter** work as before. Rest the pointer on a cut-off title to read all of it.",
+          "To scan many stories at once, click **Compact** in a feed's header. Each story becomes one line, numbered by its rank: its title and site, then its points, comments, author and age, without the card, link preview or comments under it. Stories you've [read](#read) show dimmed. Click a line to open its thread; **j**, **k** and **Enter** work as before. Rest the pointer on a title to preview the story ([below](#preview)).",
           "The button turns orange while it's on; click it again for cards. HackerNewt remembers the choice for every feed. The Ask, Show and Jobs boards keep their own layout.",
         ],
         shot: { file: "feed-compact.webp", alt: "Top Stories in compact mode: numbered one-line stories with their sites, points, comments, authors and ages" },
         controls: [
           { icon: "type", name: "Compact", how: "Click", does: "One line per story, or cards again." },
           { name: "A story's line", how: "Click", does: "Opens its thread. Right-click it for the [item menu](/docs/menus/)." },
-          { name: "Title", how: "Hover", does: "Shows the whole title when it's cut short." },
+          { name: "Title", how: "Hover", does: "Previews the story. See [Story previews](#preview)." },
           { icon: "globe", name: "Site", how: "Click", does: "Opens the [site view](/docs/domains/)." },
+          { icon: "flame", name: "Heated", how: "Hover", does: "Beside the site on an argument. See [Story marks](#marks)." },
+        ],
+      },
+      {
+        id: "preview",
+        title: "Story previews",
+        body: [
+          "In a compact feed the card's picture and description are gone, so resting the pointer on a title brings them back: a card beside it with the article's picture, site, whole title and description, the way the page itself describes it. For a story with no link, such as an Ask HN, it shows the post and its text instead. Move away and it goes.",
+        ],
+        shot: { file: "feed-compact-peek.webp", alt: "A compact Top Stories feed with the pointer on the build cache story: a card beside it with the “40x faster builds” picture, fernhollow.dev and the article's description" },
+        controls: [
+          { name: "Title", how: "Hover", does: "Shows the preview. It's the same card links in comments show." },
+        ],
+      },
+      {
+        id: "marks",
+        title: "Story marks",
+        body: [
+          "Next to a story's id, small tags say what to expect before you open it. **N min read** (a clock) is the article's length, at about 230 words a minute, once HackerNewt has looked at the page for its [preview](/docs/links/); it shows for articles of 200 words or more. **Heated** (a red flame) marks a story with at least 40 comments and more comments than points by a quarter or more: comments far outrunning points usually mean an argument.",
+        ],
+        shot: { file: "thread-heated.webp", alt: "The server-rendered HTML story with a red Heated chip beside its id: 412 comments on 301 points" },
+        controls: [
+          { icon: "clock", name: "N min read", how: "Look", does: "How long the article takes to read. Shown on cards and story pages." },
+          { icon: "flame", name: "Heated", how: "Hover", does: "Says why, for example “Heated: 412 comments on 301 points.” On cards, story pages and compact lines." },
         ],
       },
     ],
@@ -415,6 +439,17 @@ export const reading: DocPage[] = [
         controls: [
           { icon: "pencil", name: "Edited", how: "Click", does: "Opens the dialog; its tooltip says “Edited since HackerNewt first saw it: click to see what changed”." },
           { name: "Close", how: "Esc  ×", does: "Closes the dialog." },
+        ],
+      },
+      {
+        id: "reading-time",
+        title: "How long it takes",
+        body: [
+          "A story's page says how long it takes: the article's **N min read** beside its id, and, for a long discussion, **about 1 h 20 min of comments** after the comment count in the bar at the top (at about 45 words a comment; shown from 10 minutes up). Decide before you dive in whether it's a coffee or an evening.",
+        ],
+        shot: { file: "reading-time.webp", alt: "The build cache story with a “2 min read” tag beside its id" },
+        controls: [
+          { icon: "clock", name: "N min read", how: "Look", does: "The article's length. See [Story marks](/docs/feeds/#marks)." },
         ],
       },
       {
@@ -739,6 +774,17 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "articles",
+        title: "In articles you kept",
+        body: [
+          "Search also looks inside the articles kept on your computer: those of [saved](/docs/saved/) stories, [Read later](/docs/read-later/) and the [morning download](/docs/data/#offline). Under the results, **In articles you kept** lists each article holding every word you typed, with its story's title, the passage that matched with the words marked, and its site. It works offline too.",
+        ],
+        shot: { file: "search-articles.webp", alt: "Search for “modification time”: under the results, In articles you kept with the build cache article and its passage, the words marked" },
+        controls: [
+          { icon: "news", name: "An article", how: "Click", does: "Opens its story in [reading mode](/docs/threads/#reader), where the article reads offline." },
+        ],
+      },
+      {
         id: "more",
         title: "More results",
         body: [
@@ -885,6 +931,15 @@ export const reading: DocPage[] = [
           { name: "Watched for 4h 11m · 23 updates", does: "How long HackerNewt has followed this story, and how many times its numbers changed in that time." },
           { name: "Dashed start", does: "Until HackerNewt first saw the story, the line is a straight guess from 1 point and no comments at the moment it was posted. The note under the charts says how long that stretch is, for example “first saw this story 1h 47m after it was posted”." },
         ],
+      },
+      {
+        id: "front-page",
+        title: "Time on the front page",
+        body: [
+          "Under the charts, a line with a rocket says when the story reached the front page (the first 30 of Top Stories), its best rank, and how long it stayed, for example **Reached the front page 11h ago · best #4 · stayed 7h 30m**, or while it's still there, **On the front page now at #9 · best #4 · there for 2h so far**.",
+          "HackerNewt notes the ranks each time it loads Top Stories, so it knows only what it saw while running; a gap of more than an hour and a half starts a new stay. Records are kept for 14 days.",
+        ],
+        shot: { file: "front-page.webp", alt: "The How this story grew card with the line “Reached the front page 11h ago · best #4 · stayed 7h 30m” under the charts" },
       },
       {
         id: "where",
