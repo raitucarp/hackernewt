@@ -9,6 +9,7 @@ mod composer;
 mod current;
 mod domain;
 mod domain_header;
+mod domain_stats;
 mod feed;
 mod feed_compact;
 mod feed_header;

@@ -81,6 +81,7 @@ pub fn header(view: &DomainView, p: &Palette, cx: &mut Context<DomainView>) -> A
         .border_color(p.hairline)
         .child(div().flex().items_center().gap(px(14.)).child(badge).child(title).child(actions))
         .child(sorts)
+        .children(super::domain_stats::strip(&view.ids, (view.ids.len() as u64) < view.total, p, cx))
         .into_any_element()
 }
 
