@@ -111,6 +111,7 @@ impl Render for DataPane {
             .gap(px(6.))
             .child(heading("Real-time", &p))
             .child(sync)
+            .child(super::sync_folder::section(&p, cx))
             .child(heading("Reading", &p))
             .child(reading)
             .child(super::rising::section(&p, cx))

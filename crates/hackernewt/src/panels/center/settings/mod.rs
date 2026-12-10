@@ -25,6 +25,7 @@ mod quiet;
 mod reading;
 mod rising;
 pub(crate) mod shortcuts;
+mod sync_folder;
 mod tabs;
 mod watching;
 

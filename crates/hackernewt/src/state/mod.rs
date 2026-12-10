@@ -11,6 +11,7 @@ pub mod discussed;
 pub mod drafts;
 pub mod edits;
 pub mod filters;
+pub mod folder_sync;
 pub mod follows;
 pub mod followups;
 mod held;
@@ -81,6 +82,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     custom_feeds::init(cx);
     followups::init(cx);
     edits::init(cx);
+    folder_sync::init(cx);
     watching::init(cx);
     filters::init(cx);
     saved_searches::init(cx);
