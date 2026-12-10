@@ -151,6 +151,7 @@ impl Render for AppTitleBar {
                     .child(self.drag_spacer("drag-end", cx))
                     .children(offline::badge(&p, cx))
                     .children(update::button(&p, cx))
+                    .child(buttons::focus_button(&p, cx))
                     .child(buttons::palette_button(&p))
                     .child(buttons::settings_button(&p))
                     .child(buttons::theme_toggle(&p))

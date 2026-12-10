@@ -108,6 +108,7 @@ app_icons! {
     Chart => "chart",
     Volume => "volume",
     Outline => "outline",
+    Focus => "focus",
     Funnel => "funnel",
     Later => "later",
     News => "news",

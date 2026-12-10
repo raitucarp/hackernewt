@@ -32,6 +32,7 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
                 (forward, "Forward"),
                 (history, "History"),
                 (m("\\"), "Split view: threads beside the list"),
+                (k(&["F11"]), "Focus mode: only the center column (Z while reading)"),
                 (k(&["Ctrl", "Tab"]), "Next thread tab (Shift for the previous)"),
                 (m("W"), "Close this thread tab"),
                 (m("="), "Larger text"),

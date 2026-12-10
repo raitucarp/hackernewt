@@ -145,6 +145,10 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
     all.push(
         Entry::new(split_title, "Open threads beside the list", AppIcon::Split, Kind::Action, Command::Run(Runner("split", crate::panels::center::split::toggle))).keys(split_keys),
     );
+    let focus = if crate::state::focus_mode::on(cx) { "Leave focus mode" } else { "Focus mode" };
+    all.push(
+        Entry::new(focus, "Only the center column, no side panels", AppIcon::Focus, Kind::Action, Command::Run(Runner("focus", crate::state::focus_mode::toggle))).keys("F11"),
+    );
     if crate::state::tabs::list(cx).len() > 1 {
         let tab = |title: &'static str, keys: &'static str, run: fn(&mut App)| {
             Entry::new(title, "Thread tabs", AppIcon::Thread, Kind::Action, Command::Run(Runner(title, run))).keys(keys)

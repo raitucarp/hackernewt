@@ -17,7 +17,10 @@ use hn_api::StoryList;
 
 use crate::state::{AppState, Route};
 
-actions!(hackernewt, [OpenSettings, OpenHistory, ToggleTheme, FocusSearch, FocusReader, GoBack, GoForward, OpenPalette, FindInThread, TextBigger, TextSmaller, TextReset]);
+actions!(
+    hackernewt,
+    [OpenSettings, OpenHistory, ToggleTheme, FocusSearch, FocusReader, GoBack, GoForward, OpenPalette, FindInThread, TextBigger, TextSmaller, TextReset, ToggleFocus]
+);
 actions!(
     reader,
     [
@@ -81,6 +84,8 @@ pub fn init(cx: &mut App) {
         KeyBinding::new(text[2], TextBigger, None),
         KeyBinding::new(text[3], TextSmaller, None),
         KeyBinding::new(text[4], TextReset, None),
+        KeyBinding::new("f11", ToggleFocus, None),
+        KeyBinding::new("z", ToggleFocus, r),
         KeyBinding::new("/", FocusSearch, r),
         KeyBinding::new("backspace", GoBack, r),
         KeyBinding::new("escape", GoBack, r),

@@ -11,6 +11,7 @@ pub mod discussed;
 pub mod drafts;
 pub mod edits;
 pub mod filters;
+pub mod focus_mode;
 pub mod folder_sync;
 pub mod follows;
 pub mod followups;
