@@ -53,6 +53,7 @@ pub mod tabs;
 pub mod update;
 mod users;
 pub mod watching;
+pub mod weekly;
 pub mod word_alerts;
 
 pub use held::Held;
@@ -112,6 +113,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     highlights::init(cx);
     highlights_folder::init(cx);
     muted_chains::init(cx);
+    weekly::init(cx);
     progress::init(cx);
 }
 
