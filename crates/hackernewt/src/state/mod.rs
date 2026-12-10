@@ -17,6 +17,7 @@ pub mod folder_sync;
 pub mod follows;
 pub mod followups;
 mod held;
+pub mod highlights;
 pub mod hiring;
 pub mod inbox;
 mod items;
@@ -103,6 +104,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     drafts::init(cx);
     karma::init(cx);
     person_notes::init(cx);
+    highlights::init(cx);
     progress::init(cx);
 }
 

@@ -10,6 +10,7 @@ pub mod domain;
 pub mod edit_diff;
 pub mod filter_menu;
 pub mod follow;
+pub mod highlight_picker;
 pub mod icons;
 pub mod item_menu;
 pub mod json_view;

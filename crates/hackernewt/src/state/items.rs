@@ -60,12 +60,17 @@ impl ItemStore {
     }
 
     /// Who posted the story `id` sits under, walking up loaded parents.
-    pub fn poster(&self, mut id: ItemId) -> Option<String> {
+    pub fn poster(&self, id: ItemId) -> Option<String> {
+        self.story_of(id)?.by.clone()
+    }
+
+    /// The story `id` sits under (or `id` itself), walking up loaded parents.
+    pub fn story_of(&self, mut id: ItemId) -> Option<&Item> {
         for _ in 0..64 {
             let item = self.items.get(&id)?;
             match item.parent {
                 Some(parent) => id = parent,
-                None => return item.by.clone(),
+                None => return Some(item),
             }
         }
         None

@@ -47,6 +47,8 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
         let quoted = quote(&html::plain(&text), &author, id);
         menu = menu.item(entry("Copy text", AppIcon::Copy, move |w, cx| copy(html::plain(&text), "text", w, cx)));
         menu = menu.item(entry("Copy as quote", AppIcon::Quill, move |w, cx| copy(quoted.clone(), "quote", w, cx)));
+        let it = item.clone();
+        menu = menu.item(entry("Highlight a passage…", AppIcon::Highlight, move |w, cx| super::highlight_picker::for_item(&it, w, cx)));
     }
     if let Some(title) = title.filter(|t| !t.is_empty()) {
         menu = menu.item(entry("Copy title", AppIcon::Copy, move |w, cx| copy(title.clone(), "title", w, cx)));

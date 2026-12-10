@@ -72,6 +72,7 @@ impl Render for LeftPanel {
             ("later", nav::page(pages::later(unread, queued), root == later_route, &p)),
             ("watching", nav::page(watched, root == Route::Watching, &p)),
             ("history", nav::page(history, root == Route::History, &p)),
+            ("highlights", nav::page(pages::highlights(crate::state::highlights::list(cx).len()), root == Route::Highlights, &p)),
             ("following", nav::page(following, root == Route::Following, &p)),
             ("inbox", nav::page(replies, root == Route::Inbox, &p)),
         ];

@@ -48,6 +48,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::reminders::set_demo(&demo.extra, cx);
     crate::state::word_alerts::set_demo(&demo.extra, cx);
     crate::state::morning::set_demo(&demo.extra, cx);
+    crate::state::highlights::set_demo(&demo.extra, cx);
     crate::state::edits::set_demo(&demo.extra, cx);
     crate::state::folder_sync::set_demo(&demo.extra, cx);
     crate::state::drafts::set_demo(&demo.extra, cx);

@@ -110,6 +110,7 @@ app_icons! {
     Outline => "outline",
     Focus => "focus",
     Bell => "bell",
+    Highlight => "highlight",
     Funnel => "funnel",
     Later => "later",
     News => "news",
