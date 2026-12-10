@@ -4,7 +4,7 @@
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, ClipboardItem, Hsla, SharedString, div, px};
+use gpui_kit::{AnyElement, Hsla, SharedString, div, px};
 use hn_api::{Item, ItemKind, endpoints};
 
 use crate::state::{AppState, Route, account, reading, watching};
@@ -54,7 +54,7 @@ fn action_lit(key: &SharedString, slot: &str, icon: AppIcon, label: Option<Strin
                     reading::mark_read(story, cx);
                     crate::util::browser::open(url, cx);
                 }
-                Act::Copy(url) => cx.write_to_clipboard(ClipboardItem::new_string(url.clone())),
+                Act::Copy(url) => crate::ui::item_menu::copy(url.clone(), "link", window, cx),
                 Act::Vote(id) => account::toggle_vote(*id, cx),
                 Act::SignIn => crate::state::settings_tab::open(crate::state::settings_tab::SettingsTab::Account, cx),
                 Act::Bookmark(item) => crate::ui::save_menu::bookmark(item, window, cx),

@@ -70,12 +70,11 @@ fn upvote_box(item: &Item, p: &Palette, cx: &App) -> Stateful<Div> {
             if signed_in { account::toggle_vote(id, cx) } else { settings_tab::open(SettingsTab::Account, cx) }
         })
         .child(glyph(AppIcon::Upvote, 16., ink))
-        .child(format::compact(item.score))
+        .child(format::compact(account::score(item, cx)))
 }
 
 pub fn row(item: &Item, rank: usize, p: &Palette, cx: &mut App) -> AnyElement {
     let (name, tagline) = title::launch(item.title());
-    let where_ = item.domain().unwrap_or_else(|| "news.ycombinator.com".into());
     let text = div()
         .flex_1()
         .min_w_0()
@@ -98,7 +97,10 @@ pub fn row(item: &Item, rank: usize, p: &Palette, cx: &mut App) -> AnyElement {
                 .items_center()
                 .gap(px(10.))
                 .pt(px(4.))
-                .child(div().flex().items_center().gap(px(4.)).text_xs().text_color(p.subtle).child(glyph(AppIcon::Globe, 11., p.subtle)).child(where_))
+                .child(div().flex().items_center().gap(px(4.)).text_xs().text_color(p.subtle).child(glyph(AppIcon::Globe, 11., p.subtle)).map(|el| match item.domain() {
+                    Some(domain) => el.child(crate::ui::domain::link(format!("launch-domain-{}", item.id), domain, p).text_color(p.subtle)),
+                    None => el.child("news.ycombinator.com"),
+                }))
                 .child(byline(item, "launched", p, cx)),
         );
     div()

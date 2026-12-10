@@ -9,6 +9,7 @@ use super::rising::RisingView;
 use super::thread::ThreadView;
 use super::watching::WatchingView;
 
+#[derive(Clone)]
 pub(super) enum Current {
     Feed(Entity<FeedView>),
     History(Entity<HistoryView>),
@@ -23,11 +24,6 @@ pub(super) enum Current {
 pub const EDGE: isize = 1 << 20;
 
 impl Current {
-    /// Whether the reading keys mean anything here.
-    pub fn reads(&self) -> bool {
-        !matches!(self, Current::Other)
-    }
-
     pub fn feed(&self) -> Option<&Entity<FeedView>> {
         match self {
             Current::Feed(feed) => Some(feed),

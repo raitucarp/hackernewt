@@ -38,8 +38,10 @@ pub fn item(list: StoryList, active: Option<StoryList>, hovered: Option<StoryLis
     let label: SharedString = list.label().into();
     let label_el = div().text_color(if is_active || is_hovered { p.text } else { p.muted }).child(label);
     let icon_color = if is_active || is_hovered { p.ember } else { p.muted };
+    let id = SharedString::from(format!("nav-{}", list.key()));
     div()
-        .id(SharedString::from(format!("nav-{}", list.key())))
+        .id(id.clone())
+        .group(id.clone())
         .relative()
         .flex()
         .items_center()
@@ -73,6 +75,8 @@ pub fn item(list: StoryList, active: Option<StoryList>, hovered: Option<StoryLis
                 .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child(label_el))
                 .child(div().text_xs().text_color(p.subtle).truncate().child(hint(list))),
         )
+        .child(div().flex_1())
+        .children(keys(&Route::Feed(list)).map(|k| kbd(k, id, p)))
         .into_any_element()
 }
 
@@ -126,6 +130,7 @@ pub struct Page {
 
 pub fn page(page: Page, active: bool, p: &Palette) -> AnyElement {
     let Page { id, label, hint, icon, active_icon, route, badge } = page;
+    let route_keys = route.clone();
     div()
         .id(id)
         .group(id)
@@ -166,6 +171,7 @@ pub fn page(page: Page, active: bool, p: &Palette) -> AnyElement {
                 )
                 .child(div().text_xs().text_color(p.subtle).truncate().child(hint)),
         )
+        .when(badge == 0, |el| el.children(keys(&route_keys).map(|k| kbd(k, id.into(), p))))
         .when(badge > 0, |el| {
             el.child(
                 div()

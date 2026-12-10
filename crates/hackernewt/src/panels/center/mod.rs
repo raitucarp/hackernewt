@@ -28,6 +28,7 @@ mod inbox;
 mod live;
 mod profile;
 mod profile_header;
+mod profile_states;
 mod profiles;
 mod profiles_bar;
 mod reply_chain;
@@ -48,6 +49,7 @@ mod submit_form;
 mod thread;
 mod thread_article;
 mod thread_collapse;
+mod thread_failed;
 mod thread_find;
 mod thread_find_rows;
 mod thread_keys;
@@ -74,15 +76,7 @@ use crate::keys::{self, FindInThread, NextPage, OpenLink, OpenSelected, PrevPage
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use current::Current;
-use domain::DomainView;
 use feed::FeedView;
-use inbox::InboxView;
-use live::LiveView;
-use profile::ProfileView;
-use profiles::ProfilesView;
-use saved::SavedView;
-use settings::SettingsView;
-use thread::ThreadView;
 
 pub struct CenterPanel {
     feeds: HashMap<StoryList, Entity<FeedView>>,
@@ -108,7 +102,7 @@ impl CenterPanel {
         focus.focus(window, cx);
         let current = Current::Feed(feed.clone());
         let watch = cx.observe(&feed, |_, _, cx| cx.notify());
-        let mut this = Self { feeds, view: feed.into(), current, focus, title: StoryList::Top.label().into(), _feed: Some(watch), _nav: sub };
+        let mut this = Self { feeds, kept: Vec::new(), view: feed.into(), current, focus, title: StoryList::Top.label().into(), _feed: Some(watch), _nav: sub };
         // The route may already point elsewhere (demo mode opens one).
         if AppState::nav(cx).read(cx).current() != &Route::Feed(StoryList::Top) {
             this.sync(window, cx);
@@ -126,9 +120,16 @@ impl CenterPanel {
         self.current = current;
         self.view = view;
         self.title = title;
-        if self.current.reads() {
-            self.focus.focus(window, cx);
-        }
+        // Every page takes the keys, so Esc, / and 1–8 work everywhere.
+        self.focus.focus(window, cx);
+        cx.notify();
+    }
+}
+
+impl CenterPanel {
+    /// Give the reading keys back to this panel.
+    pub fn focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.focus.focus(window, cx);
         cx.notify();
     }
 }
@@ -138,9 +139,10 @@ impl Render for CenterPanel {
         let p = *Palette::get(cx);
         let feed = self.current.feed().cloned();
         let header = header::bar(self.title.clone(), feed.as_ref(), &p, cx);
-        // Reading keys only while the panel itself has focus, so typing in
-        // a reply box or a settings field is never hijacked.
-        let reading = self.current.reads() && self.focus.is_focused(window);
+        // The keys only while the panel itself has focus, so typing in a
+        // reply box or a settings field is never hijacked. On pages without
+        // a selection (Settings, a profile) j/k simply do nothing.
+        let reading = self.focus.is_focused(window);
         div()
             .track_focus(&self.focus)
             .when(reading, |el| el.key_context(keys::READER))

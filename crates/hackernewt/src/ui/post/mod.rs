@@ -59,7 +59,8 @@ impl PostCard {
 impl RenderOnce for PostCard {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let p = *Palette::get(cx);
-        let item = self.item;
+        // Points count a vote cast here before Hacker News's count does.
+        let item = Item { score: account::score(&self.item, cx), ..self.item };
         let compact = self.density == Density::Compact;
         let avatar_px = if compact { 32. } else { 42. };
         let id = item.id;

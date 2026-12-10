@@ -17,7 +17,7 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
     let (back, forward, history) = if cfg!(target_os = "macos") {
         (vec!["⌘".into(), "[".into()], vec!["⌘".into(), "]".into()], vec!["⌘".into(), "Y".into()])
     } else {
-        vec!["Alt".into(), "←".into()]
+        (vec!["Alt".into(), "←".into()], vec!["Alt".into(), "→".into()], vec!["Ctrl".into(), "H".into()])
     };
     let k = |keys: &[&str]| keys.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     [
@@ -37,7 +37,7 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
             ],
         ),
         (
-            "Reading a feed, Rising, Watching or a thread",
+            "Reading (feeds, threads and every other page)",
             vec![
                 (k(&["J", "↓"]), "Next story, post or reply"),
                 (k(&["K", "↑"]), "Previous story, post or reply"),
@@ -51,6 +51,7 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
                 (k(&["Esc", "Backspace"]), "Back"),
                 (k(&["/"]), "Search"),
                 (k(&["?", "F1"]), "All keyboard shortcuts"),
+                (m("Enter"), "Send the reply you're typing"),
             ],
         ),
         (

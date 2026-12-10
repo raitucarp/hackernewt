@@ -2,6 +2,7 @@
 
 use std::rc::Rc;
 
+use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::{App, SharedString, Window, div, px};
 
@@ -35,6 +36,7 @@ fn arrow(id: &'static str, flip: bool, target: Option<usize>, on: OnSelect, p: &
         .when(flip, |el| el.child(div().child(glyph(AppIcon::Back, 14., p.muted).with_transformation(gpui_kit::Transformation::rotate(gpui_kit::radians(std::f32::consts::PI))))))
         .when(!flip, |el| el.child(glyph(AppIcon::Back, 14., p.muted)))
         .when(!enabled, |el| el.opacity(0.35))
+        .when(enabled, |el| el.tooltip(move |window, cx| Tooltip::new(if flip { "Next page (N)" } else { "Previous page (P)" }).build(window, cx)))
         .when_some(target, |el, page| el.cursor_pointer().hover(|el| el.bg(p.surface_hover)).on_click(move |_, window, cx| on(&page, window, cx)))
 }
 
@@ -61,6 +63,7 @@ impl RenderOnce for Pager {
                     .cursor_pointer()
                     .map(|el| if active { el.bg(gradient::accent(&p, 90.)) } else { el.bg(p.border) })
                     .hover(|el| el.bg(gradient::with_alpha(p.ember, 0.6)))
+                    .tooltip(move |window, cx| Tooltip::new(format!("Page {}", ix + 1)).build(window, cx))
                     .on_click(move |_, window, cx| on(&ix, window, cx))
             })))
             .child(arrow("pager-next", true, next, self.on_select.clone(), &p))

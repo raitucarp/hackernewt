@@ -1,4 +1,5 @@
-//! Relative ("3m", "2h") and calendar dates without a date library.
+//! Relative ("3m", "2h") and calendar dates, worked out by hand; the full
+//! timestamps in tooltips use this computer's time zone (via chrono).
 
 use hn_cache::now;
 
@@ -49,7 +50,29 @@ pub fn day(unix: i64) -> String {
     format!("{y}-{m:02}-{d:02}")
 }
 
-/// Full timestamp for tooltips: `2024-03-04 17:05 UTC`.
+/// A heading for the day of `unix` seen from `now`, on this computer's
+/// calendar: `Today`, `Yesterday`, a weekday within the week, then
+/// `March 4` (or `March 4, 2019`).
+pub fn day_heading(unix: i64, now: i64) -> String {
+    day_heading_in(unix, now, &chrono::Local)
+}
+
+/// [`day_heading`] in the time zone `tz`.
+fn day_heading_in<Tz: chrono::TimeZone>(unix: i64, now: i64, tz: &Tz) -> String {
+    use chrono::Datelike as _;
+    let date = |t: i64| chrono::DateTime::from_timestamp(t, 0).map(|at| at.with_timezone(tz).date_naive());
+    let (Some(day), Some(today)) = (date(unix), date(now)) else { return String::new() };
+    match (today - day).num_days() {
+        0 => "Today".into(),
+        1 => "Yesterday".into(),
+        2..=6 => day.format("%A").to_string(),
+        _ if day.year() == today.year() => day.format("%B %-d").to_string(),
+        _ => day.format("%B %-d, %Y").to_string(),
+    }
+}
+
+/// Full timestamp for tooltips, on this computer's clock:
+/// `Monday, March 4, 2024 at 17:05`.
 pub fn full(unix: i64) -> String {
     match chrono::DateTime::from_timestamp(unix, 0) {
         Some(at) => at.with_timezone(&chrono::Local).format("%A, %B %-d, %Y at %H:%M").to_string(),

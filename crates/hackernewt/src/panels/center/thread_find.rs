@@ -184,7 +184,10 @@ impl ThreadView {
         match event.keystroke.key.as_str() {
             "f3" => self.step_find(back, cx),
             "enter" if typing => self.step_find(back, cx),
-            "escape" if typing => self.close_find(cx),
+            "escape" if typing => {
+                self.close_find(cx);
+                window.dispatch_action(Box::new(crate::keys::FocusReader), cx);
+            }
             _ => return,
         }
         cx.stop_propagation();

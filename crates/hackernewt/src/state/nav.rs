@@ -1,4 +1,4 @@
-//! What the center panel shows, with back navigation.
+//! What the center panel shows, with back and forward navigation.
 
 use gpui_kit::Context;
 use hn_api::{ItemId, StoryList};
@@ -33,11 +33,16 @@ pub enum Route {
 
 pub struct Navigator {
     stack: Vec<Route>,
+    /// Pages left with Back, nearest first, for Forward.
+    ahead: Vec<Route>,
+    /// The last move was Back or Forward: the page shown before may return
+    /// as it was left (scroll and selection).
+    returning: bool,
 }
 
 impl Default for Navigator {
     fn default() -> Self {
-        Self { stack: vec![Route::Feed(StoryList::Top)] }
+        Self { stack: vec![Route::Feed(StoryList::Top)], ahead: Vec::new(), returning: false }
     }
 }
 
@@ -50,6 +55,15 @@ impl Navigator {
         self.stack.len() > 1
     }
 
+    pub fn can_go_forward(&self) -> bool {
+        !self.ahead.is_empty()
+    }
+
+    /// Whether this page was reached with Back or Forward.
+    pub fn returning(&self) -> bool {
+        self.returning
+    }
+
     pub fn push(&mut self, route: Route, cx: &mut Context<Self>) {
         if self.current() == &route {
             return;
@@ -59,12 +73,24 @@ impl Navigator {
             self.stack.clear();
         }
         self.stack.push(route);
+        self.ahead.clear();
+        self.returning = false;
         cx.notify();
     }
 
     pub fn back(&mut self, cx: &mut Context<Self>) {
         if self.can_go_back() {
-            self.stack.pop();
+            let left = self.stack.pop().expect("more than one page");
+            self.ahead.push(left);
+            self.returning = true;
+            cx.notify();
+        }
+    }
+
+    pub fn forward(&mut self, cx: &mut Context<Self>) {
+        if let Some(route) = self.ahead.pop() {
+            self.stack.push(route);
+            self.returning = true;
             cx.notify();
         }
     }

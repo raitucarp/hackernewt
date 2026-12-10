@@ -6,7 +6,6 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, SharedString, div, px};
 use hn_api::{Item, ItemKind};
 
-use crate::state::{AppState, Route};
 use crate::theme::Palette;
 use crate::ui::chip::{Chip, Tone};
 use crate::ui::icons::{AppIcon, glyph};
@@ -42,25 +41,6 @@ fn id_label(id: hn_api::ItemId, key: &SharedString, p: &Palette) -> impl IntoEle
             crate::ui::item_menu::copy(id.to_string(), &format!("ID {id}"), window, cx);
         })
         .child(format!("#{id}"))
-}
-
-/// The story's site; click for every story HN has from it.
-fn domain_link(domain: String, key: &SharedString, p: &Palette) -> impl IntoElement {
-    let tip: SharedString = format!("More from {domain}").into();
-    let go = domain.clone();
-    div()
-        .id(SharedString::from(format!("{key}-domain")))
-        .min_w_0()
-        .truncate()
-        .text_color(p.muted)
-        .cursor_pointer()
-        .hover(|el| el.underline())
-        .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
-        .on_click(move |_, _, cx| {
-            cx.stop_propagation();
-            AppState::go(Route::Domain(go.clone()), cx);
-        })
-        .child(domain)
 }
 
 /// What sets this post apart for you.
@@ -112,8 +92,6 @@ fn highlight_tag(why: String, key: &SharedString) -> impl IntoElement {
 
 pub fn header(item: &Item, key: &SharedString, marks: Marks, p: &Palette) -> AnyElement {
     let author = item.author().to_string();
-    let full_time: SharedString = time::full(item.time).into();
-    let go_author = author.clone();
     div()
         .flex()
         .items_center()
@@ -125,15 +103,8 @@ pub fn header(item: &Item, key: &SharedString, marks: Marks, p: &Palette) -> Any
         .when(marks.op, |el| el.child(op_tag(key)))
         .child(UserName::new(format!("{key}-handle"), author.clone()).label(format!("@{author}")).color(p.subtle))
         .child(div().text_color(p.subtle).child("·"))
-        .child(
-            div()
-                .id(SharedString::from(format!("{key}-time")))
-                .flex_none()
-                .text_color(p.subtle)
-                .tooltip(move |window, cx| Tooltip::new(full_time.clone()).build(window, cx))
-                .child(time::ago(item.time)),
-        )
-        .when_some(item.domain(), |el, domain| el.child(div().text_color(p.subtle).child("·")).child(domain_link(domain, key, p)))
+        .child(crate::ui::ago::ago(SharedString::from(format!("{key}-time")), item.time).text_color(p.subtle))
+        .when_some(item.domain(), |el, domain| el.child(div().text_color(p.subtle).child("·")).child(crate::ui::domain::link(format!("{key}-domain"), domain, p)))
         .child(div().flex_1())
         .when(marks.fresh, |el| el.child(Chip::new("New", Tone::Accent)))
         .when_some(marks.highlight, |el, why| el.child(highlight_tag(why, key)))

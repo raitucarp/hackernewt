@@ -11,7 +11,6 @@ use super::logo;
 use crate::panels::left::{job_cohort, job_filter::category_label};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
-use crate::util::time;
 
 /// Posted within this many seconds counts as new.
 const FRESH: i64 = 48 * 3600;
@@ -118,7 +117,7 @@ pub fn row(item: &Item, p: &Palette, cx: &mut App) -> AnyElement {
                             .child("New"),
                     )
                 })
-                .child(div().text_color(p.subtle).child(time::ago(item.time))),
+                .child(crate::ui::ago::ago(SharedString::from(format!("job-time-{}", item.id)), item.time).text_color(p.subtle)),
         )
         .child(apply);
     div().flex_1().min_w_0().flex().items_center().gap(px(16.)).child(logo(&company, item.url.as_deref(), p, cx)).child(main).child(side).into_any_element()

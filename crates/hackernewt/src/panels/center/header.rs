@@ -1,6 +1,7 @@
-//! The center column's header: back arrow, title, and for feeds the
-//! "new stories" pill and live status.
+//! The center column's header: back and forward arrows, title, and for
+//! feeds the "new stories" pill and live status.
 
+use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::{App, Div, Entity, SharedString, div, px};
 
@@ -12,7 +13,9 @@ use crate::ui::icons::{AppIcon, glyph};
 
 pub(super) fn bar(title: SharedString, feed: Option<&Entity<FeedView>>, p: &Palette, cx: &mut App) -> Div {
     let p = *p;
-    let can_back = AppState::nav(cx).read(cx).can_go_back();
+    let nav = AppState::nav(cx).read(cx);
+    let (can_back, can_forward) = (nav.can_go_back(), nav.can_go_forward());
+    let (back_keys, forward_keys) = if cfg!(target_os = "macos") { ("⌘ [", "⌘ ]") } else { ("Alt ←", "Alt →") };
     div()
         .flex()
         .flex_none()
@@ -23,19 +26,14 @@ pub(super) fn bar(title: SharedString, feed: Option<&Entity<FeedView>>, p: &Pale
         .border_b_1()
         .border_color(p.hairline)
         .when(can_back, |el| {
-            el.child(
-                div()
-                    .id("center-back")
-                    .size(px(32.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .rounded_full()
-                    .cursor_pointer()
-                    .hover(|el| el.bg(p.surface_hover))
-                    .on_click(|_, _, cx| AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)))
-                    .child(glyph(AppIcon::Back, 16., p.text)),
-            )
+            el.child(arrow("center-back", false, &p).tooltip(move |window, cx| Tooltip::new(format!("Back · {back_keys}")).build(window, cx)).on_click(|_, _, cx| {
+                AppState::nav(cx).update(cx, |nav, cx| nav.back(cx));
+            }))
+        })
+        .when(can_forward, |el| {
+            el.child(arrow("center-forward", true, &p).tooltip(move |window, cx| Tooltip::new(format!("Forward · {forward_keys}")).build(window, cx)).on_click(|_, _, cx| {
+                AppState::nav(cx).update(cx, |nav, cx| nav.forward(cx));
+            }))
         })
         .child(div().text_lg().font_weight(gpui_kit::FontWeight::BOLD).text_color(p.text).child(title))
         .map(|el| match feed {
@@ -45,4 +43,13 @@ pub(super) fn bar(title: SharedString, feed: Option<&Entity<FeedView>>, p: &Pale
             }
             None => el,
         })
+}
+
+/// A round arrow button; `forward` points it right.
+fn arrow(id: &'static str, forward: bool, p: &Palette) -> gpui_kit::Stateful<Div> {
+    div().id(id).size(px(32.)).flex().items_center().justify_center().rounded_full().cursor_pointer().hover(|el| el.bg(p.surface_hover)).child(if forward {
+        glyph(AppIcon::ChevronRight, 16., p.text)
+    } else {
+        glyph(AppIcon::Back, 16., p.text)
+    })
 }

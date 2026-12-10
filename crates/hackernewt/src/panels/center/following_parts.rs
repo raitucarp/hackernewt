@@ -1,5 +1,5 @@
-//! The pieces of the Following page that hold no state: a person's chip
-//! and the page shown before you follow anyone.
+//! The pieces of the Following page that hold no state: a person's chip,
+//! the page shown before you follow anyone, and the reply count over a post.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, SharedString, div, px};

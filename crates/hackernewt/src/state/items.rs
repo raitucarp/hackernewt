@@ -18,6 +18,8 @@ pub struct ItemStore {
     items: HashMap<ItemId, Item>,
     trends: HashMap<ItemId, Arc<[Sample]>>,
     pending: HashSet<ItemId>,
+    /// Asked for while online, and Hacker News sent nothing back.
+    failed: HashSet<ItemId>,
     batch: Batch<ItemId>,
 }
 
@@ -32,6 +34,18 @@ impl Batched<ItemId> for ItemStore {
 impl ItemStore {
     pub fn get(&self, id: ItemId) -> Option<&Item> {
         self.items.get(&id)
+    }
+
+    /// Whether loading `id` failed (it may not exist), last time it was tried.
+    pub fn failed(&self, id: ItemId) -> bool {
+        self.failed.contains(&id) && !self.items.contains_key(&id)
+    }
+
+    /// Try loading `id` again after it failed.
+    pub fn retry(&mut self, id: ItemId, cx: &mut Context<Self>) {
+        self.failed.remove(&id);
+        self.ensure([id], cx);
+        self.mark([id], cx);
     }
 
     /// Put `items` in directly, without events, for tests.
@@ -117,6 +131,11 @@ impl ItemStore {
             let _ = this.update(cx, |this, cx| {
                 for id in &missing {
                     this.pending.remove(id);
+                }
+                if !crate::ui::offline_note::offline(cx) {
+                    let gone: Vec<ItemId> = missing.iter().copied().filter(|id| !fresh.iter().any(|item| item.id == *id) && !this.items.contains_key(id)).collect();
+                    this.failed.extend(gone.iter().copied());
+                    this.mark(gone, cx);
                 }
                 this.insert_with(fresh, trends, cx);
             });

@@ -1,12 +1,14 @@
 //! The reply box under a thread's focused post. Signed out, it offers to
 //! sign in instead. Posting goes through the account's session cookie.
+//! What's typed is kept as a draft (see `state::drafts`), and Ctrl+Enter
+//! (⌘↩ on macOS) sends it.
 
-use gpui_kit::component::input::{Textarea, TextareaState};
+use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Entity, Render, SharedString, Window, div, px};
+use gpui_kit::{Context, Entity, Render, SharedString, Subscription, Window, div, px};
 use hn_api::ItemId;
 
-use crate::state::account;
+use crate::state::{account, drafts};
 use crate::theme::Palette;
 use crate::ui::avatar::UserAvatar;
 use crate::ui::icons::{AppIcon, glyph};
@@ -18,12 +20,25 @@ pub struct Composer {
     sending: bool,
     /// The last outcome: (message, is_error).
     notice: Option<(SharedString, bool)>,
+    _typing: Subscription,
 }
 
 impl Composer {
     pub fn new(parent: ItemId, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let input = cx.new(|cx| TextareaState::new(window, cx).auto_grow(3, 12).placeholder("Post your reply"));
-        Self { parent, input, sending: false, notice: None }
+        let draft = drafts::get(parent, cx);
+        let input = cx.new(|cx| {
+            let state = TextareaState::new(window, cx).auto_grow(3, 12).placeholder("Post your reply");
+            match draft {
+                Some(text) => state.default_value(text),
+                None => state,
+            }
+        });
+        let typing = cx.subscribe_in(&input, window, |this, input, event: &InputEvent, window, cx| match event {
+            InputEvent::Change => drafts::put(this.parent, &input.read(cx).value(), cx),
+            InputEvent::PressEnter { secondary: true, .. } => this.send(window, cx),
+            _ => {}
+        });
+        Self { parent, input, sending: false, notice: None, _typing: typing }
     }
 
     fn send(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -42,6 +57,7 @@ impl Composer {
                 this.notice = Some(match result {
                     Ok(()) => {
                         this.input.update(cx, |input, cx| input.set_value("", window, cx));
+                        drafts::put(this.parent, "", cx);
                         ("Reply posted. It shows up here within a few seconds.".into(), false)
                     }
                     Err(err) => (err.into(), true),
@@ -68,13 +84,17 @@ impl Render for Composer {
                 );
         };
         let label = if self.sending { "Posting…" } else { "Reply" };
+        let send = if cfg!(target_os = "macos") { "⌘↩ sends" } else { "Ctrl+Enter sends" };
         shell.child(UserAvatar::new("composer", user).size(32.)).child(
             div().flex_1().min_w_0().flex().flex_col().gap(px(8.)).child(Textarea::new(&self.input)).child(
                 div()
                     .flex()
                     .items_center()
                     .gap(px(8.))
-                    .child(div().flex_1().min_w_0().text_xs().when_some(self.notice.clone(), |el, (text, error)| el.text_color(if error { p.rose } else { p.live }).child(text)))
+                    .child(div().flex_1().min_w_0().text_xs().map(|el| match self.notice.clone() {
+                        Some((text, error)) => el.text_color(if error { p.rose } else { p.live }).child(text),
+                        None => el.text_color(p.subtle).child(send),
+                    }))
                     .child(pill("composer-send", label, AppIcon::Send, true, &p).on_click(cx.listener(|this, _, window, cx| this.send(window, cx)))),
             ),
         )

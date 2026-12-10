@@ -10,6 +10,9 @@ use hn_api::web::{HnWeb, Session, WebError};
 
 use super::AppState;
 
+mod vote;
+pub use vote::{score, toggle_vote};
+
 const SESSION_KEY: &str = "hn_session";
 
 #[derive(Default)]
@@ -17,6 +20,9 @@ pub struct Account {
     web: HnWeb,
     session: Option<Session>,
     voted: HashSet<ItemId>,
+    /// Votes cast here, by item: (its points when voted, +1 or -1). Shown
+    /// until Hacker News reports a new score (see `vote::score`).
+    bumped: std::collections::HashMap<ItemId, (i64, i64)>,
     pub busy: bool,
     pub status: Option<SharedString>,
 }
@@ -106,40 +112,6 @@ fn expired(err: &WebError, cx: &mut App) {
     if matches!(err, WebError::SignedOut) {
         sign_out(cx);
     }
-}
-
-/// Upvote, or take the vote back. The arrow flips at once and flips back
-/// if Hacker News refuses.
-pub fn toggle_vote(id: ItemId, cx: &mut App) {
-    let Some(session) = get(cx).session.clone() else { return };
-    let account = cx.global_mut::<Account>();
-    let was = !account.voted.insert(id);
-    if was {
-        account.voted.remove(&id);
-    }
-    cx.refresh_windows();
-    let call = run(cx, move |web| async move { web.toggle_vote(&session, id).await });
-    cx.spawn(async move |cx| {
-        let result = call.await;
-        cx.update(|cx| {
-            let voted = match &result {
-                Ok(now) => *now,
-                Err(err) => {
-                    log::warn!("vote on {id} failed: {err}");
-                    expired(err, cx);
-                    was
-                }
-            };
-            let account = cx.global_mut::<Account>();
-            if voted {
-                account.voted.insert(id)
-            } else {
-                account.voted.remove(&id)
-            };
-            cx.refresh_windows();
-        });
-    })
-    .detach();
 }
 
 /// Post a reply; resolves to an error message on failure.

@@ -50,9 +50,15 @@ impl SearchBox {
     }
 
     /// Keys while the list shows. They arrive before the field sees them;
-    /// Enter is left to the field, whose own handler fires either way.
-    pub(super) fn on_key(&mut self, event: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
+    /// Enter is left to the field, whose own handler fires either way. Esc
+    /// closes the list, and a second Esc goes back to reading.
+    pub(super) fn on_key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         if !self.open {
+            // Esc with the list already closed leaves the box for reading.
+            if event.keystroke.key == "escape" {
+                window.dispatch_action(Box::new(crate::keys::FocusReader), cx);
+                cx.stop_propagation();
+            }
             return;
         }
         match event.keystroke.key.as_str() {

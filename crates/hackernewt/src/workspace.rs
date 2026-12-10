@@ -5,7 +5,7 @@ use gpui_kit::component::resizable::{h_resizable, resizable_panel};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Render, Subscription, Window, div, px};
 
-use crate::keys::{FocusSearch, OpenPalette, ShowShortcuts, TextBigger, TextReset, TextSmaller};
+use crate::keys::{FocusReader, FocusSearch, OpenPalette, ShowShortcuts, TextBigger, TextReset, TextSmaller};
 use crate::panels::center::CenterPanel;
 use crate::panels::left::LeftPanel;
 use crate::panels::palette::{CommandPalette, SearchFor};
@@ -75,6 +75,17 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &FocusSearch, window, cx| {
                 this.title_bar.update(cx, |bar, cx| bar.focus_search(window, cx));
             }))
+            // Back to reading after Esc in the search box or a find bar.
+            .on_action(cx.listener(|this, _: &FocusReader, window, cx| {
+                this.center.update(cx, |center, cx| center.focus(window, cx));
+            }))
+            // The mouse's side buttons go back and forward, as in a browser.
+            .on_mouse_down(gpui_kit::MouseButton::Navigate(gpui_kit::NavigationDirection::Back), |_, _, cx| {
+                crate::state::AppState::nav(cx).update(cx, |nav, cx| nav.back(cx));
+            })
+            .on_mouse_down(gpui_kit::MouseButton::Navigate(gpui_kit::NavigationDirection::Forward), |_, _, cx| {
+                crate::state::AppState::nav(cx).update(cx, |nav, cx| nav.forward(cx));
+            })
             .on_action(|_: &ShowShortcuts, window, cx| shortcut_sheet(window, cx))
             .on_action(|_: &TextBigger, window, cx| text_size(Some(1.), window, cx))
             .on_action(|_: &TextSmaller, window, cx| text_size(Some(-1.), window, cx))

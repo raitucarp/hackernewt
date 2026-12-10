@@ -17,6 +17,7 @@ pub enum Command {
     /// Text a pixel bigger (`Some(1)`), smaller (`Some(-1)`) or the default size.
     TextSize(Option<i32>),
     Back,
+    Forward,
     /// Mark every loaded story in a feed as read.
     MarkRead(StoryList),
     /// Full-text search on Hacker News, in the title bar's search box.
@@ -122,6 +123,9 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
     if AppState::nav(cx).read(cx).can_go_back() {
         all.push(Entry::new("Go back", "To the previous page", AppIcon::Back, Kind::Action, Command::Back).keys(if MAC { "⌘ [" } else { "Alt ←" }));
     }
+    if AppState::nav(cx).read(cx).can_go_forward() {
+        all.push(Entry::new("Go forward", "To the page you went back from", AppIcon::ChevronRight, Kind::Action, Command::Forward).keys(if MAC { "⌘ ]" } else { "Alt →" }));
+    }
     all
 }
 
@@ -135,6 +139,7 @@ pub fn run(command: &Command, cx: &mut App) {
             crate::theme::typography::step(by.map(|by| by as f32), cx);
         }
         Command::Back => AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)),
+        Command::Forward => AppState::nav(cx).update(cx, |nav, cx| nav.forward(cx)),
         Command::MarkRead(list) => {
             let ids = AppState::hub(cx).store().list(*list).map(|s| s.value).unwrap_or_default();
             use crate::state::reading;
