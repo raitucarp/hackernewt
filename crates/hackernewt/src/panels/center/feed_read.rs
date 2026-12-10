@@ -11,8 +11,13 @@ use crate::state::{AppState, prefs, reading};
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
 
-/// Whether `item` is read and hidden on this page.
+/// Whether `item` is read and hidden on this page, or under its minimum points.
 pub(super) fn hides(view: &FeedView, item: &Item, cx: &App) -> bool {
+    read_hidden(view, item, cx) || super::feed_points::below(view, item, cx)
+}
+
+/// Whether `item` is read and Hide read takes it off this page.
+fn read_hidden(view: &FeedView, item: &Item, cx: &App) -> bool {
     prefs::get(cx).hide_read && view.selected != Some(item.id) && reading::mark(item.id, cx).is_some()
 }
 
@@ -21,7 +26,7 @@ pub(super) fn switch(feed: &Entity<FeedView>, p: &Palette, cx: &App) -> AnyEleme
     let on = prefs::get(cx).hide_read;
     let view = feed.read(cx);
     let store = AppState::items(cx).read(cx);
-    let hidden = view.page_ids().iter().filter(|id| store.get(**id).is_some_and(|item| hides(view, item, cx))).count();
+    let hidden = view.page_ids().iter().filter(|id| store.get(**id).is_some_and(|item| read_hidden(view, item, cx))).count();
     let label = match (on, hidden) {
         (false, _) => "Hide read".to_string(),
         (true, 0) => "Read hidden".to_string(),
