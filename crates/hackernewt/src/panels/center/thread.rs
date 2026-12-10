@@ -19,29 +19,7 @@ use crate::state::{AppState, prefs, reading};
 use crate::ui::masonry::Heights;
 use crate::ui::measure::Width;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum Row {
-    Ancestor(ItemId),
-    Focus,
-    /// How the story's points and comments grew.
-    Trend,
-    /// Earlier threads about the same link.
-    Discussed,
-    /// Other stories on the same subject.
-    Related,
-    Composer,
-    Header,
-    /// The first `shown` direct replies, as one masonry.
-    Replies,
-    /// Reaching this row reveals the next page of replies.
-    More,
-    /// While finding: a comment that matched.
-    Match(ItemId),
-    /// Reading mode: the story's linked article, or a bar to open it.
-    Article,
-    /// After every reply: the next story in the feed (see `thread_next`).
-    Next,
-}
+pub(super) use super::thread_row::Row;
 
 pub struct ThreadView {
     pub(super) id: ItemId,
@@ -123,6 +101,7 @@ impl ThreadView {
         wanted.extend(missing);
         let after = self.next_story(cx).map(|(_, id)| id);
         wanted.extend(after);
+        wanted.extend(store.read(cx).get(self.id).map(|i| i.parts.clone()).unwrap_or_default());
         self.watched = wanted.iter().copied().collect();
         store.update(cx, |store, cx| store.ensure(wanted, cx));
         let found = self.find_matches(cx);
@@ -138,6 +117,9 @@ impl ThreadView {
         let Some(item) = read.get(self.id).cloned() else { return };
         let mut next: Vec<(Row, usize)> = ancestors.into_iter().map(|id| (Row::Ancestor(id), read.get(id).is_some() as usize)).collect();
         next.push((Row::Focus, 1));
+        if !item.parts.is_empty() {
+            next.push((Row::Poll, item.parts.iter().filter(|id| read.get(**id).is_some()).count()));
+        }
         if let Some(url) = crate::state::articles::readable(&item) {
             next.push((Row::Article, crate::state::articles::status(url, cx).map_or(0, |s| s.stage())));
         }

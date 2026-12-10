@@ -155,7 +155,7 @@ impl Fixture {
 
 /// The story lists: top in fixture order, the rest derived from it.
 fn lists(items: &[Item], archived: &std::collections::HashSet<ItemId>) -> HashMap<&'static str, Vec<ItemId>> {
-    let roots: Vec<&Item> = items.iter().filter(|i| i.parent.is_none() && !archived.contains(&i.id)).collect();
+    let roots: Vec<&Item> = items.iter().filter(|i| i.parent.is_none() && i.kind != ItemKind::Pollopt && !archived.contains(&i.id)).collect();
     let ids = |pick: &dyn Fn(&Item) -> bool| roots.iter().filter(|i| pick(i)).map(|i| i.id).collect::<Vec<_>>();
     let story = |i: &Item| i.kind != ItemKind::Job;
     let mut new: Vec<&Item> = roots.iter().copied().filter(|i| story(i)).collect();

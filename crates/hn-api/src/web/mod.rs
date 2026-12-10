@@ -123,10 +123,16 @@ impl HnWeb {
 
     /// Flip the upvote on `id`; returns whether it is now upvoted.
     pub async fn toggle_vote(&self, session: &Session, id: ItemId) -> Result<bool, WebError> {
+        self.toggle_vote_on(session, id, id).await
+    }
+
+    /// Vote on `id` with the arrow found on `page`'s page: a poll option's
+    /// arrow is on its poll's page, not its own.
+    pub async fn toggle_vote_on(&self, session: &Session, id: ItemId, page: ItemId) -> Result<bool, WebError> {
         self.online()?;
-        let html = self.page(session, &format!("item?id={id}")).await?;
+        let html = self.page(session, &format!("item?id={page}")).await?;
         let (how, auth) = parse::vote_link(&html, id).ok_or(WebError::Unavailable("voting"))?;
-        let url = format!("{HN_WEB}/vote?id={id}&how={}&auth={auth}&goto=item%3Fid%3D{id}", how.key());
+        let url = format!("{HN_WEB}/vote?id={id}&how={}&auth={auth}&goto=item%3Fid%3D{page}", how.key());
         let response = self.http.get(url).header(COOKIE, format!("user={}", session.cookie)).send().await?;
         if !(response.status().is_redirection() || response.status().is_success()) {
             return Err(WebError::Rejected(response.status().to_string()));
