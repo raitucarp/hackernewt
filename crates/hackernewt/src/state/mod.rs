@@ -35,6 +35,7 @@ pub mod reading_stats;
 mod reading_width;
 pub mod recent_searches;
 pub mod related;
+pub mod reminders;
 pub mod resume;
 pub mod rising;
 pub mod saved_searches;
@@ -84,6 +85,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     digest::init(cx);
     custom_feeds::init(cx);
     followups::init(cx);
+    reminders::init(cx);
     edits::init(cx);
     folder_sync::init(cx);
     watching::init(cx);

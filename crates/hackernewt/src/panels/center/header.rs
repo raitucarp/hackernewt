@@ -5,6 +5,9 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::{App, Div, Entity, SharedString, div, px};
 
+#[path = "remind.rs"]
+mod remind;
+
 use super::feed::FeedView;
 use super::feed_header;
 use crate::state::AppState;
@@ -44,6 +47,7 @@ pub(super) fn bar(title: SharedString, feed: Option<&Entity<FeedView>>, p: &Pale
             }
             None => el.child(div().flex_1()),
         })
+        .children(remind::button(&p, cx))
         .child(super::split::button(&p, cx))
 }
 

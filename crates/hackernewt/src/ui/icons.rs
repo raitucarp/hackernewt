@@ -109,6 +109,7 @@ app_icons! {
     Volume => "volume",
     Outline => "outline",
     Focus => "focus",
+    Bell => "bell",
     Funnel => "funnel",
     Later => "later",
     News => "news",

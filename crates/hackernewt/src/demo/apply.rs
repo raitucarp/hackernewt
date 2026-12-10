@@ -45,6 +45,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::read_later::set_demo(&demo.extra, cx);
     crate::state::custom_feeds::set_demo(&demo.extra, cx);
     crate::state::followups::set_demo(&demo.extra, cx);
+    crate::state::reminders::set_demo(&demo.extra, cx);
     crate::state::edits::set_demo(&demo.extra, cx);
     crate::state::folder_sync::set_demo(&demo.extra, cx);
     crate::state::drafts::set_demo(&demo.extra, cx);
