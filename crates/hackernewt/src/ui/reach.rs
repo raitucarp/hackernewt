@@ -4,7 +4,7 @@
 //! Enter or Space presses it, and screen readers hear what it is.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{App, BoxShadow, Hsla, Role, SharedString, point, px};
+use gpui_kit::{App, BoxShadow, Hsla, MouseButton, Role, SharedString, point, px};
 
 use crate::theme::Palette;
 
@@ -27,10 +27,16 @@ pub trait Reach: StatefulInteractiveElement + Sized {
     }
 
     /// Like [`Reach::reach`], for a control that isn't a plain button (a
-    /// link, a tab, a switch).
+    /// link, a tab, a switch). A click leaves the focus where it was, as
+    /// before these controls took focus: otherwise clicking one would
+    /// take the reading keys (j, k, …) away from the page.
     fn reach_as(self, role: Role, label: impl Into<SharedString>, p: &Palette) -> Self {
         let color = p.ember;
-        self.tab_index(0).role(role).aria_label(label).focus_visible(move |style| style.shadow(ring(color)))
+        self.tab_index(0)
+            .role(role)
+            .aria_label(label)
+            .focus_visible(move |style| style.shadow(ring(color)))
+            .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
     }
 
     /// Enter or Space on a control that acts on mouse-down (title bar
