@@ -112,6 +112,7 @@ app_icons! {
     Bell => "bell",
     Highlight => "highlight",
     Play => "play",
+    NewWindow => "window",
     Funnel => "funnel",
     Later => "later",
     News => "news",

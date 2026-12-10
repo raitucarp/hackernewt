@@ -2,6 +2,9 @@
 //! tab to switch, its x or a middle click to close. Ctrl+Tab and
 //! Ctrl+Shift+Tab go through them, Ctrl+W closes the one on screen.
 
+#[path = "thread_window.rs"]
+pub(crate) mod thread_window;
+
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, KeyBinding, MouseButton, SharedString, actions, div, px};

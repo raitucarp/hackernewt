@@ -3,7 +3,7 @@
 //! Empty spacers drag the window; buttons act on press.
 
 mod buttons;
-mod controls;
+pub(crate) mod controls;
 mod offline;
 mod search;
 mod search_failed;
