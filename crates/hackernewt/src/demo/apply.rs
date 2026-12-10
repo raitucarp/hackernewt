@@ -40,6 +40,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::person_notes::set_demo(&demo.extra, cx);
     crate::state::read_later::set_demo(&demo.extra, cx);
     crate::state::custom_feeds::set_demo(&demo.extra, cx);
+    crate::state::followups::set_demo(&demo.extra, cx);
     if let Some(name) = &demo.signed_in {
         crate::state::account::set_demo_user(name, cx);
     }

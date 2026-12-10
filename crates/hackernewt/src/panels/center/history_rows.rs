@@ -99,7 +99,7 @@ pub(super) fn list(visits: &[(ItemId, ReadMark)], nav: &CardNav, p: &Palette, cx
             last = day;
         }
         out.push(match item {
-            Some(item) => nav.ring(id, div().child(row(item, mark, p)), p).into_any_element(),
+            Some(item) => nav.ring(id, div().child(row(item, mark, crate::state::followups::get(id, cx), p)), p).into_any_element(),
             None => div().px(px(12.)).py(px(8.)).text_sm().text_color(p.subtle).child(format!("Loading story #{id}…")).into_any_element(),
         });
     }
@@ -107,8 +107,8 @@ pub(super) fn list(visits: &[(ItemId, ReadMark)], nav: &CardNav, p: &Palette, cx
 }
 
 /// One story: when you read it, its title and site, the poster and counts,
-/// and how many comments came since.
-fn row(item: Item, mark: ReadMark, p: &Palette) -> AnyElement {
+/// how many comments came since, and whether the poster answered.
+fn row(item: Item, mark: ReadMark, follow: Option<crate::state::followups::FollowUp>, p: &Palette) -> AnyElement {
     let id = item.id;
     let fresh = mark.new_since(u32::try_from(item.descendants.max(0)).unwrap_or(u32::MAX));
     let title: SharedString = item.title().to_string().into();
@@ -180,6 +180,7 @@ fn row(item: Item, mark: ReadMark, p: &Palette) -> AnyElement {
                         .child(facts),
                 ),
         )
+        .children(follow.map(|f| Chip::new(format!("{} answered ×{}", f.poster, f.count), Tone::Violet)))
         .when(fresh > 0, |el| el.child(Chip::new(format!("+{fresh} new"), Tone::Accent)))
         .into_any_element()
 }

@@ -47,6 +47,8 @@ pub struct Prefs {
     pub notify_watching: bool,
     /// A system notification for new highlighted stories, while in the background.
     pub notify_highlights: bool,
+    /// A system notification when a story's poster answers in a thread you read.
+    pub notify_followups: bool,
     /// Reading mode: show a story's linked article above its comments.
     pub reader: bool,
     /// Feeds leave out the stories you've read.
@@ -97,6 +99,7 @@ impl Default for Prefs {
             notify_rising: false,
             notify_watching: true,
             notify_highlights: false,
+            notify_followups: true,
             reader: false,
             hide_read: false,
             collapse_replies: false,

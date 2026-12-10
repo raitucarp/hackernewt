@@ -11,7 +11,7 @@ use crate::ui::icons::AppIcon;
 use crate::ui::pill::pill;
 
 pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
-    let notify = prefs::get(cx).notify_watching;
+    let (notify, followups) = (prefs::get(cx).notify_watching, prefs::get(cx).notify_followups);
     let watched = match watching::list(cx).stories.len() {
         0 => "You aren't watching any stories yet".to_string(),
         1 => "Watching 1 story".to_string(),
@@ -29,6 +29,13 @@ pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
             "Notify me about new comments on stories I watch",
             "A system notification while HackerNewt is in the background. Clicking it opens the story.",
             switch("notify-watching", notify, p, move |cx| prefs::update(cx, |p| p.notify_watching = !notify)),
+            p,
+        )
+        .into_any_element(),
+        row(
+            "Notify me when a poster answers in a thread I read",
+            "Stories you read in the last 3 days are checked every 20 minutes for new comments by the person who posted them. History marks them too.",
+            switch("notify-followups", followups, p, move |cx| prefs::update(cx, |p| p.notify_followups = !followups)),
             p,
         )
         .into_any_element(),
