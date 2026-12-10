@@ -72,6 +72,14 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
     if let Some(url) = url {
         menu = menu.item(entry("Open article", AppIcon::External, move |_, cx| browser::open(&url, cx)));
     }
+    if let Some(spoken) = aloud(item) {
+        let key = format!("item:{id}");
+        menu = if crate::util::speech::speaking(&key, cx) {
+            menu.item(entry("Stop reading aloud", AppIcon::Close, |_, cx| crate::util::speech::stop(cx)))
+        } else {
+            menu.item(entry("Read aloud", AppIcon::Volume, move |_, cx| crate::util::speech::speak(key.clone(), &spoken, cx)))
+        };
+    }
     if crate::state::watching::can_watch(item) {
         let (on, story) = (crate::state::watching::watching(id, cx), item.clone());
         let (label, icon) = if on { ("Stop watching", AppIcon::EyeOn) } else { ("Watch for new comments", AppIcon::Eye) };
@@ -89,6 +97,19 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
     super::save_menu::add(super::filter_menu::add(menu, item), item, window, cx)
         .separator()
         .item(entry("View as JSON", AppIcon::Code, move |w, cx| json_view::open(format!("Item {id}"), json.clone(), w, cx)))
+}
+
+/// What "Read aloud" says for `item`: its title and text, if it has text.
+fn aloud(item: &Item) -> Option<String> {
+    let text = html::plain(item.text.as_deref().filter(|t| !t.is_empty())?);
+    Some(match item.title.as_deref().filter(|t| !t.is_empty()) {
+        Some(title) => format!(
+            "{title}.
+
+{text}"
+        ),
+        None => format!("{} wrote: {text}", item.author()),
+    })
 }
 
 /// `item` as a Markdown link: a story's title to its article, with its

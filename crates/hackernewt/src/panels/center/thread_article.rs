@@ -15,7 +15,7 @@ use crate::state::prefs;
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::pill::pill;
-use crate::util::browser;
+use crate::util::{browser, speech};
 
 impl ThreadView {
     /// R: open reading mode, or close it.
@@ -54,8 +54,12 @@ impl ThreadView {
                 .child(toggle("Read here", AppIcon::Type));
             return bar.into_any_element();
         }
+        let mut listen = None;
         let (head, body): (SharedString, AnyElement) = match articles::status(&url, cx) {
-            Some(Status::Ready(article)) => (head_line(&article, collections::contains(self.id, cx)), blocks(&article, &p, cx)),
+            Some(Status::Ready(article)) => {
+                listen = Some(listen_pill(&article, &p, cx));
+                (head_line(&article, collections::contains(self.id, cx)), blocks(&article, &p, cx))
+            }
             Some(Status::Failed) => (
                 "Couldn't read this page".into(),
                 note("Its text couldn't be read here: it may need JavaScript, a sign-in, or not be an article. Open it in your browser instead.", &p),
@@ -71,6 +75,7 @@ impl ThreadView {
             .border_color(p.hairline)
             .child(glyph(AppIcon::Type, 15., p.ember))
             .child(div().flex_1().min_w_0().truncate().text_sm().text_color(p.muted).child(head))
+            .children(listen)
             .child(open_link)
             .child(toggle("Hide article", AppIcon::Minus));
         let card = div()
@@ -88,6 +93,16 @@ impl ThreadView {
             .child(div().max_w(px(720.)).child(body));
         card.into_any_element()
     }
+}
+
+/// Listen: read the article aloud with the system's voice; Stop ends it.
+fn listen_pill(article: &Article, p: &Palette, cx: &App) -> AnyElement {
+    let key = format!("article:{}", article.url);
+    if speech::speaking(&key, cx) {
+        return pill("reader-listen", "Stop", AppIcon::Close, true, p).on_click(|_, _, cx| speech::stop(cx)).into_any_element();
+    }
+    let text = speech::article_text(article);
+    pill("reader-listen", "Listen", AppIcon::Volume, false, p).on_click(move |_, _, cx| speech::speak(key.clone(), &text, cx)).into_any_element()
 }
 
 /// "Site · 6 min read", and "· Kept offline" for a saved story.
