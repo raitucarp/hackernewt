@@ -22,6 +22,18 @@ pub enum Command {
     MarkRead(StoryList),
     /// Full-text search on Hacker News, in the title bar's search box.
     Search(String),
+    /// Anything else: a plain function to call.
+    Run(Runner),
+}
+
+/// A named function for [`Command::Run`]; compared by name.
+#[derive(Debug, Clone, Copy)]
+pub struct Runner(pub &'static str, pub fn(&mut App));
+
+impl PartialEq for Runner {
+    fn eq(&self, other: &Self) -> bool {
+        self.0 == other.0
+    }
 }
 
 /// What kind of thing a row is, shown as a tag on its right.
@@ -120,6 +132,20 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
     if let Route::Feed(list) = AppState::nav(cx).read(cx).current().clone() {
         all.push(Entry::new(format!("Mark {} as read", list.label()), "Every story in this feed, for Hide read", AppIcon::Check, Kind::Action, Command::MarkRead(list)));
     }
+    let split = crate::state::prefs::get(cx).split_view;
+    let split_title = if split { "Turn split view off" } else { "Turn split view on" };
+    let split_keys = if MAC { "⌘ \\" } else { "Ctrl \\" };
+    all.push(
+        Entry::new(split_title, "Open threads beside the list", AppIcon::Split, Kind::Action, Command::Run(Runner("split", crate::panels::center::split::toggle))).keys(split_keys),
+    );
+    if crate::state::tabs::list(cx).len() > 1 {
+        let tab = |title: &'static str, keys: &'static str, run: fn(&mut App)| {
+            Entry::new(title, "Thread tabs", AppIcon::Thread, Kind::Action, Command::Run(Runner(title, run))).keys(keys)
+        };
+        all.push(tab("Next thread tab", "Ctrl Tab", |cx| crate::state::tabs::cycle(1, cx)));
+        all.push(tab("Previous thread tab", "Ctrl Shift Tab", |cx| crate::state::tabs::cycle(-1, cx)));
+        all.push(tab("Close this thread tab", if MAC { "⌘ W" } else { "Ctrl W" }, crate::state::tabs::close_current));
+    }
     if AppState::nav(cx).read(cx).can_go_back() {
         all.push(Entry::new("Go back", "To the previous page", AppIcon::Back, Kind::Action, Command::Back).keys(if MAC { "⌘ [" } else { "Alt ←" }));
     }
@@ -152,6 +178,7 @@ pub fn run(command: &Command, cx: &mut App) {
                 let _ = window.update(cx, |_, window, cx| crate::ui::undo::offer(said, undo, window, cx));
             }
         }
+        Command::Run(Runner(_, run)) => run(cx),
         Command::Search(_) => {}
     }
 }

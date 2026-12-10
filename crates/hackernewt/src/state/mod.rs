@@ -24,6 +24,7 @@ pub mod rising;
 pub mod saved_searches;
 pub mod settings_tab;
 pub mod submit;
+pub mod tabs;
 pub mod update;
 mod users;
 pub mod watching;

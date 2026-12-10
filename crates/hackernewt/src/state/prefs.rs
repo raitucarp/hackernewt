@@ -62,6 +62,8 @@ pub struct Prefs {
     pub min_points: std::collections::HashMap<hn_api::StoryList, i64>,
     /// How wide threads and the article reader may grow.
     pub reading_width: ReadingWidth,
+    /// Open threads beside the list they were opened from.
+    pub split_view: bool,
     /// Points in an hour that count as climbing fast.
     pub rising_gain: i64,
     /// How the Profile Updates page sorts and filters.
@@ -94,6 +96,7 @@ impl Default for Prefs {
             min_points: Default::default(),
             quiet_hours: None,
             reading_width: ReadingWidth::Full,
+            split_view: false,
             rising_gain: 50,
             people: Default::default(),
         }

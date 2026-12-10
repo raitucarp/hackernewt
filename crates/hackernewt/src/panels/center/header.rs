@@ -41,8 +41,9 @@ pub(super) fn bar(title: SharedString, feed: Option<&Entity<FeedView>>, p: &Pale
                 let (pill, status) = feed_header::extras(feed, &p, cx);
                 el.child(div().flex_1().flex().justify_center().children(pill)).child(status)
             }
-            None => el,
+            None => el.child(div().flex_1()),
         })
+        .child(super::split::button(&p, cx))
 }
 
 /// A round arrow button; `forward` points it right.
