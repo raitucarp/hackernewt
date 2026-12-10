@@ -45,6 +45,16 @@ pub fn ask(text: String, cx: &mut gpui_kit::App) {
     cx.set_global(SearchAsk(Some(text)));
 }
 
+/// Focus the search box from outside the window (the global hotkey).
+#[derive(Default)]
+pub struct SearchFocus;
+
+impl gpui_kit::Global for SearchFocus {}
+
+pub fn focus_search(cx: &mut gpui_kit::App) {
+    cx.set_global(SearchFocus);
+}
+
 pub struct AppTitleBar {
     search: Entity<SearchBox>,
     should_move: bool,

@@ -44,6 +44,9 @@ impl Workspace {
                 bar.focus_search(window, cx);
             });
         }));
+        stores.push(cx.observe_global_in::<crate::panels::titlebar::SearchFocus>(window, |this, window, cx| {
+            this.title_bar.update(cx, |bar, cx| bar.focus_search(window, cx));
+        }));
         crate::demo::in_window(&title_bar, &palette, window, cx);
         let (left, center, right) = (cx.new(|cx| LeftPanel::new(window, cx)), cx.new(|cx| CenterPanel::new(window, cx)), cx.new(RightPanel::new));
         Self { title_bar, left, center, right, palette, _stores: stores }

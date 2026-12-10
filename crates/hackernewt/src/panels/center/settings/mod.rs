@@ -12,6 +12,7 @@ mod browser;
 mod controls;
 mod data;
 mod data_rows;
+mod desktop;
 mod filter_rows;
 mod filters;
 mod following;
@@ -131,12 +132,13 @@ impl SettingsView {
                 .child(following::section(p, cx))
                 .child(watching::section(p, cx))
                 .child(quiet::section(p, cx))
+                .child(desktop::tray_section(p, cx))
                 .into_any_element(),
             SettingsTab::Avatars => self.avatars.clone().into_any_element(),
             SettingsTab::Data => self.data.clone().into_any_element(),
             SettingsTab::Browser => self.browser.clone().into_any_element(),
             SettingsTab::Filters => self.filters.clone().into_any_element(),
-            SettingsTab::Shortcuts => shortcuts::list(p),
+            SettingsTab::Shortcuts => div().flex().flex_col().gap(px(28.)).child(desktop::hotkey_section(p, cx)).child(shortcuts::list(p)).into_any_element(),
             SettingsTab::About => about::page(p, cx),
         }
     }
