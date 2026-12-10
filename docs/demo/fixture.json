@@ -101,7 +101,7 @@
       ]
     },
     {
-      "id": 47100004, "by": "oskarv", "ago": "11h", "score": 301,
+      "id": 47100004, "descendants": 412, "by": "oskarv", "ago": "11h", "score": 301,
       "title": "The quiet return of server-rendered HTML",
       "url": "https://fernhollow.dev/posts/server-rendered",
       "comments": [

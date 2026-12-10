@@ -141,6 +141,7 @@ pub fn header(item: &Item, key: &SharedString, marks: Marks, p: &Palette) -> Any
         .when_some(item.domain(), |el, domain| el.child(div().text_color(p.subtle).child("·")).child(crate::ui::domain::link(format!("{key}-domain"), domain, p)))
         .when_some(marks.reading, |el, minutes| el.child(div().text_color(p.subtle).child("·")).child(reading_tag(minutes, key, p)))
         .child(div().flex_1())
+        .children(super::heated::tag(item, key))
         .when(marks.edited, |el| el.child(edited_tag(item.id, key)))
         .when(marks.fresh, |el| el.child(Chip::new("New", Tone::Accent)))
         .when_some(marks.highlight, |el, why| el.child(highlight_tag(why, key)))
