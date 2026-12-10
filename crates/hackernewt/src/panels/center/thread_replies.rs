@@ -7,11 +7,13 @@
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, div, px};
+use std::collections::BTreeSet;
+
 use hn_api::ItemId;
 
 use super::cards::{self, Shape};
 use super::thread::ThreadView;
-use crate::state::{AppState, ItemStore, prefs};
+use crate::state::{AppState, ItemStore, muted_chains, prefs};
 use crate::theme::Palette;
 use crate::ui::masonry::{Heights, Key, Tile, fit, masonry, top};
 use crate::ui::skeleton::PostSkeleton;
@@ -50,11 +52,15 @@ pub fn state(store: &ItemStore, kids: &[ItemId], shape: Shape) -> RepliesState {
     state
 }
 
-/// One tile per reply in `kids`, or a placeholder while it loads.
-fn tiles(store: &ItemStore, kids: &[ItemId], shape: Shape, p: &Palette) -> Vec<Tile> {
+/// One tile per reply in `kids`, or a placeholder while it loads; a muted
+/// conversation in `folded` shows without its replies.
+fn tiles(store: &ItemStore, kids: &[ItemId], shape: Shape, folded: &BTreeSet<ItemId>, p: &Palette) -> Vec<Tile> {
     kids.iter()
         .filter_map(|&id| match store.get(id) {
-            Some(reply) if reply.is_visible() => Some(cards::tile("reply", store, reply.clone(), shape, p)),
+            Some(reply) if reply.is_visible() => {
+                let shape = if folded.contains(&id) { Shape { branches: 0, ..shape } } else { shape };
+                Some(cards::tile("reply", store, reply.clone(), shape, p))
+            }
             Some(_) => None,
             None => Some(Tile::new(Key::Pending(id), PENDING_WEIGHT, PostSkeleton::new(2))),
         })
@@ -101,7 +107,7 @@ impl ThreadView {
         let mut wanted = state(store.read(cx), &kids[..end], shape).ids;
         wanted.extend(kids.iter().skip(end).take(PAGE));
         store.update(cx, |store, cx| store.ensure(wanted, cx));
-        let tiles = tiles(store.read(cx), &kids[..end], shape, &p);
+        let tiles = tiles(store.read(cx), &kids[..end], shape, &muted_chains::folded(cx), &p);
         render(tiles, columns, &self.heights, end == kids.len(), self.picked, &p)
     }
 
@@ -111,7 +117,7 @@ impl ThreadView {
         let end = self.shown.min(kids.len());
         let shape = self.reply_shape(cx);
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
-        let tiles = tiles(AppState::items(cx).read(cx), &kids[..end], shape, Palette::get(cx));
+        let tiles = tiles(AppState::items(cx).read(cx), &kids[..end], shape, &muted_chains::folded(cx), Palette::get(cx));
         let ix = tiles.iter().position(|t| t.key == Key::Item(id))?;
         let keys: Vec<(Key, usize)> = tiles.iter().map(|t| (t.key, t.estimate)).collect();
         Some(top(columns, 10., &self.heights, &keys, end == kids.len(), ix))

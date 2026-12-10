@@ -105,7 +105,7 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
     if let Some(domain) = item.domain() {
         menu = menu.item(entry("More from this site", AppIcon::Globe, move |_, cx| AppState::go(Route::Domain(domain.clone()), cx)));
     }
-    super::save_menu::add(super::filter_menu::add(menu, item), item, window, cx)
+    super::save_menu::add(super::filter_menu::add(menu, item, cx), item, window, cx)
         .separator()
         .item(entry("View as JSON", AppIcon::Code, move |w, cx| json_view::open(format!("Item {id}"), json.clone(), w, cx)))
 }

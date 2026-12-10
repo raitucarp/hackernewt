@@ -68,6 +68,13 @@ impl RenderOnce for PostCard {
         if let Some(why) = crate::state::filters::muted_comment(&item, cx) {
             return muted::line(&item, &self.key, why, &p);
         }
+        if let Some(root) = crate::state::muted_chains::root_of(&item, cx).filter(|r| !crate::state::filters::revealed(*r, cx)) {
+            return if root == item.id {
+                muted::chain_line(&item, &self.key, &p)
+            } else {
+                gpui_kit::div().into_any_element()
+            };
+        }
         if self.seen && crate::state::prefs::get(cx).fold_read && !crate::state::filters::revealed(item.id, cx) {
             return muted::read_line(&item, &self.key, &p);
         }

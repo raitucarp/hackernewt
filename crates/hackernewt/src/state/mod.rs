@@ -28,6 +28,7 @@ pub mod karma;
 pub mod left_rows;
 mod live;
 pub mod morning;
+pub mod muted_chains;
 mod nav;
 pub mod people;
 pub mod person_notes;
@@ -109,6 +110,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     person_notes::init(cx);
     highlights::init(cx);
     highlights_folder::init(cx);
+    muted_chains::init(cx);
     progress::init(cx);
 }
 

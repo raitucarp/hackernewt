@@ -18,6 +18,7 @@
     },
     "recent_searches": ["local-first sync", "by:tamsin_k build cache", "sqlite wal", "rust profiler", "show hn notes"],
     "highlights_folder": "~/Notes/Hacker News",
+    "muted_chains": [47100114],
     "tags": {"47100001": ["local-first", "notes"], "47100002": ["build-tools"], "47100005": ["rust", "to-try"], "47100004": ["web"], "47100007": ["rust", "editors"]},
     "notes": { "47100001": "Try this for the team wiki: plain files we can keep in git." },
     "resume": { "47100001": { "offset": 1100, "shown": 6, "ago": 7200 } },
