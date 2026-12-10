@@ -5,24 +5,32 @@ pub mod account;
 pub mod articles;
 pub mod batch;
 pub mod collections;
+pub mod discussed;
 pub mod drafts;
 pub mod filters;
 pub mod follows;
 mod held;
+pub mod hiring;
 pub mod inbox;
 mod items;
+pub mod karma;
+pub mod left_rows;
 mod live;
 mod nav;
 pub mod people;
+pub mod person_notes;
 pub mod prefs;
 mod previews;
+pub mod progress;
 pub mod quiet;
 pub mod reading;
 pub mod recent_searches;
+pub mod resume;
 pub mod rising;
 pub mod saved_searches;
 pub mod settings_tab;
 pub mod submit;
+pub mod tabs;
 pub mod update;
 mod users;
 pub mod watching;
@@ -67,6 +75,10 @@ pub fn init(hub: Hub, cx: &mut App) {
     filters::init(cx);
     saved_searches::init(cx);
     quiet::init(cx);
+    resume::init(cx);
+    karma::init(cx);
+    person_notes::init(cx);
+    progress::init(cx);
 }
 
 impl AppState {

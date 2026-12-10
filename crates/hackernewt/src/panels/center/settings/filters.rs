@@ -81,6 +81,7 @@ impl Render for FiltersPane {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
         let notify = prefs::get(cx).notify_highlights;
+        let hide = !crate::state::filters::lists(cx).keep_comments;
         let about = |text: &'static str| div().text_sm().text_color(p.muted).pb(px(8.)).child(SharedString::from(text));
         div()
             .flex()
@@ -89,6 +90,16 @@ impl Render for FiltersPane {
             .child(heading("Mute", &p))
             .child(about("Stories that match are left out of every feed, the boards, Rising and Live activity. Their threads still open from a link."))
             .child(self.list(Which::Mute, &p, cx))
+            .child(card(
+                [row(
+                    "Also hide comments",
+                    "Comments by muted people, or holding a muted word, fold into one line in threads. Show opens one.",
+                    switch("mute-comments", hide, &p, move |cx| crate::state::filters::set_keep_comments(hide, cx)),
+                    &p,
+                )
+                .into_any_element()],
+                &p,
+            ))
             .child(div().h(px(18.)))
             .child(heading("Highlight", &p))
             .child(about("Stories that match get an amber edge and a tag saying why, in every feed."))

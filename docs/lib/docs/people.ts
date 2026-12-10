@@ -29,6 +29,14 @@ export const people: DocPage[] = [
         ],
       },
       {
+        id: "karma",
+        title: "Karma history",
+        body: [
+          "On the profile of the person your [Inbox](/docs/inbox/) watches, usually your own, a **Karma** line in the header draws how their karma grew, with the change since the first day recorded, for example **+1.1K since October 11**. HackerNewt records the karma once a day whenever it reads the profile, which it does every few minutes while it runs, and keeps a year. The line starts the day you start watching, so it fills in over time; with a single day recorded there's nothing to draw yet.",
+        ],
+        shot: { file: "profile.webp", alt: "mirelle's profile header with a Karma line climbing from 7.3K to 8.4K, “+1.1K since October 11”" },
+      },
+      {
         id: "pinned",
         title: "Pinned while you scroll",
         body: [
@@ -78,6 +86,21 @@ export const people: DocPage[] = [
         controls: [
           { icon: "user", name: "A name or @name", how: "Hover", does: "Opens the profile card after a moment; it closes when the pointer leaves both." },
           { icon: "user", name: "A name or @name", how: "Click", does: "Opens the profile." },
+        ],
+      },
+      {
+        id: "notes",
+        title: "Your notes on people",
+        body: [
+          "Keep a short note on anyone, to remember who they are: “Postgres person”, “wrote the Pebble profiler”. Only you see it. It shows as a small tag beside their name on their posts, wherever a bare name is shown, cut to 20 characters (hover the tag for all of it), and in full on their profile card and profile header.",
+          "A note is up to 80 characters on one line, kept on this computer only. Nothing is sent to Hacker News.",
+        ],
+        shot: { file: "person-note.webp", alt: "Comments in a thread with a “Postgres person” tag beside oskarv's name, and oskarv's profile card showing the same note with Edit note and Remove" },
+        controls: [
+          { icon: "tag", name: "Add a note / Edit note", how: "Click", does: "On a profile card or a profile's header: asks for the note (“Add a note on @oskarv”) and saves it with **Save note**. Saving an empty box removes it." },
+          { name: "Remove", how: "Click", does: "Takes your note off." },
+          { icon: "tag", name: "Your note on them…", how: "Click", does: "In the [item menu](/docs/menus/#item-menu) of any post: adds or edits your note on its author." },
+          { icon: "tag", name: "The note tag", how: "Hover", does: "Shows the whole note, for example “Your note: Postgres person”." },
         ],
       },
     ],

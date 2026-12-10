@@ -38,6 +38,30 @@ export const reference: DocPage[] = [
           { icon: "plus", name: "Larger text", how: "Ctrl =", does: "One pixel bigger, up to 20 px. **Ctrl++** works too. A message says the new size." },
           { icon: "minus", name: "Smaller text", how: "Ctrl -", does: "One pixel smaller, down to 11 px." },
           { icon: "type", name: "Default text size", how: "Ctrl 0", does: "Back to 14 px. Your fonts stay as they are." },
+          { icon: "split", name: "Split view", how: "Ctrl \\", does: "Turns [split view](/docs/split-view/) on or off (⌘\\ on macOS)." },
+          { icon: "thread", name: "Next / previous thread tab", how: "Ctrl Tab  Ctrl Shift Tab", does: "Goes through your [thread tabs](/docs/split-view/#tabs). **Ctrl+PageDown** and **Ctrl+PageUp** too." },
+          { icon: "close", name: "Close this thread tab", how: "Ctrl W", does: "Closes the thread on screen (⌘W on macOS)." },
+        ],
+      },
+      {
+        id: "global",
+        title: "From any app",
+        controls: [
+          { icon: "keyboard", name: "Bring HackerNewt forward", how: "Ctrl Alt N", does: "Works while you're in another app, or with the window closed to the tray: HackerNewt comes to the front with the cursor in the search box (⌃⌥N on macOS). Pick other keys or turn it off in Settings → Shortcuts; see [Global hotkey](/docs/tray-and-hotkey/#hotkey)." },
+        ],
+      },
+      {
+        id: "focus",
+        title: "Every button from the keyboard",
+        body: [
+          "**Tab** moves through every button, link, switch and box on screen, and **Shift+Tab** goes back. The focused one gets an orange ring, shown only once you start using the keyboard, so clicking leaves no rings behind. Focus goes through the title bar, then the left panel, the middle and the right column, in the order you read them.",
+          "**Enter** or **Space** presses the focused control, just like a click. In a dialog, Tab stays inside it until you close it.",
+        ],
+        shot: { file: "focus-ring.webp", alt: "Top Stories with an orange focus ring around the first story, reached with the Tab key" },
+        controls: [
+          { name: "Next / previous control", how: "Tab  Shift Tab", does: "Moves the focus ring." },
+          { name: "Press it", how: "Enter  Space", does: "The same as clicking the focused control." },
+          { name: "Next / previous result", how: "Tab  Shift Tab", does: "In the [command palette](/docs/command-palette/), steps through the results, like ↓ and ↑." },
         ],
       },
       {
@@ -67,7 +91,7 @@ export const reference: DocPage[] = [
           { name: "Next story or post", how: "J  ↓", does: "Selects the next one and scrolls it into view. In a thread, also each [reply card](/docs/threads/#keys)." },
           { name: "Previous story or post", how: "K  ↑", does: "Selects the previous one." },
           { name: "First / last story or post", how: "Home  End", does: "Selects the first or last on the page, or in a thread the first or last stop, and scrolls to it." },
-          { name: "Open the selected thread", how: "Enter", does: "In a thread, opens the selected parent or reply, or the main post's link." },
+          { name: "Open the selected thread", how: "Enter", does: "In a thread, opens the selected parent or reply, or the main post's link. With [split view](/docs/split-view/) on, opens it beside the list." },
           { name: "Open the link in your browser", how: "O", does: "And marks the story read." },
           { icon: "keyboard", name: "All keyboard shortcuts", how: "?", does: "Opens the [shortcut sheet](#sheet); **F1** works anywhere." },
           { name: "Save or unsave", how: "S", does: "The selected story, or in a thread the selected post; like its bookmark button. See [Saved](/docs/saved/#saving)." },
@@ -114,6 +138,7 @@ export const reference: DocPage[] = [
           { icon: "shield", name: "Mute <site> / Highlight <site> / Mute @<name>", how: "Click", does: "Stories only: adds the story's site or author to [Mute & highlight](/docs/mute-highlight/). A message confirms it." },
           { icon: "bookmark", name: "Save to ▸", how: "Click", does: "Tick collections on or off, or **New collection…**." },
           { icon: "quill", name: "Add note… / Edit note…, Remove note", how: "Click", does: "For a saved post: your [note](/docs/saved/#notes) on it." },
+          { icon: "tag", name: "Your note on them…", how: "Click", does: "Adds or edits your private [note on the author](/docs/profiles/#notes)." },
           { icon: "code", name: "View as JSON", how: "Click", does: "The raw item from the API in a viewer you can select and copy from (**Copy JSON**)." },
           { icon: "clock", name: "Remove from History", how: "Click", does: "Only on [History](/docs/history/): forgets that you read the story, with **Undo**." },
         ],
@@ -156,6 +181,9 @@ export const reference: DocPage[] = [
           { icon: "type", name: "Interface font", does: "Default System UI." },
           { icon: "code", name: "Code font", does: "Default: the system monospace." },
           { name: "Text size", does: "11 to 20 px, default 14. **Ctrl+=**, **Ctrl+-** and **Ctrl+0** change it from anywhere." },
+          { icon: "type", name: "Reading font", does: "Default **Same as interface**. See [Reading font and width](/docs/appearance/#reading)." },
+          { name: "Reading width", does: "**Full width** (default), **Wide** or **Comfortable**." },
+          { name: "Left panel: Rows, Reset order, Show", does: "Every row shown, in its first order. See [Arranging the left panel](/docs/appearance/#left-panel)." },
         ],
       },
       {
@@ -171,6 +199,8 @@ export const reference: DocPage[] = [
           { icon: "eye", name: "Watching: Watching N stories, Open Watching", does: "How many stories you [watch](/docs/watching/); opens the Watching page." },
           { icon: "clock", name: "Quiet hours, From, Until", does: "Holds system notifications between two hours of the day. Off by default; see [Quiet hours](/docs/account/#quiet-hours)." },
           { name: "Notify me about new comments on stories I watch", does: "On by default. See [System notifications](/docs/watching/#notifications)." },
+          { name: "Tray and window: Tray icon", does: "On by default (Windows and macOS). See [Tray icon and hotkey](/docs/tray-and-hotkey/)." },
+          { name: "Keep running when the window closes", does: "Off by default." },
         ],
       },
       {
@@ -190,6 +220,7 @@ export const reference: DocPage[] = [
         controls: [
           { icon: "shield", name: "Mute: Words in titles, Sites, People", does: "Empty by default. Matching stories leave the feeds, boards, Rising and Live activity." },
           { icon: "sparkles", name: "Highlight: Words in titles, Sites, People", does: "Empty by default. Matching stories get an amber edge and tag." },
+          { name: "Also hide comments", does: "On by default: comments by muted people or with muted words fold into one line. See [Muted comments](/docs/mute-highlight/#comments)." },
           { name: "Notify me about new highlighted stories", does: "Off by default." },
         ],
       },
@@ -224,7 +255,8 @@ export const reference: DocPage[] = [
         title: "Remembered elsewhere",
         body: [
           "Some choices are kept without a Settings row: [Hide read](/docs/feeds/#hide-read) and [Compact](/docs/feeds/#compact) in feeds, [collapsed replies](/docs/threads/#collapse) in threads, the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
-          "**Shortcuts** lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
+          "Also remembered: [split view](/docs/split-view/) on or off, [where you stopped](/docs/threads/#resume) in your last 300 threads, and your [notes on people](/docs/profiles/#notes).",
+          "**Shortcuts** has the [global hotkey](/docs/tray-and-hotkey/#hotkey) (default **Ctrl+Alt+N**, or **Off**) and lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
         ],
       },
     ],

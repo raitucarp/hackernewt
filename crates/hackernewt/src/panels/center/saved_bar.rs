@@ -12,6 +12,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::icons::AppIcon;
 use crate::ui::name_prompt;
 use crate::ui::pill::{icon_pill, pill};
+use crate::ui::reach::Reach as _;
 
 fn chip(id: &str, label: String, count: usize, active: bool, p: &Palette) -> Stateful<Div> {
     div()
@@ -24,6 +25,7 @@ fn chip(id: &str, label: String, count: usize, active: bool, p: &Palette) -> Sta
         .rounded_full()
         .text_sm()
         .cursor_pointer()
+        .reach(label.clone(), p)
         .border_1()
         .map(|el| {
             if active {

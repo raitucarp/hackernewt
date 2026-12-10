@@ -8,6 +8,7 @@ use super::feed::FeedView;
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::live_dot::{live_dot, status_label};
+use crate::ui::reach::Reach as _;
 use crate::util::format;
 
 impl FeedView {
@@ -35,6 +36,7 @@ fn ranking_pill(feed: Entity<FeedView>, p: &Palette) -> AnyElement {
         .text_color(p.on_accent)
         .bg(gradient::accent(p, 90.))
         .cursor_pointer()
+        .reach("Show the updated rankings", p)
         .hover(|el| el.opacity(0.9))
         .on_click(move |_, _, cx| feed.update(cx, |feed, cx| feed.show_rankings(cx)))
         .child(glyph(AppIcon::Refresh, 13., p.on_accent))

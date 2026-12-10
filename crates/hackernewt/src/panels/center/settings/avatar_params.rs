@@ -13,6 +13,7 @@ use crate::state::prefs;
 use crate::theme::Palette;
 use crate::ui::icons::AppIcon;
 use crate::ui::pill::pill;
+use crate::ui::reach::Reach as _;
 use crate::util::browser;
 
 /// Named background palettes.
@@ -47,6 +48,7 @@ fn palette_presets(cx: &mut Context<AvatarForm>, p: &Palette) -> impl IntoElemen
             .h(px(26.))
             .rounded_full()
             .cursor_pointer()
+            .reach(*name, p)
             .bg(p.surface)
             .border_1()
             .border_color(p.hairline)

@@ -17,6 +17,8 @@ pub enum SearchTag {
     ShowHn,
     Job,
     Poll,
+    /// Stories that made the front page.
+    FrontPage,
 }
 
 impl SearchTag {
@@ -28,6 +30,7 @@ impl SearchTag {
             SearchTag::ShowHn => "show_hn",
             SearchTag::Job => "job",
             SearchTag::Poll => "poll",
+            SearchTag::FrontPage => "front_page",
         }
     }
 }
@@ -47,6 +50,10 @@ pub struct SearchQuery {
     pub author: Option<String>,
     /// Only posts made at or after this Unix time.
     pub since: Option<i64>,
+    /// Only posts made before this Unix time.
+    pub until: Option<i64>,
+    /// Only this story and the comments in it.
+    pub story: Option<crate::model::ItemId>,
 }
 
 impl SearchQuery {
@@ -73,6 +80,18 @@ impl SearchQuery {
     /// Only posts made at or after `unix`.
     pub fn since(mut self, unix: i64) -> Self {
         self.since = Some(unix);
+        self
+    }
+
+    /// Only `id` and the comments in its thread.
+    pub fn in_story(mut self, id: crate::model::ItemId) -> Self {
+        self.story = Some(id);
+        self
+    }
+
+    /// Only posts made before `unix`.
+    pub fn until(mut self, unix: i64) -> Self {
+        self.until = Some(unix);
         self
     }
 
@@ -116,11 +135,15 @@ impl SearchQuery {
             if let Some(name) = &self.author {
                 groups.push(format!("author_{name}"));
             }
+            if let Some(id) = self.story {
+                groups.push(format!("story_{id}"));
+            }
             if !groups.is_empty() {
                 q.append_pair("tags", &groups.join(","));
             }
-            if let Some(since) = self.since {
-                q.append_pair("numericFilters", &format!("created_at_i>={since}"));
+            let times: Vec<String> = [self.since.map(|t| format!("created_at_i>={t}")), self.until.map(|t| format!("created_at_i<{t}"))].into_iter().flatten().collect();
+            if !times.is_empty() {
+                q.append_pair("numericFilters", &times.join(","));
             }
         }
         url.into()
@@ -152,6 +175,9 @@ mod tests {
         let url = SearchQuery::new("rust").since(1_700_000_000).url();
         assert!(url.contains("numericFilters=created_at_i%3E%3D1700000000"));
         assert!(!SearchQuery::new("rust").url().contains("numericFilters"));
+        let url = SearchQuery::new("").tag(SearchTag::FrontPage).since(10).until(20).url();
+        assert!(url.contains("tags=%28front_page%29"));
+        assert!(url.contains("numericFilters=created_at_i%3E%3D10%2Ccreated_at_i%3C20"));
     }
 
     #[test]

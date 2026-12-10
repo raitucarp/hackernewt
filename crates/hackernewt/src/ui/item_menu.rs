@@ -112,7 +112,11 @@ fn quote(text: &str, author: &str, id: hn_api::ItemId) -> String {
 /// Menu for a profile.
 pub fn for_user(menu: PopupMenu, name: &str, user: Option<&User>, followed: bool) -> PopupMenu {
     let (copy_name, web_name, open_name) = (name.to_string(), name.to_string(), name.to_string());
-    let menu = menu.item(follow_entry(name, followed, false)).separator();
+    let note_name = name.to_string();
+    let menu = menu
+        .item(follow_entry(name, followed, false))
+        .item(entry("Your note on them…", AppIcon::Tag, move |w, cx| crate::state::person_notes::edit(&note_name, w, cx)))
+        .separator();
     let json = user.and_then(|u| serde_json::to_string_pretty(u).ok());
     let menu = menu
         .item(entry("Copy username", AppIcon::Copy, move |w, cx| copy(copy_name.clone(), "username", w, cx)))

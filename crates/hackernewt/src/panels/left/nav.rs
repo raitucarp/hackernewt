@@ -9,6 +9,7 @@ use super::LeftPanel;
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 fn icon(list: StoryList) -> AppIcon {
     match list {
@@ -50,6 +51,7 @@ pub fn item(list: StoryList, active: Option<StoryList>, hovered: Option<StoryLis
         .py(px(9.))
         .rounded(px(12.))
         .cursor_pointer()
+        .reach(list.label(), p)
         .when(is_active, |el| el.bg(gradient::accent_soft(p, 90., 0.14)))
         .when(!is_active, |el| el.hover(|el| el.bg(p.surface_hover)))
         .on_hover(cx.listener(move |this, hovering: &bool, _, cx| {
@@ -141,6 +143,7 @@ pub fn page(page: Page, active: bool, p: &Palette) -> AnyElement {
         .py(px(9.))
         .rounded(px(12.))
         .cursor_pointer()
+        .reach(page.label, p)
         .when(active, |el| el.bg(gradient::accent_soft(p, 90., 0.14)))
         .when(!active, |el| el.hover(|el| el.bg(p.surface_hover)))
         .on_click(move |_, _, cx| AppState::go(route.clone(), cx))

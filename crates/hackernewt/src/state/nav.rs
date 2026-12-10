@@ -26,6 +26,10 @@ pub enum Route {
     Watching,
     /// The stories you've read, latest first.
     History,
+    /// The front page of a day gone by.
+    Past(jiff::civil::Date),
+    /// This month's Who is hiring postings.
+    Hiring,
     /// The form to submit a story.
     Submit,
     Settings,
@@ -68,8 +72,13 @@ impl Navigator {
         if self.current() == &route {
             return;
         }
+        // Split view: a thread opened beside a list takes the place of the
+        // one shown there, so Back closes the side and returns to the list.
+        if super::prefs::get(cx).split_view && self.stack.len() == 2 && matches!((self.current(), &route), (Route::Item(_), Route::Item(_))) {
+            self.stack.pop();
+        }
         // Feeds, Rising, Saved, Watching, Inbox and Following are roots: going to one resets the history.
-        if matches!(route, Route::Feed(_) | Route::Rising | Route::Saved(_) | Route::Watching | Route::History | Route::Inbox | Route::Following) {
+        if matches!(route, Route::Feed(_) | Route::Rising | Route::Saved(_) | Route::Watching | Route::History | Route::Inbox | Route::Following | Route::Past(_) | Route::Hiring) {
             self.stack.clear();
         }
         self.stack.push(route);
@@ -93,6 +102,16 @@ impl Navigator {
             self.returning = true;
             cx.notify();
         }
+    }
+
+    /// Go to `route` as a return visit: a page kept for it is shown as it
+    /// was left (thread tabs use this).
+    pub fn revisit(&mut self, route: Route, cx: &mut Context<Self>) {
+        if self.current() == &route {
+            return;
+        }
+        self.push(route, cx);
+        self.returning = true;
     }
 
     /// Put `route` in the current page's place, keeping the history before it.

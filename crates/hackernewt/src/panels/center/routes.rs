@@ -17,7 +17,7 @@ use super::saved::SavedView;
 use super::settings::SettingsView;
 use super::thread::ThreadView;
 use super::{CenterPanel, following, history, rising, submit, watching};
-use crate::state::{AppState, Route};
+use crate::state::Route;
 
 /// Pages kept for Back and Forward.
 const KEEP: usize = 12;
@@ -26,12 +26,12 @@ const KEEP: usize = 12;
 pub(super) type Page = (Current, AnyView, SharedString);
 
 impl CenterPanel {
-    /// The page for `route`: the one left there when going back or
-    /// forward to it, otherwise a new one.
-    pub(super) fn view_for(&mut self, route: Route, window: &mut Window, cx: &mut Context<Self>) -> Page {
+    /// The page for `route`: with `reuse` (going back or forward to it),
+    /// the one left there; otherwise a new one.
+    pub(super) fn view_for(&mut self, route: Route, reuse: bool, window: &mut Window, cx: &mut Context<Self>) -> Page {
         let kept = self.kept.iter().position(|(r, _)| *r == route);
         let page = match kept {
-            Some(at) if AppState::nav(cx).read(cx).returning() => self.kept.remove(at).1,
+            Some(at) if reuse => self.kept.remove(at).1,
             _ => self.make(route.clone(), window, cx),
         };
         self.kept.retain(|(r, _)| *r != route);
@@ -71,6 +71,8 @@ impl CenterPanel {
                 let page = cx.new(|cx| history::HistoryView::new(window, cx));
                 (Current::History(page.clone()), page.into(), "History".into())
             }
+            Route::Past(day) => (Current::Other, cx.new(|cx| super::past::PastView::new(day, window, cx)).into(), "Past front pages".into()),
+            Route::Hiring => (Current::Other, cx.new(|cx| super::hiring::HiringView::new(window, cx)).into(), "Who is hiring".into()),
             Route::Submit => (Current::Other, cx.new(|cx| submit::SubmitView::new(window, cx)).into(), "Submit a story".into()),
             Route::Settings => (Current::Other, cx.new(|cx| SettingsView::new(window, cx)).into(), "Settings".into()),
         }

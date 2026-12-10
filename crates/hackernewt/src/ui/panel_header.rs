@@ -6,6 +6,7 @@ use gpui_kit::{AnyElement, App, SharedString, Window, div, px};
 use crate::state::{AppState, Route};
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 #[derive(IntoElement)]
 pub struct PanelHeader {
@@ -49,6 +50,7 @@ impl RenderOnce for PanelHeader {
             .children(self.trailing)
             .when_some(self.opens, |el, route| {
                 el.cursor_pointer()
+                    .reach("Open as a page", &p)
                     .hover(|el| el.bg(p.surface_hover))
                     .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new("Open as a page").build(window, cx))
                     .on_click(move |_, _, cx| AppState::go(route.clone(), cx))

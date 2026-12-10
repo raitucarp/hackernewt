@@ -12,6 +12,7 @@
 
 mod assets;
 mod demo;
+mod desktop;
 mod keys;
 mod logging;
 mod panels;
@@ -56,6 +57,7 @@ fn main() {
         if let Some(demo) = demo.take() {
             demo::apply(demo, cx);
         }
+        desktop::init(cx);
         window::open_main(cx);
     });
 }

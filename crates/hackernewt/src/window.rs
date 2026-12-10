@@ -107,12 +107,16 @@ pub fn open_main(cx: &mut App) {
         cx.quit();
         return;
     }
-    cx.on_window_closed(|cx, _| {
-        if cx.windows().is_empty() {
-            cx.quit();
-        }
-    })
-    .detach();
+    // Once, however many times the window is opened again from the tray.
+    static WATCHING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if !WATCHING.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        cx.on_window_closed(|cx, _| {
+            if cx.windows().is_empty() && !crate::desktop::keeps_running(cx) {
+                cx.quit();
+            }
+        })
+        .detach();
+    }
     cx.activate(true);
 }
 

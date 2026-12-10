@@ -12,6 +12,7 @@ use hn_api::Item;
 use crate::state::{AppState, Route, prefs, reading};
 use crate::theme::Palette;
 use crate::ui::icons::AppIcon;
+use crate::ui::reach::Reach as _;
 use crate::ui::user_name::UserName;
 use crate::util::format;
 
@@ -67,6 +68,7 @@ pub(super) fn line(story: &Item, rank: usize, selected: bool, p: &Palette, cx: &
         .border_1()
         .border_color(if selected { p.ember } else { gpui_kit::transparent_black() })
         .cursor_pointer()
+        .reach(story.title.clone().unwrap_or_default(), p)
         .hover(|el| el.bg(p.surface_hover))
         .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
         .context_menu(move |menu, window, cx| crate::ui::item_menu::for_item(menu, &for_menu, window, cx))

@@ -5,6 +5,7 @@
 mod actions;
 mod builder;
 pub(crate) mod header;
+mod muted;
 mod title;
 
 use gpui_kit::component::menu::ContextMenuExt as _;
@@ -17,6 +18,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::avatar::UserAvatar;
 use crate::ui::item_menu;
 use crate::ui::link_preview::LinkPreview;
+use crate::ui::reach::Reach as _;
 use crate::ui::rich_text::RichText;
 use crate::ui::user_name::UserName;
 
@@ -61,6 +63,9 @@ impl RenderOnce for PostCard {
         let p = *Palette::get(cx);
         // Points count a vote cast here before Hacker News's count does.
         let item = Item { score: account::score(&self.item, cx), ..self.item };
+        if let Some(why) = crate::state::filters::muted_comment(&item, cx) {
+            return muted::line(&item, &self.key, why, &p);
+        }
         let compact = self.density == Density::Compact;
         let avatar_px = if compact { 32. } else { 42. };
         let id = item.id;
@@ -117,6 +122,7 @@ impl RenderOnce for PostCard {
             .when(self.connector, |el| el.pb(px(2.)))
             .when(self.follows, |el| el.pt(px(4.)))
             .cursor_pointer()
+            .reach("Open thread", &p)
             .map(|el| {
                 if self.framed {
                     el.rounded(px(16.)).border_1().border_color(p.border).bg(gradient::panel(&p, 160.))
@@ -141,5 +147,6 @@ impl RenderOnce for PostCard {
             )
             .child(content)
             .context_menu(move |menu, window, cx| item_menu::for_item(menu, &for_menu, window, cx))
+            .into_any_element()
     }
 }

@@ -120,3 +120,22 @@ fn early_updates_hold_back_the_newest() {
     assert_eq!(early, all.saturating_sub(HELD_BACK));
     assert!(fx.get_json(&format!("{}{EARLY}", url("topstories"))).is_none());
 }
+
+#[test]
+fn finds_front_pages_and_keeps_the_archive_out_of_feeds() {
+    let text = TEXT.replace(
+        r#"{ "id": 11, "by": "bob""#,
+        r#"{ "id": 9, "by": "cy", "ago": "1d", "title": "Older", "score": 150, "archive": true },
+    { "id": 11, "by": "bob""#,
+    );
+    let fx = Fixture::parse(&text, Path::new("demo"), NOW).unwrap();
+    let get = |url: String| fx.get_json(&url).unwrap();
+    let top: Vec<ItemId> = serde_json::from_value(get(endpoints::list(StoryList::Top))).unwrap();
+    assert!(!top.contains(&9));
+    let day = |since: i64, until: i64| -> Vec<String> {
+        let found: SearchResponse = serde_json::from_value(get(SearchQuery::new("").tag(SearchTag::FrontPage).since(since).until(until).url())).unwrap();
+        found.hits.into_iter().map(|h| h.object_id).collect()
+    };
+    assert_eq!(day(NOW - 2 * 86_400, NOW - 3600), vec!["11".to_string(), "9".to_string()]);
+    assert_eq!(day(NOW - 2 * 86_400, NOW - 80_000), vec!["9".to_string()]);
+}

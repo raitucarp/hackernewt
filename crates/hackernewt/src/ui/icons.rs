@@ -96,6 +96,16 @@ app_icons! {
     EyeOn => "eye-on",
     Command => "command",
     Offline => "offline",
+    Split => "split",
+    Close => "close",
+    Grip => "grip",
+    Briefcase => "briefcase",
+    Tag => "tag",
+    EyeOff => "eye-off",
+    ArrowUp => "arrow-up",
+    ArrowDown => "arrow-down",
+    Resume => "resume",
+    Chart => "chart",
 }
 
 impl IconNamed for AppIcon {

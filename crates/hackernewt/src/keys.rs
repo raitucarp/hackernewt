@@ -98,6 +98,9 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("7", FeedRising, r),
         KeyBinding::new("8", FeedWatching, r),
     ]);
+    crate::panels::center::split::init(cx);
+    crate::panels::palette::init(cx);
+    crate::panels::center::tabs::init(cx);
     cx.on_action(|_: &OpenSettings, cx| AppState::go(Route::Settings, cx));
     cx.on_action(|_: &OpenHistory, cx| AppState::go(Route::History, cx));
     cx.on_action(|_: &ToggleTheme, cx| crate::theme::toggle(cx));

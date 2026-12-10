@@ -1,0 +1,87 @@
+//! Thread tabs: every thread you open gets a tab (up to ten, the oldest
+//! closing first), so several conversations stay one click away. Tabs last
+//! for the session; switching to one finds the thread as you left it.
+
+use gpui_kit::{App, BorrowAppContext as _, Global};
+use hn_api::ItemId;
+
+use super::{AppState, Route};
+
+/// More than this and the tab used longest ago closes.
+pub const MOST: usize = 10;
+
+#[derive(Default)]
+pub struct Tabs {
+    open: Vec<ItemId>,
+}
+
+impl Global for Tabs {}
+
+pub fn list(cx: &App) -> Vec<ItemId> {
+    cx.try_global::<Tabs>().map(|t| t.open.clone()).unwrap_or_default()
+}
+
+/// A thread was opened: give it a tab if it has none.
+pub fn opened(id: ItemId, cx: &mut App) {
+    if list(cx).contains(&id) {
+        return;
+    }
+    cx.update_default_global::<Tabs, _>(|tabs, _| {
+        tabs.open.push(id);
+        if tabs.open.len() > MOST {
+            tabs.open.remove(0);
+        }
+    });
+}
+
+/// The thread shown now, if the page is one.
+fn current(cx: &App) -> Option<ItemId> {
+    match AppState::nav(cx).read(cx).current() {
+        Route::Item(id) => Some(*id),
+        _ => None,
+    }
+}
+
+/// Switch to `id`'s tab, finding the thread as it was left.
+pub fn show(id: ItemId, cx: &mut App) {
+    AppState::nav(cx).update(cx, |nav, cx| nav.revisit(Route::Item(id), cx));
+}
+
+/// The next tab (`by` 1) or the previous one (-1), wrapping around.
+pub fn cycle(by: isize, cx: &mut App) {
+    let open = list(cx);
+    if open.is_empty() {
+        return;
+    }
+    let at = current(cx).and_then(|id| open.iter().position(|t| *t == id));
+    let next = match at {
+        Some(at) => (at as isize + by).rem_euclid(open.len() as isize) as usize,
+        None if by < 0 => open.len() - 1,
+        None => 0,
+    };
+    show(open[next], cx);
+}
+
+/// Close `id`'s tab. Closing the one on screen shows its neighbour, or
+/// goes back when it was the last.
+pub fn close(id: ItemId, cx: &mut App) {
+    let open = list(cx);
+    let Some(at) = open.iter().position(|t| *t == id) else { return };
+    cx.update_default_global::<Tabs, _>(|tabs, _| tabs.open.retain(|t| *t != id));
+    if current(cx) != Some(id) {
+        cx.refresh_windows();
+        return;
+    }
+    let rest = list(cx);
+    match rest.get(at.min(rest.len().saturating_sub(1))) {
+        Some(next) => show(*next, cx),
+        None => AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)),
+    }
+}
+
+/// Close the tab on screen (Ctrl+W).
+pub fn close_current(cx: &mut App) {
+    if let Some(id) = current(cx) {
+        close(id, cx);
+    }
+}

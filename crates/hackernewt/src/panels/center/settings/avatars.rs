@@ -16,6 +16,7 @@ use super::controls::{card, heading, row, switch};
 use crate::state::{AppState, prefs};
 use crate::theme::Palette;
 use crate::ui::avatar::face;
+use crate::ui::reach::Reach as _;
 
 /// Seeds for the preview row.
 const SAMPLES: [&str; 8] = ["pg", "dang", "patio11", "tptacek", "simonw", "jacquesm", "kens", "raitucarp"];
@@ -96,6 +97,7 @@ impl AvatarForm {
             .p(px(8.))
             .rounded(px(12.))
             .cursor_pointer()
+            .reach(style, p)
             .border_1()
             .map(|el| {
                 if active {

@@ -19,6 +19,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::banner::banner;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::link_preview::site_icon;
+use crate::ui::reach::Reach as _;
 use crate::util::{format, time};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -96,6 +97,7 @@ fn shell(item: &Item, selected: bool, highlighted: bool, body: AnyElement, p: &P
         .border_color(p.hairline)
         .when(highlighted, |el| el.relative().child(crate::ui::post::header::highlight_edge(p)))
         .cursor_pointer()
+        .reach(item.title.clone().unwrap_or_default(), p)
         .map(|el| {
             if selected {
                 el.bg(gradient::with_alpha(p.ember, 0.07))

@@ -63,11 +63,23 @@ fn open(what: &str) -> Result<Open, String> {
         ("rising", "") => Route::Rising,
         ("watching", "") => Route::Watching,
         ("history", "") => Route::History,
+        ("hiring", "") => Route::Hiring,
+        // `past:` is yesterday, `past:7` a week ago, `past:2024-03-04` that day.
+        ("past", day) => Route::Past(past_day(day).ok_or_else(|| format!("past:{day} is not a day"))?),
         ("submit", "") => Route::Submit,
         ("settings", tab) => return tab_named(tab).map(Open::Settings).ok_or_else(|| format!("unknown settings tab {tab:?}")),
         _ => return Err(format!("cannot open {what:?}")),
     };
     Ok(Open::Route(route))
+}
+
+fn past_day(day: &str) -> Option<jiff::civil::Date> {
+    let back = if day.is_empty() { Some(1) } else { day.parse::<i64>().ok() };
+    let today = jiff::ZonedDateTime::now().date();
+    match back {
+        Some(n) => today.checked_sub(jiff::Span::new().days(n)).ok(),
+        None => day.parse().ok(),
+    }
 }
 
 fn feed(name: &str) -> Option<StoryList> {
@@ -127,6 +139,13 @@ pub(super) struct WatchSeed {
     pub id: ItemId,
     #[serde(default)]
     pub new: i64,
+}
+
+/// The fixture's `app` section as written, for features that read their
+/// own key from it (`resume`, `people_notes`, ...).
+pub(super) fn raw(fixture: &Path) -> serde_json::Value {
+    let text = std::fs::read_to_string(fixture).unwrap_or_default();
+    serde_json::from_str::<serde_json::Value>(&text).ok().and_then(|v| v.get("app").cloned()).unwrap_or_default()
 }
 
 pub(super) fn seed(fixture: &Path) -> Result<Seed, String> {

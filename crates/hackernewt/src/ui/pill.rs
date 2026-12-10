@@ -6,9 +6,11 @@ use gpui_kit::{Div, SharedString, Stateful, div, px};
 
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 pub fn pill(id: impl Into<SharedString>, label: impl Into<SharedString>, icon: AppIcon, primary: bool, p: &Palette) -> Stateful<Div> {
     let fg = if primary { p.on_accent } else { p.text };
+    let label = label.into();
     div()
         .id(id.into())
         .flex()
@@ -22,6 +24,7 @@ pub fn pill(id: impl Into<SharedString>, label: impl Into<SharedString>, icon: A
         .font_weight(gpui_kit::FontWeight::SEMIBOLD)
         .text_color(fg)
         .cursor_pointer()
+        .reach(label.clone(), p)
         .map(|el| {
             if primary {
                 el.bg(gradient::accent(p, 90.))
@@ -31,7 +34,7 @@ pub fn pill(id: impl Into<SharedString>, label: impl Into<SharedString>, icon: A
         })
         .hover(|el| el.opacity(0.88))
         .child(glyph(icon, 13., fg))
-        .child(label.into())
+        .child(label)
 }
 
 /// A square icon-only variant with a tooltip.
@@ -45,6 +48,7 @@ pub fn icon_pill(id: impl Into<SharedString>, icon: AppIcon, tip: &'static str, 
         .justify_center()
         .rounded(px(9.))
         .cursor_pointer()
+        .reach(tip, p)
         .hover(|el| el.bg(p.surface_hover))
         .tooltip(move |window, cx| Tooltip::new(tip).build(window, cx))
         .child(glyph(icon, 14., p.muted))
@@ -68,6 +72,7 @@ pub fn waiting_pill(id: impl Into<SharedString>, count: usize, noun: &str, p: &P
         .bg(gradient::accent(p, 90.))
         .shadow(gradient::elevation(p))
         .cursor_pointer()
+        .reach(format!("Show {count} new {noun}{plural}"), p)
         .hover(|el| el.opacity(0.9))
         .child(glyph(AppIcon::Upvote, 12., p.on_accent))
         .child(format!("{count} new {noun}{plural} · show"))

@@ -12,12 +12,15 @@ mod browser;
 mod controls;
 mod data;
 mod data_rows;
+mod desktop;
 mod filter_rows;
 mod filters;
 mod following;
 mod fonts;
 mod inbox;
+mod left_panel;
 mod quiet;
+mod reading;
 mod rising;
 pub(crate) mod shortcuts;
 mod tabs;
@@ -67,6 +70,7 @@ type FontState = Entity<SelectState<SearchableVec<FontItem>>>;
 pub struct SettingsView {
     ui_font: FontState,
     mono_font: FontState,
+    reading_font: FontState,
     account: Entity<account::AccountForm>,
     avatars: Entity<avatars::AvatarForm>,
     data: Entity<data::DataPane>,
@@ -88,21 +92,16 @@ impl SettingsView {
         let current = Typography::get(cx).clone();
         let ui_font = font_state(SYSTEM_FONT, &current.family, window, cx);
         let mono_font = font_state("", &current.mono, window, cx);
+        let reading_font = font_state(typography::SAME_FONT, &current.reading, window, cx);
         let subscriptions = vec![
-            cx.subscribe_in(&ui_font, window, |_, _, event: &SelectEvent<SearchableVec<FontItem>>, _, cx| {
-                if let SelectEvent::Confirm(Some(family)) = event {
-                    update_typography(cx, |t| t.family = family.clone());
-                }
-            }),
-            cx.subscribe_in(&mono_font, window, |_, _, event: &SelectEvent<SearchableVec<FontItem>>, _, cx| {
-                if let SelectEvent::Confirm(Some(family)) = event {
-                    update_typography(cx, |t| t.mono = family.clone());
-                }
-            }),
+            on_font(&ui_font, |t, family| t.family = family, window, cx),
+            on_font(&mono_font, |t, family| t.mono = family, window, cx),
+            on_font(&reading_font, |t, family| t.reading = family, window, cx),
         ];
         Self {
             ui_font,
             mono_font,
+            reading_font,
             account: cx.new(|cx| account::AccountForm::new(window, cx)),
             avatars: cx.new(|cx| avatars::AvatarForm::new(window, cx)),
             data: cx.new(data::DataPane::new),
@@ -121,6 +120,8 @@ impl SettingsView {
                 .gap(px(28.))
                 .child(div().child(controls::heading("Theme", p)).child(themes::gallery(self, cx)))
                 .child(div().child(controls::heading("Typography", p)).child(fonts::typography(&self.ui_font, &self.mono_font, p, cx)))
+                .child(reading::section(&self.reading_font, p, cx))
+                .child(left_panel::section(p, cx))
                 .into_any_element(),
             SettingsTab::Account => div()
                 .flex()
@@ -131,15 +132,26 @@ impl SettingsView {
                 .child(following::section(p, cx))
                 .child(watching::section(p, cx))
                 .child(quiet::section(p, cx))
+                .child(desktop::tray_section(p, cx))
                 .into_any_element(),
             SettingsTab::Avatars => self.avatars.clone().into_any_element(),
             SettingsTab::Data => self.data.clone().into_any_element(),
             SettingsTab::Browser => self.browser.clone().into_any_element(),
             SettingsTab::Filters => self.filters.clone().into_any_element(),
-            SettingsTab::Shortcuts => shortcuts::list(p),
+            SettingsTab::Shortcuts => div().flex().flex_col().gap(px(28.)).child(desktop::hotkey_section(p, cx)).child(shortcuts::list(p)).into_any_element(),
             SettingsTab::About => about::page(p, cx),
         }
     }
+}
+
+/// Picking a family in `state` sets it with `set`.
+fn on_font(state: &FontState, set: fn(&mut Typography, SharedString), window: &mut Window, cx: &mut Context<SettingsView>) -> Subscription {
+    cx.subscribe_in(state, window, move |_, _, event: &SelectEvent<SearchableVec<FontItem>>, _, cx| {
+        if let SelectEvent::Confirm(Some(family)) = event {
+            let family = family.clone();
+            update_typography(cx, |t| set(t, family));
+        }
+    })
 }
 
 pub(super) fn update_typography(cx: &mut App, change: impl FnOnce(&mut Typography)) {

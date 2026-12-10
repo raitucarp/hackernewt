@@ -10,6 +10,7 @@ use hn_api::{Item, ItemKind, endpoints};
 use crate::state::{AppState, Route, account, reading, watching};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 use crate::util::format;
 
 enum Act {
@@ -41,6 +42,7 @@ fn action_lit(key: &SharedString, slot: &str, icon: AppIcon, label: Option<Strin
         .pr(px(6.))
         .rounded_full()
         .cursor_pointer()
+        .reach(tip, p)
         .text_xs()
         .text_color(muted)
         .hover(|el| el.text_color(hue))

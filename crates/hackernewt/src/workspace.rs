@@ -44,6 +44,9 @@ impl Workspace {
                 bar.focus_search(window, cx);
             });
         }));
+        stores.push(cx.observe_global_in::<crate::panels::titlebar::SearchFocus>(window, |this, window, cx| {
+            this.title_bar.update(cx, |bar, cx| bar.focus_search(window, cx));
+        }));
         crate::demo::in_window(&title_bar, &palette, window, cx);
         let (left, center, right) = (cx.new(|cx| LeftPanel::new(window, cx)), cx.new(|cx| CenterPanel::new(window, cx)), cx.new(RightPanel::new));
         Self { title_bar, left, center, right, palette, _stores: stores }
@@ -99,12 +102,23 @@ impl Render for Workspace {
             .bg(gradient::page(&p))
             .text_color(p.text)
             .child(
-                div().size_full().flex().flex_col().child(self.title_bar.clone()).child(
+                // Tab walks the title bar, then the left, center and right panels.
+                div().size_full().flex().flex_col().child(div().tab_group().tab_index(1).child(self.title_bar.clone())).child(
                     div().flex_1().min_h_0().px(px(10.)).pb(px(10.)).child(
                         h_resizable("main-split")
-                            .child(resizable_panel().size(px(264.)).size_range(px(220.)..px(480.)).child(div().size_full().pr(px(5.)).child(self.left.clone())))
-                            .child(resizable_panel().size_range(px(480.)..px(4000.)).child(div().size_full().px(px(5.)).child(self.center.clone())))
-                            .child(resizable_panel().size(px(296.)).size_range(px(240.)..px(560.)).child(div().size_full().pl(px(5.)).child(self.right.clone()))),
+                            .child(
+                                resizable_panel()
+                                    .size(px(264.))
+                                    .size_range(px(220.)..px(480.))
+                                    .child(div().size_full().pr(px(5.)).tab_group().tab_index(2).child(self.left.clone())),
+                            )
+                            .child(resizable_panel().size_range(px(480.)..px(4000.)).child(div().size_full().px(px(5.)).tab_group().tab_index(3).child(self.center.clone())))
+                            .child(
+                                resizable_panel()
+                                    .size(px(296.))
+                                    .size_range(px(240.)..px(560.))
+                                    .child(div().size_full().pl(px(5.)).tab_group().tab_index(4).child(self.right.clone())),
+                            ),
                     ),
                 ),
             )

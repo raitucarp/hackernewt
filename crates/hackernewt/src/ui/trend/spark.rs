@@ -18,17 +18,26 @@ pub struct Spark {
     width: Option<f32>,
     height: f32,
     stroke: f32,
+    /// Scale from the lowest value instead of zero (for karma, which
+    /// changes little against its size).
+    zoomed: bool,
 }
 
 impl Spark {
     pub fn new(series: Series, span: (i64, i64), guessed_until: i64, color: Hsla) -> Self {
-        Self { series, span, guessed_until, color, width: None, height: 18., stroke: 1.5 }
+        Self { series, span, guessed_until, color, width: None, height: 18., stroke: 1.5, zoomed: false }
     }
 
     /// Fixed size; without a width it fills its parent's.
     pub fn size(mut self, width: Option<f32>, height: f32) -> Self {
         self.width = width;
         self.height = height;
+        self
+    }
+
+    /// Draw the range between the lowest and highest values.
+    pub fn zoomed(mut self) -> Self {
+        self.zoomed = true;
         self
     }
 
@@ -40,8 +49,8 @@ impl Spark {
 
 impl RenderOnce for Spark {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        let Spark { series, span, guessed_until, color, width, height, stroke } = self;
-        let paint = move |bounds: Bounds<Pixels>, _: (), window: &mut Window, _: &mut App| draw(&series, span, guessed_until, color, stroke, bounds, window);
+        let Spark { series, span, guessed_until, color, width, height, stroke, zoomed } = self;
+        let paint = move |bounds: Bounds<Pixels>, _: (), window: &mut Window, _: &mut App| draw(&series, span, guessed_until, color, (stroke, zoomed), bounds, window);
         div()
             .h(px(height))
             .flex_none()
@@ -71,7 +80,7 @@ fn line(points: &[Point<Pixels>], width: f32, dashed: bool, ink: Hsla, window: &
 }
 
 #[allow(clippy::too_many_arguments)]
-fn draw(series: &Series, (t0, t1): (i64, i64), guessed_until: i64, ink: Hsla, stroke: f32, b: Bounds<Pixels>, window: &mut Window) {
+fn draw(series: &Series, (t0, t1): (i64, i64), guessed_until: i64, ink: Hsla, (stroke, zoomed): (f32, bool), b: Bounds<Pixels>, window: &mut Window) {
     let pts = &series.0;
     if pts.len() < 2 || t1 <= t0 {
         return;
@@ -81,9 +90,12 @@ fn draw(series: &Series, (t0, t1): (i64, i64), guessed_until: i64, ink: Hsla, st
     // Room for the dot and the stroke at the edges.
     let pad = stroke + 2.;
     let top = series.peak().max(1.);
+    let low = pts.iter().map(|&(_, v)| v).fold(f32::INFINITY, f32::min);
+    // From the lowest value, with a little room under it.
+    let bottom = if zoomed { (low - (top - low).max(1.) * 0.15).max(0.) } else { 0. };
     let at = |t: i64, v: f32| {
         let x = (t - t0) as f32 / (t1 - t0) as f32;
-        point(px(x0 + pad + x * (w - 2. * pad)), px(y0 + pad + (1. - v / top) * (h - 2. * pad)))
+        point(px(x0 + pad + x * (w - 2. * pad)), px(y0 + pad + (1. - (v - bottom) / (top - bottom).max(1.)) * (h - 2. * pad)))
     };
     let all: Vec<Point<Pixels>> = pts.iter().map(|&(t, v)| at(t, v)).collect();
     // The soft area under the line.

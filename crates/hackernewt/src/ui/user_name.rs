@@ -7,10 +7,11 @@ use std::time::Duration;
 
 use gpui_kit::component::hover_card::HoverCard;
 use gpui_kit::prelude::*;
-use gpui_kit::{Anchor, AnyElement, App, ElementId, FontWeight, Hsla, SharedString, Window, div};
+use gpui_kit::{Anchor, AnyElement, App, ElementId, FontWeight, Hsla, SharedString, Window, div, px};
 
 use crate::state::{AppState, Route};
 use crate::theme::Palette;
+use crate::ui::reach::Reach as _;
 use crate::ui::user_card::UserCard;
 
 /// Wrap `trigger` so hovering it shows `name`'s profile card, hanging
@@ -68,10 +69,13 @@ impl RenderOnce for UserName {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let p = *Palette::get(cx);
         let go = self.name.clone();
+        let bare = self.label.is_none();
         let trigger = div()
             .id(self.id.clone())
             .flex_none()
             .cursor_pointer()
+            // The "@name" beside a name opens the same profile: one stop is enough.
+            .map(|el| if bare { el.reach(format!("{}, open profile", self.name), &p) } else { el })
             .text_color(self.color.unwrap_or(p.text))
             .when_some(self.weight, |el, w| el.font_weight(w))
             .hover(|el| el.underline())
@@ -80,6 +84,13 @@ impl RenderOnce for UserName {
                 AppState::go(Route::User(go.to_string()), cx);
             })
             .child(self.label.unwrap_or_else(|| self.name.clone()));
-        with_card(self.id, self.name, Anchor::TopLeft, trigger)
+        // Beside the name itself; an "@name" label next to it would repeat it.
+        let key: SharedString = format!("{:?}", self.id).into();
+        let note = if bare { crate::ui::person_note::tag(&key, &self.name, &p, cx) } else { None };
+        let named = with_card(self.id, self.name, Anchor::TopLeft, trigger);
+        match note {
+            Some(note) => div().flex().flex_none().items_center().gap(px(5.)).child(named).child(note).into_any_element(),
+            None => named,
+        }
     }
 }

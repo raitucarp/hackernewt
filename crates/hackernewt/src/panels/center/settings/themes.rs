@@ -10,6 +10,7 @@ use crate::theme::{self, Palette, gradient};
 use crate::ui::chip::{Chip, Tone};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::pill::pill;
+use crate::ui::reach::Reach as _;
 
 fn bar(width: f32, height: f32, color: gpui_kit::Hsla) -> gpui_kit::Div {
     div().w(relative(width)).h(px(height)).rounded_full().bg(color)
@@ -59,6 +60,7 @@ fn card(entry: &ThemeEntry, active: bool, p: &Palette) -> AnyElement {
         .p(px(8.))
         .rounded(px(16.))
         .cursor_pointer()
+        .reach(name.clone(), p)
         .border_2()
         .border_color(if active { p.ember } else { p.border })
         .bg(if active { gradient::accent_soft(p, 135., 0.1) } else { p.surface.into() })

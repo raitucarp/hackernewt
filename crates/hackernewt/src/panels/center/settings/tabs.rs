@@ -7,6 +7,7 @@ use crate::state::settings_tab::{self, SettingsTab};
 use crate::theme::Palette;
 use crate::ui::credits;
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 /// Icon, name and one-line description of a tab.
 pub fn meta(tab: SettingsTab) -> (AppIcon, &'static str, &'static str) {
@@ -34,6 +35,7 @@ fn entry(tab: SettingsTab, active: bool, p: &Palette) -> impl IntoElement {
         .h(px(36.))
         .rounded(px(10.))
         .cursor_pointer()
+        .reach(label, p)
         .text_sm()
         .text_color(color)
         .map(|el| {

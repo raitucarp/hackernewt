@@ -10,6 +10,7 @@ use super::thread::{Row, ThreadView};
 use crate::theme::{Palette, gradient};
 use crate::ui::avatar::UserAvatar;
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 use crate::util::{format, time};
 
 /// Scrolled this far into the focused post, it counts as gone.
@@ -56,6 +57,7 @@ impl ThreadView {
             .border_color(p.hairline)
             .shadow(gradient::elevation(&p))
             .cursor_pointer()
+            .reach("Back to the top of the thread", &p)
             .on_click(move |_, _, _| list.scroll_to(ListOffset { item_ix: 0, offset_in_item: px(0.) }))
             .child(UserAvatar::new("pinned", author.clone()).size(30.))
             .child(

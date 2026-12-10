@@ -91,6 +91,7 @@ pub fn typography(ui_font: &FontState, mono_font: &FontState, p: &Palette, cx: &
                     let defaults = Typography::default();
                     this.ui_font.update(cx, |s, cx| s.set_selected_value(&defaults.family, window, cx));
                     this.mono_font.update(cx, |s, cx| s.set_selected_value(&defaults.mono, window, cx));
+                    this.reading_font.update(cx, |s, cx| s.set_selected_value(&defaults.reading, window, cx));
                 },
             ))),
             p,

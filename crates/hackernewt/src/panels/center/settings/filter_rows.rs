@@ -9,6 +9,7 @@ use crate::state::filters::{self, Kind, Which};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::pill::pill;
+use crate::ui::reach::Reach as _;
 
 /// What the row's Add button does.
 pub(super) type OnAdd = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
@@ -64,6 +65,7 @@ fn rule_chip(which: Which, kind: Kind, value: String, p: &Palette) -> AnyElement
                 .justify_center()
                 .rounded_full()
                 .cursor_pointer()
+                .reach(format!("Remove {tip}"), p)
                 .hover(|el| el.bg(p.surface_hover))
                 .tooltip(move |window, cx| Tooltip::new(format!("Remove {tip}")).build(window, cx))
                 .on_click(move |_, _, cx| filters::remove(which, kind, &value, cx))

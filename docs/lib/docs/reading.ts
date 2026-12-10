@@ -47,8 +47,10 @@ export const reading: DocPage[] = [
           { icon: "nav-jobs", name: "Jobs", how: "6", does: "“YC companies hiring”. Opens the [Jobs board](/docs/jobs/)." },
           { icon: "trend", name: "Rising", how: "7", does: "“Climbing fastest right now”: the stories that gained the most points in the last hour. See [Rising](/docs/rising/)." },
           { icon: "eye", name: "Watching", how: "8", does: "“Stories you watch”: new comments on the stories you watch. See [Watching](/docs/watching/)." },
+          { icon: "calendar", name: "Past", how: "Click", does: "“Front pages of days gone by”. See [Past front pages](/docs/past/)." },
+          { icon: "briefcase", name: "Who is hiring", how: "Click", does: "“This month's job postings”. See [Who is hiring](/docs/who-is-hiring/)." },
         ],
-        tip: "The feed you came from stays highlighted while you read one of its threads. Clicking a feed starts a fresh back history.",
+        tip: "The feed you came from stays highlighted while you read one of its threads. Clicking a feed starts a fresh back history. Drag the rows into your own order, or hide some: see [Arranging the left panel](/docs/appearance/#left-panel).",
       },
       {
         id: "live",
@@ -196,6 +198,19 @@ export const reading: DocPage[] = [
         controls: [{ icon: "upvote", name: "The pinned bar (marked “Top” on the right)", how: "Click", does: "Scrolls back to the top of the thread." }],
       },
       {
+        id: "resume",
+        title: "Resume where you stopped",
+        body: [
+          "A thread remembers how far into its replies you read, and how many replies were showing. Open it again later and an orange pill at the top offers to take you back, for example **Resume where you stopped · 2h ago**. Scroll down yourself and the pill goes away; nothing moves unless you ask.",
+          "Only places worth going back to are kept: a little way past the post, not the first screen. The 300 threads you read last are remembered, on this computer only.",
+        ],
+        shot: { file: "resume.webp", alt: "A thread with an orange “Resume where you stopped · 2h ago” pill at the top, over the Driftwood post" },
+        controls: [
+          { icon: "resume", name: "Resume where you stopped", how: "Click", does: "Shows the replies that were showing then and scrolls to where you were." },
+          { icon: "close", name: "×  on the pill", how: "Click", does: "Dismisses it; the thread stays at the top." },
+        ],
+      },
+      {
         id: "reply-box",
         title: "Replying",
         body: [
@@ -312,6 +327,20 @@ export const reading: DocPage[] = [
           { icon: "external", name: "Open in browser", how: "Click", does: "Opens the link in your browser." },
           { name: "Hide article", how: "Click  R", does: "Turns reading mode off; threads show the bar again." },
         ],
+        tip: "To keep long lines short on a wide window, pick a narrower **Reading width** and a **Reading font** in [Settings → Appearance](/docs/appearance/#reading).",
+      },
+      {
+        id: "discussed",
+        title: "Discussed before",
+        body: [
+          "Links come back to Hacker News again and again. Under a story with a link, a card lists the earlier threads about the same page, for example **Discussed 3 times before** · **Same link, earlier threads** (or **once**, or **twice**). Each line has the earlier title, its points, comments and the day it was posted, most points first.",
+          "Only the same page counts: the same site and path, with `www.` and a trailing slash ignored. HackerNewt asks Hacker News search once per link each time it starts; with no earlier threads, there is no card.",
+        ],
+        shot: { file: "discussed.webp", alt: "A “Discussed 3 times before” card under the Driftwood story, listing three earlier Driftwood threads with their points, comments and dates" },
+        controls: [
+          { icon: "thread", name: "An earlier thread", how: "Click", does: "Opens that thread. **Back** returns here." },
+          { icon: "chevron-right", name: "Show all", how: "Click", does: "Three show at first; this lists the rest, for example **Show all 5**." },
+        ],
       },
       {
         id: "keys",
@@ -330,6 +359,49 @@ export const reading: DocPage[] = [
           { name: "s", how: "Key", does: "Saves the selected parent or reply, or the post the thread opened on, to [Saved](/docs/saved/#saving); again to take it out." },
           { name: "Esc, Backspace, Alt+←", how: "Key", does: "Goes back to where you were before." },
         ],
+      },
+    ],
+  },
+  {
+    slug: "split-view",
+    kind: "feature",
+    title: "Split view and tabs",
+    subtitle: "Read threads beside the list, keep several open",
+    icon: "split",
+    tone: "text-lagoon",
+    group: "Reading",
+    intro:
+      "Split view opens a story's thread beside the list you came from, so you can read one discussion after another without going back. Thread tabs keep the last ten threads you opened one click away.",
+    hero: { file: "split-view.webp", alt: "Top Stories as compact lines on the left and the Driftwood thread open beside them on the right" },
+    blocks: [
+      {
+        id: "split",
+        title: "Split view",
+        body: [
+          "Click the split button at the right of a page's header, or press **Ctrl+\\** (⌘\\ on macOS). With it on, opening a story from a list (a feed or board, Rising, Saved, Watching, History, Following, the Inbox, a site's page, Past or Who is hiring) shows its thread on the right and leaves the list where it was. **J**, **K** and **Enter** keep working in the list: **Enter** opens the next story beside it.",
+          "Drag the line between the two to make either side wider. Split view stays on until you turn it off, and the choice is remembered. Search results, profiles and Settings aren't lists in this sense: a thread opened from them takes the whole column as usual.",
+        ],
+        controls: [
+          { icon: "split", name: "Split view", how: "Click  Ctrl \\", does: "Turns split view on (“Split view on: threads open beside the list”) or off. Lit while it's on." },
+          { name: "The line between", how: "Drag", does: "Moves the split." },
+          { icon: "split", name: "Read it full width", how: "Click", does: "In the thread's own header: turns split view off and shows this thread in the whole column." },
+          { icon: "close", name: "Close the thread", how: "Click", does: "Closes the thread on the right, like **Back**; the list takes the whole column until you open another." },
+        ],
+      },
+      {
+        id: "tabs",
+        title: "Thread tabs",
+        body: [
+          "Open a second thread and a strip of tabs appears under the header, one per thread, with its title. The thread on screen has the lit tab. Up to ten are kept; opening an eleventh closes the oldest. Tabs last until you quit.",
+        ],
+        shot: { file: "thread-tabs.webp", alt: "Three thread tabs under the header, the third lit, over the thread “The quiet return of server-rendered HTML”" },
+        controls: [
+          { icon: "thread", name: "A tab", how: "Click", does: "Shows that thread, where you left it." },
+          { icon: "close", name: "×  on a tab", how: "Click  Middle-click", does: "Closes it. Closing the one on screen shows the tab beside it." },
+          { name: "Next / previous tab", how: "Ctrl Tab  Ctrl Shift Tab", does: "Goes through the tabs, round from the last to the first. **Ctrl+PageDown** and **Ctrl+PageUp** too." },
+          { name: "Close this tab", how: "Ctrl W", does: "Closes the thread on screen (⌘W on macOS)." },
+        ],
+        tip: "While two or more are open, the [command palette](/docs/command-palette/) has **Next thread tab**, **Previous thread tab** and **Close this thread tab**.",
       },
     ],
   },
@@ -438,6 +510,37 @@ export const reading: DocPage[] = [
           { icon: "refresh", name: "Show more", how: "Click", does: "Loads the next 30." },
           { icon: "refresh", name: "Try again", how: "Click", does: "Shown with “Couldn't reach Hacker News search…”; retries the page that failed." },
         ],
+      },
+    ],
+  },
+  {
+    slug: "past",
+    kind: "feature",
+    title: "Past front pages",
+    subtitle: "Any day's front page",
+    icon: "calendar",
+    tone: "text-amber",
+    group: "Reading",
+    intro:
+      "**Past** in the left panel shows the stories that made the Hacker News front page on any day, most points first: yesterday when you open it, then any day you pick. Each story is a normal card with its top comments.",
+    hero: { file: "past.webp", alt: "Past front pages for Wednesday, December 9, 2026: 9 stories, with Previous day, a date box, Next day and View on HN, and Yesterday, A week ago, A month ago, A year ago" },
+    blocks: [
+      {
+        id: "day",
+        title: "Choosing a day",
+        body: [
+          "The header names the day, for example **Wednesday, December 9, 2026**, and how many stories made the front page. A day that hasn't finished yet shows what has made it so far.",
+        ],
+        shot: { file: "past-calendar.webp", alt: "The Past page with its date box open on a December 2026 calendar" },
+        controls: [
+          { icon: "calendar", name: "Past (left panel)", how: "Click", does: "Opens the page on yesterday. **Past front pages** in the [command palette](/docs/command-palette/) does too." },
+          { icon: "back", name: "Previous day", how: "Click", does: "The day before." },
+          { icon: "chevron-right", name: "Next day", how: "Click", does: "The day after. Gone on today." },
+          { icon: "calendar", name: "The date box", how: "Click", does: "Opens a calendar; pick any day." },
+          { name: "Yesterday / A week ago / A month ago / A year ago", how: "Click", does: "Jumps to that day. The one you're on is lit." },
+          { icon: "globe", name: "View on HN", how: "Click", does: "Opens the same day's `front?day=` page on news.ycombinator.com." },
+        ],
+        tip: "Past needs Hacker News search, so it doesn't work offline. If the search can't be reached, the page says so; pick the day again to retry.",
       },
     ],
   },
@@ -748,9 +851,9 @@ export const reading: DocPage[] = [
           "With nothing typed, the list starts with what you ran recently (up to five, for this session), then every page and setting. Each row has an icon, a name, a line about it, its keyboard shortcut if it has one, and a tag on the right saying what it is.",
         ],
         controls: [
-          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Saved, Watching, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
+          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Past front pages, Who is hiring, Saved, Watching, History, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
           { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
-          { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Larger text**, **Smaller text** and **Default text size**, **Go back** when there's somewhere to go back to, **Mark … as read** on a feed (see [Hide read](/docs/feeds/#hide-read)), and the search and open actions described below." },
+          { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Larger text**, **Smaller text** and **Default text size**, **Turn split view on** (or off), **Go back** and **Go forward** when there's somewhere to go, **Next thread tab**, **Previous thread tab** and **Close this thread tab** while two or more [tabs](/docs/split-view/#tabs) are open, **Mark … as read** on a feed (see [Hide read](/docs/feeds/#hide-read)), and the search and open actions described below." },
           { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },
           { icon: "user-check", name: "Person", does: "Everyone you [follow](/docs/following/)." },
           { icon: "nav-top", name: "Story", does: "Stories already loaded in this session whose title contains the words you type, with their points, comments and author. Up to eight." },

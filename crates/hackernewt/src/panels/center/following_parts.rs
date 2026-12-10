@@ -9,6 +9,7 @@ use crate::theme::{Palette, gradient};
 use crate::ui::avatar::face;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::pill::pill;
+use crate::ui::reach::Reach as _;
 
 pub fn chip(id: String, label: SharedString, face_of: Option<&str>, new: usize, active: bool, p: &Palette, cx: &mut gpui_kit::App) -> gpui_kit::Stateful<gpui_kit::Div> {
     div()
@@ -23,6 +24,7 @@ pub fn chip(id: String, label: SharedString, face_of: Option<&str>, new: usize, 
         .rounded_full()
         .text_sm()
         .cursor_pointer()
+        .reach(label.clone(), p)
         .border_1()
         .map(|el| {
             if active {

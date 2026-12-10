@@ -11,6 +11,7 @@ use super::controls::{card, heading, row, switch};
 use crate::theme::Palette;
 use crate::ui::icons::AppIcon;
 use crate::ui::pill::pill;
+use crate::ui::reach::Reach as _;
 use crate::util::browser::{self, BrowserPref};
 
 pub struct BrowserForm {
@@ -60,6 +61,7 @@ fn option(id: SharedString, name: SharedString, detail: Option<String>, selected
         .gap(px(12.))
         .py(px(10.))
         .cursor_pointer()
+        .reach(name.clone(), p)
         .on_click(move |_, _, cx| pick(cx))
         .child(
             div()

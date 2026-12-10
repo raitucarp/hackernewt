@@ -9,6 +9,7 @@ use hn_api::ItemId;
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::masonry::Tile;
+use crate::ui::reach::Reach as _;
 
 /// `tile` with `note` above it, when there is one.
 pub(super) fn noted(tile: Tile, id: ItemId, note: Option<&str>, p: &Palette) -> Tile {
@@ -25,6 +26,7 @@ pub(super) fn noted(tile: Tile, id: ItemId, note: Option<&str>, p: &Palette) -> 
         .border_1()
         .border_color(p.hairline)
         .cursor_pointer()
+        .reach("Edit your note", p)
         .hover(|el| el.bg(p.surface_hover))
         .on_click(move |_, window, cx| crate::ui::save_menu::edit_note(id, window, cx))
         .child(div().pt(px(2.)).child(glyph(AppIcon::Quill, 13., p.ember)))

@@ -1,5 +1,6 @@
 //! Left column: navigation on top (compact), live job board below.
 
+mod arrange;
 mod job_card;
 pub(crate) mod job_cohort;
 pub(crate) mod job_filter;
@@ -14,7 +15,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Render, Subscription, Window, div, px};
 use hn_api::StoryList;
 
-use crate::state::{AppState, Route, collections, inbox, watching};
+use crate::state::{AppState, Route, collections, inbox, left_rows, watching};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::AppIcon;
 use crate::ui::panel_header::PanelHeader;
@@ -61,6 +62,19 @@ impl Render for LeftPanel {
         let watched = pages::watching(watching::list(cx).stories.len(), watching::fresh_count(cx));
         let history = pages::history(crate::state::reading::count(cx));
         let replies = pages::inbox(inbox::name(cx).as_deref(), inbox::unread(cx));
+        let mut mine = vec![
+            ("saved", nav::page(saved, matches!(root, Route::Saved(_)), &p)),
+            ("watching", nav::page(watched, root == Route::Watching, &p)),
+            ("history", nav::page(history, root == Route::History, &p)),
+            ("following", nav::page(following, root == Route::Following, &p)),
+            ("inbox", nav::page(replies, root == Route::Inbox, &p)),
+        ];
+        let mut feeds: Vec<(&'static str, gpui_kit::AnyElement)> = StoryList::ALL.iter().map(|list| (list.key(), nav::item(*list, active, self.hovered, &p, cx))).collect();
+        feeds.push(("rising", nav::page(pages::rising(crate::state::rising::climbing(cx)), root == Route::Rising, &p)));
+        feeds.push(("past", nav::page(pages::past(), matches!(root, Route::Past(_)), &p)));
+        feeds.push(("hiring", nav::page(pages::hiring(), root == Route::Hiring, &p)));
+        let feeds = arrange::ordered(&left_rows::feeds(), &mut feeds, &p, cx);
+        let mine = arrange::ordered(&left_rows::PAGES, &mut mine, &p, cx);
         let navigation = div()
             .size_full()
             .flex()
@@ -87,14 +101,9 @@ impl Render for LeftPanel {
                     .overflow_y_scrollbar()
                     .px(px(8.))
                     .pb(px(8.))
-                    .children(StoryList::ALL.iter().map(|list| nav::item(*list, active, self.hovered, &p, cx)))
-                    .child(nav::page(pages::rising(crate::state::rising::climbing(cx)), root == Route::Rising, &p))
+                    .children(feeds)
                     .child(div().mx(px(12.)).my(px(6.)).h(px(1.)).bg(p.hairline))
-                    .child(nav::page(saved, matches!(root, Route::Saved(_)), &p))
-                    .child(nav::page(watched, root == Route::Watching, &p))
-                    .child(nav::page(history, root == Route::History, &p))
-                    .child(nav::page(following, root == Route::Following, &p))
-                    .child(nav::page(replies, root == Route::Inbox, &p))
+                    .children(mine)
                     .children(searches::section(&p, cx)),
             )
             .child(div().px(px(16.)).py(px(10.)).border_t_1().border_color(p.hairline).child(crate::ui::credits::byline("nav-byline", &p)));

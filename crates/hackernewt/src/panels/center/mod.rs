@@ -1,6 +1,5 @@
-//! Center column: the routed view (feed, Rising, Watching, thread, profile, domain, saved, inbox, live pages or settings) under a header
-//! with back navigation. It owns keyboard focus for reading: j/k, Enter,
-//! o and n/p go to whichever feed or thread is showing.
+//! Center column: the routed page under a header with back navigation, thread tabs, and split view. It owns keyboard focus
+//! for reading: j/k, Enter, o and n/p go to whichever feed or thread is showing.
 
 mod ancestry;
 mod boards;
@@ -22,15 +21,23 @@ mod feed_story;
 mod following;
 mod following_parts;
 mod header;
+mod hiring;
+mod hiring_card;
 mod history;
 mod history_rows;
 mod inbox;
+mod inbox_posts;
+mod inbox_welcome;
 mod live;
+mod past;
+pub(crate) use past::yesterday;
+mod past_header;
 mod profile;
 mod profile_header;
 mod profile_states;
 mod profiles;
 mod profiles_bar;
+mod reader_keys;
 mod reply_chain;
 mod rising;
 mod rising_header;
@@ -44,11 +51,14 @@ mod saved_find;
 mod saved_import;
 mod saved_note;
 pub(crate) mod settings;
+pub(crate) mod split;
 mod submit;
 mod submit_form;
+pub(crate) mod tabs;
 mod thread;
 mod thread_article;
 mod thread_collapse;
+mod thread_discussed;
 mod thread_failed;
 mod thread_find;
 mod thread_find_rows;
@@ -58,6 +68,7 @@ mod thread_next;
 mod thread_order;
 mod thread_poster;
 mod thread_replies;
+mod thread_resume;
 mod thread_rows;
 mod thread_sticky;
 mod thread_tree;
@@ -72,7 +83,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyView, Context, Entity, FocusHandle, MouseButton, Render, SharedString, Subscription, Window, div, px};
 use hn_api::StoryList;
 
-use crate::keys::{self, FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SaveSelected, SelectFirst, SelectLast, SelectNext, SelectPrev, ToggleReader, ToggleReplies};
+use crate::keys;
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use current::Current;
@@ -84,17 +95,21 @@ pub struct CenterPanel {
     kept: Vec<(Route, routes::Page)>,
     view: AnyView,
     current: Current,
+    /// Split view: the thread shown beside the list (see `split`).
+    side: Option<(hn_api::ItemId, routes::Page)>,
     focus: FocusHandle,
     title: SharedString,
     /// Repaints the header when the shown feed's status or ranking changes.
     _feed: Option<Subscription>,
     _nav: Subscription,
+    _prefs: Subscription,
 }
 
 impl CenterPanel {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let nav = AppState::nav(cx);
         let sub = cx.observe_in(&nav, window, |this, _, window, cx| this.sync(window, cx));
+        let prefs = split::watch(window, cx);
         let feed = cx.new(|cx| FeedView::new(StoryList::Top, cx));
         let mut feeds = HashMap::new();
         feeds.insert(StoryList::Top, feed.clone());
@@ -102,7 +117,8 @@ impl CenterPanel {
         focus.focus(window, cx);
         let current = Current::Feed(feed.clone());
         let watch = cx.observe(&feed, |_, _, cx| cx.notify());
-        let mut this = Self { feeds, kept: Vec::new(), view: feed.into(), current, focus, title: StoryList::Top.label().into(), _feed: Some(watch), _nav: sub };
+        let title = StoryList::Top.label().into();
+        let mut this = Self { feeds, kept: Vec::new(), view: feed.into(), current, side: None, focus, title, _feed: Some(watch), _nav: sub, _prefs: prefs };
         // The route may already point elsewhere (demo mode opens one).
         if AppState::nav(cx).read(cx).current() != &Route::Feed(StoryList::Top) {
             this.sync(window, cx);
@@ -111,8 +127,15 @@ impl CenterPanel {
     }
 
     fn sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let route = AppState::nav(cx).read(cx).current().clone();
-        let (current, view, title) = self.view_for(route, window, cx);
+        let nav = AppState::nav(cx).read(cx);
+        let (route, root, returning) = (nav.current().clone(), nav.root().clone(), nav.returning());
+        if let Route::Item(id) = route {
+            crate::state::tabs::opened(id, cx);
+        }
+        self.side = self.split_for(&route, window, cx);
+        // Beside a thread, the list it was opened from stays as it was.
+        let (shown, reuse) = if self.side.is_some() { (root, true) } else { (route, returning) };
+        let (current, view, title) = self.view_for(shown, reuse, window, cx);
         self._feed = match &current {
             Current::Feed(feed) => Some(cx.observe(feed, |_, _, cx| cx.notify())),
             _ => None,
@@ -139,6 +162,11 @@ impl Render for CenterPanel {
         let p = *Palette::get(cx);
         let feed = self.current.feed().cloned();
         let header = header::bar(self.title.clone(), feed.as_ref(), &p, cx);
+        let strip = tabs::strip(&p, cx);
+        let content = match &self.side {
+            Some((id, (_, thread, _))) => split::panes(self.view.clone(), thread.clone(), *id, &p, cx),
+            None => self.view.clone().into_any_element(),
+        };
         // The keys only while the panel itself has focus, so typing in a
         // reply box or a settings field is never hijacked. On pages without
         // a selection (Settings, a profile) j/k simply do nothing.
@@ -154,18 +182,7 @@ impl Render for CenterPanel {
                     }
                 }),
             )
-            .on_action(cx.listener(|this, _: &SelectNext, _, cx| this.current.select(1, cx)))
-            .on_action(cx.listener(|this, _: &SelectFirst, _, cx| this.current.select(-current::EDGE, cx)))
-            .on_action(cx.listener(|this, _: &SelectLast, _, cx| this.current.select(current::EDGE, cx)))
-            .on_action(cx.listener(|this, _: &SelectPrev, _, cx| this.current.select(-1, cx)))
-            .on_action(cx.listener(|this, _: &OpenSelected, _, cx| this.current.open(false, cx)))
-            .on_action(cx.listener(|this, _: &OpenLink, _, cx| this.current.open(true, cx)))
-            .on_action(cx.listener(|this, _: &SaveSelected, window, cx| this.current.save_selected(window, cx)))
-            .on_action(cx.listener(|this, _: &ToggleReader, _, cx| this.current.reader(cx)))
-            .on_action(cx.listener(|this, _: &ToggleReplies, window, cx| this.current.collapse(window, cx)))
-            .on_action(cx.listener(|this, _: &NextPage, _, cx| this.current.page(1, cx)))
-            .on_action(cx.listener(|this, _: &PrevPage, _, cx| this.current.page(-1, cx)))
-            .on_action(cx.listener(|this, _: &FindInThread, window, cx| this.current.find(window, cx)))
+            .map(|el| reader_keys::wire(el, cx))
             .size_full()
             .flex()
             .flex_col()
@@ -175,6 +192,7 @@ impl Render for CenterPanel {
             .border_1()
             .border_color(p.hairline)
             .child(header)
-            .child(div().flex_1().min_h_0().child(self.view.clone()))
+            .children(strip)
+            .child(div().flex_1().min_h_0().child(content))
     }
 }

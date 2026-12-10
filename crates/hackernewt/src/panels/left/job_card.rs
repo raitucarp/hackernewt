@@ -15,6 +15,7 @@ use super::jobs::JobsPanel;
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::reach::Reach as _;
 
 /// Posted within this many seconds counts as new.
 const FRESH: i64 = 48 * 3600;
@@ -105,6 +106,7 @@ impl RenderOnce for JobCard {
             .border_b_1()
             .border_color(p.hairline)
             .cursor_pointer()
+            .reach("Open the job", &p)
             .hover(|el| el.bg(p.surface_hover))
             .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
             .child(company_row)
