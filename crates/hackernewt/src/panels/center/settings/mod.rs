@@ -17,6 +17,7 @@ mod filters;
 mod following;
 mod fonts;
 mod inbox;
+mod left_panel;
 mod quiet;
 mod reading;
 mod rising;
@@ -119,6 +120,7 @@ impl SettingsView {
                 .child(div().child(controls::heading("Theme", p)).child(themes::gallery(self, cx)))
                 .child(div().child(controls::heading("Typography", p)).child(fonts::typography(&self.ui_font, &self.mono_font, p, cx)))
                 .child(reading::section(&self.reading_font, p, cx))
+                .child(left_panel::section(p, cx))
                 .into_any_element(),
             SettingsTab::Account => div()
                 .flex()

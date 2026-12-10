@@ -14,6 +14,7 @@ pub mod hiring;
 pub mod inbox;
 mod items;
 pub mod karma;
+pub mod left_rows;
 mod live;
 mod nav;
 pub mod people;

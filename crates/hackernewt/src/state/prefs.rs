@@ -64,6 +64,10 @@ pub struct Prefs {
     pub reading_width: ReadingWidth,
     /// Open threads beside the list they were opened from.
     pub split_view: bool,
+    /// The left panel's rows in your order, by key (see `left_rows`).
+    pub left_order: Vec<String>,
+    /// Left panel rows you hid.
+    pub left_hidden: Vec<String>,
     /// Points in an hour that count as climbing fast.
     pub rising_gain: i64,
     /// How the Profile Updates page sorts and filters.
@@ -97,6 +101,8 @@ impl Default for Prefs {
             quiet_hours: None,
             reading_width: ReadingWidth::Full,
             split_view: false,
+            left_order: Vec::new(),
+            left_hidden: Vec::new(),
             rising_gain: 50,
             people: Default::default(),
         }
