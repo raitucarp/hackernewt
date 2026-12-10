@@ -25,6 +25,20 @@ export const reference: DocPage[] = [
         ],
       },
       {
+        id: "custom",
+        title: "Changing a shortcut",
+        body: [
+          "**Settings → Shortcuts → Your shortcuts** lists the 17 commands whose keys you can change: the command palette, search, settings, history, the theme, focus mode, back and forward anywhere; next, previous, open, open link, save, reading mode, replies and the next and previous page while reading. Click **Change…**, press the new keys, and click **Use these keys**. The change works at once, and the sheet and lists show your keys.",
+          "A command that works anywhere needs Ctrl, Alt (⌘ on macOS) or a function key, so typing in a field never sets it off. If another command has the keys, the dialog says so; yours wins, and the other keeps the rest of its keys.",
+        ],
+        shot: { file: "shortcut-change.webp", alt: "The New keys dialog for “Open the link in your browser”: K pressed, with the note “Now used for Previous story, post or reply: it will do this instead”, Cancel and Use these keys" },
+        controls: [
+          { icon: "pencil", name: "Change…", how: "Click", does: "Opens the dialog. It catches the next keys you press, with any Ctrl, Alt, Shift or ⌘, before they do anything else. **Esc** cancels." },
+          { icon: "check", name: "Use these keys", how: "Click", does: "Saves them; the message says so, for example **Open the link in your browser is now K**." },
+          { icon: "resume", name: "Reset / Reset all", how: "Click", does: "One command's keys, or every command's, back to the defaults. Changed keys have an orange edge and say **yours**." },
+        ],
+      },
+      {
         id: "anywhere",
         title: "Anywhere",
         controls: [
@@ -141,9 +155,11 @@ export const reference: DocPage[] = [
           { icon: "copy", name: "Copy text / Copy title / Copy ID", how: "Click", does: "The body as plain text, the title, or the number." },
           { icon: "quill", name: "Copy thread as Markdown", how: "Click", does: "For a post with replies: the post and every reply under it as a nested Markdown list, each **author** with a link to the comment, ready to paste into notes. Replies not loaded yet are fetched first; the message says how many replies it copied." },
           { icon: "quill", name: "Copy as quote", how: "Click", does: "For a post with text: the text as a Markdown quote, each line starting with `>`, then **— name, [on Hacker News](…)** linking to it. Paste it into notes, a chat or a reply." },
+          { icon: "highlight", name: "Highlight a passage…", how: "Click", does: "For a post with text: pick sentences to keep on the [Highlights](/docs/highlights/) page, with a note." },
           { icon: "link", name: "Copy Hacker News link / Copy article link", how: "Click", does: "The `news.ycombinator.com/item?id=` link, or the article's own." },
           { icon: "link", name: "Copy as Markdown link", how: "Click", does: "A link ready for notes or chat: a story's title linked to its article, with **(comments)** linking to Hacker News, for example `[Title](https://example.com) ([comments](https://news.ycombinator.com/item?id=8863))`. A story without a link, or a job, links its title to Hacker News; a comment becomes **[Comment by name](…)**." },
           { icon: "thread", name: "Open thread", how: "Click", does: "Opens it in the app." },
+          { icon: "window", name: "Open in new window", how: "Click", does: "Opens the thread in [a window of its own](/docs/split-view/#window)." },
           { icon: "globe", name: "Open on Hacker News / Open article", how: "Click", does: "In your browser." },
           { icon: "user", name: "View author", how: "Click", does: "Opens the author's profile." },
           { icon: "user-plus", name: "Follow author / Stop following author", how: "Click", does: "Adds the author to the people you [follow](/docs/following/), or removes them." },
@@ -241,6 +257,7 @@ export const reference: DocPage[] = [
           { icon: "sparkles", name: "Highlight: Words in titles, Sites, People", does: "Empty by default. Matching stories get an amber edge and tag." },
           { name: "Also hide comments", does: "On by default: comments by muted people or with muted words fold into one line. See [Muted comments](/docs/mute-highlight/#comments)." },
           { name: "Notify me about new highlighted stories", does: "Off by default." },
+          { name: "Word alerts", does: "No words by default. See [Word alerts](/docs/mute-highlight/#word-alerts)." },
         ],
       },
       {
@@ -254,9 +271,11 @@ export const reference: DocPage[] = [
           { icon: "thread", name: "Reply chain depth", does: "1 to 6, default 3." },
           { name: "Comment columns", does: "1 to 4, default 3." },
           { icon: "link", name: "Link previews", does: "On." },
+          { icon: "play", name: "Pictures in comments", does: "On. See [Pictures in comments](/docs/threads/#pictures)." },
           { icon: "trend", name: "Score trends", does: "On. See [Score trends](/docs/score-trends/)." },
           { icon: "trend", name: "Notify me when a story climbs fast", does: "Off. See [Rising alerts](/docs/rising/#alerts)." },
           { name: "Climbing fast means", does: "+25, +50, +100 or +200 points in the last hour; default +50." },
+          { icon: "download", name: "Download every morning, At", does: "Off; 07:00 when turned on. See [Offline reading](/docs/data/#offline)." },
           { icon: "folder", name: "Sync through a folder", does: "Off until you choose a folder. See [Sync through a folder](/docs/data/#sync)." },
           { icon: "database", name: "Clear cache, Show log file", does: "Actions, not settings." },
         ],
@@ -276,7 +295,7 @@ export const reference: DocPage[] = [
         body: [
           "Some choices are kept without a Settings row: [Hide read](/docs/feeds/#hide-read) and [Compact](/docs/feeds/#compact) in feeds, [collapsed replies](/docs/threads/#collapse) in threads, the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
           "Also remembered: [split view](/docs/split-view/) on or off, [where you stopped](/docs/threads/#resume) in your last 300 threads, and your [notes on people](/docs/profiles/#notes).",
-          "**Shortcuts** has the [global hotkey](/docs/tray-and-hotkey/#hotkey) (default **Ctrl+Alt+N**, or **Off**) and lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
+          "**Shortcuts** has the [global hotkey](/docs/tray-and-hotkey/#hotkey) (default **Ctrl+Alt+N**, or **Off**) lets you [change 17 of the keys](/docs/shortcuts/#custom), and lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
         ],
       },
     ],
@@ -296,7 +315,7 @@ export const reference: DocPage[] = [
         title: "Flags",
         controls: [
           { name: "--demo <file>", does: "Start in demo mode with this fixture, e.g. `docs/demo/fixture.json`. A fresh data folder in the system temp folder is used and wiped each run. Signing in, voting and replying are off." },
-          { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `rising`, `watching`, `saved`, `following`, `inbox`, `profiles`, `live`, `submit`, or `settings:<tab>` (appearance, account, avatars, filters, data, browser, shortcuts, about). For example `--open item:8863`, `--open user:mirelle` or `--open settings:avatars`." },
+          { name: "--open <where>", does: "Where to start: `feed:top`, `feed:new`, `feed:best`, `feed:ask`, `feed:show`, `feed:jobs`, `item:<id>`, `user:<name>`, `domain:<host>`, `rising`, `digest`, `watching`, `history`, `highlights`, `saved`, `following`, `inbox`, `profiles`, `live`, `submit`, or `settings:<tab>` (appearance, account, avatars, filters, data, browser, shortcuts, about). For example `--open item:8863`, `--open user:mirelle` or `--open settings:avatars`." },
           { name: "--theme <name>", does: "A theme by name, e.g. `\"Ember Day\"`." },
           { name: "--search <text>", does: "Types the text into the search box and shows the results." },
           { name: "--as <name>", does: "Looks signed in as `name`, to show what signed-in pages look like, for example `--open submit --as jun_ito`. Nothing is ever sent." },
@@ -340,6 +359,7 @@ export const reference: DocPage[] = [
           { icon: "user-check", name: "follows.json", does: "The people you [follow](/docs/following/), newest first, with the time you followed each one and the newest post of theirs you've seen and been notified about. If it can't be read, it's kept as `follows.json.bad` instead of being overwritten." },
           { icon: "eye", name: "watching.json", does: "The stories you [watch](/docs/watching/), newest first, with when you started and how many comments each had when you last read it and when HackerNewt last noticed new ones. If it can't be read, it's kept as `watching.json.bad` instead of being overwritten." },
           { icon: "shield", name: "filters.json", does: "What you [mute and highlight](/docs/mute-highlight/): words, sites and people for each list. If it can't be read, it's kept as `filters.json.bad` instead of being overwritten." },
+          { icon: "pulse", name: "instance", does: "While HackerNewt runs: the port on this computer (127.0.0.1) where it listens, with a random token, so starting it again [brings it forward](/docs/tray-and-hotkey/#jump-list) instead of opening a second copy. A file left by a copy that has quit is ignored." },
           { icon: "palette", name: "themes/", does: "Your theme files (`*.json`), checked for changes every two seconds." },
           { icon: "info", name: "logs/", does: "`hackernewt.log` for this session and `hackernewt.previous.log` for the one before. A log past 8 MB is rotated the same way." },
         ],

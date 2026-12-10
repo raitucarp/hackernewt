@@ -200,6 +200,18 @@ export const reading: DocPage[] = [
         controls: [{ icon: "upvote", name: "The pinned bar (marked “Top” on the right)", how: "Click", does: "Scrolls back to the top of the thread." }],
       },
       {
+        id: "poll",
+        title: "Polls",
+        body: [
+          "A poll lists its options under the question, each with a bar, its share of the votes and its points, for example **Plain text or Markdown files · 39% · 412 points**. The card's header counts them, for example **5 options · 1.1k votes**.",
+          "Signed in, the arrow beside an option votes for it, and clicking it again takes the vote back: the arrow lights and the numbers move at once. If Hacker News refuses, both go back and a message says why.",
+        ],
+        shot: { file: "poll.webp", alt: "A poll, “Where do you keep your notes?”: five options with bars, from Plain text or Markdown files at 39% and 412 points to Paper notebook at 8%, each with a vote arrow" },
+        controls: [
+          { icon: "upvote", name: "Arrow beside an option", how: "Click", does: "Votes for that option, or takes your vote back. Signed out, it opens Settings → Account." },
+        ],
+      },
+      {
         id: "resume",
         title: "Resume where you stopped",
         body: [
@@ -213,6 +225,20 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "remind",
+        title: "Remind me about a thread",
+        body: [
+          "Not the moment for a long thread? **Remind me** in its header (a bell) brings it back later. Pick a time and a message says so, for example **I'll remind you tomorrow at 09:00**. When the time comes, a notification names the thread (a message in the corner while HackerNewt is in front), and clicking it opens the thread. A reminder that came due while HackerNewt was closed comes when it starts.",
+          "While one is set, the button says when, for example **Reminder 15:30** or **Reminder tomorrow 09:00**, and its menu can change or cancel it.",
+        ],
+        shot: { file: "remind.webp", alt: "The Driftwood thread with the Remind me menu open: In 1 hour, In 3 hours, Tomorrow morning, 09:00 and In a week, 09:00" },
+        controls: [
+          { icon: "bell", name: "Remind me", how: "Click", does: "A menu of times: **In 1 hour**, **In 3 hours**, **This evening, 19:00** (before 18:00 only), **Tomorrow morning, 09:00** and **In a week, 09:00**, on your computer's clock." },
+          { icon: "close", name: "Cancel the reminder", how: "Click", does: "In the menu while one is set. The message says **Reminder cancelled**." },
+        ],
+        tip: "Reminders are kept on this computer and live through restarts. [Quiet hours](/docs/account/#quiet-hours) hold their notifications like any other.",
+      },
+      {
         id: "reply-box",
         title: "Replying",
         body: [
@@ -224,6 +250,19 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "formatting",
+        title: "Formatting help",
+        body: [
+          "Hacker News formats a few things in comments, and the line under the box says how: **\\*italics\\* · two spaces before a line for code**. As soon as what you type uses either (or holds a link or a blank line between paragraphs), a **Preview: how it will look** box under it shows the reply as it will appear, with links, italics and code.",
+        ],
+        shot: { file: "reply-preview.webp", alt: "Replying to the Pebble story: the box holds “Does it work with *async* code?” and an indented command, and the preview under it shows async in italics and the command as code" },
+        controls: [
+          { name: "*text*", how: "Type", does: "Italics. Asterisks that don't pair up stay as they are." },
+          { icon: "code", name: "Two spaces before a line", how: "Type", does: "That line is code, in a monospace font, kept as typed." },
+          { icon: "link", name: "A web address", how: "Type", does: "Becomes a link." },
+        ],
+      },
+      {
         id: "conversations",
         title: "Conversation cards",
         body: [
@@ -232,6 +271,18 @@ export const reading: DocPage[] = [
         ],
         shot: { file: "thread.webp", alt: "Conversation cards: a reply with its replies nested under a rail" },
         controls: cardControls.slice(0, 3),
+      },
+      {
+        id: "pictures",
+        title: "Pictures in comments",
+        body: [
+          "A comment that links to an image (a link ending in .png, .jpg, .gif or .webp, or one on i.imgur.com) shows it under its text, and a YouTube link shows the video's thumbnail with a play button. Up to three per comment, labelled with the site or **YouTube**. An image that can't be loaded leaves its link as it was.",
+          "Pictures show on full comment cards (threads, reply chains, the Inbox), not on one-line cards such as Live activity. They come from the sites the links point to; turn them off with **Pictures in comments** in [Data & sync](/docs/data/#reading).",
+        ],
+        shot: { file: "comment-media.webp", alt: "A reply on the notes poll: “Folders of Markdown. My setup, for the curious: screenshot”, with the screenshot shown under it, and a YouTube link shown as a card with a play button" },
+        controls: [
+          { icon: "play", name: "A picture or video", how: "Click", does: "Opens its link in your browser." },
+        ],
       },
       {
         id: "collapse",
@@ -316,6 +367,18 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "hide-read",
+        title: "Hiding comments you've read",
+        body: [
+          "Back in a thread you read before? **Hide read**, on the line over the replies, folds every comment from before your last visit into one line, for example **Read · brannoch · A doc is cheap insurance…**, so only what's new stands out. Click a folded line to show that comment. The choice is remembered for every thread.",
+        ],
+        shot: { file: "hide-read.webp", alt: "The design docs thread with Hide read on: comments from before the last visit folded to one line each, the four new ones shown in full" },
+        controls: [
+          { icon: "check", name: "Hide read", how: "Click", does: "Folds the comments you read on your last visit, or shows them again. Lit while on." },
+          { name: "A folded line", how: "Click", does: "Shows that comment." },
+        ],
+      },
+      {
         id: "outline",
         title: "The thread's outline",
         body: [
@@ -397,6 +460,17 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "related",
+        title: "Related discussions",
+        body: [
+          "Under **Discussed before**, a **Related discussions** card lists up to five other stories on the same subject, most points first, with their points, comments and day. Its header names the words it searched for, for example **Other stories about local-first, notes**: the title's most telling words, without “Show HN:” and words that say nothing. Threads about the same link stay in Discussed before, and stories without comments are left out.",
+        ],
+        shot: { file: "related.webp", alt: "The Driftwood thread's Related discussions card: two local-first stories with their points, comments and dates" },
+        controls: [
+          { icon: "thread", name: "A related story", how: "Click", does: "Opens its thread. **Back** returns here." },
+        ],
+      },
+      {
         id: "keys",
         title: "Keyboard",
         body: ["A whole thread reads from the keyboard: **j** and **k** walk down the comments above the post, the post, and then every conversation card in reading order, scrolling each into view with an orange outline. **Enter** opens the one you're on as its own thread."],
@@ -456,6 +530,18 @@ export const reading: DocPage[] = [
           { name: "Close this tab", how: "Ctrl W", does: "Closes the thread on screen (⌘W on macOS)." },
         ],
         tip: "While two or more are open, the [command palette](/docs/command-palette/) has **Next thread tab**, **Previous thread tab** and **Close this thread tab**.",
+      },
+      {
+        id: "window",
+        title: "A thread in its own window",
+        body: [
+          "Click the window button over a thread (beside **Remind me**), or choose **Open in new window** in any post's [menu](/docs/menus/), and the thread opens in a window of its own, to keep beside the main window or on another screen. It has a slim title bar with the story's title and the thread as the middle column shows it.",
+          "The [reading keys](/docs/shortcuts/#reading) work in it: **j** and **k**, **Enter**, **o**, **r**, **c**, **n** and **p**, and **Ctrl+F**. Links to other threads and people open in the main window.",
+        ],
+        shot: { file: "thread-window.webp", alt: "The Driftwood thread in a window of its own, titled “Show HN: Driftwood – a local-first notes app that syncs over plain files”" },
+        controls: [
+          { icon: "window", name: "Open in a new window", how: "Click", does: "Over any thread. Each click opens another window." },
+        ],
       },
     ],
   },
@@ -978,6 +1064,18 @@ export const reading: DocPage[] = [
         ],
         tip: "Your feeds are kept on this computer, and go along with [folder sync](/docs/data/#sync) to your other computers.",
       },
+      {
+        id: "rss",
+        title: "An RSS file",
+        body: [
+          "Want a feed of your own in your feed reader? **RSS file…** on its page asks where to save it (`<feed name>.xml`, in Documents to start with), writes the feed there at once and then writes it again every 15 minutes while HackerNewt runs. Any feed reader that reads a local file, or a folder that Dropbox or Syncthing keeps in step, can subscribe to it.",
+          "Each story links to its article (or its thread, for a post without a link), with its Hacker News thread as the comments, and says its points, comments and poster. The file holds up to 50 stories, the ones the page shows.",
+        ],
+        controls: [
+          { icon: "news", name: "RSS file…", how: "Click", does: "Pick where to save the file; the message says how many stories went in." },
+          { icon: "news", name: "RSS file (lit)", how: "Click", does: "Once a file is set: its tooltip names the file, and its menu has **Write it again now**, **Show the folder** and **Stop updating the file** (the file stays)." },
+        ],
+      },
     ],
   },
   {
@@ -1006,9 +1104,9 @@ export const reading: DocPage[] = [
           "With nothing typed, the list starts with what you ran recently (up to five, for this session), then every page and setting. Each row has an icon, a name, a line about it, its keyboard shortcut if it has one, and a tag on the right saying what it is.",
         ],
         controls: [
-          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Daily digest, Past front pages, Who is hiring, Saved, Watching, History, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
+          { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Daily digest, Past front pages, Who is hiring, Saved, Watching, History, Highlights, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
           { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
-          { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Larger text**, **Smaller text** and **Default text size**, **Turn split view on** (or off), **Go back** and **Go forward** when there's somewhere to go, **Next thread tab**, **Previous thread tab** and **Close this thread tab** while two or more [tabs](/docs/split-view/#tabs) are open, **Mark … as read** on a feed (see [Hide read](/docs/feeds/#hide-read)), and the search and open actions described below." },
+          { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Larger text**, **Smaller text** and **Default text size**, **Turn split view on** (or off), **Focus mode** (or **Leave focus mode**, see [Focus mode](/docs/appearance/#focus)), **Go back** and **Go forward** when there's somewhere to go, **Next thread tab**, **Previous thread tab** and **Close this thread tab** while two or more [tabs](/docs/split-view/#tabs) are open, **Mark … as read** on a feed (see [Hide read](/docs/feeds/#hide-read)), and the search and open actions described below." },
           { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },
           { icon: "user-check", name: "Person", does: "Everyone you [follow](/docs/following/)." },
           { icon: "quill", name: "Draft", does: "Each reply you started and didn't send, for example **Reply: We have a few thousand notes too…**; it opens the thread, where the box has your text. Type **draft** or **reply** to find them. See [Unsent replies](/docs/account/#drafts)." },

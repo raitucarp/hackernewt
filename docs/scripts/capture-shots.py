@@ -51,6 +51,9 @@ SPLIT = (1240, 78)  # the center header's split view button
 BACK = (308, 78)  # the center header's back arrow
 COMPACT_ROW = [(560, 124), (566, 186), (480, 306)]  # titles of the first, second and fourth compact rows
 LEFT_ROW = (110, 170)  # New Stories in the left panel
+VK_F11 = 0x7A  # focus mode
+REMIND = (1125, 79)  # a thread's Remind me button
+NEW_WINDOW = (1198, 79)  # a thread's Open in a new window button
 
 # name -> (flags, steps); a step is (action, x, y[, amount]).
 SHOTS = {
@@ -156,14 +159,32 @@ SHOTS = {
     "custom-feed": (["--open", "feed:feed-1"], [("hover", 1570, 970)]),
     "custom-feed-save": (["--open", "feed:top"], [("click", *SAVE_FEED)]),
     "history-search": (["--open", "history"], [("click", 1130, 158), ("text", "checkpoint", 0), ("hover", 1570, 970)]),
-    # The outline strip and Best of thread sit on the line over the replies.
-    "thread-outline": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("hover", 441, 427)]),
-    "thread-best": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 850, 398), ("hover", 1570, 970)]),
+    # The outline strip and Best of thread sit on the line over the replies, under the Related discussions card.
+    "thread-outline": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("hover", 441, 567)]),
+    "thread-best": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 850, 540), ("hover", 1570, 970)]),
     # brannoch's first reply carries the demo's edit; its Edited chip opens what changed.
-    "edited": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 542, 460)]),
+    "edited": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 548, 600)]),
     "settings-digest": (["--open", "settings:account"], [("wheel", 880, 600, -1500), ("click", 1210, 495), ("hover", 1570, 970)]),
     "settings-accounts": (["--open", "settings:account", "--as", "jun_ito"], [("hover", 1570, 970)]),
     "palette-draft": (["--open", "feed:top", "--palette", "draft"], []),
+    "focus-mode": (["--open", "item:47100001"], [("key", VK_F11, 1), ("hover", 1570, 970)]),
+    "related": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -560), ("hover", 1570, 970)]),
+    "poll": (["--open", "item:47100019"], [("hover", 1570, 970)]),
+    "remind": (["--open", "item:47100001"], [("click", *REMIND)]),
+    "word-alerts": (["--open", "settings:filters"], [("wheel", 880, 600, -1200), ("hover", 1570, 970)]),
+    "hide-read": (["--open", "item:47100013"], [("click", 800, 79), ("wheel", *FEED_MIDDLE, -240), ("click", 704, 220), ("hover", 1570, 970)]),
+    # The fixture's draft on Pebble uses *italics* and code, so the preview shows.
+    "reply-preview": (["--open", "item:47100005", "--as", "jun_ito"], [("wheel", *FEED_MIDDLE, -300), ("hover", 1570, 970)]),
+    "settings-offline": (["--open", "settings:data"], [("wheel", 880, 600, -500), ("hover", 1570, 970)]),
+    "highlights": (["--open", "highlights"], [("hover", 1570, 970)]),
+    # brannoch's comment, its menu's "Highlight a passage…", its first two sentences and a note.
+    "highlight-picker": (["--open", "item:47100109"], [("right", 700, 300), ("click", 780, 364), ("click", 640, 182), ("click", 700, 214), ("click", 790, 290), ("text", "Why plain files beat a sync service", 0), ("hover", 1570, 970)]),
+    "comment-media": (["--open", "item:47100019"], [("wheel", *FEED_MIDDLE, -900), ("hover", 1570, 970)]),
+    "settings-your-shortcuts": (["--open", "settings:shortcuts"], [("wheel", 880, 600, -110), ("hover", 1570, 970)]),
+    # "Open the link in your browser", Change…, then K: the dialog says Previous has it.
+    "shortcut-change": (["--open", "settings:shortcuts"], [("wheel", 880, 600, -240), ("click", 1185, 663), ("key", 0x4B, 1), ("hover", 1570, 970)]),
+    # A ("window",) step captures the window the steps opened instead of the main one.
+    "thread-window": (["--open", "item:47100001"], [("click", *NEW_WINDOW), ("window", 0, 0)]),
 }
 
 user32 = ctypes.windll.user32
@@ -213,6 +234,22 @@ def window_of(pid, timeout=20.0):
             return found[0]
         time.sleep(0.2)
     raise RuntimeError("the app opened no window")
+
+
+def other_window(pid, main):
+    """A visible top-level window of process `pid` other than `main`, or `main`."""
+    found = []
+    proc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def each(hwnd, _):
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value == pid and user32.IsWindowVisible(hwnd) and hwnd != main:
+            found.append(hwnd)
+        return True
+
+    user32.EnumWindows(proc(each), 0)
+    return found[0] if found else main
 
 
 def hide(hwnd):
@@ -300,7 +337,7 @@ def shoot(name, flags, steps, tries=3):
     """Capture one shot; a window that opened at the wrong size is retried."""
     for _ in range(tries):
         image = attempt(flags, steps)
-        if image.size == SIZE:
+        if image.size == SIZE or any(s[0] == "window" for s in steps):
             image.save(OUT / f"{name}.webp", "WEBP", quality=86, method=6)
             print(f"{name}: {image.width}x{image.height}")
             return
@@ -316,11 +353,15 @@ def attempt(flags, steps):
         hide(hwnd)
         time.sleep(WAIT)
         for s in steps:
-            step(hwnd, *s)
+            if s[0] != "window":
+                step(hwnd, *s)
         if not steps:
             # Park the pointer outside the window so nothing looks hovered.
             user32.PostMessageW(hwnd, WM_MOUSEMOVE, 0, lparam(SIZE[0] - 2, SIZE[1] - 2))
             time.sleep(0.3)
+        if any(s[0] == "window" for s in steps):
+            time.sleep(WAIT / 2)
+            hwnd = other_window(app.pid, hwnd)
         image = capture(hwnd)
     finally:
         app.terminate()
