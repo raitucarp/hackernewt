@@ -61,9 +61,12 @@ impl Render for LeftPanel {
         let following = pages::following(crate::state::follows::list(cx).people.len(), crate::state::follows::unseen_count(cx));
         let watched = pages::watching(watching::list(cx).stories.len(), watching::fresh_count(cx));
         let history = pages::history(crate::state::reading::count(cx));
+        let (unread, queued) = crate::state::read_later::counts(cx);
+        let later_route = Route::Saved(Some(crate::state::read_later::ID.to_string()));
         let replies = pages::inbox(inbox::name(cx).as_deref(), inbox::unread(cx));
         let mut mine = vec![
-            ("saved", nav::page(saved, matches!(root, Route::Saved(_)), &p)),
+            ("saved", nav::page(saved, matches!(root, Route::Saved(_)) && root != later_route, &p)),
+            ("later", nav::page(pages::later(unread, queued), root == later_route, &p)),
             ("watching", nav::page(watched, root == Route::Watching, &p)),
             ("history", nav::page(history, root == Route::History, &p)),
             ("following", nav::page(following, root == Route::Following, &p)),

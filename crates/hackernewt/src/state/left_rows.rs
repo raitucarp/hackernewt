@@ -14,7 +14,7 @@ pub fn feeds() -> Vec<&'static str> {
 }
 
 /// The pages group, in its first order.
-pub const PAGES: [&str; 5] = ["saved", "watching", "history", "following", "inbox"];
+pub const PAGES: [&str; 6] = ["saved", "later", "watching", "history", "following", "inbox"];
 
 /// What a row is called, for menus and Settings.
 pub fn label(key: &str) -> &'static str {
@@ -23,6 +23,7 @@ pub fn label(key: &str) -> &'static str {
         "past" => "Past",
         "hiring" => "Who is hiring",
         "saved" => "Saved",
+        "later" => "Read later",
         "watching" => "Watching",
         "history" => "History",
         "following" => "Following",

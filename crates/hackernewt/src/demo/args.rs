@@ -56,6 +56,7 @@ fn open(what: &str) -> Result<Open, String> {
         ("user", name) if !name.is_empty() => Route::User(name.to_string()),
         ("domain", host) if !host.is_empty() => Route::Domain(host.to_string()),
         ("saved", "") => Route::Saved(None),
+        ("saved", collection) => Route::Saved(Some(collection.to_string())),
         ("inbox", "") => Route::Inbox,
         ("profiles", "") => Route::Profiles,
         ("live", "") => Route::Live,

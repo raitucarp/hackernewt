@@ -80,6 +80,14 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
             menu.item(entry("Read aloud", AppIcon::Volume, move |_, cx| crate::util::speech::speak(key.clone(), &spoken, cx)))
         };
     }
+    if item.title.is_some() {
+        let (queued, story) = (crate::state::read_later::queued(id, cx), item.clone());
+        let label = if queued { "Remove from Read later" } else { "Read later" };
+        menu = menu.item(entry(label, AppIcon::Later, move |w, cx| {
+            let said = crate::state::read_later::toggle(&story, cx);
+            w.push_notification(said, cx);
+        }));
+    }
     if crate::state::watching::can_watch(item) {
         let (on, story) = (crate::state::watching::watching(id, cx), item.clone());
         let (label, icon) = if on { ("Stop watching", AppIcon::EyeOn) } else { ("Watch for new comments", AppIcon::Eye) };

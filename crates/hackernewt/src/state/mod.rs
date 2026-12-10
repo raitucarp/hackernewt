@@ -23,6 +23,7 @@ pub mod prefs;
 mod previews;
 pub mod progress;
 pub mod quiet;
+pub mod read_later;
 pub mod reading;
 mod reading_width;
 pub mod recent_searches;
