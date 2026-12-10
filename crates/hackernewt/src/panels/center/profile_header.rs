@@ -105,6 +105,7 @@ pub(super) fn full(name: &SharedString, user: Option<&User>, p: &Palette, cx: &m
                             &p,
                         )))
                         .children(crate::ui::karma_chart::chart(name, &p, cx))
+                        .child(div().max_w(px(420.)).child(crate::ui::person_note::line(name, &p, cx)))
                 }),
         )
         .context_menu({

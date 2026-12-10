@@ -24,6 +24,7 @@ pub mod name_prompt;
 pub mod offline_note;
 pub mod pager;
 pub mod panel_header;
+pub mod person_note;
 pub mod pill;
 pub mod post;
 pub mod rich_text;

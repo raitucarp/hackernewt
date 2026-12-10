@@ -127,7 +127,8 @@ impl RenderOnce for UserCard {
                             .child(names(&name, &p).flex_1().id(SharedString::from(format!("card-name-{name}"))).cursor_pointer().on_click(open))
                             .child(crate::ui::follow::button(format!("card-follow-{name}"), &name, true, &p, cx)),
                     )
-                    .child(details(&name, "card", &p, cx)),
+                    .child(details(&name, "card", &p, cx))
+                    .child(div().pt(px(8.)).border_t_1().border_color(p.hairline).child(crate::ui::person_note::line(&name, &p, cx))),
             )
             .into_any_element()
     }

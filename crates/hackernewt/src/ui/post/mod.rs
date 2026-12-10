@@ -5,6 +5,7 @@
 mod actions;
 mod builder;
 pub(crate) mod header;
+mod muted;
 mod title;
 
 use gpui_kit::component::menu::ContextMenuExt as _;
@@ -61,6 +62,9 @@ impl RenderOnce for PostCard {
         let p = *Palette::get(cx);
         // Points count a vote cast here before Hacker News's count does.
         let item = Item { score: account::score(&self.item, cx), ..self.item };
+        if let Some(why) = crate::state::filters::muted_comment(&item, cx) {
+            return muted::line(&item, &self.key, why, &p);
+        }
         let compact = self.density == Density::Compact;
         let avatar_px = if compact { 32. } else { 42. };
         let id = item.id;
@@ -141,5 +145,6 @@ impl RenderOnce for PostCard {
             )
             .child(content)
             .context_menu(move |menu, window, cx| item_menu::for_item(menu, &for_menu, window, cx))
+            .into_any_element()
     }
 }

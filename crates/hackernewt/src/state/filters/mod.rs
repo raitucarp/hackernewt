@@ -32,6 +32,9 @@ pub struct Lists {
     pub mute: Rules,
     #[serde(default)]
     pub highlight: Rules,
+    /// Leave comments alone: muted words and people hide stories only.
+    #[serde(default)]
+    pub keep_comments: bool,
 }
 
 impl Lists {
@@ -95,6 +98,33 @@ pub fn muted(item: &Item, cx: &App) -> bool {
 /// Shown in lists: neither deleted, dead nor muted.
 pub fn shows(item: &Item, cx: &App) -> bool {
     item.is_visible() && !muted(item, cx)
+}
+
+/// Why a comment is hidden (`“word”` or `@name`), unless it was shown on
+/// request or comments aren't muted.
+pub fn muted_comment(item: &Item, cx: &App) -> Option<String> {
+    let filters = cx.try_global::<Filters>()?;
+    if filters.lists.keep_comments || cx.try_global::<Revealed>().is_some_and(|r| r.0.contains(&item.id)) {
+        return None;
+    }
+    filters.lists.mute.find_comment(item)
+}
+
+/// Comments shown anyway this session.
+#[derive(Default)]
+struct Revealed(std::collections::HashSet<hn_api::ItemId>);
+
+impl Global for Revealed {}
+
+/// Show a hidden comment.
+pub fn reveal(id: hn_api::ItemId, cx: &mut App) {
+    cx.update_default_global::<Revealed, _>(|r, _| r.0.insert(id));
+    cx.refresh_windows();
+}
+
+/// Turn hiding comments on or off.
+pub fn set_keep_comments(keep: bool, cx: &mut App) {
+    change(cx, |lists| std::mem::replace(&mut lists.keep_comments, keep) != keep);
 }
 
 /// What `item` is highlighted for (a word, a site or `@name`), if anything.

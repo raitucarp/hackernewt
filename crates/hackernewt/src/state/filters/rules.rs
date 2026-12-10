@@ -105,6 +105,20 @@ impl Rules {
         let by = item.by.as_deref()?;
         self.people.iter().find(|p| p.eq_ignore_ascii_case(by)).map(|p| format!("@{p}"))
     }
+
+    /// The first rule a comment matches: a muted word in its text, or its
+    /// author. Posts with a title never match here (see [`Rules::find`]).
+    pub fn find_comment(&self, item: &Item) -> Option<String> {
+        if item.title.as_deref().is_some_and(|t| !t.is_empty()) {
+            return None;
+        }
+        let by = item.by.as_deref().unwrap_or_default();
+        if let Some(person) = self.people.iter().find(|p| p.eq_ignore_ascii_case(by)) {
+            return Some(format!("@{person}"));
+        }
+        let text = crate::util::html::plain(item.text.as_deref().unwrap_or_default());
+        self.words.iter().find(|w| has_words(&text, w)).map(|w| format!("“{w}”"))
+    }
 }
 
 #[cfg(test)]
@@ -134,6 +148,16 @@ mod tests {
         assert_eq!(rules.find(&story("A post", "https://notexample.com/x", "ann")), None);
         assert_eq!(rules.find(&story("A post", "", "pg")), Some("@Pg".into()));
         assert_eq!(rules.find(&Item { title: None, by: Some("pg".into()), ..Item::default() }), None, "comments never match");
+    }
+
+    #[test]
+    fn comments_match_their_text_and_author() {
+        let rules = Rules { words: vec!["crypto".into()], sites: vec![], people: vec!["troll".into()] };
+        let comment = |text: &str, by: &str| Item { id: 2, text: Some(text.into()), by: Some(by.into()), ..Item::default() };
+        assert_eq!(rules.find_comment(&comment("<p>All in on Crypto", "ann")), Some("“crypto”".into()));
+        assert_eq!(rules.find_comment(&comment("Hello", "Troll")), Some("@troll".into()));
+        assert_eq!(rules.find_comment(&comment("cryptography is fine", "ann")), None);
+        assert_eq!(rules.find_comment(&story("crypto news", "", "ann")), None, "stories use find");
     }
 
     #[test]

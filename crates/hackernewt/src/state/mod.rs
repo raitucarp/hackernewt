@@ -17,6 +17,7 @@ pub mod karma;
 mod live;
 mod nav;
 pub mod people;
+pub mod person_notes;
 pub mod prefs;
 mod previews;
 pub mod progress;
@@ -75,6 +76,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     quiet::init(cx);
     resume::init(cx);
     karma::init(cx);
+    person_notes::init(cx);
     progress::init(cx);
 }
 
