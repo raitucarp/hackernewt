@@ -13,6 +13,7 @@
     "resume": { "47100001": { "offset": 1100, "shown": 6, "ago": 7200 } },
     "read_later": [47100004, 47100009, 47100016, 47100011],
     "sync_folder": "~/Dropbox/HackerNewt",
+    "other_accounts": ["newt_at_work"],
     "edits": { "47100109": "The plain-files approach is the right call. I've lost notes to a sync service shutting down; plain Markdown outlives everything.<p>How do you handle two devices editing the same note?" },
     "followups": { "47100006": { "poster": "brannoch", "count": 2, "ago": 1200 } },
     "custom_feeds": [{ "id": "feed-1", "name": "Databases & caches", "base": "Top", "words": ["cache", "sqlite", "postgres", "database"], "min_points": 0 }],

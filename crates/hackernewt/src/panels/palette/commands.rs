@@ -22,6 +22,8 @@ pub enum Command {
     MarkRead(StoryList),
     /// Full-text search on Hacker News, in the title bar's search box.
     Search(String),
+    /// Sign in as another account kept on this device.
+    Switch(String),
     /// Anything else: a plain function to call.
     Run(Runner),
 }
@@ -184,6 +186,7 @@ pub fn run(command: &Command, cx: &mut App) {
             }
         }
         Command::Run(Runner(_, run)) => run(cx),
+        Command::Switch(name) => crate::state::account::accounts::switch(name, cx),
         Command::Search(_) => {}
     }
 }

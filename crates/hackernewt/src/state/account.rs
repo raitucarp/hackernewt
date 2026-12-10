@@ -10,6 +10,7 @@ use hn_api::web::{HnWeb, Session, WebError};
 
 use super::AppState;
 
+pub mod accounts;
 mod vote;
 pub use vote::{score, toggle_vote};
 
@@ -23,6 +24,10 @@ pub struct Account {
     /// Votes cast here, by item: (its points when voted, +1 or -1). Shown
     /// until Hacker News reports a new score (see `vote::score`).
     bumped: std::collections::HashMap<ItemId, (i64, i64)>,
+    /// Other accounts signed in on this device (see `accounts`).
+    saved: Vec<Session>,
+    /// The sign-in form is open to add another account.
+    adding: bool,
     pub busy: bool,
     pub status: Option<SharedString>,
 }
@@ -33,7 +38,7 @@ pub fn init(cx: &mut App) {
     let session = AppState::hub(cx).store().setting::<String>(SESSION_KEY).and_then(Session::from_cookie);
     // Demo mode never talks to Hacker News, signed in or not.
     let web = if AppState::hub(cx).is_demo() { HnWeb::offline() } else { HnWeb::default() };
-    cx.set_global(Account { web, session, ..Default::default() });
+    cx.set_global(Account { web, session, saved: accounts::load(cx), ..Default::default() });
 }
 
 pub fn get(cx: &App) -> &Account {
@@ -49,6 +54,9 @@ pub fn voted(id: ItemId, cx: &App) -> bool {
 }
 
 fn save(session: Option<&Session>, cx: &mut App) {
+    if AppState::hub(cx).is_demo() {
+        return;
+    }
     let cookie = session.map(|s| s.cookie().to_string()).unwrap_or_default();
     if let Err(err) = AppState::hub(cx).store().set_setting(SESSION_KEY, &cookie) {
         log::warn!("could not save the HN session: {err}");
@@ -83,7 +91,7 @@ pub fn sign_in(acct: String, pw: String, cx: &mut App) {
             Ok(session) => {
                 save(Some(&session), cx);
                 let name = session.user().to_string();
-                cx.global_mut::<Account>().session = Some(session);
+                accounts::signed_in(session, cx);
                 set_status(false, Some(format!("Signed in as @{name}")), cx);
                 super::inbox::check(cx);
             }
@@ -99,13 +107,15 @@ pub fn set_demo_user(name: &str, cx: &mut App) {
     cx.global_mut::<Account>().session = Session::from_cookie(format!("{name}&demo"));
 }
 
-/// Forget the cookie on this device.
+/// Forget the cookie on this device; another account kept here, if any,
+/// is signed in instead.
 pub fn sign_out(cx: &mut App) {
     save(None, cx);
     let account = cx.global_mut::<Account>();
-    account.session = None;
+    let gone = account.session.take().map(|s| s.user().to_string());
     account.voted.clear();
     set_status(false, Some("Signed out".into()), cx);
+    accounts::after_sign_out(gone, cx);
 }
 
 fn expired(err: &WebError, cx: &mut App) {

@@ -23,6 +23,8 @@ fn yours(cx: &App) -> Vec<Entry> {
         .map(|c| Entry::new(c.name.clone(), format!("Collection · {} saved", c.items.len()), AppIcon::Folder, Kind::Collection, Command::Go(Route::Saved(Some(c.id.clone())))))
         .collect();
     out.extend(follows::list(cx).names().into_iter().map(|name| Entry::new(name.clone(), "Someone you follow", AppIcon::UserCheck, Kind::Person, Command::Go(Route::User(name)))));
+    let switch = |name: String| Entry::new(format!("Switch to @{name}"), "Another account signed in here", AppIcon::Swap, Kind::Action, Command::Switch(name));
+    out.extend(crate::state::account::accounts::others(cx).into_iter().map(switch));
     out.extend(crate::state::drafts::all(cx).into_iter().map(|(parent, draft)| {
         let start: String = draft.text.split_whitespace().take(8).collect::<Vec<_>>().join(" ");
         let hint = format!("Unsent reply draft, typed {}", crate::util::time::ago_phrase(draft.at));
