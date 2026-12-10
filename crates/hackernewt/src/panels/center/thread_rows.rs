@@ -61,6 +61,7 @@ impl Render for ThreadView {
             return div().size_full().children((0..3).map(|_| PostSkeleton::new(3))).into_any_element();
         }
         self.scroll_to_match();
+        self.note_place(cx);
         self.scroll_to_reply(cx);
         let view = cx.entity().downgrade();
         let rows = list(self.list.clone(), move |ix, _, cx| {
@@ -70,7 +71,8 @@ impl Render for ThreadView {
         .size_full();
         let probe = self.width.probe(cx.weak_entity(), |this, _| this.list.remeasure_items(0..this.rows.len()));
         let pinned = self.pinned(cx);
-        let body = div().flex_1().min_h_0().relative().child(probe).child(rows).child(scrollbar::overlay("thread-scrollbar", &self.list)).children(pinned);
+        let resume = self.resume_pill(cx);
+        let body = div().flex_1().min_h_0().relative().child(probe).child(rows).child(scrollbar::overlay("thread-scrollbar", &self.list)).children(pinned).children(resume);
         let bar = self.find_bar(cx);
         // Reading width: the thread keeps a column of its own in the middle.
         let column = div().size_full().flex().flex_col().when_some(crate::state::prefs::get(cx).reading_width.max(), |el, w| el.max_w(px(w)));

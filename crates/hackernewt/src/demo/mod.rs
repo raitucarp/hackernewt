@@ -74,6 +74,9 @@ pub struct Demo {
     pub trends: Vec<(ItemId, Vec<Sample>)>,
     /// The demo's own data folder.
     pub paths: Option<AppPaths>,
+    /// The fixture's whole `app` section: newer features seed themselves
+    /// from their own key in it.
+    pub extra: serde_json::Value,
 }
 
 impl Global for Demo {}
@@ -100,6 +103,7 @@ impl Demo {
         self.visited = seed.visited.into_iter().filter_map(|v| visit(&item, v.id, v.new)).collect();
         self.json_text = self.json.and_then(item).and_then(|i| serde_json::to_string_pretty(&i).ok());
         self.trends = trends::curves(fixture.items(), hn_cache::now());
+        self.extra = args::raw(&self.fixture);
         let paths = fresh_folder()?;
         self.paths = Some(paths.clone());
         Ok((paths, fixture))

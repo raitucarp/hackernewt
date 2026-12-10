@@ -61,6 +61,8 @@ pub struct ThreadView {
     pub(super) visit: Option<hn_cache::ReadMark>,
     /// Items this thread shows; changes elsewhere are ignored.
     pub(super) watched: HashSet<ItemId>,
+    /// Where you stopped last time, offered until you scroll (`thread_resume`).
+    pub(super) offer: Option<crate::state::resume::Spot>,
     _subs: Vec<Subscription>,
 }
 
@@ -96,6 +98,7 @@ impl ThreadView {
             find: None,
             visit: reading::mark(id, cx),
             watched: HashSet::from([id]),
+            offer: crate::state::resume::get(id, cx),
             _subs: subs,
         };
         this.sync(None, cx);

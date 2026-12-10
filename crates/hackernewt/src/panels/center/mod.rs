@@ -58,6 +58,7 @@ mod thread_next;
 mod thread_order;
 mod thread_poster;
 mod thread_replies;
+mod thread_resume;
 mod thread_rows;
 mod thread_sticky;
 mod thread_tree;

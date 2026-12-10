@@ -129,6 +129,13 @@ pub(super) struct WatchSeed {
     pub new: i64,
 }
 
+/// The fixture's `app` section as written, for features that read their
+/// own key from it (`resume`, `people_notes`, ...).
+pub(super) fn raw(fixture: &Path) -> serde_json::Value {
+    let text = std::fs::read_to_string(fixture).unwrap_or_default();
+    serde_json::from_str::<serde_json::Value>(&text).ok().and_then(|v| v.get("app").cloned()).unwrap_or_default()
+}
+
 pub(super) fn seed(fixture: &Path) -> Result<Seed, String> {
     #[derive(Deserialize)]
     struct File {

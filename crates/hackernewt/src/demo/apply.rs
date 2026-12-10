@@ -35,6 +35,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     }
     watching::set_demo(&demo.watching, cx);
     crate::state::reading::set_demo(&demo.visited, cx);
+    crate::state::resume::set_demo(&demo.extra, cx);
     if let Some(name) = &demo.signed_in {
         crate::state::account::set_demo_user(name, cx);
     }
