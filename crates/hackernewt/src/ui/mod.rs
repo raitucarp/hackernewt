@@ -27,6 +27,8 @@ pub mod rich_text;
 pub mod save_menu;
 pub mod scrollbar;
 pub mod skeleton;
+pub mod thread_markdown;
+pub mod toast;
 pub mod trend;
 pub mod undo;
 pub mod user_card;
