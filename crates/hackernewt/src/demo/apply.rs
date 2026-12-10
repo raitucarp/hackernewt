@@ -25,7 +25,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::recent_searches::set_demo(&demo.recent_searches, cx);
     crate::state::rising::check(cx);
     for item in &demo.saved {
-        collections::toggle_bookmark(item, cx);
+        collections::save(item, cx);
     }
     collections::update(cx, |lib| demo.notes.iter().for_each(|(id, note)| lib.set_note(*id, note)));
     follows::set_demo_new(demo.following_new, cx);

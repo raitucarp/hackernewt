@@ -137,10 +137,14 @@ pub fn run(command: &Command, cx: &mut App) {
         Command::Back => AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)),
         Command::MarkRead(list) => {
             let ids = AppState::hub(cx).store().list(*list).map(|s| s.value).unwrap_or_default();
-            let marked = crate::state::reading::mark_all(&ids, cx);
+            use crate::state::reading;
+            // Each story's visit before, so Undo can put it back.
+            let before: Vec<_> = ids.iter().map(|id| (*id, reading::mark(*id, cx))).collect();
+            let marked = reading::mark_all(&ids, cx);
             let said = format!("Marked {marked} {} in {} as read", crate::util::format::noun(marked, "story", "stories"), list.label());
             if let Some(window) = cx.active_window() {
-                let _ = window.update(cx, |_, window, cx| gpui_kit::component::WindowExt::push_notification(window, said, cx));
+                let undo = move |_: &mut gpui_kit::Window, cx: &mut App| before.iter().for_each(|(id, mark)| reading::set(*id, *mark, cx));
+                let _ = window.update(cx, |_, window, cx| crate::ui::undo::offer(said, undo, window, cx));
             }
         }
         Command::Search(_) => {}

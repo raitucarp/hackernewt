@@ -1,6 +1,7 @@
 //! "Save to" in an item's right-click menu: every collection with a check
 //! when the item is in it, and a way to start a new one. A saved post also
-//! gets "Add note…" (or "Edit note…" and "Remove note").
+//! gets "Add note…" (or "Edit note…" and "Remove note"). Removing a post
+//! or a note offers Undo.
 
 use gpui_kit::component::Icon;
 use gpui_kit::component::WindowExt as _;
@@ -11,6 +12,18 @@ use hn_api::{Item, ItemId};
 use crate::state::collections;
 use crate::ui::icons::AppIcon;
 use crate::ui::name_prompt;
+
+/// The bookmark button and `s`: save to "Saved", or take the post out of
+/// every collection, with Undo.
+pub fn bookmark(item: &Item, window: &mut Window, cx: &mut App) {
+    if !collections::contains(item.id, cx) {
+        collections::save(item, cx);
+        window.push_notification("Saved", cx);
+        return;
+    }
+    let taken = collections::take(item.id, cx);
+    crate::ui::undo::offer("Removed from your collections", move |_, cx| collections::update(cx, |lib| lib.put_back(taken.clone())), window, cx);
+}
 
 fn entries(menu: PopupMenu, item: &Item, cx: &Context<PopupMenu>) -> PopupMenu {
     let lib = collections::library(cx);
@@ -72,7 +85,8 @@ fn notes(menu: PopupMenu, id: ItemId, cx: &Context<PopupMenu>) -> PopupMenu {
         return menu;
     }
     menu.item(PopupMenuItem::new("Remove note").on_click(move |_, window, cx| {
+        let Some(old) = collections::library(cx).note(id).map(str::to_string) else { return };
         collections::update(cx, |lib| lib.set_note(id, ""));
-        window.push_notification("Note removed", cx);
+        crate::ui::undo::offer("Note removed", move |_, cx| collections::update(cx, |lib| lib.set_note(id, &old)), window, cx);
     }))
 }

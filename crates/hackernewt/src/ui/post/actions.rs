@@ -7,7 +7,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, ClipboardItem, Hsla, SharedString, div, px};
 use hn_api::{Item, ItemKind, endpoints};
 
-use crate::state::{AppState, Route, account, collections, reading, watching};
+use crate::state::{AppState, Route, account, reading, watching};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::util::format;
@@ -57,10 +57,7 @@ fn action_lit(key: &SharedString, slot: &str, icon: AppIcon, label: Option<Strin
                 Act::Copy(url) => cx.write_to_clipboard(ClipboardItem::new_string(url.clone())),
                 Act::Vote(id) => account::toggle_vote(*id, cx),
                 Act::SignIn => crate::state::settings_tab::open(crate::state::settings_tab::SettingsTab::Account, cx),
-                Act::Bookmark(item) => {
-                    let done = collections::toggle_bookmark(item, cx);
-                    window.push_notification(done, cx);
-                }
+                Act::Bookmark(item) => crate::ui::save_menu::bookmark(item, window, cx),
                 Act::Watch(item) => {
                     let said = watching::toggle(item, cx);
                     window.push_notification(said, cx);
