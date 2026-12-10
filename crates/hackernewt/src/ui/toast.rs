@@ -6,8 +6,11 @@ use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::notification::Notification;
 use gpui_kit::{App, SharedString};
 
+/// A button on the message: its label, and what it runs.
+pub type Action = (&'static str, fn(&mut App));
+
 /// Show `message`; `action` adds a button with its label that runs it.
-pub fn show(message: String, action: Option<(&'static str, fn(&mut App))>, cx: &mut App) {
+pub fn show(message: String, action: Option<Action>, cx: &mut App) {
     let Some(window) = cx.active_window().or_else(|| cx.windows().first().copied()) else { return };
     let _ = window.update(cx, |_, window, cx| {
         let mut note = Notification::new().message(SharedString::from(message)).autohide(true);

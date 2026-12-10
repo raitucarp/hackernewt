@@ -95,6 +95,12 @@ fn answers(reply: &Item, parent: Option<&Item>, new: bool, p: &Palette) -> impl 
         })
 }
 
+/// "Replies to @name", the name opening its profile card.
+fn heading(name: &str, p: &Palette) -> impl IntoElement {
+    let who = crate::ui::user_name::UserName::new("inbox", name.to_string()).label(format!("@{name}"));
+    div().flex().gap(px(4.)).text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child("Replies to").child(who)
+}
+
 fn bar(name: &str, p: &Palette, cx: &App) -> impl IntoElement {
     let status = match cx.global::<Inbox>().status {
         Status::Checking => " · Checking…",
@@ -118,16 +124,7 @@ fn bar(name: &str, p: &Palette, cx: &App) -> impl IntoElement {
                 .min_w_0()
                 .flex()
                 .flex_col()
-                .child(
-                    div()
-                        .flex()
-                        .gap(px(4.))
-                        .text_sm()
-                        .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                        .text_color(p.text)
-                        .child("Replies to")
-                        .child(crate::ui::user_name::UserName::new("inbox", name.to_string()).label(format!("@{name}"))),
-                )
+                .child(heading(name, p))
                 .child(div().text_xs().text_color(p.muted).truncate().child(format!("Direct replies to the last {INBOX_WATCHED} posts, checked every few minutes{status}"))),
         )
         .when_some(reset, |el, label| el.child(pill("inbox-reset", label, AppIcon::User, false, p).on_click(|_, _, cx| inbox::set_name("", cx))))
