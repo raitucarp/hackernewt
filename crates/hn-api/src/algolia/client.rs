@@ -7,8 +7,8 @@ use crate::error::Result;
 
 /// Run a search. An empty query returns an empty response without a request.
 pub async fn search(client: &HnClient, query: &SearchQuery) -> Result<SearchResponse> {
-    // No words is fine when one person's posts are asked for.
-    if query.text.trim().is_empty() && query.author.is_none() {
+    // No words is fine for one person's posts, or a day's front page.
+    if query.text.trim().is_empty() && query.author.is_none() && !query.tags.contains(&super::SearchTag::FrontPage) {
         return Ok(SearchResponse::default());
     }
     if client.fixture().is_some() {

@@ -71,6 +71,7 @@ impl CenterPanel {
                 let page = cx.new(|cx| history::HistoryView::new(window, cx));
                 (Current::History(page.clone()), page.into(), "History".into())
             }
+            Route::Past(day) => (Current::Other, cx.new(|cx| super::past::PastView::new(day, window, cx)).into(), "Past front pages".into()),
             Route::Submit => (Current::Other, cx.new(|cx| submit::SubmitView::new(window, cx)).into(), "Submit a story".into()),
             Route::Settings => (Current::Other, cx.new(|cx| SettingsView::new(window, cx)).into(), "Settings".into()),
         }

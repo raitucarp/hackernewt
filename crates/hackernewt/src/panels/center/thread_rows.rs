@@ -37,6 +37,7 @@ impl ThreadView {
                 }
                 None => PostSkeleton::new(3).into_any_element(),
             },
+            Row::Discussed => self.discussed_row(cx),
             Row::Trend => self.item(self.id, cx).and_then(|item| crate::ui::trend::panel(&item, cx)).unwrap_or_else(|| div().into_any_element()),
             Row::Composer => self.composer.clone().into_any_element(),
             Row::Header => self.header_row(cx),

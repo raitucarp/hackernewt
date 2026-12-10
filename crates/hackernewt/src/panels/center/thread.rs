@@ -25,6 +25,8 @@ pub(super) enum Row {
     Focus,
     /// How the story's points and comments grew.
     Trend,
+    /// Earlier threads about the same link.
+    Discussed,
     Composer,
     Header,
     /// The first `shown` direct replies, as one masonry.
@@ -61,6 +63,8 @@ pub struct ThreadView {
     pub(super) visit: Option<hn_cache::ReadMark>,
     /// Items this thread shows; changes elsewhere are ignored.
     pub(super) watched: HashSet<ItemId>,
+    /// "Show all" pressed on the earlier discussions.
+    pub(super) all_discussed: bool,
     /// Where you stopped last time, offered until you scroll (`thread_resume`).
     pub(super) offer: Option<crate::state::resume::Spot>,
     _subs: Vec<Subscription>,
@@ -77,6 +81,7 @@ impl ThreadView {
         subs.push(crate::ui::offline_note::follow(cx, |this, cx| this.sync(None, cx)));
         // An article arrived for reading mode.
         subs.push(cx.observe_global::<crate::state::articles::Articles>(|this, cx| this.sync(None, cx)));
+        subs.push(cx.observe_global::<crate::state::discussed::Discussed>(|this, cx| this.sync(None, cx)));
         // Columns or chain depth changed: chunks change shape and height.
         subs.push(cx.observe_global::<prefs::Prefs>(|this, cx| {
             this.sync(None, cx);
@@ -99,6 +104,7 @@ impl ThreadView {
             visit: reading::mark(id, cx),
             watched: HashSet::from([id]),
             offer: crate::state::resume::get(id, cx),
+            all_discussed: false,
             _subs: subs,
         };
         this.sync(None, cx);
@@ -123,6 +129,7 @@ impl ThreadView {
         }
         let shape = self.reply_shape(cx);
         let newest = prefs::get(cx).newest_first;
+        let earlier = store.read(cx).get(self.id).cloned().and_then(|item| crate::state::discussed::of(&item, cx));
         let read = store.read(cx);
         let Some(item) = read.get(self.id).cloned() else { return };
         let mut next: Vec<(Row, usize)> = ancestors.into_iter().map(|id| (Row::Ancestor(id), read.get(id).is_some() as usize)).collect();
@@ -132,6 +139,10 @@ impl ThreadView {
         }
         if crate::ui::trend::of(&item, cx).is_some() {
             next.push((Row::Trend, 1));
+        }
+        if let Some(earlier) = earlier {
+            // Its size changes with "Show all", so that re-measures it too.
+            next.push((Row::Discussed, earlier.len() * 2 + usize::from(self.all_discussed)));
         }
         next.extend([Row::Composer, Row::Header].map(|r| (r, 1)));
         let mut edited: Vec<bool> = next.iter().map(|(r, _)| matches!(r, Row::Ancestor(id) if changed.is_some_and(|c| c.contains(id)))).collect();

@@ -97,6 +97,7 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
         feed("Show HN", "Things people made", AppIcon::NavShow, StoryList::Show, "5"),
         feed("Jobs", "Hiring posts", AppIcon::NavJobs, StoryList::Job, "6"),
         page("Rising", "Stories gaining points fastest", AppIcon::Trend, Route::Rising).keys("7"),
+        page("Past front pages", "Any day's front page, yesterday's first", AppIcon::Calendar, Route::Past(crate::panels::center::yesterday())),
         page("Saved", "Your bookmarks and collections", AppIcon::Bookmark, Route::Saved(None)),
         page("Watching", "New comments on stories you watch", AppIcon::Eye, Route::Watching).keys("8"),
         page("History", "Stories you've read, latest first", AppIcon::Clock, Route::History).keys(if MAC { "⌘ Y" } else { "Ctrl H" }),

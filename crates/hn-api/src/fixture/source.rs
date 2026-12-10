@@ -48,6 +48,10 @@ pub(super) struct SourceStory {
     pub score: i64,
     #[serde(default)]
     pub comments: Vec<SourceComment>,
+    /// An older story: found by search (past front pages, earlier
+    /// discussions) but left out of the feeds.
+    #[serde(default)]
+    pub archive: bool,
 }
 
 #[derive(Debug, Deserialize)]

@@ -5,6 +5,7 @@ pub mod account;
 pub mod articles;
 pub mod batch;
 pub mod collections;
+pub mod discussed;
 pub mod drafts;
 pub mod filters;
 pub mod follows;

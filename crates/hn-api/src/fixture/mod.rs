@@ -64,7 +64,8 @@ impl Fixture {
         let source: source::Source = serde_json::from_str(text)?;
         let items = source::items(&source.stories, now).map_err(FixtureError::Invalid)?;
         let users = source::users(&source.users, &items, now).map_err(FixtureError::Invalid)?;
-        let mut fixture = Self { lists: lists(&items), users, json: source.json, ..Self::default() };
+        let archived: std::collections::HashSet<ItemId> = source.stories.iter().filter(|s| s.archive).map(|s| s.id).collect();
+        let mut fixture = Self { lists: lists(&items, &archived), users, json: source.json, ..Self::default() };
         for (url, preview) in source.previews {
             let host = url::Url::parse(&url).ok().and_then(|u| u.host_str().map(String::from)).unwrap_or_default();
             let image = preview.image.map(|file| {
@@ -153,8 +154,8 @@ impl Fixture {
 }
 
 /// The story lists: top in fixture order, the rest derived from it.
-fn lists(items: &[Item]) -> HashMap<&'static str, Vec<ItemId>> {
-    let roots: Vec<&Item> = items.iter().filter(|i| i.parent.is_none()).collect();
+fn lists(items: &[Item], archived: &std::collections::HashSet<ItemId>) -> HashMap<&'static str, Vec<ItemId>> {
+    let roots: Vec<&Item> = items.iter().filter(|i| i.parent.is_none() && !archived.contains(&i.id)).collect();
     let ids = |pick: &dyn Fn(&Item) -> bool| roots.iter().filter(|i| pick(i)).map(|i| i.id).collect::<Vec<_>>();
     let story = |i: &Item| i.kind != ItemKind::Job;
     let mut new: Vec<&Item> = roots.iter().copied().filter(|i| story(i)).collect();

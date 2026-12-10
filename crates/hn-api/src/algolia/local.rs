@@ -18,13 +18,13 @@ pub fn answer(url: &str, items: &[Item], by_id: &HashMap<ItemId, Item>) -> Searc
     let words: Vec<String> = query.to_lowercase().split_whitespace().map(String::from).collect();
     let in_urls = param("restrictSearchableAttributes").as_deref() == Some("url");
     let wanted = param("tags").map(|t| groups(&t)).unwrap_or_default();
-    let since: i64 = param("numericFilters").and_then(|f| f.strip_prefix("created_at_i>=").and_then(|n| n.parse().ok())).unwrap_or(i64::MIN);
+    let (since, until) = times(param("numericFilters").as_deref().unwrap_or_default());
     let page: usize = param("page").and_then(|p| p.parse().ok()).unwrap_or(0);
     let per_page: usize = param("hitsPerPage").and_then(|p| p.parse().ok()).unwrap_or(20).max(1);
 
     let mut found: Vec<&Item> = items
         .iter()
-        .filter(|item| item.is_visible() && item.time >= since)
+        .filter(|item| item.is_visible() && (since..until).contains(&item.time))
         .filter(|item| {
             let tags = tags(item);
             wanted.iter().all(|group| group.iter().any(|t| tags.contains(t)))
@@ -43,6 +43,19 @@ pub fn answer(url: &str, items: &[Item], by_id: &HashMap<ItemId, Item>) -> Searc
     let total = found.len();
     let hits = found.into_iter().skip(page * per_page).take(per_page).map(|item| hit(item, by_id)).collect();
     SearchResponse { hits, total: total as u64, page: page as u32, pages: total.div_ceil(per_page) as u32, processing_ms: 1, query }
+}
+
+/// The `created_at_i>=` and `created_at_i<` bounds in `numericFilters`.
+fn times(filters: &str) -> (i64, i64) {
+    let (mut since, mut until) = (i64::MIN, i64::MAX);
+    for filter in filters.split(',') {
+        if let Some(n) = filter.strip_prefix("created_at_i>=").and_then(|n| n.parse().ok()) {
+            since = n;
+        } else if let Some(n) = filter.strip_prefix("created_at_i<").and_then(|n| n.parse().ok()) {
+            until = n;
+        }
+    }
+    (since, until)
 }
 
 /// Algolia's `tags` filter as groups that must all match, each satisfied by
@@ -86,6 +99,10 @@ fn tags(item: &Item) -> Vec<String> {
     }
     if item.title().starts_with("Show HN") {
         tags.push("show_hn".into());
+    }
+    // Here a story "made the front page" with a hundred points or more.
+    if item.kind == ItemKind::Story && item.score >= 100 {
+        tags.push("front_page".into());
     }
     tags
 }
