@@ -1,6 +1,6 @@
 //! "Save to" in an item's right-click menu: every collection with a check
 //! when the item is in it, and a way to start a new one. A saved post also
-//! gets "Add note…" (or "Edit note…" and "Remove note"). Removing a post
+//! gets "Tags…" and "Add note…" (or "Edit note…" and "Remove note"). Removing a post
 //! or a note offers Undo.
 
 use gpui_kit::component::Icon;
@@ -72,6 +72,13 @@ pub fn edit_note(id: ItemId, window: &mut Window, cx: &mut App) {
     name_prompt::ask("Note", &note, "A line to remember it by", "Save note", done, window, cx);
 }
 
+/// Ask for the tags on saved post `id`, starting from the ones it has.
+pub fn edit_tags(id: ItemId, window: &mut Window, cx: &mut App) {
+    let tags = collections::library(cx).tags(id).join(", ");
+    let done = move |text: String, _: &mut Window, cx: &mut App| collections::update(cx, |lib| lib.set_tags(id, collections::tags::parse(&text)));
+    name_prompt::ask("Tags", &tags, "Tags, separated by commas", "Save tags", done, window, cx);
+}
+
 /// The note entries, for a saved post.
 fn notes(menu: PopupMenu, id: ItemId, cx: &Context<PopupMenu>) -> PopupMenu {
     let lib = collections::library(cx);
@@ -79,6 +86,7 @@ fn notes(menu: PopupMenu, id: ItemId, cx: &Context<PopupMenu>) -> PopupMenu {
         return menu;
     }
     let has = lib.note(id).is_some();
+    let menu = menu.item(PopupMenuItem::new("Tags…").icon(Icon::default().path(AppIcon::Tag.path())).on_click(move |_, window, cx| edit_tags(id, window, cx)));
     let icon = Icon::default().path(AppIcon::Quill.path());
     let menu = menu.item(PopupMenuItem::new(if has { "Edit note…" } else { "Add note…" }).icon(icon).on_click(move |_, window, cx| edit_note(id, window, cx)));
     if !has {

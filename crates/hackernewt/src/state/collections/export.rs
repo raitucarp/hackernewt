@@ -28,6 +28,9 @@ pub struct Entry {
     /// Your note on it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// Your tags on it.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
     pub saved: String,
 }
 
@@ -46,6 +49,7 @@ impl Entry {
             comments: item.filter(|_| !comment).map(|i| i.descendants),
             text: item.and_then(|i| i.text.as_deref()).map(html::plain).filter(|t| !t.is_empty()),
             note: None,
+            tags: Vec::new(),
             saved: time::day(mark.added),
         }
     }
@@ -53,6 +57,11 @@ impl Entry {
     /// With your note on it.
     pub fn noted(self, note: Option<&str>) -> Self {
         Self { note: note.map(str::to_string), ..self }
+    }
+
+    /// With your tags on it.
+    pub fn tagged(self, tags: &[String]) -> Self {
+        Self { tags: tags.to_vec(), ..self }
     }
 }
 
@@ -104,6 +113,9 @@ fn line(e: &Entry) -> String {
     if let Some(note) = &e.note {
         out.push_str(&format!("  Note: {note}\n"));
     }
+    if !e.tags.is_empty() {
+        out.push_str(&format!("  Tags: {}\n", e.tags.iter().map(|t| format!("#{t}")).collect::<Vec<_>>().join(" ")));
+    }
     if let Some(text) = &e.text {
         let quoted: Vec<String> = text.lines().filter(|l| !l.trim().is_empty()).map(|l| format!("  > {l}")).collect();
         out.push_str(&format!("{}\n", quoted.join("\n  >\n")));
@@ -142,10 +154,12 @@ mod tests {
     #[test]
     fn comments_quote_their_text_and_unknown_items_keep_the_saved_title() {
         let comment = Item { id: 2, kind: ItemKind::Comment, by: Some("cy".into()), text: Some("One<p>Two".into()), ..Item::default() };
-        let entries = vec![Entry::of(&mark(2), Some(&comment)).noted(Some("Quote this")), Entry::of(&mark(3), None)];
+        let entries = vec![Entry::of(&mark(2), Some(&comment)).noted(Some("Quote this")).tagged(&["rust".into()]), Entry::of(&mark(3), None)];
         let md = markdown("All", &[Section { name: "Saved".into(), items: entries.clone() }, Section { name: "Empty".into(), items: vec![] }], "2025-12-06");
         assert!(
-            md.contains("## Saved\n\n- [Saved title](https://news.ycombinator.com/item?id=2)\n  by cy · saved 2025-12-06\n  Note: Quote this\n  > One\n  >\n  > Two\n"),
+            md.contains(
+                "## Saved\n\n- [Saved title](https://news.ycombinator.com/item?id=2)\n  by cy · saved 2025-12-06\n  Note: Quote this\n  Tags: #rust\n  > One\n  >\n  > Two\n"
+            ),
             "{md}"
         );
         assert!(md.contains("- [Saved title](https://news.ycombinator.com/item?id=3)\n  by ann"), "{md}");

@@ -45,11 +45,14 @@ pub struct Library {
     /// Your notes on saved posts, by id.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub notes: BTreeMap<ItemId, String>,
+    /// Your tags on saved posts, by id (see `tags`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub tags: BTreeMap<ItemId, Vec<String>>,
 }
 
 impl Default for Library {
     fn default() -> Self {
-        Self { version: VERSION, collections: vec![Collection { id: SAVED.into(), name: "Saved".into(), items: Vec::new() }], notes: BTreeMap::new() }
+        Self { version: VERSION, collections: vec![Collection { id: SAVED.into(), name: "Saved".into(), items: Vec::new() }], notes: BTreeMap::new(), tags: BTreeMap::new() }
     }
 }
 
@@ -86,7 +89,7 @@ impl Library {
             Some(ix) => {
                 c.items.remove(ix);
                 if !self.contains(bookmark.id) {
-                    self.notes.remove(&bookmark.id);
+                    self.drop_extras(bookmark.id);
                 }
                 false
             }
@@ -102,7 +105,7 @@ impl Library {
         for c in &mut self.collections {
             c.items.retain(|b| b.id != item);
         }
-        self.notes.remove(&item);
+        self.drop_extras(item);
     }
 
     /// Your note on a saved post.

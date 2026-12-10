@@ -28,6 +28,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
         collections::save(item, cx);
     }
     collections::update(cx, |lib| demo.notes.iter().for_each(|(id, note)| lib.set_note(*id, note)));
+    collections::set_demo(&demo.extra, cx);
     follows::set_demo_new(demo.following_new, cx);
     // Oldest first, so the first name in the fixture ends up on top.
     for name in demo.following.iter().rev() {

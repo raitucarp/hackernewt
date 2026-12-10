@@ -12,13 +12,14 @@ use super::model::{Bookmark, Collection, Library, SAVED};
 pub struct Taken {
     places: Vec<(String, usize, Bookmark)>,
     note: Option<String>,
+    tags: Vec<String>,
 }
 
 impl Library {
     /// Take `item` out of every collection, keeping what it takes to undo.
     pub fn take(&mut self, item: ItemId) -> Taken {
         let places = self.collections.iter().filter_map(|c| c.items.iter().position(|b| b.id == item).map(|ix| (c.id.clone(), ix, c.items[ix].clone()))).collect();
-        let taken = Taken { places, note: self.note(item).map(str::to_string) };
+        let taken = Taken { places, note: self.note(item).map(str::to_string), tags: self.tags(item).to_vec() };
         self.forget(item);
         taken
     }
@@ -34,6 +35,9 @@ impl Library {
         }
         if let (Some(id), Some(note)) = (id, taken.note) {
             self.notes.entry(id).or_insert(note);
+        }
+        if let Some(id) = id.filter(|_| !taken.tags.is_empty()) {
+            self.tags.entry(id).or_insert(taken.tags);
         }
     }
 }
@@ -98,6 +102,7 @@ mod tests {
             lib.toggle(c, Bookmark { id, added: 0, title: format!("#{id}"), by: "pg".into() });
         }
         lib.set_note(1, "keep");
+        lib.set_tags(1, vec!["rust".into()]);
         let before = lib.clone();
         let taken = lib.take(1);
         assert!(!lib.contains(1) && lib.note(1).is_none());

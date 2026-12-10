@@ -7,6 +7,7 @@ pub mod export;
 pub mod import;
 mod model;
 mod offline;
+pub mod tags;
 mod undo;
 
 use std::path::{Path, PathBuf};
@@ -100,6 +101,12 @@ pub fn save(item: &Item, cx: &mut App) {
 /// Take `item` out of every collection; what comes back undoes it.
 pub fn take(id: ItemId, cx: &mut App) -> Taken {
     update(cx, |lib| lib.take(id))
+}
+
+/// The demo's tags: `"app": { "tags": { "id": ["tag", …] } }`.
+pub fn set_demo(app: &serde_json::Value, cx: &mut App) {
+    let Some(tags) = app.get("tags").and_then(|t| serde_json::from_value::<std::collections::BTreeMap<ItemId, Vec<String>>>(t.clone()).ok()) else { return };
+    update(cx, |lib| tags.into_iter().for_each(|(id, tags)| lib.set_tags(id, tags)));
 }
 
 /// Add to or take out of one collection; `true` when it is now in.

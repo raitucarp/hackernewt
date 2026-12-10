@@ -28,6 +28,8 @@ pub struct Snapshot {
     #[serde(default)]
     pub notes: BTreeMap<ItemId, String>,
     #[serde(default)]
+    pub tags: BTreeMap<ItemId, Vec<String>>,
+    #[serde(default)]
     pub follows: Vec<String>,
     #[serde(default)]
     pub searches: Vec<String>,
@@ -45,6 +47,7 @@ pub fn take(device: &str, cx: &App) -> Snapshot {
         at: 0,
         collections: lib.collections.iter().map(|c| (c.id.clone(), c.name.clone(), c.items.clone())).collect(),
         notes: lib.notes.clone(),
+        tags: lib.tags.clone(),
         follows: follows::list(cx).people.iter().map(|f| f.name.clone()).collect(),
         searches: saved_searches::list(cx).into_iter().map(|s| s.text).collect(),
         feeds: custom_feeds::list(cx).to_vec(),
@@ -73,6 +76,12 @@ pub fn add(other: &Snapshot, cx: &mut App) -> usize {
                 lib.set_note(*item, note);
                 n += 1;
             }
+        }
+        let tagged: Vec<(ItemId, Vec<String>)> =
+            other.tags.iter().filter(|(id, _)| lib.contains(**id)).map(|(id, tags)| (*id, tags.iter().filter(|t| !lib.tags(*id).contains(t)).cloned().collect())).collect();
+        for (item, new) in tagged {
+            n += new.len();
+            lib.add_tags(item, &new);
         }
         n
     });
