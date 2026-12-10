@@ -7,7 +7,8 @@
 //!   j/k next/previous · Enter open · o open link · s save · r reading mode (threads) ·
 //!   n/p next/previous page (in a thread: next/previous new comment) ·
 //!   1–6 switch feed · 7 Rising · 8 Watching · / search · ? or F1 every
-//!   shortcut · Backspace or Esc back.
+//!   shortcut · Backspace or Esc back · G then a letter goes to a page
+//!   (see `keys_goto`).
 //! * With vim-style keys on ("Vim" joins the reader's context): gg / G
 //!   first / last · Ctrl+D / Ctrl+U five down / up · h back · l open ·
 //!   / find in a thread (search elsewhere).
@@ -66,6 +67,7 @@ pub fn init(cx: &mut App) {
     let r = Some(READER);
     // The keys you can change (palette, search, j/k, …) are bound there.
     crate::keys_custom::init(cx);
+    crate::keys_goto::init(cx);
     cx.bind_keys([
         KeyBinding::new(find, FindInThread, None),
         KeyBinding::new(text[0], TextBigger, None),

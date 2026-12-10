@@ -15,6 +15,7 @@ mod demo;
 mod desktop;
 mod keys;
 mod keys_custom;
+mod keys_goto;
 mod logging;
 mod panels;
 mod state;
