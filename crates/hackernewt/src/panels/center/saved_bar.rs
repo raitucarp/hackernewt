@@ -1,5 +1,6 @@
 //! The bar above saved posts: a chip per collection with its count (right-
-//! click one of yours to rename or delete it), "New collection", Export,
+//! click one of yours to rename or delete it), Select (many at once),
+//! "New collection", Export,
 //! and a button that shows the collections file on disk.
 
 use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
@@ -40,6 +41,7 @@ fn chip(id: &str, label: String, count: usize, active: bool, p: &Palette) -> Sta
 
 pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyElement {
     let find = super::saved_find::field(&view.query, p);
+    let selecting = view.selecting;
     let lib = collections::library(cx);
     let filter = view.filter.clone().filter(|id| lib.get(id).is_some());
     let mut chips = vec![chip("all", "All".into(), lib.all().len(), filter.is_none(), p).on_click(cx.listener(|this, _, _, cx| this.show(None, cx))).into_any_element()];
@@ -93,6 +95,8 @@ pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyEle
     let export = icon_pill("saved-export", AppIcon::Download, "Export as Markdown (name the file .json for JSON)", p)
         .on_click(move |_, window, cx| super::saved_export::export(shown.clone(), window, cx));
     let import = icon_pill("saved-import", AppIcon::Upload, "Import bookmarks from a Markdown or JSON file", p).on_click(|_, window, cx| super::saved_import::import(window, cx));
+    let select = pill("saved-select", if selecting { "Done" } else { "Select" }, AppIcon::Check, selecting, p)
+        .on_click(cx.listener(move |this, _, _, cx| this.set_selecting(!selecting, cx)));
     let reveal = icon_pill("saved-file", AppIcon::Folder, "Show the collections file", p).on_click(|_, _, cx| cx.reveal_path(&collections::file(cx)));
     div()
         .flex()
@@ -105,6 +109,7 @@ pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyEle
         .border_color(p.hairline)
         .child(div().flex_1().min_w_0().flex().flex_wrap().gap(px(6.)).children(chips))
         .child(find)
+        .child(select)
         .child(create)
         .child(import)
         .child(export)

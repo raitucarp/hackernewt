@@ -3,6 +3,7 @@
 //! a file that cannot be read is set aside as `collections.json.bad` rather
 //! than overwritten.
 
+mod bulk;
 pub mod export;
 pub mod import;
 mod model;

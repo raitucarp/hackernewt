@@ -2,12 +2,15 @@
 //! as framed masonry cards. Items load like anywhere else; until they do,
 //! the title and author kept in the collections file stand in. A box in
 //! the bar filters them by words (see `saved_find`), a row of chips by
-//! your tags (see `saved_tags`).
+//! your tags (see `saved_tags`), and select mode acts on many at once
+//! (see `saved_select`).
 
+#[path = "saved_select.rs"]
+mod saved_select;
 #[path = "saved_tags.rs"]
 mod saved_tags;
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::scroll::ScrollableElement as _;
@@ -32,6 +35,9 @@ pub struct SavedView {
     pub(super) query: Entity<InputState>,
     /// The tag every bookmark shown must carry.
     pub(super) tag: Option<String>,
+    /// Whether clicks pick cards rather than open them, and those picked.
+    pub(super) selecting: bool,
+    pub(super) picked: BTreeSet<ItemId>,
     /// The bookmarks and the replies drawn under them.
     watched: HashSet<ItemId>,
     width: Width,
@@ -51,7 +57,17 @@ impl SavedView {
                 this.ensure(cx);
             }
         }));
-        let mut this = Self { filter, query, tag: None, watched: HashSet::new(), width: Width::default(), heights: Heights::new(cx, |_, _| {}), _subs: subs };
+        let mut this = Self {
+            filter,
+            query,
+            tag: None,
+            selecting: false,
+            picked: BTreeSet::new(),
+            watched: HashSet::new(),
+            width: Width::default(),
+            heights: Heights::new(cx, |_, _| {}),
+            _subs: subs,
+        };
         this.ensure(cx);
         this
     }
@@ -75,7 +91,21 @@ impl SavedView {
 
     pub(super) fn show(&mut self, filter: Option<String>, cx: &mut Context<Self>) {
         self.filter = filter;
+        self.picked.clear();
         self.ensure(cx);
+    }
+
+    pub(super) fn set_selecting(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.selecting = on;
+        self.picked.clear();
+        cx.notify();
+    }
+
+    fn toggle_pick(&mut self, id: ItemId, cx: &mut Context<Self>) {
+        if !self.picked.remove(&id) {
+            self.picked.insert(id);
+        }
+        cx.notify();
     }
 
     fn ensure(&mut self, cx: &mut Context<Self>) {
@@ -133,15 +163,21 @@ impl Render for SavedView {
                     None => stand_in(mark, &p),
                 };
                 let tile = super::saved_note::noted(tile, mark.id, lib.note(mark.id), &p);
-                saved_tags::under(tile, mark.id, lib.tags(mark.id), self.tag.as_deref(), &weak, &p)
+                let tile = saved_tags::under(tile, mark.id, lib.tags(mark.id), self.tag.as_deref(), &weak, &p);
+                if self.selecting {
+                    saved_select::wrap(tile, mark.id, self.picked.contains(&mark.id), &weak, &p)
+                } else {
+                    tile
+                }
             })
             .collect();
         let empty = tiles.is_empty();
         let narrowed = !typed.is_empty() || self.tag.is_some();
         let tags = saved_tags::row(self, &p, cx);
+        let strip = self.selecting.then(|| saved_select::strip(self, &p, cx));
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
-        div().size_full().flex().flex_col().child(saved_bar::bar(self, &p, cx)).children(tags).child(div().id("saved-scroll").flex_1().min_h_0().overflow_y_scrollbar().child(
-            div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).map(|el| {
+        div().size_full().flex().flex_col().child(saved_bar::bar(self, &p, cx)).children(tags).children(strip).child(
+            div().id("saved-scroll").flex_1().min_h_0().overflow_y_scrollbar().child(div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).map(|el| {
                 if empty && narrowed {
                     let what = if typed.is_empty() { String::new() } else { format!(" match “{typed}”") };
                     let tagged = self.tag.as_ref().map(|t| format!(" tagged #{t}")).unwrap_or_default();
@@ -151,7 +187,7 @@ impl Render for SavedView {
                 } else {
                     el.child(masonry(columns, 10., &self.heights, tiles, true))
                 }
-            }),
-        ))
+            })),
+        )
     }
 }
