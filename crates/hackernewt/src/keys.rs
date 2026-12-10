@@ -57,53 +57,30 @@ pub fn reader_context(cx: &App) -> &'static str {
 }
 
 pub fn init(cx: &mut App) {
-    let (settings, theme, search, back, palette, palette_alt, find) = if cfg!(target_os = "macos") {
-        ("cmd-,", "cmd-shift-l", "cmd-k", "cmd-[", "cmd-p", "cmd-shift-p", "cmd-f")
-    } else {
-        ("ctrl-,", "ctrl-shift-l", "ctrl-k", "alt-left", "ctrl-p", "ctrl-shift-p", "ctrl-f")
-    };
-    let forward = if cfg!(target_os = "macos") { "cmd-]" } else { "alt-right" };
+    let find = if cfg!(target_os = "macos") { "cmd-f" } else { "ctrl-f" };
     let text = if cfg!(target_os = "macos") {
         ["cmd-=", "cmd-+", "cmd-shift-=", "cmd--", "cmd-0"]
     } else {
         ["ctrl-=", "ctrl-+", "ctrl-shift-=", "ctrl--", "ctrl-0"]
     };
     let r = Some(READER);
+    // The keys you can change (palette, search, j/k, …) are bound there.
+    crate::keys_custom::init(cx);
     cx.bind_keys([
-        KeyBinding::new(settings, OpenSettings, None),
-        KeyBinding::new(if cfg!(target_os = "macos") { "cmd-y" } else { "ctrl-h" }, OpenHistory, None),
-        KeyBinding::new(theme, ToggleTheme, None),
-        KeyBinding::new(search, FocusSearch, None),
-        KeyBinding::new(back, GoBack, None),
-        KeyBinding::new(forward, GoForward, None),
-        KeyBinding::new(palette, OpenPalette, None),
-        KeyBinding::new(palette_alt, OpenPalette, None),
         KeyBinding::new(find, FindInThread, None),
         KeyBinding::new(text[0], TextBigger, None),
         KeyBinding::new(text[1], TextBigger, None),
         KeyBinding::new(text[2], TextBigger, None),
         KeyBinding::new(text[3], TextSmaller, None),
         KeyBinding::new(text[4], TextReset, None),
-        KeyBinding::new("f11", ToggleFocus, None),
         KeyBinding::new("z", ToggleFocus, r),
         KeyBinding::new("/", FocusSearch, r),
         KeyBinding::new("backspace", GoBack, r),
         KeyBinding::new("escape", GoBack, r),
-        KeyBinding::new("j", SelectNext, r),
-        KeyBinding::new("down", SelectNext, r),
-        KeyBinding::new("k", SelectPrev, r),
-        KeyBinding::new("up", SelectPrev, r),
         KeyBinding::new("home", SelectFirst, r),
         KeyBinding::new("end", SelectLast, r),
-        KeyBinding::new("enter", OpenSelected, r),
-        KeyBinding::new("o", OpenLink, r),
-        KeyBinding::new("s", SaveSelected, r),
         KeyBinding::new("?", ShowShortcuts, r),
         KeyBinding::new("f1", ShowShortcuts, None),
-        KeyBinding::new("r", ToggleReader, r),
-        KeyBinding::new("c", ToggleReplies, r),
-        KeyBinding::new("n", NextPage, r),
-        KeyBinding::new("p", PrevPage, r),
         KeyBinding::new("1", FeedTop, r),
         KeyBinding::new("2", FeedNew, r),
         KeyBinding::new("3", FeedBest, r),

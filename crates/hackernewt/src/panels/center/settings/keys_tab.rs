@@ -6,11 +6,14 @@ use gpui_kit::{AnyElement, App, div, px};
 
 use super::controls::{card, heading, row, switch};
 use super::{desktop, shortcuts};
+
+#[path = "key_rows.rs"]
+mod key_rows;
 use crate::state::prefs;
 use crate::theme::Palette;
 
 pub(super) fn tab(p: &Palette, cx: &App) -> AnyElement {
-    div().flex().flex_col().gap(px(28.)).child(desktop::hotkey_section(p, cx)).child(vim(p, cx)).child(shortcuts::list(p)).into_any_element()
+    div().flex().flex_col().gap(px(28.)).child(desktop::hotkey_section(p, cx)).child(vim(p, cx)).child(key_rows::section(p, cx)).child(shortcuts::list(p, cx)).into_any_element()
 }
 
 fn vim(p: &Palette, cx: &App) -> AnyElement {
