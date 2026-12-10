@@ -64,6 +64,7 @@ pub fn page_actions(id: &str, p: &Palette, cx: &App) -> AnyElement {
         .gap(px(8.))
         .child(pill("my-feed-words", "Words…", AppIcon::Pencil, false, p).on_click(move |_, window, cx| edit_words(&a, window, cx)))
         .child(pill("my-feed-rename", "Rename…", AppIcon::Type, false, p).on_click(move |_, window, cx| rename(&b, window, cx)))
+        .child(super::rss::button(&feed, p))
         .child(pill("my-feed-remove", "Remove", AppIcon::Close, false, p).on_click(move |_, window, cx| crate::panels::left::remove_feed(&c, window, cx)))
         .into_any_element()
 }

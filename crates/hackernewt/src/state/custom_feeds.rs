@@ -23,6 +23,9 @@ pub struct Feed {
     pub words: Vec<String>,
     #[serde(default)]
     pub min_points: i64,
+    /// An RSS file kept up to date with it (see `feed_rss`).
+    #[serde(default)]
+    pub rss: Option<String>,
 }
 
 impl Feed {
@@ -104,7 +107,7 @@ pub fn create(name: &str, base: StoryList, words: Vec<String>, min_points: i64, 
             n += 1;
         }
         let id = format!("feed-{n}");
-        feeds.push(Feed { id: id.clone(), name: name.trim().to_string(), base, words, min_points });
+        feeds.push(Feed { id: id.clone(), name: name.trim().to_string(), base, words, min_points, rss: None });
         id
     })
 }
@@ -140,7 +143,7 @@ mod tests {
 
     #[test]
     fn any_word_in_title_or_site_and_enough_points() {
-        let feed = Feed { id: "f".into(), name: "R".into(), base: StoryList::Top, words: words("Rust, sqlite ,"), min_points: 50 };
+        let feed = Feed { id: "f".into(), name: "R".into(), base: StoryList::Top, words: words("Rust, sqlite ,"), min_points: 50, rss: None };
         assert_eq!(feed.words, ["Rust", "sqlite"]);
         assert!(feed.matches(&story("Writing a kernel in rust", "https://a.dev/x", 80)));
         assert!(feed.matches(&story("A new database", "https://sqlite.org/news", 60)));

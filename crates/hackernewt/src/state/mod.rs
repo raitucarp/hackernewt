@@ -10,6 +10,7 @@ pub mod digest;
 pub mod discussed;
 pub mod drafts;
 pub mod edits;
+pub mod feed_rss;
 pub mod filters;
 pub mod focus_mode;
 pub mod folder_sync;
@@ -88,6 +89,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     followups::init(cx);
     reminders::init(cx);
     word_alerts::init(cx);
+    feed_rss::init(cx);
     edits::init(cx);
     folder_sync::init(cx);
     watching::init(cx);

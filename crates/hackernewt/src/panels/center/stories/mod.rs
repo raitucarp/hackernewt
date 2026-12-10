@@ -10,6 +10,7 @@ use gpui_kit::{App, Context, Render, Subscription, Task, Window, div, px};
 use hn_api::ItemId;
 
 mod header;
+mod rss;
 mod save;
 
 pub(super) use save::save_button;
