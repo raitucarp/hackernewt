@@ -27,6 +27,16 @@ pub fn ago(unix: i64) -> String {
     }
 }
 
+/// [`ago`] as a phrase: `3h ago`, `now`, `on Mar 4`.
+pub fn ago_phrase(unix: i64) -> String {
+    let ago = ago(unix);
+    match ago.as_str() {
+        "now" => ago,
+        _ if ago.starts_with(|c: char| c.is_ascii_digit()) && !ago.contains(' ') => format!("{ago} ago"),
+        _ => format!("on {ago}"),
+    }
+}
+
 /// `Joined March 2007`.
 pub fn joined(unix: i64) -> String {
     let (y, m, _) = civil(unix);

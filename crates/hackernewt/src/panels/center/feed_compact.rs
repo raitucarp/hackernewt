@@ -10,7 +10,8 @@ use hn_api::Item;
 use crate::state::{AppState, Route, prefs, reading};
 use crate::theme::Palette;
 use crate::ui::icons::AppIcon;
-use crate::util::{format, time};
+use crate::ui::user_name::UserName;
+use crate::util::format;
 
 /// The header switch.
 pub(super) fn switch(p: &Palette, cx: &App) -> AnyElement {
@@ -18,16 +19,14 @@ pub(super) fn switch(p: &Palette, cx: &App) -> AnyElement {
     super::feed_read::toggle("feed-compact", "Compact".into(), AppIcon::Type, on, p, |cx| prefs::update(cx, |prefs| prefs.compact_feed = !prefs.compact_feed))
 }
 
-/// The facts under a compact title.
+/// The counts under a compact title; the poster and age follow them.
 fn facts(story: &Item) -> String {
     format!(
-        "{} {} · {} {} · {} · {}",
+        "{} {} · {} {}",
         format::compact(story.score),
         format::noun(story.score.max(0) as usize, "point", "points"),
         format::compact(story.descendants),
         format::noun(story.descendants.max(0) as usize, "comment", "comments"),
-        story.author(),
-        time::ago(story.time)
     )
 }
 
@@ -57,7 +56,20 @@ pub(super) fn line(story: &Item, rank: usize, selected: bool, p: &Palette, cx: &
         .hover(|el| el.bg(p.surface_hover))
         .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
         .child(div().w(px(28.)).flex_none().text_right().text_sm().text_color(p.subtle).child(rank.to_string()))
-        .child(div().flex_1().min_w_0().flex().flex_col().gap(px(2.)).child(title).child(div().text_xs().text_color(p.muted).child(facts(story))))
+        .child(
+            div().flex_1().min_w_0().flex().flex_col().gap(px(2.)).child(title).child(
+                div()
+                    .flex()
+                    .gap(px(4.))
+                    .text_xs()
+                    .text_color(p.muted)
+                    .child(facts(story))
+                    .child("·")
+                    .child(UserName::new(format!("line-{id}"), story.author().to_string()).color(p.muted))
+                    .child("·")
+                    .child(crate::ui::ago::ago(SharedString::from(format!("line-time-{id}")), story.time)),
+            ),
+        )
         .into_any_element()
 }
 
@@ -66,6 +78,6 @@ mod tests {
     #[test]
     fn facts_count_and_credit() {
         let story = hn_api::Item { by: Some("pg".into()), score: 1, descendants: 12, time: 0, ..Default::default() };
-        assert!(super::facts(&story).starts_with("1 point · 12 comments · pg · "), "{}", super::facts(&story));
+        assert_eq!(super::facts(&story), "1 point · 12 comments");
     }
 }

@@ -16,7 +16,6 @@ use hn_api::{Item, StoryList};
 
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
-use crate::ui::avatar::face;
 use crate::ui::banner::banner;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::link_preview::site_icon;
@@ -115,38 +114,21 @@ fn byline(item: &Item, verb: &str, p: &Palette, cx: &mut App) -> Div {
     let name: SharedString = item.author().to_string().into();
     AppState::users(cx).update(cx, |users, cx| users.ensure_user(&name, cx));
     let karma = AppState::users(cx).read(cx).user(&name).map(|u| format::compact(u.karma));
-    let go = name.to_string();
     div()
         .flex()
         .flex_none()
         .items_center()
         .gap(px(6.))
         .text_xs()
-        .child(face(&name, 18., cx))
-        .child(
-            div()
-                .id(SharedString::from(format!("board-by-{}", item.id)))
-                .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                .text_color(p.text)
-                .hover(|el| el.underline())
-                .on_click(move |_, _, cx| {
-                    cx.stop_propagation();
-                    AppState::go(Route::User(go.clone()), cx);
-                })
-                .child(name.clone()),
-        )
+        .child(crate::ui::avatar::UserAvatar::new(format!("board-{}", item.id), name.clone()).size(18.))
+        .child(crate::ui::user_name::UserName::new(format!("board-by-{}", item.id), name.clone()).weight(gpui_kit::FontWeight::SEMIBOLD).color(p.text))
         .when_some(karma, |el, k| el.child(div().text_color(p.muted).font_weight(gpui_kit::FontWeight::SEMIBOLD).child(k)))
         .child(div().text_color(p.subtle).child(format!("{verb} {}", since(item.time))))
 }
 
 /// `3h ago`, or a date (`Mar 4`) as it is.
 fn since(at: i64) -> String {
-    let ago = time::ago(at);
-    if ago.starts_with(|c: char| c.is_ascii_digit()) && !ago.contains(' ') {
-        format!("{ago} ago")
-    } else {
-        ago
-    }
+    time::ago_phrase(at)
 }
 
 const LOGO: f32 = 56.;

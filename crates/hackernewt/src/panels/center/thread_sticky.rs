@@ -4,11 +4,11 @@
 //! Clicking it goes back to the top.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, ListOffset, div, px};
+use gpui_kit::{AnyElement, Context, ListOffset, SharedString, div, px};
 
 use super::thread::{Row, ThreadView};
 use crate::theme::{Palette, gradient};
-use crate::ui::avatar::face;
+use crate::ui::avatar::UserAvatar;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::util::{format, time};
 
@@ -31,8 +31,8 @@ impl ThreadView {
         let focused = (root_id != self.id).then(|| self.item(self.id, cx)).flatten();
         let p = *Palette::get(cx);
         let title = root.title.clone().unwrap_or_else(|| format!("Comment by {}", root.author()));
-        let author = root.author().to_string().into();
-        let mut facts = vec![format!("by {}", root.author())];
+        let author: SharedString = root.author().to_string().into();
+        let mut facts = vec![];
         if root.title.is_some() {
             facts.push(format!("{} points", format::compact(root.score)));
             facts.push(format!("{} comments", format::compact(root.descendants)));
@@ -57,7 +57,7 @@ impl ThreadView {
             .shadow(gradient::elevation(&p))
             .cursor_pointer()
             .on_click(move |_, _, _| list.scroll_to(ListOffset { item_ix: 0, offset_in_item: px(0.) }))
-            .child(face(&author, 30., cx))
+            .child(UserAvatar::new("pinned", author.clone()).size(30.))
             .child(
                 div()
                     .flex_1()
@@ -66,7 +66,17 @@ impl ThreadView {
                     .flex_col()
                     .gap(px(1.))
                     .child(div().text_sm().font_weight(gpui_kit::FontWeight::BOLD).text_color(p.text).truncate().child(title))
-                    .child(div().text_xs().text_color(p.muted).truncate().child(facts.join(" · ")))
+                    .child(
+                        div()
+                            .flex()
+                            .gap(px(4.))
+                            .min_w_0()
+                            .text_xs()
+                            .text_color(p.muted)
+                            .child("by")
+                            .child(crate::ui::user_name::UserName::new("pinned", author.clone()).color(p.muted))
+                            .child(div().min_w_0().truncate().child(format!("· {}", facts.join(" · ")))),
+                    )
                     .when_some(focused, |el, f| {
                         el.child(
                             div()

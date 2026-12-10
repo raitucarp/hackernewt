@@ -10,7 +10,7 @@ use crate::state::{AppState, Route};
 use crate::theme::Palette;
 use crate::ui::chip::{Chip, Tone};
 use crate::ui::icons::{AppIcon, glyph};
-use crate::util::time;
+use crate::ui::user_name::UserName;
 
 /// Badge for Ask/Show/Launch HN, jobs and polls.
 fn kind_badge(item: &Item) -> Option<Chip> {
@@ -109,21 +109,10 @@ pub fn header(item: &Item, key: &SharedString, marks: Marks, p: &Palette) -> Any
         .gap(px(5.))
         .min_w_0()
         .text_sm()
-        .child(
-            div()
-                .id(SharedString::from(format!("{key}-author")))
-                .font_weight(gpui_kit::FontWeight::BOLD)
-                .text_color(if marks.followed { p.ember } else { p.text })
-                .cursor_pointer()
-                .hover(|el| el.underline())
-                .on_click(move |_, _, cx| {
-                    cx.stop_propagation();
-                    AppState::go(Route::User(go_author.clone()), cx);
-                })
-                .child(author.clone()),
-        )
+        .child(UserName::new(format!("{key}-author"), author.clone()).weight(gpui_kit::FontWeight::BOLD).color(if marks.followed { p.ember } else { p.text }))
         .when(marks.followed, |el| el.child(followed_tick(&author, key, p)))
-        .child(div().text_color(p.subtle).truncate().child(format!("@{author}")))
+        .when(marks.op, |el| el.child(op_tag(key)))
+        .child(UserName::new(format!("{key}-handle"), author.clone()).label(format!("@{author}")).color(p.subtle))
         .child(div().text_color(p.subtle).child("·"))
         .child(
             div()

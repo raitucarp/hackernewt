@@ -3,6 +3,7 @@
 //! an action bar. Clicking the card opens its thread.
 
 mod actions;
+mod builder;
 pub(crate) mod header;
 mod title;
 
@@ -17,6 +18,7 @@ use crate::ui::avatar::UserAvatar;
 use crate::ui::item_menu;
 use crate::ui::link_preview::LinkPreview;
 use crate::ui::rich_text::RichText;
+use crate::ui::user_name::UserName;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Density {
@@ -137,7 +139,15 @@ impl RenderOnce for PostCard {
             .gap(px(4.))
             .child(header::header(&item, &self.key, marks, &p))
             .when_some(self.reply_to, |el, author| {
-                el.child(div().text_sm().text_color(p.muted).flex().gap(px(4.)).child("Replying to").child(div().text_color(p.ember).child(format!("@{author}"))))
+                el.child(
+                    div()
+                        .text_sm()
+                        .text_color(p.muted)
+                        .flex()
+                        .gap(px(4.))
+                        .child("Replying to")
+                        .child(UserName::new(format!("{}-to", self.key), author.clone()).label(format!("@{author}")).color(p.ember)),
+                )
             })
             .when_some(title, |el, text| el.child(title::title(&item, text, self.density, &p, cx)))
             .when_some(item.text.clone().filter(|t| !t.is_empty()), |el, text| el.child(RichText::new(format!("{}-body", self.key), &text).clamp(clamp)))

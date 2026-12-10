@@ -29,3 +29,4 @@ pub mod scrollbar;
 pub mod skeleton;
 pub mod trend;
 pub mod user_card;
+pub mod user_name;

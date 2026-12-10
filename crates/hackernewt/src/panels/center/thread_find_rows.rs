@@ -134,7 +134,7 @@ impl ThreadView {
                 .pl(px(depth.min(8) as f32 * 10.))
                 .text_xs()
                 .text_color(p.subtle)
-                .child(div().flex_none().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.muted).child(SharedString::from(reply.author().to_string())))
+                .child(crate::ui::user_name::UserName::new(format!("find-up-{}", reply.id), reply.author().to_string()).weight(gpui_kit::FontWeight::SEMIBOLD).color(p.muted))
                 .child(div().min_w_0().truncate().child(excerpt))
         });
         let body = html::plain(item.text.as_deref().unwrap_or_default());
@@ -158,8 +158,8 @@ impl ThreadView {
                     .gap(px(8.))
                     .text_xs()
                     .text_color(p.subtle)
-                    .child(div().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child(SharedString::from(item.author().to_string())))
-                    .child(time::ago(item.time))
+                    .child(crate::ui::user_name::UserName::new(format!("find-{id}"), item.author().to_string()).weight(gpui_kit::FontWeight::SEMIBOLD).color(p.text))
+                    .child(crate::ui::ago::ago(SharedString::from(format!("find-time-{id}")), item.time))
                     .child(div().flex_1())
                     .child(format!("#{id}")),
             )
