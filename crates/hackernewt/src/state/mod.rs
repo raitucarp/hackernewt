@@ -18,6 +18,7 @@ pub mod focus_mode;
 pub mod folder_sync;
 pub mod follows;
 pub mod followups;
+pub mod front_page;
 mod held;
 pub mod highlights;
 pub mod highlights_folder;
