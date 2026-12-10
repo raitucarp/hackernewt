@@ -5,6 +5,9 @@ mod job_card;
 pub(crate) mod job_cohort;
 pub(crate) mod job_filter;
 mod jobs;
+mod my_feeds;
+
+pub use my_feeds::remove as remove_feed;
 mod nav;
 mod pages;
 mod searches;
@@ -106,6 +109,7 @@ impl Render for LeftPanel {
                     .px(px(8.))
                     .pb(px(8.))
                     .children(feeds)
+                    .children(my_feeds::section(&root, &p, cx))
                     .child(div().mx(px(12.)).my(px(6.)).h(px(1.)).bg(p.hairline))
                     .children(mine)
                     .children(searches::section(&p, cx)),

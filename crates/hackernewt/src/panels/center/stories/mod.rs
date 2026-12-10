@@ -9,11 +9,15 @@ use gpui_kit::prelude::*;
 use gpui_kit::{App, Context, Render, Subscription, Task, Window, div, px};
 use hn_api::ItemId;
 
+mod header;
+mod save;
+
+pub(super) use save::save_button;
+
 use super::card_nav::{self, CardNav};
 use super::cards::{self, Shape};
-use super::stories_header as header;
 use crate::state::batch::{Changed, on_media};
-use crate::state::{AppState, prefs};
+use crate::state::{AppState, custom_feeds, prefs};
 use crate::theme::Palette;
 use crate::ui::masonry::{Heights, Key, Tile, fit, masonry};
 use crate::ui::measure::Width;
@@ -23,12 +27,18 @@ use crate::ui::skeleton::PostSkeleton;
 #[derive(Clone, Debug, PartialEq)]
 pub enum Listing {
     Digest,
+    /// A feed of your own, by id.
+    Custom(String),
 }
 
 impl Listing {
-    fn candidates(&self, cx: &App) -> impl std::future::Future<Output = Vec<ItemId>> + use<> {
+    fn candidates(&self, cx: &App) -> std::pin::Pin<Box<dyn std::future::Future<Output = Vec<ItemId>>>> {
         match self {
-            Listing::Digest => crate::state::digest::candidates(cx),
+            Listing::Digest => Box::pin(crate::state::digest::candidates(cx)),
+            Listing::Custom(id) => {
+                let base = custom_feeds::get(id, cx).map_or(hn_api::StoryList::Top, |f| f.base);
+                Box::pin(AppState::hub(cx).list(base))
+            }
         }
     }
 
@@ -36,6 +46,11 @@ impl Listing {
         let store = AppState::items(cx).read(cx);
         match self {
             Listing::Digest => crate::state::digest::pick(store.many(candidates).iter(), hn_cache::now(), cx),
+            Listing::Custom(id) => {
+                let Some(feed) = custom_feeds::get(id, cx) else { return Vec::new() };
+                let fits = |item: &&hn_api::Item| item.is_visible() && feed.matches(item) && crate::state::filters::shows(item, cx);
+                store.many(candidates).iter().filter(fits).map(|item| item.id).collect()
+            }
         }
     }
 }

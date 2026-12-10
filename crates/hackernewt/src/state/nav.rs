@@ -28,6 +28,8 @@ pub enum Route {
     History,
     /// The day's top stories you haven't opened.
     Digest,
+    /// A feed of your own, by id (see `custom_feeds`).
+    Custom(String),
     /// The front page of a day gone by.
     Past(jiff::civil::Date),
     /// This month's Who is hiring postings.
@@ -82,7 +84,17 @@ impl Navigator {
         // Feeds, Rising, Saved, Watching, Inbox and Following are roots: going to one resets the history.
         if matches!(
             route,
-            Route::Feed(_) | Route::Rising | Route::Digest | Route::Saved(_) | Route::Watching | Route::History | Route::Inbox | Route::Following | Route::Past(_) | Route::Hiring
+            Route::Feed(_)
+                | Route::Rising
+                | Route::Digest
+                | Route::Custom(_)
+                | Route::Saved(_)
+                | Route::Watching
+                | Route::History
+                | Route::Inbox
+                | Route::Following
+                | Route::Past(_)
+                | Route::Hiring
         ) {
             self.stack.clear();
         }

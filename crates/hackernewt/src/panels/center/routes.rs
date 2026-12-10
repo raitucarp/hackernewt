@@ -70,6 +70,11 @@ impl CenterPanel {
                 let page = cx.new(|cx| stories::StoriesView::new(stories::Listing::Digest, cx));
                 (Current::Stories(page.clone()), page.into(), "Daily digest".into())
             }
+            Route::Custom(id) => {
+                let name = crate::state::custom_feeds::get(&id, cx).map_or_else(|| "Feed".to_string(), |f| f.name);
+                let page = cx.new(|cx| stories::StoriesView::new(stories::Listing::Custom(id.clone()), cx));
+                (Current::Stories(page.clone()), page.into(), name.into())
+            }
             Route::Watching => {
                 let page = cx.new(watching::WatchingView::new);
                 (Current::Watching(page.clone()), page.into(), "Watching".into())

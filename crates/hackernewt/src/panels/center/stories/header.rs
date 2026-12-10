@@ -4,7 +4,7 @@
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, SharedString, div, px};
 
-use super::stories::{Listing, StoriesView};
+use super::{Listing, StoriesView};
 use crate::state::prefs;
 use crate::state::settings_tab::{self, SettingsTab};
 use crate::theme::{Palette, gradient};
@@ -34,6 +34,16 @@ fn head(view: &StoriesView, cx: &App) -> Head {
             };
             Head { icon: AppIcon::News, title: "Daily digest".into(), count, hint }
         }
+        Listing::Custom(id) => {
+            let feed = crate::state::custom_feeds::get(id, cx);
+            let count = match (view.loaded, n) {
+                (false, _) => "Reading the feed…".to_string(),
+                (true, 1) => "1 story matches".to_string(),
+                (true, n) => format!("{n} stories match"),
+            };
+            let hint = feed.as_ref().map_or_else(String::new, |f| format!("{}. Updated each time you open it.", f.summary()));
+            Head { icon: AppIcon::Funnel, title: feed.map_or_else(|| "Feed".into(), |f| f.name.into()), count, hint }
+        }
     }
 }
 
@@ -49,8 +59,11 @@ pub fn header(view: &StoriesView, p: &Palette, cx: &App) -> AnyElement {
         .child(div().text_xl().font_weight(gpui_kit::FontWeight::EXTRA_BOLD).text_color(p.text).child(title))
         .child(div().text_sm().text_color(p.muted).child(count))
         .child(div().text_xs().text_color(p.subtle).child(hint));
-    let action = match view.listing {
-        Listing::Digest => pill("digest-settings", "Daily notification", AppIcon::Clock, false, p).on_click(|_, _, cx| settings_tab::open(SettingsTab::Account, cx)),
+    let action = match &view.listing {
+        Listing::Digest => {
+            pill("digest-settings", "Daily notification", AppIcon::Clock, false, p).on_click(|_, _, cx| settings_tab::open(SettingsTab::Account, cx)).into_any_element()
+        }
+        Listing::Custom(id) => super::save::page_actions(id, p, cx),
     };
     div().flex().items_center().gap(px(14.)).px(px(20.)).pt(px(18.)).pb(px(14.)).border_b_1().border_color(p.hairline).child(badge).child(text).child(action).into_any_element()
 }
@@ -59,6 +72,7 @@ pub fn header(view: &StoriesView, p: &Palette, cx: &App) -> AnyElement {
 pub fn empty(listing: &Listing, p: &Palette) -> AnyElement {
     let (line, more) = match listing {
         Listing::Digest => ("You've opened every top story of the last day.", "Stories you've read, and ones your filters mute, are left out."),
+        Listing::Custom(_) => ("No story in the feed matches right now.", "Change its words, or look again later: the feed it narrows changes all day."),
     };
     div().px(px(20.)).py(px(16.)).flex().flex_col().gap(px(4.)).text_sm().text_color(p.muted).child(line).child(more).into_any_element()
 }

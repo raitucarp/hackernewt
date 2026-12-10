@@ -5,6 +5,7 @@ pub mod account;
 pub mod articles;
 pub mod batch;
 pub mod collections;
+pub mod custom_feeds;
 pub mod digest;
 pub mod discussed;
 pub mod drafts;
@@ -75,6 +76,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     follows::init(cx);
     rising::init(cx);
     digest::init(cx);
+    custom_feeds::init(cx);
     watching::init(cx);
     filters::init(cx);
     saved_searches::init(cx);

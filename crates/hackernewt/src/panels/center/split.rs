@@ -35,6 +35,7 @@ fn lists(root: &Route) -> bool {
         Route::Feed(_)
             | Route::Rising
             | Route::Digest
+            | Route::Custom(_)
             | Route::Saved(_)
             | Route::Watching
             | Route::History
