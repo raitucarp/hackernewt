@@ -112,6 +112,9 @@ impl Hub {
             if let Err(err) = store.prune_history(ITEM_RETENTION.as_secs() as i64) {
                 log::warn!("score history prune failed: {err}");
             }
+            if let Err(err) = store.prune_front_page(ITEM_RETENTION.as_secs() as i64) {
+                log::warn!("front-page history prune failed: {err}");
+            }
             if let Err(err) = store.prune_reads(READ_RETENTION_SECS) {
                 log::warn!("read history prune failed: {err}");
             }

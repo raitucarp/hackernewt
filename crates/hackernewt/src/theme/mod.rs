@@ -1,8 +1,10 @@
 //! Theming, IDE style: named themes (built-in and user JSON files), a dark
 //! and a light slot for the quick toggle, and user typography. Everything is
 //! layered on GPUI Kit's theme so kit components follow along, and every
-//! choice is persisted in the cache.
+//! choice is persisted in the cache. Light and dark can also switch by
+//! themselves (see `auto`).
 
+pub mod auto;
 mod brand;
 pub mod gradient;
 mod palette;
@@ -56,6 +58,7 @@ pub fn init(cx: &mut App) {
     let name = ThemeRegistry::global(cx).resolve(saved.as_deref(), !legacy_light).name.clone();
     apply(&name, cx);
     watch::start(cx);
+    auto::start(cx);
 }
 
 pub fn is_dark(cx: &App) -> bool {

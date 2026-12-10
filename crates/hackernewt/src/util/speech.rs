@@ -2,7 +2,7 @@
 //! (through PowerShell), `say` on macOS, and `espeak-ng`, `espeak` or
 //! `spd-say` on Linux. One thing speaks at a time; starting another, or
 //! Stop, ends the one before. The text goes in through stdin, so nothing
-//! in it can be read as a command.
+//! in it can be read as a command. The demo shows reading but stays silent.
 
 use std::io::Write as _;
 use std::process::{Child, Command, Stdio};
@@ -22,6 +22,11 @@ struct Speech {
 
 impl Global for Speech {}
 
+/// What is being read aloud now, by key.
+pub fn current(cx: &App) -> Option<SharedString> {
+    cx.try_global::<Speech>().and_then(|s| s.key.clone())
+}
+
 /// Whether `key` is being read aloud now.
 pub fn speaking(key: &str, cx: &App) -> bool {
     cx.try_global::<Speech>().and_then(|s| s.key.as_deref()) == Some(key)
@@ -31,6 +36,12 @@ pub fn speaking(key: &str, cx: &App) -> bool {
 pub fn speak(key: impl Into<SharedString>, text: &str, cx: &mut App) {
     let first = !cx.has_global::<Speech>();
     stop(cx);
+    // The demo shows it reading but makes no sound.
+    if crate::demo::get(cx).is_some() {
+        cx.set_global(Speech { key: Some(key.into()), child: None });
+        cx.refresh_windows();
+        return;
+    }
     let text: String = text.chars().take(LONGEST).collect();
     let Some(mut child) = spawn() else {
         crate::ui::toast::show("No voice to read with: install espeak-ng or speech-dispatcher".to_string(), None, cx);

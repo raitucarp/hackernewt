@@ -17,6 +17,9 @@
       "highlight": { "words": ["rust"], "sites": ["inkwell.press"] }
     },
     "recent_searches": ["local-first sync", "by:tamsin_k build cache", "sqlite wal", "rust profiler", "show hn notes"],
+    "highlights_folder": "~/Notes/Hacker News",
+    "front_page": { "47100004": { "first": 11, "last": 3, "best": 4, "rank": 9, "stayed": 7.5 } },
+    "tags": {"47100001": ["local-first", "notes"], "47100002": ["build-tools"], "47100005": ["rust", "to-try"], "47100004": ["web"], "47100007": ["rust", "editors"]},
     "notes": { "47100001": "Try this for the team wiki: plain files we can keep in git." },
     "resume": { "47100001": { "offset": 1100, "shown": 6, "ago": 7200 } },
     "read_later": [47100004, 47100009, 47100016, 47100011],
@@ -98,7 +101,7 @@
       ]
     },
     {
-      "id": 47100004, "by": "oskarv", "ago": "11h", "score": 301,
+      "id": 47100004, "descendants": 412, "by": "oskarv", "ago": "11h", "score": 301,
       "title": "The quiet return of server-rendered HTML",
       "url": "https://fernhollow.dev/posts/server-rendered",
       "comments": [

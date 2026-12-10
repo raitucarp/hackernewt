@@ -1,6 +1,7 @@
 //! Post bodies, drawn as GitHub-flavoured Markdown (see `util::markdown`),
 //! with a "Show more" clamp for long text. Links show a preview while the
-//! pointer rests on them; Hacker News links open inside the app.
+//! pointer rests on them; Hacker News links open inside the app. Your alert
+//! and highlight words are lit in amber (see `util::lit_words`).
 
 use gpui_kit::component::text::{MarkdownExtensions, TextView};
 use gpui_kit::prelude::*;
@@ -26,6 +27,20 @@ pub fn markdown_view(id: impl Into<ElementId>, markdown: SharedString, p: &Palet
             cx.stop_propagation();
             links::follow(url, cx);
         })
+}
+
+/// `markdown` with your words marked, if any occur.
+fn lit(markdown: &str, p: &Palette, cx: &App) -> Option<String> {
+    let mut words = crate::state::filters::highlight_words(cx);
+    words.extend(crate::state::word_alerts::get(cx).words.iter().map(|w| w.to_lowercase()));
+    words.retain(|w| w.chars().count() > 1);
+    if words.is_empty() {
+        return None;
+    }
+    let tint = gpui_kit::Rgba::from(p.amber);
+    let byte = |v: f32| (v.clamp(0., 1.) * 255.).round() as u8;
+    let color = format!("#{:02x}{:02x}{:02x}{:02x}", byte(tint.r), byte(tint.g), byte(tint.b), byte(0.38));
+    crate::util::lit_words::mark(markdown, &words, &color)
 }
 
 #[derive(IntoElement)]
@@ -58,6 +73,11 @@ impl RenderOnce for RichText {
         let clamp = self.clamp.filter(|_| self.long && !is_open);
         let toggle = self.long && self.clamp.is_some();
         let family = crate::theme::typography::Typography::get(cx).reading_family();
+        let lit = lit(&self.markdown, &p, cx);
+        let view = match lit {
+            Some(marked) => markdown_view(self.id.clone(), marked.into(), &p).markdown_extensions(MarkdownExtensions::default().raw_html(true)),
+            None => markdown_view(self.id.clone(), self.markdown, &p),
+        };
         div()
             .when_some(family, |el, family| el.font_family(family))
             .flex()
@@ -65,7 +85,7 @@ impl RenderOnce for RichText {
             .gap(px(4.))
             .text_color(p.text)
             .line_height(gpui_kit::relative(1.5))
-            .child(markdown_view(self.id.clone(), self.markdown, &p).when_some(clamp, |view, lines| view.max_lines(lines)))
+            .child(view.when_some(clamp, |view, lines| view.max_lines(lines)))
             .when(toggle, |el| {
                 el.child(
                     div()

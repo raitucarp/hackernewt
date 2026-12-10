@@ -1,5 +1,6 @@
-//! The theme gallery: a live miniature of every theme, grouped by
-//! appearance, plus the user's themes folder and its actions.
+//! The theme gallery: light and dark by themselves (see `theme_auto`), a
+//! live miniature of every theme, grouped by appearance, plus the user's
+//! themes folder and its actions.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, SharedString, div, linear_color_stop, linear_gradient, px, relative};
@@ -155,5 +156,6 @@ pub fn gallery(view: &SettingsView, cx: &mut Context<SettingsView>) -> AnyElemen
     let registry = ThemeRegistry::global(cx);
     let dark = group("DARK", true, &current, &p, registry);
     let light = group("LIGHT", false, &current, &p, registry);
-    div().flex().flex_col().gap(px(18.)).child(dark).child(light).child(folder_row(view, &p, cx)).into_any_element()
+    let auto = super::theme_auto::section(&p, cx);
+    div().flex().flex_col().gap(px(18.)).child(auto).child(dark).child(light).child(folder_row(view, &p, cx)).into_any_element()
 }

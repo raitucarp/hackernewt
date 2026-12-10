@@ -1,10 +1,13 @@
 //! Highlights: the passages you saved from comments and articles, newest
 //! first, each with its note. A field finds them by their words, their
 //! note, who wrote them or their story; "Copy all as Markdown" takes them
-//! elsewhere.
+//! elsewhere, and "Keep in a folder…" writes them as files for a notes app
+//! (see `highlights_folder`).
 
 #[path = "highlight_card.rs"]
 mod card;
+#[path = "highlights_folder.rs"]
+mod folder;
 
 use gpui_kit::component::Sizable as _;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
@@ -45,7 +48,7 @@ pub fn markdown(all: &[Highlight]) -> String {
     all.iter().map(card::markdown).collect::<Vec<_>>().join("\n\n---\n\n")
 }
 
-fn header(count: usize, p: &Palette) -> AnyElement {
+fn header(count: usize, p: &Palette, cx: &gpui_kit::App) -> AnyElement {
     let badge = div().size(px(56.)).flex_none().flex().items_center().justify_center().rounded(px(16.)).bg(gradient::accent_soft(p, 135., 0.22)).child(glyph(
         AppIcon::Highlight,
         26.,
@@ -81,6 +84,7 @@ fn header(count: usize, p: &Palette) -> AnyElement {
         .child(badge)
         .child(title)
         .when(count > 0, |el| el.child(copy))
+        .child(folder::button(p, cx))
         .into_any_element()
 }
 
@@ -114,7 +118,7 @@ impl Render for HighlightsView {
             .when(!all.is_empty(), |el| el.child(div().max_w(px(360.)).child(Input::new(&self.find).small())))
             .when(none_found, |el| el.child(div().text_sm().text_color(p.muted).child("No highlight has those words.")))
             .children(shown);
-        let body = div().child(header(all.len(), &p)).when(all.is_empty(), |el| el.child(empty(&p))).child(list);
+        let body = div().child(header(all.len(), &p, cx)).when(all.is_empty(), |el| el.child(empty(&p))).child(list);
         div()
             .size_full()
             .relative()

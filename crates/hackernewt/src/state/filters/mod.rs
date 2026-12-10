@@ -133,6 +133,11 @@ pub fn set_keep_comments(keep: bool, cx: &mut App) {
 }
 
 /// What `item` is highlighted for (a word, a site or `@name`), if anything.
+/// The words you highlight, lowercase.
+pub fn highlight_words(cx: &App) -> Vec<String> {
+    cx.try_global::<Filters>().map(|f| f.lists.highlight.words.clone()).unwrap_or_default()
+}
+
 pub fn highlight(item: &Item, cx: &App) -> Option<String> {
     cx.try_global::<Filters>().and_then(|f| f.lists.highlight.find(item))
 }

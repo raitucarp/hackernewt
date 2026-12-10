@@ -5,6 +5,7 @@
 mod actions;
 mod builder;
 pub(crate) mod header;
+pub mod heated;
 mod media;
 mod muted;
 mod title;
@@ -68,6 +69,13 @@ impl RenderOnce for PostCard {
         if let Some(why) = crate::state::filters::muted_comment(&item, cx) {
             return muted::line(&item, &self.key, why, &p);
         }
+        if let Some(root) = crate::state::muted_chains::root_of(&item, cx).filter(|r| !crate::state::filters::revealed(*r, cx)) {
+            return if root == item.id {
+                muted::chain_line(&item, &self.key, &p)
+            } else {
+                gpui_kit::div().into_any_element()
+            };
+        }
         if self.seen && crate::state::prefs::get(cx).fold_read && !crate::state::filters::revealed(item.id, cx) {
             return muted::read_line(&item, &self.key, &p);
         }
@@ -82,6 +90,7 @@ impl RenderOnce for PostCard {
             highlight: crate::state::filters::highlight(&item, cx),
             op: self.op,
             edited: crate::state::edits::get(item.id, cx).is_some(),
+            reading: crate::state::reading_time::article(&item, cx),
         };
         let edge = marks.highlight.is_some();
         let title = item.title.clone().filter(|t| !t.is_empty());

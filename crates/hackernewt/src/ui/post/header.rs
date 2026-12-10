@@ -57,6 +57,8 @@ pub struct Marks {
     pub op: bool,
     /// Its text changed since HackerNewt first saw it.
     pub edited: bool,
+    /// Minutes to read its article, when known (see `state::reading_time`).
+    pub reading: Option<usize>,
 }
 
 /// A small tick after the name of someone you follow.
@@ -98,6 +100,20 @@ fn edited_tag(id: hn_api::ItemId, key: &SharedString) -> impl IntoElement {
         .child(Chip::new("Edited", Tone::Violet).icon(AppIcon::Pencil))
 }
 
+/// "6 min read", with a clock and a tooltip saying where it comes from.
+fn reading_tag(minutes: usize, key: &SharedString, p: &Palette) -> impl IntoElement {
+    div()
+        .id(SharedString::from(format!("{key}-reading")))
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(px(4.))
+        .text_color(p.subtle)
+        .tooltip(|window, cx| Tooltip::new("About how long the article takes to read, at 230 words a minute").build(window, cx))
+        .child(glyph(AppIcon::Clock, 12., p.subtle))
+        .child(crate::state::reading_time::label(minutes))
+}
+
 /// The highlight that matched, with a tooltip saying so.
 fn highlight_tag(why: String, key: &SharedString) -> impl IntoElement {
     let tip: SharedString = format!("Highlighted: matches {why}").into();
@@ -123,7 +139,9 @@ pub fn header(item: &Item, key: &SharedString, marks: Marks, p: &Palette) -> Any
         .child(div().text_color(p.subtle).child("·"))
         .child(crate::ui::ago::ago(SharedString::from(format!("{key}-time")), item.time).text_color(p.subtle))
         .when_some(item.domain(), |el, domain| el.child(div().text_color(p.subtle).child("·")).child(crate::ui::domain::link(format!("{key}-domain"), domain, p)))
+        .when_some(marks.reading, |el, minutes| el.child(div().text_color(p.subtle).child("·")).child(reading_tag(minutes, key, p)))
         .child(div().flex_1())
+        .children(super::heated::tag(item, key))
         .when(marks.edited, |el| el.child(edited_tag(item.id, key)))
         .when(marks.fresh, |el| el.child(Chip::new("New", Tone::Accent)))
         .when_some(marks.highlight, |el, why| el.child(highlight_tag(why, key)))

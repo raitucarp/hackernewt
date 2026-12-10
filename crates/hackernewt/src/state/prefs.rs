@@ -83,6 +83,10 @@ pub struct Prefs {
     pub vim_keys: bool,
     /// The daily digest's hour (local), or `None` for no digest.
     pub digest_hour: Option<u8>,
+    /// On Sunday evenings, a notification summing up your week of reading.
+    pub weekly_report: bool,
+    /// Light or dark by hand, with the system, or by the clock.
+    pub theme_auto: crate::theme::auto::Auto,
     /// The hour of the day's offline download (see `morning`); `None`: off.
     pub offline_hour: Option<u8>,
 }
@@ -123,6 +127,8 @@ impl Default for Prefs {
             people: Default::default(),
             vim_keys: false,
             digest_hour: None,
+            weekly_report: true,
+            theme_auto: crate::theme::auto::Auto::Manual,
             offline_hour: None,
         }
     }

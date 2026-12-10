@@ -11,10 +11,10 @@ use crate::store::CacheStore;
 use crate::tables::ARTICLES;
 
 #[derive(Serialize, Deserialize)]
-struct Kept {
+pub(crate) struct Kept {
     /// The saved story the article belongs to.
-    story: ItemId,
-    article: Article,
+    pub(crate) story: ItemId,
+    pub(crate) article: Article,
 }
 
 impl CacheStore {

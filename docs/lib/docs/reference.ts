@@ -16,9 +16,9 @@ export const reference: DocPage[] = [
         id: "sheet",
         title: "The shortcut sheet",
         body: [
-          "Press **?** while reading, or **F1** anywhere, for every shortcut on one sheet over the page, in two columns. **Esc** or the **×** closes it. **Settings → Shortcuts** has the same list.",
+          "Press **?** while reading, or **F1** anywhere, for every shortcut on one sheet over the page, in three columns. **Esc** or the **×** closes it. **Settings → Shortcuts** has the same list.",
         ],
-        shot: { file: "shortcut-sheet.webp", alt: "The Keyboard shortcuts sheet over Top Stories: Anywhere and reading keys on the left; feeds, find and search keys on the right" },
+        shot: { file: "shortcut-sheet.webp", alt: "The Keyboard shortcuts sheet over Top Stories in three columns: Anywhere and reading keys; feeds, find and search keys; and Go to (G, then a letter)" },
         controls: [
           { icon: "keyboard", name: "Keyboard shortcuts", how: "? or F1", does: "Opens the sheet. **?** needs the middle panel to have focus, so typing a question mark in a text field still types it." },
           { name: "Close", how: "Esc", does: "Or click **×**." },
@@ -121,6 +121,22 @@ export const reference: DocPage[] = [
         ],
       },
       {
+        id: "goto",
+        title: "Go to (G, then a letter)",
+        body: [
+          "Press **g** and then a letter, one after the other, to jump to a page: like the number keys, but for every page and easier to remember. They work wherever the reading keys do, and the [sheet](#sheet) lists them in a column of their own.",
+        ],
+        shot: { file: "keys-goto.webp", alt: "The Keyboard shortcuts sheet with its third column, Go to (G, then a letter): G T Top Stories down to G F Following" },
+        controls: [
+          { icon: "nav-top", name: "Top, New, Best", how: "G T  G N  G B", does: "The feeds." },
+          { icon: "nav-ask", name: "Ask HN, Show HN, Jobs", how: "G A  G O  G J", does: "The boards." },
+          { icon: "rocket", name: "Rising, Digest, Yesterday's front page", how: "G R  G D  G Y", does: "[Rising](/docs/rising/), the [digest](/docs/digest/), and [the front page](/docs/past/) one day back." },
+          { icon: "bookmark", name: "Saved, Read later", how: "G S  G Q", does: "[Saved](/docs/saved/) and the [queue](/docs/read-later/)." },
+          { icon: "eye", name: "Watching, History, Highlights", how: "G W  G H  G L", does: "[Watching](/docs/watching/), [History](/docs/history/) and [Highlights](/docs/highlights/)." },
+          { icon: "inbox", name: "Inbox, Following", how: "G I  G F", does: "The [Inbox](/docs/inbox/) and [people you follow](/docs/following/)." },
+        ],
+      },
+      {
         id: "vim",
         title: "Vim-style keys",
         body: [
@@ -165,11 +181,14 @@ export const reference: DocPage[] = [
           { icon: "user-plus", name: "Follow author / Stop following author", how: "Click", does: "Adds the author to the people you [follow](/docs/following/), or removes them." },
           { icon: "eye", name: "Watch for new comments / Stop watching", how: "Click", does: "Stories and polls: [watches](/docs/watching/) the story for new comments, or stops." },
           { icon: "later", name: "Read later / Remove from Read later", how: "Click", does: "Stories: queues it in [Read later](/docs/read-later/), keeping its thread and article to read offline, or takes it off." },
+          { icon: "pin", name: "Pin to the left panel / Unpin from the left panel", how: "Click", does: "Stories: keeps the thread at the top of the left panel, under [PINNED](/docs/appearance/#pinned)." },
           { icon: "volume", name: "Read aloud / Stop reading aloud", how: "Click", does: "Posts with text: your computer's voice [reads it](/docs/threads/#aloud), or stops." },
           { icon: "globe", name: "More from this site", how: "Click", does: "Opens the [site view](/docs/domains/) for the story's domain." },
           { icon: "shield", name: "Mute <site> / Highlight <site> / Mute @<name>", how: "Click", does: "Stories only: adds the story's site or author to [Mute & highlight](/docs/mute-highlight/). A message confirms it." },
+          { icon: "shield", name: "Mute / Unmute this conversation", how: "Click", does: "Comments only: folds the [conversation](/docs/mute-highlight/#conversations) it belongs to into one line." },
           { icon: "bookmark", name: "Save to ▸", how: "Click", does: "Tick collections on or off, or **New collection…**." },
           { icon: "quill", name: "Add note… / Edit note…, Remove note", how: "Click", does: "For a saved post: your [note](/docs/saved/#notes) on it." },
+          { icon: "tag", name: "Tags…", how: "Click", does: "For a saved post: its [tags](/docs/saved/#tags)." },
           { icon: "tag", name: "Your note on them…", how: "Click", does: "Adds or edits your private [note on the author](/docs/profiles/#notes)." },
           { icon: "code", name: "View as JSON", how: "Click", does: "The raw item from the API in a viewer you can select and copy from (**Copy JSON**)." },
           { icon: "clock", name: "Remove from History", how: "Click", does: "Only on [History](/docs/history/): forgets that you read the story, with **Undo**." },
@@ -216,6 +235,7 @@ export const reference: DocPage[] = [
           { icon: "type", name: "Reading font", does: "Default **Same as interface**. See [Reading font and width](/docs/appearance/#reading)." },
           { name: "Reading width", does: "**Full width** (default), **Wide** or **Comfortable**." },
           { name: "Left panel: Rows, Reset order, Show", does: "Every row shown, in its first order. See [Arranging the left panel](/docs/appearance/#left-panel)." },
+          { icon: "sun", name: "Light and dark", does: "**By hand** (default), **Follow the system** or **By the clock** (light from 07:00, dark from 19:00). See [Light by day, dark by night](/docs/appearance/#light-and-dark)." },
         ],
       },
       {

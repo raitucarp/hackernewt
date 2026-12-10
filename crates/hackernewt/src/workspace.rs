@@ -70,7 +70,7 @@ fn shortcut_sheet(window: &mut Window, cx: &mut gpui_kit::App) {
         let p = *Palette::get(cx);
         let title = div().font_weight(gpui_kit::FontWeight::SEMIBOLD).child("Keyboard shortcuts");
         let note = div().pt(px(12.)).text_xs().text_color(p.subtle).child("Reading keys work when the center column has focus. Settings → Shortcuts has this list too.");
-        dialog.title(title).w(px(860.)).child(div().id("shortcut-sheet").child(crate::panels::center::settings::shortcuts::sheet(&p, cx)).child(note))
+        dialog.title(title).w(px(1180.)).child(div().id("shortcut-sheet").child(crate::panels::center::settings::shortcuts::sheet(&p, cx)).child(note))
     });
 }
 

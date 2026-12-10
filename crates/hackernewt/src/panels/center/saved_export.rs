@@ -33,7 +33,7 @@ pub fn export(filter: Option<String>, window: &mut Window, cx: &mut App) {
         Some(c) => (c.name.clone(), vec![c.clone()]),
         None => ("HackerNewt bookmarks".to_string(), lib.collections.clone()),
     };
-    let notes = lib.notes.clone();
+    let (notes, tags) = (lib.notes.clone(), lib.tags.clone());
     let ids: Vec<ItemId> = chosen.iter().flat_map(|c| c.items.iter().map(|b| b.id)).collect();
     let picked = cx.prompt_for_new_path(&start_dir(), Some(&file_name(&title)));
     let (hub, handle) = (AppState::hub(cx).clone(), window.window_handle());
@@ -44,7 +44,11 @@ pub fn export(filter: Option<String>, window: &mut Window, cx: &mut App) {
             .iter()
             .map(|c| export::Section {
                 name: c.name.clone(),
-                items: c.items.iter().map(|b| export::Entry::of(b, known.get(&b.id)).noted(notes.get(&b.id).map(String::as_str))).collect(),
+                items: c
+                    .items
+                    .iter()
+                    .map(|b| export::Entry::of(b, known.get(&b.id)).noted(notes.get(&b.id).map(String::as_str)).tagged(tags.get(&b.id).map_or(&[], Vec::as_slice)))
+                    .collect(),
             })
             .collect();
         let count: usize = sections.iter().map(|s| s.items.len()).sum();

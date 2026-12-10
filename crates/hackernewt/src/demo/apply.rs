@@ -28,6 +28,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
         collections::save(item, cx);
     }
     collections::update(cx, |lib| demo.notes.iter().for_each(|(id, note)| lib.set_note(*id, note)));
+    collections::set_demo(&demo.extra, cx);
     follows::set_demo_new(demo.following_new, cx);
     // Oldest first, so the first name in the fixture ends up on top.
     for name in demo.following.iter().rev() {
@@ -49,6 +50,9 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::word_alerts::set_demo(&demo.extra, cx);
     crate::state::morning::set_demo(&demo.extra, cx);
     crate::state::highlights::set_demo(&demo.extra, cx);
+    crate::state::muted_chains::set_demo(&demo.extra, cx);
+    crate::state::front_page::set_demo(&demo.extra, cx);
+    crate::state::pinned::set_demo(&demo.extra, cx);
     crate::keys_custom::set_demo(&demo.extra, cx);
     crate::state::edits::set_demo(&demo.extra, cx);
     crate::state::folder_sync::set_demo(&demo.extra, cx);

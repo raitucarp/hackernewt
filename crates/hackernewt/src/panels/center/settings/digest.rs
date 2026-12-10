@@ -1,5 +1,6 @@
 //! The Daily digest card under Account: a notification once a day, at an
-//! hour you choose, with the day's top stories you haven't opened.
+//! hour you choose, with the day's top stories you haven't opened; and
+//! the weekly report's switch (see `state::weekly`).
 
 use gpui_kit::component::Sizable as _;
 use gpui_kit::component::button::Button;
@@ -41,5 +42,15 @@ pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
     }
     let open = pill("settings-open-digest", "Open Daily digest", AppIcon::News, false, p).on_click(|_, _, cx| AppState::go(Route::Digest, cx));
     rows.push(row("The page", "Today's digest, any time.", open, p).into_any_element());
+    let weekly = prefs::get(cx).weekly_report;
+    rows.push(
+        row(
+            "Weekly report",
+            "On Sunday evenings, a notification summing up your week: stories read against the week before, and the site you read most. Clicking it shows Your week on History.",
+            switch("weekly-on", weekly, p, move |cx| prefs::update(cx, |p| p.weekly_report = !weekly)),
+            p,
+        )
+        .into_any_element(),
+    );
     div().child(heading("Daily digest", p)).child(card(rows, p)).into_any_element()
 }

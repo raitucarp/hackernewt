@@ -16,6 +16,7 @@ use super::card_nav::{self, CardNav};
 mod hits;
 mod rows;
 mod stats;
+mod week;
 use crate::state::batch::Changed;
 use crate::state::{AppState, reading};
 use crate::theme::Palette;
@@ -122,7 +123,7 @@ impl Render for HistoryView {
         let list = rows::list(&shown, self, &p, cx);
         let body = div()
             .child(rows::header(self.visits.len(), &self.filter, &p))
-            .when(!filtering && !self.visits.is_empty(), |el| el.child(stats::card(&self.stats(cx), &p)))
+            .when(!filtering && !self.visits.is_empty(), |el| el.child(week::section(&crate::state::weekly::now(cx), &p, cx)).child(stats::card(&self.stats(cx), &p)))
             .when(self.visits.is_empty(), |el| el.child(rows::empty(&p)))
             .when(filtering && shown.is_empty() && !self.visits.is_empty(), |el| el.child(rows::no_match(&p)))
             .child(div().px(px(12.)).pb(px(24.)).flex().flex_col().gap(px(2.)).children(list));

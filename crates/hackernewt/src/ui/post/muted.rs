@@ -1,5 +1,6 @@
-//! A folded comment: one quiet line saying why (a mute rule, or read on
-//! your last visit), with Show to read it anyway (for this session).
+//! A folded comment: one quiet line saying why (a mute rule, read on your
+//! last visit, or a conversation you muted), with Show to read it anyway
+//! (for this session; a muted conversation's replies come back with it).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, SharedString, div, px};
@@ -18,6 +19,12 @@ pub(super) fn line(item: &Item, key: &str, why: String, p: &Palette) -> AnyEleme
 pub(super) fn read_line(item: &Item, key: &str, p: &Palette) -> AnyElement {
     let start: String = crate::util::html::plain(item.text.as_deref().unwrap_or_default()).chars().take(90).collect();
     folded(item, key, format!("Read · {} · {start}", item.author()), AppIcon::Check, p)
+}
+
+/// The first comment of a conversation you muted; its replies are hidden.
+pub(super) fn chain_line(item: &Item, key: &str, p: &Palette) -> AnyElement {
+    let start: String = crate::util::html::plain(item.text.as_deref().unwrap_or_default()).chars().take(90).collect();
+    folded(item, key, format!("Muted conversation · {} · {start}", item.author()), AppIcon::Shield, p)
 }
 
 fn folded(item: &Item, key: &str, label: String, icon: AppIcon, p: &Palette) -> AnyElement {

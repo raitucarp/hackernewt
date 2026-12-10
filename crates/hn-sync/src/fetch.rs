@@ -28,6 +28,11 @@ impl Hub {
             match api.list(list).await {
                 Ok(ids) => {
                     let _ = store.put_list(list, &ids);
+                    if list == StoryList::Top
+                        && let Err(err) = store.record_front_page(&ids)
+                    {
+                        log::warn!("front-page history: {err}");
+                    }
                     ids
                 }
                 Err(err) => {
@@ -133,5 +138,19 @@ impl Hub {
     pub fn search_local(&self, query: SearchQuery) -> impl Future<Output = Option<SearchResponse>> + use<> {
         let store = self.store.clone();
         self.spawn_blocking(move || store.search_local(&query))
+    }
+
+    /// Kept articles holding every one of `words` (lowercase).
+    pub fn search_articles(&self, words: Vec<String>, limit: usize) -> impl Future<Output = Vec<hn_cache::ArticleHit>> + use<> {
+        let store = self.store.clone();
+        let task = self.spawn_blocking(move || store.search_articles(&words, limit));
+        async move { task.await.unwrap_or_default() }
+    }
+
+    /// When `story` was on the front page, if it ever was.
+    pub fn front_page(&self, story: ItemId) -> impl Future<Output = Option<hn_cache::FrontPage>> + use<> {
+        let store = self.store.clone();
+        let task = self.spawn_blocking(move || store.front_page(story));
+        async move { task.await.flatten() }
     }
 }

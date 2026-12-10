@@ -2,6 +2,7 @@
 //! entity stores every view reads from.
 
 pub mod account;
+pub mod article_search;
 pub mod articles;
 pub mod batch;
 pub mod collections;
@@ -17,18 +18,23 @@ pub mod focus_mode;
 pub mod folder_sync;
 pub mod follows;
 pub mod followups;
+pub mod front_page;
 mod held;
 pub mod highlights;
+pub mod highlights_folder;
 pub mod hiring;
 pub mod inbox;
 mod items;
 pub mod karma;
 pub mod left_rows;
+pub mod listen;
 mod live;
 pub mod morning;
+pub mod muted_chains;
 mod nav;
 pub mod people;
 pub mod person_notes;
+pub mod pinned;
 pub mod prefs;
 mod previews;
 pub mod progress;
@@ -36,6 +42,7 @@ pub mod quiet;
 pub mod read_later;
 pub mod reading;
 pub mod reading_stats;
+pub mod reading_time;
 mod reading_width;
 pub mod recent_searches;
 pub mod related;
@@ -49,6 +56,7 @@ pub mod tabs;
 pub mod update;
 mod users;
 pub mod watching;
+pub mod weekly;
 pub mod word_alerts;
 
 pub use held::Held;
@@ -106,6 +114,10 @@ pub fn init(hub: Hub, cx: &mut App) {
     karma::init(cx);
     person_notes::init(cx);
     highlights::init(cx);
+    highlights_folder::init(cx);
+    muted_chains::init(cx);
+    weekly::init(cx);
+    pinned::init(cx);
     progress::init(cx);
 }
 

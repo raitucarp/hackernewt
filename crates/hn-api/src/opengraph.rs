@@ -8,8 +8,11 @@ use serde::{Deserialize, Serialize};
 use crate::client::HnClient;
 use crate::error::Result;
 
-/// Only the `<head>` matters; stop downloading after this many bytes.
+/// The `<head>` matters most, and most articles fit too; stop downloading
+/// after this many bytes.
 const HEAD_LIMIT: usize = 384 * 1024;
+/// Fewer words than this is a page, not an article worth timing.
+const MIN_WORDS: usize = 200;
 
 /// Metadata shown in a story's link-preview card.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
@@ -23,6 +26,10 @@ pub struct LinkPreview {
     /// Absolute URL of the site icon (declared, or `/favicon.ico`).
     #[serde(default)]
     pub icon: Option<String>,
+    /// Words in the page's article, when the whole page arrived and has one
+    /// (see `article::parse`): for reading-time estimates.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub words: Option<usize>,
 }
 
 impl LinkPreview {
@@ -49,7 +56,13 @@ static TITLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?is)<title[^>]*>(
 /// Download `url` and extract its preview metadata.
 pub async fn fetch(client: &HnClient, url: &str) -> Result<LinkPreview> {
     let body = client.page(url, HEAD_LIMIT).await?;
-    Ok(parse(url, &String::from_utf8_lossy(&body)))
+    let html = String::from_utf8_lossy(&body);
+    let mut preview = parse(url, &html);
+    // A page cut off at the limit would undercount its article.
+    if body.len() < HEAD_LIMIT {
+        preview.words = crate::article::parse(url, &html).map(|a| a.words).filter(|w| *w >= MIN_WORDS);
+    }
+    Ok(preview)
 }
 
 /// Extract preview metadata from HTML.

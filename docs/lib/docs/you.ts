@@ -198,6 +198,37 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "tags",
+        title: "Tags",
+        body: [
+          "Collections hold a post in one place; tags cut across them. Right-click a saved post and choose **Tags…**, type a few separated by commas, for example **rust, to-try**, and click **Save tags**. A leading # is fine, capitals don't matter, and an empty box takes them all away.",
+          "On the Saved page a row of your tags sits under the bar, each with how many posts carry it, for example **#rust 2**. Click one to show only those posts, in whatever collection is on show; click it again for all of them. Each card shows its own tags under it, and they filter the same way. Tags go into [exports](#export) and come back with [imports](#import), and the [filter](#filter) finds them too.",
+        ],
+        shot: { file: "saved-tags.webp", alt: "Saved filtered to #rust: the tag row with #rust lit and the two posts tagged rust, each with its tags under the card" },
+        controls: [
+          { icon: "tag", name: "Tags…", how: "Right-click a saved post", does: "Opens the **Tags** dialog with the post's tags; **Save tags** keeps them." },
+          { icon: "tag", name: "A tag in the row", how: "Click", does: "Shows only the posts with that tag, or every post again. Its tooltip says which." },
+          { icon: "tag", name: "A tag under a card", how: "Click", does: "The same filter." },
+          { icon: "pencil", name: "Pencil beside a card's tags", how: "Click", does: "Edits that post's tags (tooltip “Edit tags”)." },
+        ],
+      },
+      {
+        id: "select",
+        title: "Working on many at once",
+        body: [
+          "Click **Select** in the bar to pick posts instead of opening them: each click on a card picks it, with an orange edge, or unpicks it. A strip under the bar counts them, for example **2 posts picked**, and acts on them all together. Click **Done** to go back to reading.",
+        ],
+        shot: { file: "saved-select.webp", alt: "Saved in select mode: two cards picked with an orange edge, and the strip “2 posts picked” with Select all, Move to, Tag… and Remove" },
+        controls: [
+          { icon: "check", name: "Select / Done", how: "Click", does: "Starts or ends picking. Leaving clears the picks." },
+          { name: "A card", how: "Click", does: "Picks it, or unpicks it (tooltip “Pick this post”)." },
+          { icon: "check", name: "Select all / Select none", how: "Click", does: "Every post on show, which follows the collection, the [filter](#filter) and the [tag](#tags) you chose." },
+          { icon: "folder", name: "Move to ▸", how: "Click", does: "Moves the picked posts into another collection, out of the one on show; under **All** it adds them. The message says how many, with **Undo**." },
+          { icon: "tag", name: "Tag…", how: "Click", does: "Adds the tags you type to every picked post, keeping the ones they had." },
+          { icon: "close", name: "Remove", how: "Click", does: "Takes the picked posts out of every collection; **Undo** puts them back with their notes and tags." },
+        ],
+      },
+      {
         id: "import",
         title: "Import",
         body: [
@@ -252,6 +283,20 @@ export const you: DocPage[] = [
         controls: [
           { icon: "later", name: "Read later (left panel)", how: "Click", does: "Opens the queue." },
           { name: "A story", how: "Click", does: "Opens its thread, from the cache when offline." },
+        ],
+      },
+      {
+        id: "listen",
+        title: "Listening to the queue",
+        body: [
+          "Over the queue, a strip offers to **Listen to Read later**: your computer's voice reads each story's title and then its article, and moves on to the next by itself, the way a podcast would. While it plays, the strip says where it is, for example **1 OF 4**, and which story it's reading; **Getting the story…** shows while an article not kept yet loads (up to 15 seconds, then it reads the title alone and moves on).",
+          "It uses the same voice as [Read aloud](/docs/threads/#aloud). Starting something else reading aloud, or quitting HackerNewt, stops it.",
+        ],
+        shot: { file: "later-listen.webp", alt: "The Read later page with the listening strip: 1 OF 4, the first story's title, and Next and Stop" },
+        controls: [
+          { icon: "volume", name: "Listen to Read later", how: "Click", does: "Starts with the first story in the queue." },
+          { icon: "chevron-right", name: "Next", how: "Click", does: "Skips to the next story." },
+          { icon: "close", name: "Stop", how: "Click", does: "Stops reading." },
         ],
       },
     ],
@@ -390,6 +435,21 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "week",
+        title: "Your week",
+        body: [
+          "A line over the list sums up the last seven days, for example **Your week: 12 stories read · up 20% on the week before**. Click **See your week** for the card: stories read against the week before, your busiest day, how many articles you read and how long they were, the highlights you kept, and the sites you read most. **Hide** folds it back into the line.",
+          "On Sunday evening (from 18:00, once a week) HackerNewt sends the same summary as a system notification, **Your week: 12 stories read**, when it's in the background; clicking it opens the card. Turn it off with **Weekly report** in **Settings → Account**.",
+        ],
+        shot: { file: "history-week.webp", alt: "History with the Your week card open: stories read, busiest day, articles, highlights kept and the top sites, with a Hide button" },
+        controls: [
+          { icon: "chart", name: "See your week", how: "Click", does: "Opens the card." },
+          { icon: "close", name: "Hide", how: "Click", does: "Folds it back into one line." },
+          { icon: "globe", name: "A site", how: "Click", does: "Opens the [site view](/docs/domains/)." },
+          { icon: "bell", name: "Weekly report", how: "Click", does: "In **Settings → Account**: the Sunday notification, on or off. On by default." },
+        ],
+      },
+      {
         id: "search",
         title: "Searching comments",
         body: [
@@ -456,6 +516,19 @@ export const you: DocPage[] = [
           { icon: "close", name: "Remove", how: "Click", does: "Takes it away; the message has **Undo**." },
         ],
         tip: "Highlights are kept on this computer, in its database. The Highlights row can be [moved or hidden](/docs/appearance/#left-panel) like the other pages.",
+      },
+      {
+        id: "folder",
+        title: "Keeping them in a folder",
+        body: [
+          "To have your highlights in a notes app such as Obsidian, click **Keep in a folder…** at the top of the page and choose a folder. HackerNewt writes one Markdown file per story, named after it: each passage as a quote, who wrote it with a link, and your note. From then on the files follow your highlights: adding, changing or removing one rewrites its story's file, and a story's file goes when its last highlight does.",
+          "HackerNewt only touches the files it wrote (it keeps a list of them in the folder, `.hackernewt-highlights.json`), so the folder can hold your own notes too.",
+        ],
+        shot: { file: "highlights-folder.webp", alt: "The Highlights page with the In a folder menu open: Write them again now, Show the folder, Stop keeping them there" },
+        controls: [
+          { icon: "folder", name: "Keep in a folder…", how: "Click", does: "Asks for a folder and writes every highlight there. The message says how many files." },
+          { icon: "folder", name: "In a folder ▸", how: "Click", does: "Once a folder is chosen; its tooltip names it. **Write them again now**, **Show the folder** in your file manager, or **Stop keeping them there** (the files stay)." },
+        ],
       },
     ],
   },

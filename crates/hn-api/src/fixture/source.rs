@@ -48,6 +48,10 @@ pub(super) struct SourceStory {
     pub score: i64,
     #[serde(default)]
     pub comments: Vec<SourceComment>,
+    /// The comment count to show when it is more than the comments
+    /// written out (a busy thread whose first few are given).
+    #[serde(default)]
+    pub descendants: Option<i64>,
     /// An older story: found by search (past front pages, earlier
     /// discussions) but left out of the feeds.
     #[serde(default)]
@@ -126,7 +130,8 @@ pub(super) fn items(stories: &[SourceStory], now: i64) -> Result<Vec<Item>, Stri
         }
         let options = story.options.len();
         let kids = comments(&story.comments, story.id, time, now, &mut next, &mut out)?;
-        out[at].descendants = (out.len() - at - 1 - options) as i64;
+        let written = (out.len() - at - 1 - options) as i64;
+        out[at].descendants = story.descendants.map_or(written, |n| n.max(written));
         out[at].kids = kids;
     }
     Ok(out)

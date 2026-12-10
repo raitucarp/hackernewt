@@ -16,7 +16,9 @@ impl ThreadView {
     /// while finding, how many matched.
     pub(super) fn header_row(&self, cx: &mut Context<Self>) -> AnyElement {
         let p = *Palette::get(cx);
-        let total = self.item(self.id, cx).map(|i| i.kids.len()).unwrap_or_default();
+        let story = self.item(self.id, cx);
+        let total = story.as_ref().map(|i| i.kids.len()).unwrap_or_default();
+        let long = story.as_ref().and_then(crate::state::reading_time::thread).map(|m| format!(" · {}", crate::state::reading_time::thread_label(m))).unwrap_or_default();
         let fresh = self.new_count(cx);
         let label = match self.find.as_ref().filter(|f| f.active()) {
             Some(f) if f.since.is_some() && f.loading > 0 => format!("{} new so far · loading {} more comments…", f.matches.len(), f.loading),
@@ -29,8 +31,8 @@ impl ThreadView {
             Some(f) if f.loading > 0 => format!("{} matches so far · loading {} more comments…", f.matches.len(), f.loading),
             Some(f) if f.matches.len() == 1 => format!("1 match in {} comments", f.searched),
             Some(f) => format!("{} matches in {} comments", f.matches.len(), f.searched),
-            None if fresh > 0 => format!("{total} replies · {fresh} new since your last visit"),
-            None => format!("{total} replies"),
+            None if fresh > 0 => format!("{total} replies · {fresh} new since your last visit{long}"),
+            None => format!("{total} replies{long}"),
         };
         let find = pill("thread-find", "Find in thread", AppIcon::Search, false, &p).on_click(cx.listener(|this, _, window, cx| this.open_find(window, cx)));
         let best = pill("thread-best", "Best of thread", AppIcon::Medal, false, &p).on_click(cx.listener(|this, _, _, cx| this.toggle_best(cx)));
