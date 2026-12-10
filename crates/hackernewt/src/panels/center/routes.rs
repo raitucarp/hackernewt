@@ -19,6 +19,9 @@ use super::thread::ThreadView;
 use super::{CenterPanel, following, history, rising, stories, submit, watching};
 use crate::state::Route;
 
+#[path = "highlights.rs"]
+mod highlights;
+
 /// Pages kept for Back and Forward.
 const KEEP: usize = 12;
 
@@ -83,6 +86,7 @@ impl CenterPanel {
                 let page = cx.new(|cx| history::HistoryView::new(window, cx));
                 (Current::History(page.clone()), page.into(), "History".into())
             }
+            Route::Highlights => (Current::Other, cx.new(|cx| highlights::HighlightsView::new(window, cx)).into(), "Highlights".into()),
             Route::Past(day) => (Current::Other, cx.new(|cx| super::past::PastView::new(day, window, cx)).into(), "Past front pages".into()),
             Route::Hiring => (Current::Other, cx.new(|cx| super::hiring::HiringView::new(window, cx)).into(), "Who is hiring".into()),
             Route::Submit => (Current::Other, cx.new(|cx| submit::SubmitView::new(window, cx)).into(), "Submit a story".into()),

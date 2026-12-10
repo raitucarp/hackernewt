@@ -28,6 +28,8 @@ pub struct Prefs {
     pub columns: usize,
     /// Fetch and show link previews (images, descriptions).
     pub link_previews: bool,
+    /// Draw the images and videos comments link to under them.
+    pub comment_media: bool,
     /// Draw how each story's points grew, beside its points.
     pub trends: bool,
     /// Fill the "Live activity" column with everything changing on HN.
@@ -59,6 +61,8 @@ pub struct Prefs {
     pub compact_feed: bool,
     /// Threads list their direct replies newest first, not by ranking.
     pub newest_first: bool,
+    /// Threads fold the comments posted before your last visit to a line.
+    pub fold_read: bool,
     /// Hold system notifications from the first hour to the second (local).
     pub quiet_hours: Option<(u8, u8)>,
     /// Per feed, the fewest points a story needs to be shown.
@@ -79,6 +83,8 @@ pub struct Prefs {
     pub vim_keys: bool,
     /// The daily digest's hour (local), or `None` for no digest.
     pub digest_hour: Option<u8>,
+    /// The hour of the day's offline download (see `morning`); `None`: off.
+    pub offline_hour: Option<u8>,
 }
 
 impl Default for Prefs {
@@ -89,6 +95,7 @@ impl Default for Prefs {
             chain_depth: 3,
             columns: 3,
             link_previews: true,
+            comment_media: true,
             trends: true,
             live_activity: true,
             avatars: true,
@@ -105,6 +112,7 @@ impl Default for Prefs {
             collapse_replies: false,
             compact_feed: false,
             newest_first: false,
+            fold_read: false,
             min_points: Default::default(),
             quiet_hours: None,
             reading_width: ReadingWidth::Full,
@@ -115,6 +123,7 @@ impl Default for Prefs {
             people: Default::default(),
             vim_keys: false,
             digest_hour: None,
+            offline_hour: None,
         }
     }
 }

@@ -5,13 +5,16 @@ use gpui_kit::component::resizable::{h_resizable, resizable_panel};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Render, Subscription, Window, div, px};
 
-use crate::keys::{FocusReader, FocusSearch, OpenPalette, ShowShortcuts, TextBigger, TextReset, TextSmaller};
+use crate::keys::{FocusReader, FocusSearch, OpenPalette, ShowShortcuts, TextBigger, TextReset, TextSmaller, ToggleFocus};
 use crate::panels::center::CenterPanel;
 use crate::panels::left::LeftPanel;
 use crate::panels::palette::{CommandPalette, SearchFor};
 use crate::panels::right::RightPanel;
 use crate::panels::titlebar::AppTitleBar;
 use crate::theme::{Palette, gradient};
+
+/// How wide the center column grows in focus mode.
+const FOCUS_WIDTH: f32 = 1180.;
 
 pub struct Workspace {
     title_bar: Entity<AppTitleBar>,
@@ -67,13 +70,13 @@ fn shortcut_sheet(window: &mut Window, cx: &mut gpui_kit::App) {
         let p = *Palette::get(cx);
         let title = div().font_weight(gpui_kit::FontWeight::SEMIBOLD).child("Keyboard shortcuts");
         let note = div().pt(px(12.)).text_xs().text_color(p.subtle).child("Reading keys work when the center column has focus. Settings → Shortcuts has this list too.");
-        dialog.title(title).w(px(860.)).child(div().id("shortcut-sheet").child(crate::panels::center::settings::shortcuts::sheet(&p)).child(note))
+        dialog.title(title).w(px(860.)).child(div().id("shortcut-sheet").child(crate::panels::center::settings::shortcuts::sheet(&p, cx)).child(note))
     });
 }
 
 impl Render for Workspace {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let p = *Palette::get(cx);
+        let (p, focus) = (*Palette::get(cx), crate::state::focus_mode::on(cx));
         div()
             .on_action(cx.listener(|this, _: &FocusSearch, window, cx| {
                 this.title_bar.update(cx, |bar, cx| bar.focus_search(window, cx));
@@ -93,6 +96,7 @@ impl Render for Workspace {
             .on_action(|_: &TextBigger, window, cx| text_size(Some(1.), window, cx))
             .on_action(|_: &TextSmaller, window, cx| text_size(Some(-1.), window, cx))
             .on_action(|_: &TextReset, window, cx| text_size(None, window, cx))
+            .on_action(|_: &ToggleFocus, _, cx| crate::state::focus_mode::toggle(cx))
             .on_action(cx.listener(|this, _: &OpenPalette, window, cx| {
                 this.palette.update(cx, |palette, cx| palette.toggle(window, cx));
             }))
@@ -104,22 +108,36 @@ impl Render for Workspace {
             .child(
                 // Tab walks the title bar, then the left, center and right panels.
                 div().size_full().flex().flex_col().child(div().tab_group().tab_index(1).child(self.title_bar.clone())).child(
-                    div().flex_1().min_h_0().px(px(10.)).pb(px(10.)).child(
-                        h_resizable("main-split")
-                            .child(
-                                resizable_panel()
-                                    .size(px(264.))
-                                    .size_range(px(220.)..px(480.))
-                                    .child(div().size_full().pr(px(5.)).tab_group().tab_index(2).child(self.left.clone())),
+                    div()
+                        .flex_1()
+                        .min_h_0()
+                        .px(px(10.))
+                        .pb(px(10.))
+                        .when(focus, |el| {
+                            el.child(
+                                div().size_full().flex().justify_center().child(div().h_full().w_full().max_w(px(FOCUS_WIDTH)).tab_group().tab_index(3).child(self.center.clone())),
                             )
-                            .child(resizable_panel().size_range(px(480.)..px(4000.)).child(div().size_full().px(px(5.)).tab_group().tab_index(3).child(self.center.clone())))
-                            .child(
-                                resizable_panel()
-                                    .size(px(296.))
-                                    .size_range(px(240.)..px(560.))
-                                    .child(div().size_full().pl(px(5.)).tab_group().tab_index(4).child(self.right.clone())),
-                            ),
-                    ),
+                        })
+                        .when(!focus, |el| {
+                            el.child(
+                                h_resizable("main-split")
+                                    .child(
+                                        resizable_panel()
+                                            .size(px(264.))
+                                            .size_range(px(220.)..px(480.))
+                                            .child(div().size_full().pr(px(5.)).tab_group().tab_index(2).child(self.left.clone())),
+                                    )
+                                    .child(
+                                        resizable_panel().size_range(px(480.)..px(4000.)).child(div().size_full().px(px(5.)).tab_group().tab_index(3).child(self.center.clone())),
+                                    )
+                                    .child(
+                                        resizable_panel()
+                                            .size(px(296.))
+                                            .size_range(px(240.)..px(560.))
+                                            .child(div().size_full().pl(px(5.)).tab_group().tab_index(4).child(self.right.clone())),
+                                    ),
+                            )
+                        }),
                 ),
             )
             .child(self.palette.clone())

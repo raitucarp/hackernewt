@@ -66,6 +66,7 @@ fn open(what: &str) -> Result<Open, String> {
         ("digest", "") => Route::Digest,
         ("watching", "") => Route::Watching,
         ("history", "") => Route::History,
+        ("highlights", "") => Route::Highlights,
         ("hiring", "") => Route::Hiring,
         // `past:` is yesterday, `past:7` a week ago, `past:2024-03-04` that day.
         ("past", day) => Route::Past(past_day(day).ok_or_else(|| format!("past:{day} is not a day"))?),
@@ -142,6 +143,10 @@ pub(super) struct WatchSeed {
     pub id: ItemId,
     #[serde(default)]
     pub new: i64,
+    /// For a visit: how long ago, as "5h" or "3d", instead of just before
+    /// its `new` newest comments.
+    #[serde(default)]
+    pub ago: Option<String>,
 }
 
 /// The fixture's `app` section as written, for features that read their

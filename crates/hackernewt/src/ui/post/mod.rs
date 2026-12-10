@@ -5,6 +5,7 @@
 mod actions;
 mod builder;
 pub(crate) mod header;
+mod media;
 mod muted;
 mod title;
 
@@ -46,6 +47,7 @@ pub struct PostCard {
     selected: bool,
     preview: bool,
     fresh: bool,
+    seen: bool,
     op: bool,
 }
 
@@ -54,7 +56,7 @@ impl PostCard {
     pub fn new(scope: &str, item: Item) -> Self {
         let key = format!("{scope}-{}", item.id).into();
         let (framed, divider, full, connector, follows, selected, preview, fresh) = (false, true, false, false, false, false, true, false);
-        Self { item, key, density: Density::Feed, reply_to: None, framed, divider, full, connector, follows, selected, preview, fresh, op: false }
+        Self { item, key, density: Density::Feed, reply_to: None, framed, divider, full, connector, follows, selected, preview, fresh, seen: false, op: false }
     }
 }
 
@@ -65,6 +67,9 @@ impl RenderOnce for PostCard {
         let item = Item { score: account::score(&self.item, cx), ..self.item };
         if let Some(why) = crate::state::filters::muted_comment(&item, cx) {
             return muted::line(&item, &self.key, why, &p);
+        }
+        if self.seen && crate::state::prefs::get(cx).fold_read && !crate::state::filters::revealed(item.id, cx) {
+            return muted::read_line(&item, &self.key, &p);
         }
         let compact = self.density == Density::Compact;
         let avatar_px = if compact { 32. } else { 42. };
@@ -86,6 +91,8 @@ impl RenderOnce for PostCard {
             Density::Compact => Some(5),
             Density::Feed => Some(7),
         };
+        let pictures =
+            (item.kind == ItemKind::Comment && (self.full || !compact) && crate::state::prefs::get(cx).comment_media).then(|| media::strip(&item, &self.key, &p, cx)).flatten();
         let content = div()
             .flex_1()
             .min_w_0()
@@ -106,6 +113,7 @@ impl RenderOnce for PostCard {
             })
             .when_some(title, |el, text| el.child(title::title(&item, text, self.density, &p, cx)))
             .when_some(item.text.clone().filter(|t| !t.is_empty()), |el, text| el.child(RichText::new(format!("{}-body", self.key), &text).clamp(clamp)))
+            .children(pictures)
             .when(item.kind != ItemKind::Comment && !compact && self.preview && crate::state::prefs::get(cx).link_previews, |el| match &item.url {
                 Some(url) => el.child(LinkPreview::new(format!("{}-preview", self.key), url, item.domain()).visiting(item.clone())),
                 None => el,

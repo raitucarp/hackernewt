@@ -21,6 +21,7 @@ mod fonts;
 mod inbox;
 mod keys_tab;
 mod left_panel;
+mod morning;
 mod quiet;
 mod reading;
 mod rising;

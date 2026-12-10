@@ -1,7 +1,8 @@
 //! The reply box under a thread's focused post. Signed out, it offers to
 //! sign in instead. Posting goes through the account's session cookie.
 //! What's typed is kept as a draft (see `state::drafts`), and Ctrl+Enter
-//! (⌘↩ on macOS) sends it.
+//! (⌘↩ on macOS) sends it. Text that uses Hacker News's formatting gets a
+//! preview of how it will look (see `util::hn_format`).
 
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::prelude::*;
@@ -34,7 +35,10 @@ impl Composer {
             }
         });
         let typing = cx.subscribe_in(&input, window, |this, input, event: &InputEvent, window, cx| match event {
-            InputEvent::Change => drafts::put(this.parent, &input.read(cx).value(), cx),
+            InputEvent::Change => {
+                drafts::put(this.parent, &input.read(cx).value(), cx);
+                cx.notify();
+            }
             InputEvent::PressEnter { secondary: true, .. } => this.send(window, cx),
             _ => {}
         });
@@ -85,8 +89,25 @@ impl Render for Composer {
         };
         let label = if self.sending { "Posting…" } else { "Reply" };
         let send = if cfg!(target_os = "macos") { "⌘↩ sends" } else { "Ctrl+Enter sends" };
+        let send = format!("*italics* · two spaces before a line for code · {send}");
+        let text = self.input.read(cx).value().to_string();
+        let preview = crate::util::hn_format::formatted(&text).then(|| {
+            let html = crate::util::hn_format::to_html(&text);
+            div()
+                .id("composer-preview")
+                .flex()
+                .flex_col()
+                .gap(px(4.))
+                .px(px(12.))
+                .py(px(10.))
+                .rounded(px(10.))
+                .border_1()
+                .border_color(p.hairline)
+                .child(div().text_xs().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.subtle).child("Preview: how it will look"))
+                .child(crate::ui::rich_text::RichText::new("composer-preview-text", &html))
+        });
         shell.child(UserAvatar::new("composer", user).size(32.)).child(
-            div().flex_1().min_w_0().flex().flex_col().gap(px(8.)).child(Textarea::new(&self.input)).child(
+            div().flex_1().min_w_0().flex().flex_col().gap(px(8.)).child(Textarea::new(&self.input)).children(preview).child(
                 div()
                     .flex()
                     .items_center()

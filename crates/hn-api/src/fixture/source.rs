@@ -52,6 +52,15 @@ pub(super) struct SourceStory {
     /// discussions) but left out of the feeds.
     #[serde(default)]
     pub archive: bool,
+    /// A poll's options, in order.
+    #[serde(default)]
+    pub options: Vec<SourceOption>,
+}
+
+#[derive(Debug, Deserialize)]
+pub(super) struct SourceOption {
+    pub text: String,
+    pub score: i64,
 }
 
 #[derive(Debug, Deserialize)]
@@ -109,8 +118,15 @@ pub(super) fn items(stories: &[SourceStory], now: i64) -> Result<Vec<Item>, Stri
             score: story.score,
             ..Item::default()
         });
+        for option in &story.options {
+            out[at].parts.push(next);
+            let text = Some(option.text.clone());
+            out.push(Item { id: next, kind: ItemKind::Pollopt, by: Some(story.by.clone()), time, text, score: option.score, poll: Some(story.id), ..Item::default() });
+            next += 1;
+        }
+        let options = story.options.len();
         let kids = comments(&story.comments, story.id, time, now, &mut next, &mut out)?;
-        out[at].descendants = (out.len() - at - 1) as i64;
+        out[at].descendants = (out.len() - at - 1 - options) as i64;
         out[at].kids = kids;
     }
     Ok(out)

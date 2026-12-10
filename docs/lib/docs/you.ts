@@ -378,6 +378,18 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "stats",
+        title: "Your reading",
+        body: [
+          "Over the list, a card shows how you read, from the stories you opened: the **Last two weeks** day by day with how many this week, against last week and your streak (for example **23 this week · up 15% on last week · 4 days in a row**), **When you read** by hour of the day (for example **Mostly evenings, around 21:00**), and the **Top sites** you read from. Each story counts once, on its last visit. The card hides while you search.",
+        ],
+        shot: { file: "history.webp", alt: "History with the Your reading card: bars for the last two weeks and the hours of the day, and the top sites, over the list of stories read" },
+        controls: [
+          { icon: "chart", name: "A bar", how: "Hover", does: "Its day or hour, and how many stories." },
+          { icon: "globe", name: "A top site", how: "Click", does: "Opens the [site view](/docs/domains/)." },
+        ],
+      },
+      {
         id: "search",
         title: "Searching comments",
         body: [
@@ -400,6 +412,50 @@ export const you: DocPage[] = [
         id: "keys",
         title: "From the keyboard",
         body: ["Click the page once and the [reading keys](/docs/shortcuts/#reading) work: **j** and **k** select rows, **Enter** opens the story and **o** its link."],
+      },
+    ],
+  },
+  {
+    slug: "highlights",
+    kind: "feature",
+    title: "Highlights",
+    subtitle: "Passages you kept, with your notes",
+    icon: "highlight",
+    tone: "text-amber",
+    group: "Your things",
+    intro:
+      "Keep the passage that made you think: a few sentences of a comment or an article, with a note on why. Highlights collect on their own page, newest first, to find again and copy into your notes.",
+    hero: { file: "highlights.webp", alt: "The Highlights page: four passages from the Driftwood and build cache threads, each with its note, author and story, and Open, Note…, Copy and Remove" },
+    blocks: [
+      {
+        id: "keep",
+        title: "Keeping a passage",
+        body: [
+          "Right-click a comment (or a post with text) and choose **Highlight a passage…**, or click **Highlight** over an article in [reading mode](/docs/threads/#reader). A dialog lists the text sentence by sentence: click the ones to keep, in any order (a gap between them becomes “…”), add a note if you like, and click **Save highlight**.",
+        ],
+        shot: { file: "highlight-picker.webp", alt: "The Highlight a passage dialog over the Driftwood thread: brannoch's comment in three sentences, the first two picked with an amber edge, “2 picked”, the note “Why plain files beat a sync service” and Save highlight" },
+        controls: [
+          { icon: "highlight", name: "Highlight a passage…", how: "Right-click", does: "In the [item menu](/docs/menus/) of anything with text." },
+          { icon: "highlight", name: "Highlight", how: "Click", does: "Over an article you read in the app: the same dialog, with the article's text." },
+          { name: "A sentence", how: "Click", does: "Picks it, or unpicks it. The line at the top counts them." },
+          { icon: "check", name: "Save highlight", how: "Click", does: "Keeps the passage and your note. Dimmed until a sentence is picked; **Cancel** closes the dialog." },
+        ],
+      },
+      {
+        id: "page",
+        title: "The page",
+        body: [
+          "Open **Highlights** in the left panel, under History (it says how many you have), or from the [command palette](/docs/command-palette/). Each highlight shows the passage with an amber rule, your note, who wrote it and on which story, and when you kept it.",
+        ],
+        controls: [
+          { icon: "search", name: "Find in highlights", how: "Type", does: "Keeps the highlights with every word you type in their passage, note, author or story." },
+          { icon: "copy", name: "Copy all as Markdown", how: "Click", does: "Every highlight as a Markdown quote, credited and linked, ready for your notes." },
+          { icon: "thread", name: "Open", how: "Click", does: "Opens the comment or story it's from." },
+          { icon: "pencil", name: "Note…", how: "Click", does: "Write or change your note." },
+          { icon: "copy", name: "Copy", how: "Click", does: "This highlight as a Markdown quote: the passage, **— name, on [story](link)**, then your note." },
+          { icon: "close", name: "Remove", how: "Click", does: "Takes it away; the message has **Undo**." },
+        ],
+        tip: "Highlights are kept on this computer, in its database. The Highlights row can be [moved or hidden](/docs/appearance/#left-panel) like the other pages.",
       },
     ],
   },

@@ -26,6 +26,8 @@ pub enum Route {
     Watching,
     /// The stories you've read, latest first.
     History,
+    /// Passages you kept from comments and articles.
+    Highlights,
     /// The day's top stories you haven't opened.
     Digest,
     /// A feed of your own, by id (see `custom_feeds`).
@@ -91,6 +93,7 @@ impl Navigator {
                 | Route::Saved(_)
                 | Route::Watching
                 | Route::History
+                | Route::Highlights
                 | Route::Inbox
                 | Route::Following
                 | Route::Past(_)

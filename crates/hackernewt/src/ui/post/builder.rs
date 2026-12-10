@@ -55,6 +55,12 @@ impl PostCard {
         self
     }
 
+    /// Posted before your last visit: folds to a line while "Hide read" is on.
+    pub fn seen(mut self, on: bool) -> Self {
+        self.seen = on;
+        self
+    }
+
     /// Draw as a standalone rounded card instead of a flat feed row.
     pub fn framed(mut self) -> Self {
         self.framed = true;

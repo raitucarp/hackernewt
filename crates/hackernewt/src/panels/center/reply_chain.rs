@@ -66,9 +66,9 @@ pub fn card(chain: Vec<Item>, since: Option<i64>, op: Option<&str>, p: &Palette)
         .bg(gradient::panel(p, 160.))
         .overflow_hidden()
         .children(chain.into_iter().enumerate().map(|(ix, item)| {
-            let fresh = since.is_some_and(|since| item.time > since);
+            let (fresh, seen) = (since.is_some_and(|since| item.time > since), since.is_some_and(|since| item.time <= since));
             let mine = op.is_some() && item.by.as_deref() == op;
-            PostCard::new("chain", item).density(Density::Compact).full_text().no_divider().connector(ix < last).follows(ix > 0).fresh(fresh).op(mine)
+            PostCard::new("chain", item).density(Density::Compact).full_text().no_divider().connector(ix < last).follows(ix > 0).fresh(fresh).seen(seen).op(mine)
         }))
         .into_any_element()
 }

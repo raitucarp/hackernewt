@@ -38,6 +38,36 @@ pub(super) fn palette_button(p: &Palette) -> impl IntoElement {
         .child(glyph(AppIcon::Command, 17., p.muted))
 }
 
+/// Focus mode: only the center column. Lit while it's on.
+pub(super) fn focus_button(p: &Palette, cx: &gpui_kit::App) -> impl IntoElement {
+    let on = crate::state::focus_mode::on(cx);
+    let tip = if on { "Leave focus mode (F11)" } else { "Focus mode: hide the side panels (F11)" };
+    div()
+        .id("focus-button")
+        .occlude()
+        .size(px(34.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded_full()
+        .cursor_pointer()
+        .when(on, |el| el.bg(p.ember.opacity(0.16)))
+        .hover(|el| el.bg(p.surface_hover))
+        .reach(tip, p)
+        .on_click(|event, window, cx| {
+            if event.is_keyboard() {
+                window.dispatch_action(Box::new(crate::keys::ToggleFocus), cx);
+            }
+        })
+        .tooltip(move |window, cx| Tooltip::new(tip).build(window, cx))
+        .on_mouse_down(MouseButton::Left, |_, window, cx| {
+            window.prevent_default();
+            cx.stop_propagation();
+            window.dispatch_action(Box::new(crate::keys::ToggleFocus), cx);
+        })
+        .child(glyph(AppIcon::Focus, 17., if on { p.ember } else { p.muted }))
+}
+
 pub(super) fn settings_button(p: &Palette) -> impl IntoElement {
     div()
         .id("settings-button")

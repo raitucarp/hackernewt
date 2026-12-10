@@ -97,9 +97,11 @@ fn store(story: ItemId, url: String, article: Arc<Article>, cx: &mut App) {
     .detach();
 }
 
-/// Drop the kept articles of stories no longer in any collection.
+/// Drop the kept articles of stories no longer in any collection, nor in
+/// the last morning download.
 pub fn tidy(cx: &mut App) {
-    let saved: HashSet<ItemId> = collections::library(cx).all().iter().map(|b| b.id).collect();
+    let mut saved: HashSet<ItemId> = collections::library(cx).all().iter().map(|b| b.id).collect();
+    saved.extend(super::morning::kept(cx));
     let store = AppState::hub(cx).store().clone();
     cx.background_spawn(async move {
         match store.drop_articles(|id| saved.contains(&id)) {

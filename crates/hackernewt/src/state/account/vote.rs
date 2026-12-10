@@ -20,7 +20,10 @@ pub fn score(item: &Item, cx: &App) -> i64 {
 /// Upvote `id`, or take the vote back.
 pub fn toggle_vote(id: ItemId, cx: &mut App) {
     let Some(session) = get(cx).session.clone() else { return };
-    let points = crate::state::AppState::items(cx).read(cx).get(id).map_or(0, |item| item.score);
+    let item = crate::state::AppState::items(cx).read(cx).get(id).cloned();
+    let points = item.as_ref().map_or(0, |item| item.score);
+    // A poll option's arrow is on its poll's page.
+    let page = item.and_then(|item| item.poll).unwrap_or(id);
     let account = cx.global_mut::<Account>();
     let was = !account.voted.insert(id);
     if was {
@@ -28,7 +31,7 @@ pub fn toggle_vote(id: ItemId, cx: &mut App) {
     }
     account.bumped.insert(id, (points, if was { -1 } else { 1 }));
     cx.refresh_windows();
-    let call = run(cx, move |web| async move { web.toggle_vote(&session, id).await });
+    let call = run(cx, move |web| async move { web.toggle_vote_on(&session, id, page).await });
     cx.spawn(async move |cx| {
         let result = call.await;
         cx.update(|cx| {

@@ -61,6 +61,14 @@ impl Hub {
         async move { task.await.flatten() }
     }
 
+    /// A picture a comment links to (an image, or a video's thumbnail),
+    /// cached like the images of link previews.
+    pub fn picture(&self, url: String) -> impl Future<Output = Option<PathBuf>> + use<> {
+        let (api, media) = (self.api.clone(), self.media.clone());
+        let task = self.spawn(async move { download(&api, &media, MediaKind::Preview, &url).await });
+        async move { task.await.flatten() }
+    }
+
     /// OpenGraph preview of `url`, cached for a week, with its image.
     pub fn preview(&self, url: String) -> impl Future<Output = Option<PreviewCard>> + use<> {
         let (api, media, store) = (self.api.clone(), self.media.clone(), self.store.clone());

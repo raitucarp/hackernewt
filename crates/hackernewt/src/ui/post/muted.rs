@@ -1,5 +1,5 @@
-//! A comment hidden by a mute rule: one quiet line saying why, with Show
-//! to read it anyway (for this session).
+//! A folded comment: one quiet line saying why (a mute rule, or read on
+//! your last visit), with Show to read it anyway (for this session).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, SharedString, div, px};
@@ -11,6 +11,16 @@ use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::reach::Reach as _;
 
 pub(super) fn line(item: &Item, key: &str, why: String, p: &Palette) -> AnyElement {
+    folded(item, key, format!("Hidden comment · muted {why}"), AppIcon::EyeOff, p)
+}
+
+/// A comment you read on your last visit: who wrote it and how it starts.
+pub(super) fn read_line(item: &Item, key: &str, p: &Palette) -> AnyElement {
+    let start: String = crate::util::html::plain(item.text.as_deref().unwrap_or_default()).chars().take(90).collect();
+    folded(item, key, format!("Read · {} · {start}", item.author()), AppIcon::Check, p)
+}
+
+fn folded(item: &Item, key: &str, label: String, icon: AppIcon, p: &Palette) -> AnyElement {
     let id = item.id;
     div()
         .id(SharedString::from(format!("{key}-muted")))
@@ -24,8 +34,8 @@ pub(super) fn line(item: &Item, key: &str, why: String, p: &Palette) -> AnyEleme
         .border_color(p.hairline)
         .text_xs()
         .text_color(p.subtle)
-        .child(glyph(AppIcon::EyeOff, 13., p.subtle))
-        .child(div().flex_1().min_w_0().truncate().child(format!("Hidden comment · muted {why}")))
+        .child(glyph(icon, 13., p.subtle))
+        .child(div().flex_1().min_w_0().truncate().child(label))
         .child(
             div()
                 .id(SharedString::from(format!("{key}-show")))
@@ -34,7 +44,7 @@ pub(super) fn line(item: &Item, key: &str, why: String, p: &Palette) -> AnyEleme
                 .rounded_full()
                 .text_color(p.ember)
                 .cursor_pointer()
-                .reach("Show hidden comment", p)
+                .reach("Show this comment", p)
                 .hover(|el| el.bg(p.surface_hover))
                 .on_click(move |_, _, cx| {
                     cx.stop_propagation();

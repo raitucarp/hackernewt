@@ -5,6 +5,9 @@ use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::{App, Div, Entity, SharedString, div, px};
 
+#[path = "remind.rs"]
+mod remind;
+
 use super::feed::FeedView;
 use super::feed_header;
 use crate::state::AppState;
@@ -44,20 +47,24 @@ pub(super) fn bar(title: SharedString, feed: Option<&Entity<FeedView>>, p: &Pale
             }
             None => el.child(div().flex_1()),
         })
+        .children(remind::button(&p, cx))
+        .children(window_button(&p, cx))
         .child(super::split::button(&p, cx))
+}
+
+/// On a thread: open it in a window of its own.
+fn window_button(p: &Palette, cx: &gpui_kit::App) -> Option<impl IntoElement> {
+    let crate::state::Route::Item(id) = AppState::nav(cx).read(cx).current().clone() else { return None };
+    let button = round("center-window", "Open in a new window", p).tooltip(|window, cx| Tooltip::new("Open in a new window").build(window, cx));
+    Some(button.child(glyph(AppIcon::NewWindow, 15., p.text)).on_click(move |_, _, cx| super::tabs::thread_window::open(id, cx)))
 }
 
 /// A round arrow button; `forward` points it right.
 fn arrow(id: &'static str, forward: bool, p: &Palette) -> gpui_kit::Stateful<Div> {
-    div()
-        .id(id)
-        .size(px(32.))
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded_full()
-        .cursor_pointer()
-        .reach(if forward { "Forward" } else { "Back" }, p)
-        .hover(|el| el.bg(p.surface_hover))
-        .child(if forward { glyph(AppIcon::ChevronRight, 16., p.text) } else { glyph(AppIcon::Back, 16., p.text) })
+    round(id, if forward { "Forward" } else { "Back" }, p).child(if forward { glyph(AppIcon::ChevronRight, 16., p.text) } else { glyph(AppIcon::Back, 16., p.text) })
+}
+
+/// A round icon button, without its icon.
+fn round(id: &'static str, name: &'static str, p: &Palette) -> gpui_kit::Stateful<Div> {
+    div().id(id).size(px(32.)).flex().items_center().justify_center().rounded_full().cursor_pointer().reach(name, p).hover(|el| el.bg(p.surface_hover))
 }

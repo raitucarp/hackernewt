@@ -99,6 +99,7 @@ pub(super) fn sync_card(prefs: &Prefs, p: &Palette) -> Div {
 /// How many comments, how deep, how many columns, link previews, trends.
 pub(super) fn reading_card(prefs: &Prefs, p: &Palette) -> Div {
     let (count, depth, previews, cols, trends) = (prefs.comments_per_story, prefs.chain_depth, prefs.link_previews, prefs.columns, prefs.trends);
+    let pictures = prefs.comment_media;
     let shown = if count == 0 { "Off".to_string() } else { count.to_string() };
     card(
         [
@@ -131,6 +132,13 @@ pub(super) fn reading_card(prefs: &Prefs, p: &Palette) -> Div {
             .into_any_element(),
             row("Link previews", "Images and descriptions from linked pages.", switch("link-previews", previews, p, set(move |p| p.link_previews = !previews)), p)
                 .into_any_element(),
+            row(
+                "Pictures in comments",
+                "Images a comment links to, and thumbnails of YouTube videos, under the comment. They come from the sites the links point to.",
+                switch("comment-media", pictures, p, set(move |p| p.comment_media = !pictures)),
+                p,
+            )
+            .into_any_element(),
             row("Score trends", "A small line beside each story's points showing how they grew.", switch("trends", trends, p, set(move |p| p.trends = !trends)), p)
                 .into_any_element(),
         ],

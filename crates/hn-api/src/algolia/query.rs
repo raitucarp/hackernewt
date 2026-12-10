@@ -46,6 +46,8 @@ pub struct SearchQuery {
     pub per_page: u32,
     /// Match the text against story URLs only (stories from a site).
     pub in_urls: bool,
+    /// The words as typed, without Algolia's typo tolerance.
+    pub exact: bool,
     /// Only posts by this user.
     pub author: Option<String>,
     /// Only posts made at or after this Unix time.
@@ -95,6 +97,12 @@ impl SearchQuery {
         self
     }
 
+    /// Match the words as typed: "rust" leaves out "trust" and "crust".
+    pub fn exact(mut self) -> Self {
+        self.exact = true;
+        self
+    }
+
     /// Look for the text in URLs only, e.g. a domain.
     pub fn in_urls(mut self) -> Self {
         self.in_urls = true;
@@ -123,6 +131,9 @@ impl SearchQuery {
             q.append_pair("query", &self.text);
             q.append_pair("page", &self.page.to_string());
             q.append_pair("hitsPerPage", &self.per_page.to_string());
+            if self.exact {
+                q.append_pair("typoTolerance", "false");
+            }
             if self.in_urls {
                 q.append_pair("restrictSearchableAttributes", "url");
             }
@@ -151,39 +162,4 @@ impl SearchQuery {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn builds_url() {
-        let url = SearchQuery::new("rust gpui").tag(SearchTag::Story).tag(SearchTag::Comment).url();
-        assert!(url.starts_with("https://hn.algolia.com/api/v1/search?query=rust+gpui"));
-        assert!(url.contains("tags=%28story%2Ccomment%29"));
-        assert!(!url.contains("restrictSearchableAttributes"));
-    }
-
-    #[test]
-    fn narrows_to_an_author() {
-        let url = SearchQuery::new("rust").tag(SearchTag::Story).tag(SearchTag::Comment).author("pg").url();
-        assert!(url.contains("tags=%28story%2Ccomment%29%2Cauthor_pg"));
-        let url = SearchQuery::new("").author("pg").url();
-        assert!(url.contains("tags=author_pg"));
-    }
-
-    #[test]
-    fn narrows_to_a_time() {
-        let url = SearchQuery::new("rust").since(1_700_000_000).url();
-        assert!(url.contains("numericFilters=created_at_i%3E%3D1700000000"));
-        assert!(!SearchQuery::new("rust").url().contains("numericFilters"));
-        let url = SearchQuery::new("").tag(SearchTag::FrontPage).since(10).until(20).url();
-        assert!(url.contains("tags=%28front_page%29"));
-        assert!(url.contains("numericFilters=created_at_i%3E%3D10%2Ccreated_at_i%3C20"));
-    }
-
-    #[test]
-    fn searches_urls_for_a_site() {
-        let url = SearchQuery::new("example.com").sort(SearchSort::Date).tag(SearchTag::Story).in_urls().url();
-        assert!(url.starts_with("https://hn.algolia.com/api/v1/search_by_date?query=example.com"));
-        assert!(url.contains("restrictSearchableAttributes=url"));
-    }
-}
+mod tests;

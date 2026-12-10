@@ -5,22 +5,27 @@ pub mod account;
 pub mod articles;
 pub mod batch;
 pub mod collections;
+pub mod comment_media;
 pub mod custom_feeds;
 pub mod digest;
 pub mod discussed;
 pub mod drafts;
 pub mod edits;
+pub mod feed_rss;
 pub mod filters;
+pub mod focus_mode;
 pub mod folder_sync;
 pub mod follows;
 pub mod followups;
 mod held;
+pub mod highlights;
 pub mod hiring;
 pub mod inbox;
 mod items;
 pub mod karma;
 pub mod left_rows;
 mod live;
+pub mod morning;
 mod nav;
 pub mod people;
 pub mod person_notes;
@@ -30,8 +35,11 @@ pub mod progress;
 pub mod quiet;
 pub mod read_later;
 pub mod reading;
+pub mod reading_stats;
 mod reading_width;
 pub mod recent_searches;
+pub mod related;
+pub mod reminders;
 pub mod resume;
 pub mod rising;
 pub mod saved_searches;
@@ -41,6 +49,7 @@ pub mod tabs;
 pub mod update;
 mod users;
 pub mod watching;
+pub mod word_alerts;
 
 pub use held::Held;
 pub use items::ItemStore;
@@ -73,6 +82,8 @@ pub fn init(hub: Hub, cx: &mut App) {
     prefs::init(cx);
     update::init(cx);
     reading::init(cx);
+    // Before collections, whose tidying keeps the downloaded articles.
+    morning::init(cx);
     collections::init(cx);
     account::init(cx);
     inbox::init(cx);
@@ -81,6 +92,9 @@ pub fn init(hub: Hub, cx: &mut App) {
     digest::init(cx);
     custom_feeds::init(cx);
     followups::init(cx);
+    reminders::init(cx);
+    word_alerts::init(cx);
+    feed_rss::init(cx);
     edits::init(cx);
     folder_sync::init(cx);
     watching::init(cx);
@@ -91,6 +105,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     drafts::init(cx);
     karma::init(cx);
     person_notes::init(cx);
+    highlights::init(cx);
     progress::init(cx);
 }
 

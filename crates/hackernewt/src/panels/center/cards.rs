@@ -80,6 +80,7 @@ pub fn tile(scope: &str, store: &ItemStore, root: Item, shape: Shape, p: &Palett
 /// with an accent edge.
 pub fn tile_marked(scope: &str, store: &ItemStore, root: Item, shape: Shape, fresh: bool, p: &Palette) -> Tile {
     let fresh = fresh || shape.since.is_some_and(|since| root.time > since);
+    let seen = !fresh && root.is_comment() && shape.since.is_some_and(|since| root.time <= since);
     let branches = if shape.branches == 0 {
         Vec::new()
     } else {
@@ -93,7 +94,7 @@ pub fn tile_marked(scope: &str, store: &ItemStore, root: Item, shape: Shape, fre
     // The rail runs down from the post's avatar, past its replies.
     let rail = if compact { 12. + 16. - 1. } else { 16. + 21. - 1. };
     let mine = compact && op.as_deref() == root.by.as_deref();
-    let card = PostCard::new(scope, root).density(if compact { Density::Compact } else { Density::Feed }).full_text().no_divider().fresh(fresh).op(mine);
+    let card = PostCard::new(scope, root).density(if compact { Density::Compact } else { Density::Feed }).full_text().no_divider().fresh(fresh).seen(seen).op(mine);
     let replies = (!branches.is_empty()).then(|| {
         let label = if total == 1 { "1 reply".to_string() } else { format!("{total} replies") };
         div()

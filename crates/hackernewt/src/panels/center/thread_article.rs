@@ -54,10 +54,11 @@ impl ThreadView {
                 .child(toggle("Read here", AppIcon::Type));
             return bar.into_any_element();
         }
-        let mut listen = None;
+        let (mut listen, mut mark) = (None, None);
         let (head, body): (SharedString, AnyElement) = match articles::status(&url, cx) {
             Some(Status::Ready(article)) => {
                 listen = Some(listen_pill(&article, &p, cx));
+                mark = Some(highlight_pill(self.id, &article, &p));
                 (head_line(&article, collections::contains(self.id, cx)), blocks(&article, &p, cx))
             }
             Some(Status::Failed) => (
@@ -75,6 +76,7 @@ impl ThreadView {
             .border_color(p.hairline)
             .child(glyph(AppIcon::Type, 15., p.ember))
             .child(div().flex_1().min_w_0().truncate().text_sm().text_color(p.muted).child(head))
+            .children(mark)
             .children(listen)
             .child(open_link)
             .child(toggle("Hide article", AppIcon::Minus));
@@ -93,6 +95,17 @@ impl ThreadView {
             .child(div().max_w(px(720.)).child(body));
         card.into_any_element()
     }
+}
+
+/// Highlight: pick a passage of the article to keep, with a note.
+fn highlight_pill(story: hn_api::ItemId, article: &Article, p: &Palette) -> AnyElement {
+    let (text, by, title) = (speech::article_text(article), article.site.clone().unwrap_or_default(), article.title.clone().unwrap_or_default());
+    pill("reader-highlight", "Highlight", AppIcon::Highlight, false, p)
+        .on_click(move |_, window, cx| {
+            let source = crate::ui::highlight_picker::Source { item: story, by: by.clone(), title: title.clone(), text: text.clone(), article: true };
+            crate::ui::highlight_picker::open(source, window, cx);
+        })
+        .into_any_element()
 }
 
 /// Listen: read the article aloud with the system's voice; Stop ends it.

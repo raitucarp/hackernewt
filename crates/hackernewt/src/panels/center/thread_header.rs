@@ -37,6 +37,7 @@ impl ThreadView {
         let show_new = pill("thread-new", "Show new", AppIcon::Sparkles, true, &p).on_click(cx.listener(|this, _, _, cx| this.step_new(1, cx)));
         let line = div()
             .flex()
+            .flex_wrap()
             .items_center()
             .gap(px(8.))
             .px(px(16.))
@@ -58,8 +59,9 @@ impl ThreadView {
                 14.,
                 p.ember,
             ))
-            .child(div().flex_1().child(label))
+            .child(div().flex_1().min_w(px(180.)).child(label))
             .when(self.find.is_none() && fresh > 0, |el| el.child(show_new))
+            .when(self.find.is_none() && self.visit.is_some() && total > 0, |el| el.child(self.read_pill(&p, cx)))
             .when(self.find.is_none() && total > 0, |el| {
                 el.children(self.poster_pill(&p, cx)).child(best).child(self.order_pill(&p, cx)).child(self.collapse_pill(&p, cx)).child(find)
             });

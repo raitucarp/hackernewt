@@ -75,6 +75,16 @@ pub fn history(count: usize) -> Page {
     Page { id: "nav-history", label: "History", hint, icon: AppIcon::Clock, active_icon: AppIcon::Clock, route: Route::History, badge: 0 }
 }
 
+/// The Highlights row: passages you kept.
+pub fn highlights(count: usize) -> Page {
+    let hint = match count {
+        0 => "Passages you keep".to_string(),
+        1 => "1 passage".to_string(),
+        n => format!("{n} passages"),
+    };
+    Page { id: "nav-highlights", label: "Highlights", hint, icon: AppIcon::Highlight, active_icon: AppIcon::Highlight, route: Route::Highlights, badge: 0 }
+}
+
 /// The Following row: recent posts by the people you follow.
 pub fn following(count: usize, unseen: usize) -> Page {
     let hint = match (count, unseen) {

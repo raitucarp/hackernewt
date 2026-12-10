@@ -139,3 +139,15 @@ fn finds_front_pages_and_keeps_the_archive_out_of_feeds() {
     assert_eq!(day(NOW - 2 * 86_400, NOW - 3600), vec!["11".to_string(), "9".to_string()]);
     assert_eq!(day(NOW - 2 * 86_400, NOW - 80_000), vec!["9".to_string()]);
 }
+
+#[test]
+fn polls_get_their_options() {
+    let text = r#"{ "stories": [{ "id": 20, "type": "poll", "by": "ann", "ago": "1h", "title": "Poll: Tabs?", "options": [{ "text": "Yes", "score": 5 }, { "text": "No", "score": 2 }],
+        "comments": [{ "by": "bob", "ago": "30m", "text": "Spaces" }] }] }"#;
+    let fx = Fixture::parse(text, Path::new("demo"), NOW).unwrap();
+    let poll = item(&fx, 20);
+    assert_eq!((poll.parts.as_slice(), poll.kids.as_slice(), poll.descendants), (&[21, 22][..], &[23][..], 1));
+    let no = item(&fx, 22);
+    assert_eq!((no.kind, no.poll, no.score, no.text.as_deref()), (ItemKind::Pollopt, Some(20), 2, Some("No")));
+    assert!(!fx.get_json(&format!("{FIREBASE_BASE}/topstories.json")).unwrap().as_array().unwrap().iter().any(|id| id == 21), "options are not stories");
+}

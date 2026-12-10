@@ -57,10 +57,21 @@ export const yours: DocPage[] = [
         ],
       },
       {
+        id: "focus",
+        title: "Focus mode",
+        body: [
+          "For a long read, **Focus mode** hides the left and right panels and centres the middle column, at most 1,180 px wide. Turn it on with the focus button in the title bar, **F11**, **z** while reading, or the [command palette](/docs/command-palette/); the same again turns it off. A message says how to leave: **Focus mode · F11 or z to leave**.",
+        ],
+        shot: { file: "focus-mode.webp", alt: "Focus mode: the Driftwood thread alone in the middle of the window, the side panels hidden" },
+        controls: [
+          { icon: "focus", name: "Focus mode", how: "Click  F11  z", does: "In the title bar, beside the command palette button (“Focus mode: hide the side panels (F11)”). Lit while on (“Leave focus mode (F11)”)." },
+        ],
+      },
+      {
         id: "left-panel",
         title: "Arranging the left panel",
         body: [
-          "The left panel has two groups of rows: the feeds (Top to Jobs, Rising, Past and Who is hiring) and your pages (Saved, Watching, History, Following, Inbox). Put the rows of each group in any order and hide the ones you never use. The order is remembered.",
+          "The left panel has two groups of rows: the feeds (Top to Jobs, Rising, Past and Who is hiring) and your pages (Saved, Read later, Watching, History, Highlights, Following, Inbox). Put the rows of each group in any order and hide the ones you never use. The order is remembered.",
           "Drag a row onto another in the same group to move it there; while you drag, a small label with the row's name follows the pointer, and the row it would land on is outlined.",
         ],
         shot: { file: "left-drag.webp", alt: "The left panel while New Stories is dragged: a “New Stories” label under the pointer and an orange edge on the row it would land on" },
@@ -153,7 +164,22 @@ export const yours: DocPage[] = [
           { icon: "thread", name: "Reply chain depth", how: "Click", does: "How far each chain follows replies, 1 to 6 (3)." },
           { name: "Comment columns", how: "Click", does: "How many columns the comment cards are laid out in: 1 to 4 (3 by default). Narrow windows use fewer, never narrower than 280 px." },
           { icon: "link", name: "Link previews", how: "Click", does: "Images and descriptions from linked pages (on)." },
+          { icon: "play", name: "Pictures in comments", how: "Click", does: "Images a comment links to, and thumbnails of YouTube videos, under the comment (on). See [Pictures in comments](/docs/threads/#pictures)." },
           { icon: "trend", name: "Score trends", how: "Click", does: "The small line beside each story's points and the “How this story grew” card on its page (on). See [Score trends](/docs/score-trends/)." },
+        ],
+      },
+      {
+        id: "offline",
+        title: "Offline reading",
+        body: [
+          "Reading on a train? **Download every morning** fetches the top 30 stories of the front page once a day, at an hour you choose, each with its whole thread and its article, so they all read without a connection. If HackerNewt starts later in the day, the download runs then; **Download now** runs one at any time. A message says when it's done, for example **Downloaded 30 stories with 2,926 comments and 26 articles for offline reading**.",
+          "The articles are kept until the next download replaces them; the threads stay in the cache like anything you've read. [Saved](/docs/saved/) posts are kept for good.",
+        ],
+        shot: { file: "settings-offline.webp", alt: "Settings, Data & sync: the Offline reading card with Download every morning on, At 07:00, and “Last download 2h ago: 30 stories, 2.9k comments and 26 articles” beside Download now" },
+        controls: [
+          { icon: "download", name: "Download every morning", how: "Click", does: "Off by default." },
+          { icon: "clock", name: "At", how: "Click", does: "A menu of the hours of the day, on your computer's clock; 07:00 when first turned on." },
+          { icon: "download", name: "Download now", how: "Click", does: "Runs a download. The line beside it says how far it is (“Downloading story 12 of 30…”) or what the last one brought." },
         ],
       },
       {
@@ -272,6 +298,21 @@ export const yours: DocPage[] = [
         ],
         tip: "Both lists are kept in a small file, `filters.json`, in the app's data folder ([where it is](/docs/files/)). Clearing the cache never touches it.",
       },
+      {
+        id: "word-alerts",
+        title: "Word alerts",
+        body: [
+          "Want to know when someone mentions your product, your project or your name? Add the words under **Word alerts** and HackerNewt checks new comments anywhere on Hacker News for them every five minutes. A mention brings a notification, for example **tamsin_k mentioned “markdown”**, with the story and the start of the comment (a message in the corner while HackerNewt is in front; more than three at once come as one, **4 new mentions**). Clicking it opens the comment in its thread.",
+          "Words match whole words, ignoring case; a phrase matches as typed. **Latest mentions** keeps the newest 30.",
+        ],
+        shot: { file: "word-alerts.webp", alt: "Settings, Mute & highlight: the Word alerts card watching markdown, syncthing and local-first, with three latest mentions by tamsin_k, oskarv and quietlamp" },
+        controls: [
+          { name: "Word or phrase + Add", how: "Type  Enter", does: "Starts watching it; the message says **Watching new comments for “word”**." },
+          { icon: "close", name: "× on a word", how: "Click", does: "Stops watching it." },
+          { icon: "comment", name: "A mention", how: "Click", does: "Opens the comment in its thread." },
+          { icon: "close", name: "Clear", how: "Click", does: "Empties Latest mentions." },
+        ],
+      },
     ],
   },
   {
@@ -347,6 +388,19 @@ export const yours: DocPage[] = [
           { icon: "keyboard", name: "Bring HackerNewt forward", how: "Click", does: "In **Settings → Shortcuts → Global hotkey**: pick **Ctrl+Alt+N** (default), **Ctrl+Alt+Space**, **Ctrl+Shift+Space** or **Ctrl+Alt+H**, or **Off**." },
         ],
         tip: "If another app already holds the keys you picked, the card says “Another app already uses this hotkey: pick another.” On a desktop without global hotkeys, such as Wayland, it says they aren't available.",
+      },
+      {
+        id: "jump-list",
+        title: "Jump list and Dock menu",
+        body: [
+          "Right-click HackerNewt in the Windows taskbar, or its icon in the Dock on macOS, for **Inbox**, **Following** and **Daily digest**: each brings the window forward on that page, starting HackerNewt first if it isn't running.",
+          "HackerNewt runs once per data folder: starting it again (from the jump list, the Start menu or a shortcut) brings the running copy forward instead of opening a second one.",
+        ],
+        controls: [
+          { icon: "inbox", name: "Inbox", how: "Click", does: "Opens the [Inbox](/docs/inbox/)." },
+          { icon: "user-check", name: "Following", how: "Click", does: "Opens [Following](/docs/following/)." },
+          { icon: "news", name: "Daily digest", how: "Click", does: "Opens the [Daily digest](/docs/digest/)." },
+        ],
       },
     ],
   },

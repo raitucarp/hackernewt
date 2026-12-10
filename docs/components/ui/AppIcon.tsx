@@ -6,6 +6,7 @@ export const appIcons = [
   "arrow-down",
   "arrow-up",
   "back",
+  "bell",
   "bookmark",
   "bookmark-filled",
   "briefcase",
@@ -28,11 +29,13 @@ export const appIcons = [
   "eye-off",
   "eye-on",
   "flame",
+  "focus",
   "folder",
   "funnel",
   "globe",
   "grip",
   "heart",
+  "highlight",
   "inbox",
   "info",
   "karma",
@@ -55,6 +58,7 @@ export const appIcons = [
   "palette",
   "pencil",
   "pin",
+  "play",
   "plus",
   "pulse",
   "quill",
@@ -88,6 +92,7 @@ export const appIcons = [
   "win-maximize",
   "win-minimize",
   "win-restore",
+  "window",
 ] as const;
 
 export type AppIconName = (typeof appIcons)[number];

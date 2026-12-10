@@ -5,10 +5,16 @@
 //! through them. The visit is the one in the reading history from before
 //! this thread opened, as opening it marks it read again.
 
-use gpui_kit::Context;
+use gpui_kit::component::tooltip::Tooltip;
+use gpui_kit::prelude::*;
+use gpui_kit::{Context, Div, Stateful};
 
 use super::thread::ThreadView;
 use super::thread_find::Find;
+use crate::state::prefs;
+use crate::theme::Palette;
+use crate::ui::icons::AppIcon;
+use crate::ui::pill::pill;
 
 impl ThreadView {
     /// When you last read this story, if you have (Unix seconds).
@@ -26,6 +32,20 @@ impl ThreadView {
     /// Whether the new comments are listed.
     pub(super) fn showing_new(&self) -> bool {
         self.find.as_ref().is_some_and(|f| f.since.is_some())
+    }
+
+    /// "Hide read": fold the comments posted before your last visit, in
+    /// every thread, until it is turned off.
+    pub(super) fn read_pill(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
+        let on = prefs::get(cx).fold_read;
+        let tip = if on {
+            "Comments from before your last visit are folded. Click to show them all"
+        } else {
+            "Fold the comments you read on your last visit"
+        };
+        pill("thread-hide-read", "Hide read", AppIcon::Check, on, p)
+            .tooltip(move |window, cx| Tooltip::new(tip).build(window, cx))
+            .on_click(cx.listener(move |_, _, _, cx| prefs::update(cx, |prefs| prefs.fold_read = !on)))
     }
 
     /// n / p: list the new comments, or step to the next (or previous) one.

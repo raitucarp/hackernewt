@@ -47,6 +47,8 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
         let quoted = quote(&html::plain(&text), &author, id);
         menu = menu.item(entry("Copy text", AppIcon::Copy, move |w, cx| copy(html::plain(&text), "text", w, cx)));
         menu = menu.item(entry("Copy as quote", AppIcon::Quill, move |w, cx| copy(quoted.clone(), "quote", w, cx)));
+        let it = item.clone();
+        menu = menu.item(entry("Highlight a passage…", AppIcon::Highlight, move |w, cx| super::highlight_picker::for_item(&it, w, cx)));
     }
     if let Some(title) = title.filter(|t| !t.is_empty()) {
         menu = menu.item(entry("Copy title", AppIcon::Copy, move |w, cx| copy(title.clone(), "title", w, cx)));
@@ -64,7 +66,8 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
     if !item.kids.is_empty() {
         menu = menu.item(entry("Copy thread as Markdown", AppIcon::Thread, move |w, cx| super::thread_markdown::copy(id, w, cx)));
     }
-    menu = menu.separator().item(entry("Open thread", AppIcon::Thread, move |_, cx| AppState::go(Route::Item(id), cx))).item(entry(
+    menu = menu.separator().item(entry("Open thread", AppIcon::Thread, move |_, cx| AppState::go(Route::Item(id), cx)));
+    menu = menu.item(entry("Open in new window", AppIcon::NewWindow, move |_, cx| crate::panels::center::tabs::thread_window::open(id, cx))).item(entry(
         "Open on Hacker News",
         AppIcon::Globe,
         move |_, cx| browser::open(&endpoints::item_web(id), cx),

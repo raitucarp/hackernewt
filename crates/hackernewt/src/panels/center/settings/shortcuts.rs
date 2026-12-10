@@ -5,6 +5,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, div, px};
 
 use super::controls::{card, heading};
+use crate::keys_custom;
 use crate::theme::Palette;
 
 const MOD: &str = if cfg!(target_os = "macos") { "⌘" } else { "Ctrl" };
@@ -12,7 +13,25 @@ const MOD: &str = if cfg!(target_os = "macos") { "⌘" } else { "Ctrl" };
 /// A shortcut: its keys and what it does.
 type Shortcut = (Vec<String>, &'static str);
 
-fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
+/// Every group, with your keys in place of the defaults you changed.
+fn groups(cx: &gpui_kit::App) -> [(&'static str, Vec<Shortcut>); 5] {
+    let mut all = defaults();
+    for (_, rows) in &mut all {
+        for (keys, line) in rows.iter_mut() {
+            let mine: Vec<_> = keys_custom::commands().into_iter().filter(|c| keys_custom::sheet_line(c) == *line).collect();
+            if mine.iter().any(|c| keys_custom::changed(c.id, cx)) {
+                let mut words: Vec<String> = Vec::new();
+                for key in mine.iter().flat_map(|c| keys_custom::keys(c.id, cx)) {
+                    words.extend(keys_custom::shown(&key));
+                }
+                *keys = words;
+            }
+        }
+    }
+    all
+}
+
+fn defaults() -> [(&'static str, Vec<Shortcut>); 5] {
     let m = |k: &str| vec![MOD.to_string(), k.to_string()];
     let (back, forward, history) = if cfg!(target_os = "macos") {
         (vec!["⌘".into(), "[".into()], vec!["⌘".into(), "]".into()], vec!["⌘".into(), "Y".into()])
@@ -32,6 +51,7 @@ fn groups() -> [(&'static str, Vec<Shortcut>); 5] {
                 (forward, "Forward"),
                 (history, "History"),
                 (m("\\"), "Split view: threads beside the list"),
+                (k(&["F11"]), "Focus mode: only the center column (Z while reading)"),
                 (k(&["Ctrl", "Tab"]), "Next thread tab (Shift for the previous)"),
                 (m("W"), "Close this thread tab"),
                 (m("="), "Larger text"),
@@ -111,23 +131,23 @@ fn line(keys: Vec<String>, action: &'static str, p: &Palette) -> AnyElement {
 }
 
 /// The sheet `?` opens: every group, in two columns.
-pub fn sheet(p: &Palette) -> AnyElement {
+pub fn sheet(p: &Palette, cx: &gpui_kit::App) -> AnyElement {
     let group = |(title, rows): (&'static str, Vec<Shortcut>)| {
         let heading = div().pt(px(10.)).pb(px(2.)).text_xs().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.ember).child(title.to_uppercase());
         div().flex().flex_col().child(heading).children(rows.into_iter().map(|(keys, action)| line(keys, action, p)))
     };
-    let [anywhere, reading, find, search, feeds] = groups();
+    let [anywhere, reading, find, search, feeds] = groups(cx);
     let left = div().flex_1().flex().flex_col().child(group(anywhere)).child(group(reading));
     let right = div().flex_1().flex().flex_col().child(group(feeds)).child(group(find)).child(group(search));
     div().flex().gap(px(32.)).child(left).child(right).into_any_element()
 }
 
-pub fn list(p: &Palette) -> AnyElement {
+pub fn list(p: &Palette, cx: &gpui_kit::App) -> AnyElement {
     div()
         .flex()
         .flex_col()
         .gap(px(6.))
-        .children(groups().into_iter().map(|(title, rows)| {
+        .children(groups(cx).into_iter().map(|(title, rows)| {
             let rows = rows.into_iter().map(|(keys, action)| {
                 div()
                     .flex()

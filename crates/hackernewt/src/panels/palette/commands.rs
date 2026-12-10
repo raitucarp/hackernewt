@@ -107,6 +107,7 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
         page("Saved", "Your bookmarks and collections", AppIcon::Bookmark, Route::Saved(None)),
         page("Watching", "New comments on stories you watch", AppIcon::Eye, Route::Watching).keys("8"),
         page("History", "Stories you've read, latest first", AppIcon::Clock, Route::History).keys(if MAC { "⌘ Y" } else { "Ctrl H" }),
+        page("Highlights", "Passages you kept, with your notes", AppIcon::Highlight, Route::Highlights),
         page("Inbox", "Replies to your posts", AppIcon::Inbox, Route::Inbox),
         page("Following", "New posts from people you follow", AppIcon::UserCheck, Route::Following),
         page("Live", "Stories and comments as they are posted", AppIcon::Pulse, Route::Live),
@@ -144,6 +145,10 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
     let split_keys = if MAC { "⌘ \\" } else { "Ctrl \\" };
     all.push(
         Entry::new(split_title, "Open threads beside the list", AppIcon::Split, Kind::Action, Command::Run(Runner("split", crate::panels::center::split::toggle))).keys(split_keys),
+    );
+    let focus = if crate::state::focus_mode::on(cx) { "Leave focus mode" } else { "Focus mode" };
+    all.push(
+        Entry::new(focus, "Only the center column, no side panels", AppIcon::Focus, Kind::Action, Command::Run(Runner("focus", crate::state::focus_mode::toggle))).keys("F11"),
     );
     if crate::state::tabs::list(cx).len() > 1 {
         let tab = |title: &'static str, keys: &'static str, run: fn(&mut App)| {
