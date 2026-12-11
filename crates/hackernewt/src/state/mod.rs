@@ -59,6 +59,7 @@ pub mod related;
 pub mod reminders;
 pub mod resume;
 pub mod retitled;
+pub mod revisit;
 pub mod rising;
 pub mod saved_searches;
 pub mod settings_tab;
