@@ -39,6 +39,7 @@ pub mod scrollbar;
 pub mod skeleton;
 pub mod story_compare;
 pub mod thread_glance;
+pub mod thread_html;
 pub mod thread_links;
 pub mod thread_markdown;
 pub mod thread_menu;
