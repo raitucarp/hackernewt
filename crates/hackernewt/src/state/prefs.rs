@@ -55,6 +55,8 @@ pub struct Prefs {
     pub reader: bool,
     /// Feeds leave out the stories you've read.
     pub hide_read: bool,
+    /// Feeds leave out the stories another feed showed first this session.
+    pub hide_seen: bool,
     /// Threads show their direct replies alone, without the replies under them.
     pub collapse_replies: bool,
     /// Feeds show one line per story instead of cards.
@@ -115,6 +117,7 @@ impl Default for Prefs {
             notify_followups: true,
             reader: false,
             hide_read: false,
+            hide_seen: false,
             collapse_replies: false,
             compact_feed: false,
             newest_first: false,
