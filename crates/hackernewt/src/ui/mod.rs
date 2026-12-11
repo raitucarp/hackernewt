@@ -20,6 +20,7 @@ pub mod json_view;
 pub mod karma_chart;
 pub mod key_capture;
 pub mod key_hints;
+pub mod key_menu;
 pub mod link_hover;
 pub mod link_preview;
 pub mod live_dot;
