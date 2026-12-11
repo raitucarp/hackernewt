@@ -1,15 +1,19 @@
 //! The Watching card under Account: how many stories you watch, and
 //! whether their new comments become system notifications; and whether
-//! Read later stories due today do.
+//! Read later stories due today do, and at which hour Catch up is
+//! offered.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, div};
 
-use super::controls::{card, heading, row, switch};
-use crate::state::{AppState, Route, prefs, read_by_alert, watching};
+use super::controls::{card, heading, row, segmented, switch};
+use crate::state::{AppState, Route, catch_up_alert, prefs, read_by_alert, watching};
 use crate::theme::Palette;
 use crate::ui::icons::AppIcon;
 use crate::ui::pill::pill;
+
+/// Off, or one of the hours offered.
+const CHOICES: [(Option<u8>, &str); 5] = [(None, "Off"), (Some(7), "7:00"), (Some(8), "8:00"), (Some(9), "9:00"), (Some(10), "10:00")];
 
 pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
     let (notify, followups, due) = (prefs::get(cx).notify_watching, prefs::get(cx).notify_followups, read_by_alert::on(cx));
@@ -30,6 +34,13 @@ pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
             "Notify me about new comments on stories I watch",
             "A system notification while HackerNewt is in the background. Clicking it opens the story.",
             switch("notify-watching", notify, p, move |cx| prefs::update(cx, |p| p.notify_watching = !notify)),
+            p,
+        )
+        .into_any_element(),
+        row(
+            "Catch up in the morning",
+            "At this hour, once a day, a system notification says how many watched threads have new comments. Clicking it starts Catch up. Nothing comes on a day with nothing new.",
+            segmented("catch-up-at", &CHOICES, &catch_up_alert::at(cx), p, catch_up_alert::set_at),
             p,
         )
         .into_any_element(),

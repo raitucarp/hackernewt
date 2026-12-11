@@ -6,6 +6,7 @@ pub mod article_search;
 pub mod articles;
 pub mod batch;
 pub mod catch_up;
+pub mod catch_up_alert;
 pub mod caught_up;
 pub mod collections;
 pub mod comment_media;
@@ -146,6 +147,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     site_time::init(cx);
     caught_up::init(cx);
     read_by_alert::init(cx);
+    catch_up_alert::init(cx);
     progress::init(cx);
 }
 
