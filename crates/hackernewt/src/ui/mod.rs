@@ -14,6 +14,7 @@ pub mod filter_menu;
 pub mod follow;
 pub mod highlight_picker;
 pub mod icons;
+mod item_groups;
 pub mod item_menu;
 pub mod json_view;
 pub mod karma_chart;

@@ -1,6 +1,6 @@
 //! The thread entries of the item menu: At a glance and the links shared,
 //! for a story with replies, and the back-and-forth, for a reply that
-//! answers someone else; and saving a post with its replies as a web page.
+//! answers someone else. They open the right-click menu's Explore ▸.
 
 use gpui_kit::App;
 use gpui_kit::component::Icon;
@@ -24,9 +24,6 @@ pub fn add(mut menu: PopupMenu, item: &Item, cx: &App) -> PopupMenu {
     }
     if let Some(other) = super::back_and_forth::other(item, cx) {
         menu = menu.item(entry(format!("The back-and-forth with @{other}"), AppIcon::Swap, move |w, cx| super::back_and_forth::open(id, w, cx)));
-    }
-    if item.parent.is_none() || !item.kids.is_empty() {
-        menu = menu.item(entry("Save thread as a web page…", AppIcon::Download, move |w, cx| super::thread_html::save(id, w, cx)));
     }
     menu
 }
