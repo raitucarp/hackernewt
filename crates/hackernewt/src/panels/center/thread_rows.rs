@@ -63,6 +63,9 @@ impl Render for ThreadView {
         if crate::state::find_word::waiting(self.id, cx) {
             cx.defer_in(window, |this, window, cx| this.find_wanted(window, cx));
         }
+        if crate::state::latest::waiting(self.id, cx) {
+            cx.defer_in(window, |this, _, cx| this.latest_wanted(cx));
+        }
         if self.rows.is_empty() && crate::ui::offline_note::offline(cx) {
             return crate::ui::offline_note::note("this thread", crate::theme::Palette::get(cx)).into_any_element();
         }
