@@ -26,9 +26,6 @@ impl Global for ReadBy {}
 pub fn init(cx: &mut App) {
     let list: BTreeMap<ItemId, i64> = AppState::hub(cx).store().setting(KEY).unwrap_or_default();
     cx.set_global(ReadBy(list));
-    if crate::demo::get(cx).is_some() {
-        return;
-    }
     cx.spawn(async move |cx| {
         cx.background_executor().timer(Duration::from_secs(8)).await;
         cx.update(nudge);
@@ -101,6 +98,10 @@ pub fn label(by: i64, now: &ZonedDateTime) -> (String, bool) {
 
 /// Say how many queued, unread stories are due today or overdue.
 fn nudge(cx: &mut App) {
+    // The demo is known only once it has started: keep its pictures quiet.
+    if crate::demo::get(cx).is_some() {
+        return;
+    }
     let end = end_of(ZonedDateTime::now().date(), &ZonedDateTime::now()).unwrap_or_default();
     let due = cx.try_global::<ReadBy>().map_or(0, |r| r.0.iter().filter(|(id, by)| **by <= end && read_later::queued(**id, cx) && reading::mark(**id, cx).is_none()).count());
     let Some(window) = cx.active_window().or_else(|| cx.windows().first().copied()).filter(|_| due > 0) else { return };
