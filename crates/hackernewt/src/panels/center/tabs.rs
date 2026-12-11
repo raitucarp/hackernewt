@@ -1,7 +1,8 @@
 //! The strip of thread tabs under the header (see `state::tabs`): click a
 //! tab to switch, its x or a middle click to close. Ctrl+Tab and
 //! Ctrl+Shift+Tab go through them, Ctrl+W closes the one on screen. A tab
-//! you've left shows how many comments its thread got since.
+//! you've left shows how many comments its thread got since, and
+//! Ctrl+Shift+T reopens the one closed last.
 
 #[path = "thread_window.rs"]
 pub(crate) mod thread_window;
@@ -16,20 +17,22 @@ use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::reach::Reach as _;
 
-actions!(tabs, [NextTab, PrevTab, CloseTab]);
+actions!(tabs, [NextTab, PrevTab, CloseTab, ReopenTab]);
 
 pub fn init(cx: &mut App) {
-    let close = if cfg!(target_os = "macos") { "cmd-w" } else { "ctrl-w" };
+    let (close, reopen) = if cfg!(target_os = "macos") { ("cmd-w", "cmd-shift-t") } else { ("ctrl-w", "ctrl-shift-t") };
     cx.bind_keys([
         KeyBinding::new("ctrl-tab", NextTab, None),
         KeyBinding::new("ctrl-pagedown", NextTab, None),
         KeyBinding::new("ctrl-shift-tab", PrevTab, None),
         KeyBinding::new("ctrl-pageup", PrevTab, None),
         KeyBinding::new(close, CloseTab, None),
+        KeyBinding::new(reopen, ReopenTab, None),
     ]);
     cx.on_action(|_: &NextTab, cx| tabs::cycle(1, cx));
     cx.on_action(|_: &PrevTab, cx| tabs::cycle(-1, cx));
     cx.on_action(|_: &CloseTab, cx| tabs::close_current(cx));
+    cx.on_action(|_: &ReopenTab, cx| tabs::reopen(cx));
 }
 
 /// A thread's tab label: its title, or whose comment it is.
@@ -40,11 +43,12 @@ fn label(id: ItemId, cx: &App) -> SharedString {
     }
 }
 
-/// The strip, once two threads or more are open.
+/// The strip, once two threads or more are open or a tab can be reopened.
 pub(super) fn strip(p: &Palette, cx: &App) -> Option<AnyElement> {
     let open = tabs::list(cx);
     // One thread needs no tabs; the strip comes with the second.
-    if open.len() < 2 {
+    let closed = tabs::closed(cx);
+    if open.len() < 2 && closed == 0 {
         return None;
     }
     let shown = match AppState::nav(cx).read(cx).current() {
@@ -66,6 +70,14 @@ pub(super) fn strip(p: &Palette, cx: &App) -> Option<AnyElement> {
             .h(px(41.))
             .overflow_x_scroll()
             .children(tabs)
+            .when(closed > 0, |el| {
+                let tip = if cfg!(target_os = "macos") {
+                    "Reopen the tab you closed last (⌘⇧T)"
+                } else {
+                    "Reopen the tab you closed last (Ctrl+Shift+T)"
+                };
+                el.child(div().flex_1()).child(crate::ui::pill::icon_pill("tab-reopen", AppIcon::Resume, tip, p).on_click(|_, _, cx| tabs::reopen(cx)))
+            })
             .into_any_element(),
     )
 }

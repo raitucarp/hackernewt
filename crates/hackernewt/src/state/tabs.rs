@@ -21,6 +21,8 @@ pub struct Tabs {
     seen: HashMap<ItemId, i64>,
     /// The thread on screen now.
     shown: Option<ItemId>,
+    /// Tabs closed this session, the latest last, for Ctrl+Shift+T.
+    closed: Vec<ItemId>,
 }
 
 impl Global for Tabs {}
@@ -100,7 +102,14 @@ pub fn cycle(by: isize, cx: &mut App) {
 pub fn close(id: ItemId, cx: &mut App) {
     let open = list(cx);
     let Some(at) = open.iter().position(|t| *t == id) else { return };
-    cx.update_default_global::<Tabs, _>(|tabs, _| tabs.open.retain(|t| *t != id));
+    cx.update_default_global::<Tabs, _>(|tabs, _| {
+        tabs.open.retain(|t| *t != id);
+        tabs.closed.retain(|t| *t != id);
+        tabs.closed.push(id);
+        if tabs.closed.len() > MOST {
+            tabs.closed.remove(0);
+        }
+    });
     if current(cx) != Some(id) {
         cx.refresh_windows();
         return;
@@ -110,6 +119,20 @@ pub fn close(id: ItemId, cx: &mut App) {
         Some(next) => show(*next, cx),
         None => AppState::nav(cx).update(cx, |nav, cx| nav.back(cx)),
     }
+}
+
+/// How many closed tabs could be reopened.
+pub fn closed(cx: &App) -> usize {
+    let open = list(cx);
+    cx.try_global::<Tabs>().map_or(0, |t| t.closed.iter().filter(|id| !open.contains(id)).count())
+}
+
+/// Reopen the tab closed last, at the end of the strip (Ctrl+Shift+T).
+pub fn reopen(cx: &mut App) {
+    let open = list(cx);
+    let Some(id) = cx.try_global::<Tabs>().and_then(|t| t.closed.iter().rev().find(|id| !open.contains(id)).copied()) else { return };
+    cx.update_default_global::<Tabs, _>(|tabs, _| tabs.closed.retain(|t| *t != id));
+    AppState::go(Route::Item(id), cx);
 }
 
 /// Close the tab on screen (Ctrl+W).
