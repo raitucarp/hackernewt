@@ -16,3 +16,4 @@ pub mod speech;
 pub mod thread_stats;
 pub mod time;
 pub mod top_words;
+pub mod zip_store;

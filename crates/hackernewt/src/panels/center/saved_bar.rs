@@ -1,7 +1,8 @@
 //! The bar above saved posts: a chip per collection with its count (right-
 //! click one of yours to rename or delete it), Select (many at once),
 //! "New collection", Export, Save as a book (one PDF of every story and its
-//! comments), and a button that shows the collections file on disk.
+//! comments), Save as an e-book (EPUB, see `ui::saved_epub`), and a button
+//! that shows the collections file on disk.
 
 use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::prelude::*;
@@ -99,8 +100,11 @@ pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyEle
         Some(c) => (c.name.clone(), c.items.iter().map(|b| b.id).collect::<Vec<_>>()),
         None => ("Saved".to_string(), lib.collections.iter().flat_map(|c| c.items.iter().map(|b| b.id)).collect()),
     };
+    let (epub_title, epub_ids) = (title.clone(), ids.clone());
     let book = icon_pill("saved-book", AppIcon::News, "Save as a book: every story and its comments in one PDF", p)
         .on_click(move |_, window, cx| crate::ui::saved_book::save(title.clone(), ids.clone(), window, cx));
+    let epub = icon_pill("saved-epub", AppIcon::Quill, "Save as an e-book (EPUB) for a reader app or device", p)
+        .on_click(move |_, window, cx| crate::ui::saved_epub::save(epub_title.clone(), epub_ids.clone(), window, cx));
     let import = icon_pill("saved-import", AppIcon::Upload, "Import bookmarks from a Markdown or JSON file", p).on_click(|_, window, cx| super::saved_import::import(window, cx));
     let select = pill("saved-select", if selecting { "Done" } else { "Select" }, AppIcon::Check, selecting, p)
         .on_click(cx.listener(move |this, _, _, cx| this.set_selecting(!selecting, cx)));
@@ -121,6 +125,7 @@ pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyEle
         .child(import)
         .child(export)
         .child(book)
+        .child(epub)
         .child(reveal)
         .into_any_element()
 }
