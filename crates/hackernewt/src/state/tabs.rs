@@ -1,6 +1,7 @@
 //! Thread tabs: every thread you open gets a tab (up to ten, the oldest
 //! closing first), so several conversations stay one click away. Tabs last
-//! for the session; switching to one finds the thread as you left it.
+//! for the session, pinned ones between runs too; switching to one finds
+//! the thread as you left it.
 //! Each remembers how many comments its thread had when you left it, so
 //! the strip can say how many came since. A pinned tab stays first, is
 //! never the one closed to make room, and Ctrl+W leaves it open.
@@ -11,6 +12,10 @@ use gpui_kit::{App, BorrowAppContext as _, Global};
 use hn_api::ItemId;
 
 use super::{AppState, Route};
+
+#[path = "tabs_kept.rs"]
+mod kept;
+pub use kept::init;
 
 /// More than this and the tab used longest ago closes.
 pub const MOST: usize = 10;
@@ -52,6 +57,7 @@ pub fn toggle_pin(id: ItemId, cx: &mut App) -> &'static str {
             "Tab pinned: it stays first, and Ctrl+W leaves it open"
         }
     });
+    kept::save(cx);
     cx.refresh_windows();
     said
 }
