@@ -30,6 +30,7 @@ pub(super) fn init(cx: &mut App) {
             .or_else(|| crate::state::weekly::route(&response.tag, cx))
             .or_else(|| crate::state::followups::route(&response.tag))
             .or_else(|| crate::state::reminders::route(&response.tag))
+            .or_else(|| crate::state::read_by_alert::route(&response.tag))
             .or_else(|| crate::state::word_alerts::route(&response.tag))
             .unwrap_or_else(|| response.tag.strip_prefix(REPLY).and_then(|id| id.parse().ok()).map_or(Route::Inbox, Route::Item));
         cx.activate(true);

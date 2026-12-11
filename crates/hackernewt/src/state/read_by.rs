@@ -96,14 +96,19 @@ pub fn label(by: i64, now: &ZonedDateTime) -> (String, bool) {
     (said, days <= 0)
 }
 
+/// How many queued, unread stories are due by the end of today.
+pub fn due_today(cx: &App) -> usize {
+    let end = end_of(ZonedDateTime::now().date(), &ZonedDateTime::now()).unwrap_or_default();
+    cx.try_global::<ReadBy>().map_or(0, |r| r.0.iter().filter(|(id, by)| **by <= end && read_later::queued(**id, cx) && reading::mark(**id, cx).is_none()).count())
+}
+
 /// Say how many queued, unread stories are due today or overdue.
 fn nudge(cx: &mut App) {
     // The demo is known only once it has started: keep its pictures quiet.
     if crate::demo::get(cx).is_some() {
         return;
     }
-    let end = end_of(ZonedDateTime::now().date(), &ZonedDateTime::now()).unwrap_or_default();
-    let due = cx.try_global::<ReadBy>().map_or(0, |r| r.0.iter().filter(|(id, by)| **by <= end && read_later::queued(**id, cx) && reading::mark(**id, cx).is_none()).count());
+    let due = due_today(cx);
     let Some(window) = cx.active_window().or_else(|| cx.windows().first().copied()).filter(|_| due > 0) else { return };
     let said = format!("{due} {} in Read later due today", noun(due, "story", "stories"));
     let _ = window.update(cx, |_, window, cx| window.push_notification(said, cx));
