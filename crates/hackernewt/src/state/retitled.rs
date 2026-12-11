@@ -52,6 +52,30 @@ pub fn note(before: &Item, after: &Item, cx: &mut App) {
             oldest.map(|id| list.0.remove(&id));
         }
     });
+    save(cx);
+}
+
+/// Every retitled story with its earlier title and when it was seen, latest first.
+pub fn list(cx: &App) -> Vec<(ItemId, Edit)> {
+    let mut all: Vec<(ItemId, Edit)> = cx.try_global::<Retitled>().map(|r| r.0.clone().into_iter().collect()).unwrap_or_default();
+    all.sort_by_key(|(id, e)| std::cmp::Reverse((e.seen, *id)));
+    all
+}
+
+/// Forget story `id`'s earlier title, or every one with `None`.
+pub fn forget(id: Option<ItemId>, cx: &mut App) {
+    cx.update_global::<Retitled, _>(|list, _| match id {
+        Some(id) => drop(list.0.remove(&id)),
+        None => list.0.clear(),
+    });
+    save(cx);
+    cx.refresh_windows();
+}
+
+fn save(cx: &mut App) {
+    if crate::demo::get(cx).is_some() {
+        return;
+    }
     let (store, list): (_, Vec<(ItemId, Edit)>) = (AppState::hub(cx).store().clone(), cx.global::<Retitled>().0.clone().into_iter().collect());
     cx.background_spawn(async move {
         if let Err(err) = store.set_setting(KEY, &list) {
