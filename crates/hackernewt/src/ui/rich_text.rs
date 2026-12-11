@@ -16,12 +16,14 @@ use crate::util::{html_cache, links};
 const LONG_TEXT: usize = 420;
 
 /// A Markdown body: quotes as soft tinted blocks, raw HTML shown as typed,
-/// link previews on hover.
+/// link previews on hover, and a Copy button on code blocks.
 pub fn markdown_view(id: impl Into<ElementId>, markdown: SharedString, p: &Palette) -> TextView {
     let quote = StyleRefinement::default().border_l_0().rounded(px(10.)).bg(p.surface_sunken).px(px(12.)).py(px(8.));
+    let palette = *p;
     TextView::markdown(id, markdown)
         .markdown_extensions(MarkdownExtensions::default().raw_html(false))
         .blockquote_style(quote)
+        .code_block_actions(move |block, _, _| super::code_copy::button(block.code(), &palette))
         .link_tooltip(|url, _, cx| LinkHover::view(url, cx))
         .on_link_click(|url, _, _, cx| {
             cx.stop_propagation();

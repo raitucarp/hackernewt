@@ -132,7 +132,7 @@
       "comments": [
         { "by": "quietlamp", "ago": "13h", "text": "The section on checkpoint starvation is the clearest explanation I've seen. We once had a WAL file grow to 30 GB because one reader never finished.",
           "replies": [ { "by": "brannoch", "ago": "12h", "text": "That one bites everybody once. Glad the diagrams helped." } ] },
-        { "by": "rhea_m", "ago": "30s", "text": "Saving this. I always forget which pragmas matter for a single-writer app." }
+        { "by": "rhea_m", "ago": "30s", "text": "Saving this. I always forget which pragmas matter for a single-writer app.<p>For the record, mine are:<pre><code>  PRAGMA journal_mode = WAL;\n  PRAGMA synchronous = NORMAL;\n  PRAGMA busy_timeout = 5000;\n</code></pre>" }
       ]
     },
     {
