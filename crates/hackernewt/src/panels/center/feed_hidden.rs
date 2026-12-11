@@ -1,5 +1,6 @@
 //! When every story on a feed's page is hidden (read with Hide read on,
-//! under the minimum points, or muted by a filter), a note says so instead
+//! under the minimum points, older than the feed allows, or muted by a
+//! filter), a note says so instead
 //! of a blank page, with a button for each reason that undoes it.
 
 use gpui_kit::prelude::*;
@@ -11,8 +12,8 @@ use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::pill::pill;
 
-/// Why the stories on this page are hidden, counted: (read, low, muted).
-fn reasons(view: &FeedView, cx: &App) -> Option<(usize, usize, usize)> {
+/// Why the stories on this page are hidden, counted: (read, low, old, muted).
+fn reasons(view: &FeedView, cx: &App) -> Option<(usize, usize, usize, usize)> {
     let store = AppState::items(cx).read(cx);
     let page = view.page_ids();
     let stories: Vec<_> = page.iter().map(|id| store.get(*id)).collect::<Option<Vec<_>>>()?;
@@ -22,13 +23,14 @@ fn reasons(view: &FeedView, cx: &App) -> Option<(usize, usize, usize)> {
     let hide_read = prefs::get(cx).hide_read;
     let read = stories.iter().filter(|s| hide_read && reading::mark(s.id, cx).is_some()).count();
     let low = stories.iter().filter(|s| super::feed_points::below(view, s, cx)).count();
+    let old = stories.iter().filter(|s| super::feed_age::older(view, s, cx)).count();
     let muted = stories.iter().filter(|s| !crate::state::filters::shows(s, cx)).count();
-    Some((read, low, muted))
+    Some((read, low, old, muted))
 }
 
 /// The note, when the whole page is hidden.
 pub(super) fn note(view: &FeedView, p: &Palette, cx: &mut Context<FeedView>) -> Option<AnyElement> {
-    let (read, low, muted) = reasons(view, cx)?;
+    let (read, low, old, muted) = reasons(view, cx)?;
     let total = view.page_ids().len();
     let list = view.kind;
     let mut why = Vec::new();
@@ -37,6 +39,9 @@ pub(super) fn note(view: &FeedView, p: &Palette, cx: &mut Context<FeedView>) -> 
     }
     if low > 0 {
         why.push(format!("{low} under {} points", super::feed_points::floor(list, cx)));
+    }
+    if old > 0 {
+        why.push(format!("{old} older than {}", super::feed_age::span(super::feed_age::limit(list, cx))));
     }
     if muted > 0 {
         why.push(format!("{muted} muted"));
@@ -71,6 +76,13 @@ pub(super) fn note(view: &FeedView, p: &Palette, cx: &mut Context<FeedView>) -> 
                         el.child(pill("feed-hidden-points", "Show every story", AppIcon::Trend, false, p).on_click(move |_, _, cx| {
                             prefs::update(cx, |p| {
                                 p.min_points.remove(&list);
+                            })
+                        }))
+                    })
+                    .when(old > 0, |el| {
+                        el.child(pill("feed-hidden-age", "Show any age", AppIcon::Clock, false, p).on_click(move |_, _, cx| {
+                            prefs::update(cx, |p| {
+                                p.max_age.remove(&list);
                             })
                         }))
                     })

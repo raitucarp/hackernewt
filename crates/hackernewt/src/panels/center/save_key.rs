@@ -26,7 +26,7 @@ impl ThreadView {
 
 impl Current {
     /// What `s` would save here.
-    fn selected(&self, cx: &App) -> Option<ItemId> {
+    pub(super) fn selected(&self, cx: &App) -> Option<ItemId> {
         match self {
             Current::Feed(feed) => feed.read(cx).selected,
             Current::Thread(thread) => Some(thread.read(cx).selected_id()),

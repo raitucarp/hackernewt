@@ -10,7 +10,9 @@ mod current;
 mod domain;
 mod domain_header;
 mod domain_stats;
+mod domain_yours;
 mod feed;
+mod feed_age;
 mod feed_compact;
 mod feed_header;
 mod feed_hidden;
@@ -24,13 +26,12 @@ mod following_parts;
 mod header;
 mod hiring;
 mod hiring_card;
-mod history;
+pub mod history;
 mod inbox;
 mod inbox_posts;
 mod inbox_welcome;
 mod live;
-mod past;
-pub(crate) use past::yesterday;
+pub(crate) mod past;
 mod past_header;
 mod profile;
 mod profile_header;
@@ -39,6 +40,7 @@ mod profiles;
 mod profiles_bar;
 mod reader_keys;
 mod reply_chain;
+mod reply_key;
 mod rising;
 mod routes;
 mod save_key;
@@ -74,7 +76,7 @@ mod thread_resume;
 mod thread_row;
 mod thread_rows;
 mod thread_sticky;
-mod thread_tree;
+pub mod thread_tree;
 mod watching;
 
 pub(crate) use settings::tab_meta;
@@ -131,9 +133,7 @@ impl CenterPanel {
     fn sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let nav = AppState::nav(cx).read(cx);
         let (route, root, returning) = (nav.current().clone(), nav.root().clone(), nav.returning());
-        if let Route::Item(id) = route {
-            crate::state::tabs::opened(id, cx);
-        }
+        crate::state::tabs::shown(&route, cx);
         self.side = self.split_for(&route, window, cx);
         // Beside a thread, the list it was opened from stays as it was.
         let (shown, reuse) = if self.side.is_some() { (root, true) } else { (route, returning) };
@@ -149,9 +149,7 @@ impl CenterPanel {
         self.focus.focus(window, cx);
         cx.notify();
     }
-}
 
-impl CenterPanel {
     /// Give the reading keys back to this panel.
     pub fn focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.focus.focus(window, cx);

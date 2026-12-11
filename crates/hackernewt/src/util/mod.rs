@@ -2,6 +2,7 @@
 
 pub mod browser;
 pub mod diff;
+pub mod exchange;
 pub mod format;
 pub mod hn_format;
 pub mod html;
@@ -11,4 +12,5 @@ pub mod lit_words;
 pub mod markdown;
 pub mod media_links;
 pub mod speech;
+pub mod thread_stats;
 pub mod time;

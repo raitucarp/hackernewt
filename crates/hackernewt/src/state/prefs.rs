@@ -67,6 +67,8 @@ pub struct Prefs {
     pub quiet_hours: Option<(u8, u8)>,
     /// Per feed, the fewest points a story needs to be shown.
     pub min_points: std::collections::HashMap<hn_api::StoryList, i64>,
+    /// Per feed, the most hours old a story may be to be shown.
+    pub max_age: std::collections::HashMap<hn_api::StoryList, i64>,
     /// How wide threads and the article reader may grow.
     pub reading_width: ReadingWidth,
     /// Open threads beside the list they were opened from.
@@ -118,6 +120,7 @@ impl Default for Prefs {
             newest_first: false,
             fold_read: false,
             min_points: Default::default(),
+            max_age: Default::default(),
             quiet_hours: None,
             reading_width: ReadingWidth::Full,
             split_view: false,

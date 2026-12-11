@@ -58,7 +58,7 @@ pub fn add(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<P
     let id = item.id;
     let item = item.clone();
     let icon = Icon::default().path(AppIcon::Bookmark.path());
-    let menu = menu.separator().submenu_with_icon(Some(icon), "Save to", window, cx, move |menu, _, cx| entries(menu, &item, cx));
+    let menu = menu.submenu_with_icon(Some(icon), "Save to", window, cx, move |menu, _, cx| entries(menu, &item, cx));
     notes(menu, id, cx)
 }
 

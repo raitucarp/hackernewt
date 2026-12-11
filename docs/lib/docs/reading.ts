@@ -50,6 +50,7 @@ export const reading: DocPage[] = [
           { icon: "eye", name: "Watching", how: "8", does: "“Stories you watch”: new comments on the stories you watch. See [Watching](/docs/watching/)." },
           { icon: "calendar", name: "Past", how: "Click", does: "“Front pages of days gone by”. See [Past front pages](/docs/past/)." },
           { icon: "briefcase", name: "Who is hiring", how: "Click", does: "“This month's job postings”. See [Who is hiring](/docs/who-is-hiring/)." },
+          { icon: "dice", name: "Surprise me", how: "Click", does: "The dice in the **Discover** header: opens a good story you haven't read, picked at random from the stories loaded so far. See [below](#surprise)." },
           { icon: "funnel", name: "YOUR FEEDS", how: "Click", does: "Feeds you saved, narrowed to your words, under the feeds. Each row says what it narrows, for example **Top Stories · rust, sqlite · 100+ points**. See [Your own feeds](/docs/custom-feeds/)." },
         ],
         tip: "The feed you came from stays highlighted while you read one of its threads. Clicking a feed starts a fresh back history. Drag the rows into your own order, or hide some: see [Arranging the left panel](/docs/appearance/#left-panel).",
@@ -124,6 +125,15 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "surprise",
+        title: "Surprise me",
+        body: [
+          "Can't choose? The dice at the top of the left panel opens a story for you: one you haven't opened, picked at random from the sixty with the most points among the stories loaded so far, and at least 50 of them. Muted stories and job posts never come up. Each click picks again. When you've read them all, a message says so; open a feed to load more.",
+        ],
+        shot: { file: "surprise.webp", alt: "The pointer on the dice in the Discover header, with the tooltip “Surprise me: a good story you haven't read”" },
+        controls: [{ icon: "dice", name: "Surprise me", how: "Click", does: "Opens the story's thread; **Back** returns." }],
+      },
+      {
         id: "min-points",
         title: "Minimum points",
         body: [
@@ -135,15 +145,25 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "age",
+        title: "Story age",
+        body: [
+          "Next to it, **Any age** keeps a feed to recent stories: **Past 6 hours**, **Past day**, **Past 3 days** or **Past week**. Older stories leave the page and the arrow keys skip them, and the button turns orange and counts them, for example **Past day · 4 hidden**. Like the points floor, each feed keeps its own, so Best can show the past week while New shows everything. Pick **Any age** to show them all again.",
+        ],
+        shot: { file: "feed-age.webp", alt: "Top Stories with the Any age menu open: Any age, Past 6 hours, Past day, Past 3 days and Past week" },
+        controls: [{ icon: "clock", name: "Any age / Past day · N hidden", how: "Click", does: "Opens the menu of ages; the one in use is ticked." }],
+      },
+      {
         id: "all-hidden",
         title: "When every story is hidden",
         body: [
-          "If [Hide read](#hide-read), a [points floor](#min-points) or your [mutes](/docs/mute-highlight/) leave nothing on a page, a card says so instead of a blank page, for example **All 5 stories on this page are hidden** over **5 under 500 points**. Its buttons undo whichever of those is hiding them.",
+          "If [Hide read](#hide-read), a [points floor](#min-points), a [story age](#age) or your [mutes](/docs/mute-highlight/) leave nothing on a page, a card says so instead of a blank page, for example **All 5 stories on this page are hidden** over **5 under 500 points**. Its buttons undo whichever of those is hiding them.",
         ],
         shot: { file: "feed-all-hidden.webp", alt: "Ask HN with 500+ points chosen: All 5 stories on this page are hidden, 5 under 500 points, and a Show every story button" },
         controls: [
           { icon: "eye-on", name: "Show read stories", how: "Click", does: "Turns Hide read off." },
           { icon: "trend", name: "Show every story", how: "Click", does: "Sets this feed back to Any points." },
+          { icon: "clock", name: "Show any age", how: "Click", does: "Sets this feed back to Any age, when stories were too old (“3 older than a day”)." },
           { icon: "shield", name: "Open filters", how: "Click", does: "Opens Settings → Mute & highlight." },
           { icon: "chevron-right", name: "Next page", how: "Click", does: "When the feed has more pages." },
         ],
@@ -270,6 +290,7 @@ export const reading: DocPage[] = [
         ],
         controls: [
           { icon: "comment", name: "Sign in", how: "Click", does: "Signed out, the box reads “Sign in to Hacker News to reply and vote.”; this opens Settings → Account." },
+          { icon: "keyboard", name: "Shift+R", how: "Key", does: "While reading: reply to the selected story or comment. Its thread opens on it (or stays, when it's the post on screen), the box comes into view and the cursor goes in it. Signed out, a message says to sign in first." },
           { icon: "send", name: "Post your reply → Reply", how: "Click", does: "Signed in: type your reply (the box grows up to 12 lines tall) and click **Reply**. The box shows “Posting…”, then “Reply posted. It shows up here within a few seconds.” If posting fails, the reason appears in red under the box." },
         ],
       },
@@ -307,6 +328,13 @@ export const reading: DocPage[] = [
         controls: [
           { icon: "play", name: "A picture or video", how: "Click", does: "Opens its link in your browser." },
         ],
+      },
+      {
+        id: "code",
+        title: "Copying code",
+        body: ["Every block of code in a post or comment has a **Copy** button in its corner, so a command or a config doesn't need selecting by hand. A message says **Copied code**."],
+        shot: { file: "code-copy.webp", alt: "A comment in the SQLite thread with three PRAGMA lines in a code block and a Copy button at its top right" },
+        controls: [{ icon: "copy", name: "Copy", how: "Click", does: "Puts the whole block on the clipboard (tooltip “Copy this code”)." }],
       },
       {
         id: "collapse",
@@ -415,6 +443,43 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "glance",
+        title: "At a glance",
+        body: [
+          "**At a glance** on the line over the replies (or **Explore ▸ At a glance…** in a story's right-click menu) sums a discussion up in one dialog: how many comments by how many people, and how deep the replies go; the five people who wrote the most, each with a bar; the three comments that drew the most replies under them; and a bar for each hour after the story was posted, with the busiest one named, for example **Busiest 2–3 h after it was posted: 4 comments**. Replies that haven't loaded load while it's open, and the numbers fill in (“loading 12 more…”).",
+        ],
+        shot: { file: "thread-glance.webp", alt: "At a glance for the Driftwood thread: 16 comments by 7 people, the most active people with bars, the comments that drew the most replies, comments by hour and the links shared" },
+        controls: [
+          { icon: "chart", name: "At a glance", how: "Click", does: "Opens the dialog." },
+          { icon: "thread", name: "A comment under DREW THE MOST REPLIES", how: "Click", does: "Opens that comment as its own thread." },
+          { icon: "link", name: "See the links", how: "Click", does: "Opens [Links in this thread](#links)." },
+        ],
+      },
+      {
+        id: "links",
+        title: "Links in a thread",
+        body: [
+          "**Explore ▸ Links in this thread…**, or **See the links** in At a glance, lists every web link posted in the comments, once each, in the order they were first shared: the site, the address, and who shared it, for example **mirelle and 1 more** when two people posted it.",
+        ],
+        shot: { file: "thread-links.webp", alt: "Links in the Driftwood thread: three links, each with its site, its address, who shared it and a Comment button" },
+        controls: [
+          { icon: "link", name: "A link", how: "Click", does: "Opens it like any link in a post." },
+          { icon: "comment", name: "Comment", how: "Click", does: "Opens the comment it was first shared in." },
+        ],
+      },
+      {
+        id: "back-and-forth",
+        title: "The back-and-forth",
+        body: [
+          "When two people argue it out several replies deep, right-click one of the replies and choose **Explore ▸ The back-and-forth with @name**. A dialog shows only what the two wrote to each other, oldest first, one person on each side like a chat: up through the replies while they kept answering each other, and down through the first answer from the other person each time.",
+        ],
+        shot: { file: "back-and-forth.webp", alt: "brannoch and mirelle: three comments between them, brannoch's on the left, mirelle's on the right" },
+        controls: [
+          { icon: "swap", name: "The back-and-forth with @name", how: "Right-click a reply → Explore ▸", does: "Shown for a reply that answers someone else." },
+          { icon: "comment", name: "A comment in the dialog", how: "Click", does: "Opens it in the thread." },
+        ],
+      },
+      {
         id: "best",
         title: "Best of the thread",
         body: [
@@ -473,12 +538,12 @@ export const reading: DocPage[] = [
         id: "aloud",
         title: "Read aloud",
         body: [
-          "Besides the article's **Listen** button, any post with text has **Read aloud** in its right-click menu: an Ask HN's title and question, or a comment (“mirelle wrote: …”). One thing reads at a time; starting another, **Stop**, **Stop reading aloud** in the menu, or quitting HackerNewt ends it.",
+          "Besides the article's **Listen** button, any post with text has **Read aloud** in its right-click menu, under **Explore ▸**: an Ask HN's title and question, or a comment (“mirelle wrote: …”). One thing reads at a time; starting another, **Stop**, **Stop reading aloud** in the menu, or quitting HackerNewt ends it.",
           "The voice is your system's own: Windows' speech synthesizer, `say` on macOS, and `espeak-ng`, `espeak` or `spd-say` on Linux. If none is installed, a message says so.",
         ],
         controls: [
-          { icon: "volume", name: "Read aloud", how: "Right-click a post", does: "Reads its title and text." },
-          { icon: "close", name: "Stop reading aloud", how: "Right-click", does: "Shown while something reads; stops it." },
+          { icon: "volume", name: "Read aloud", how: "Right-click a post → Explore ▸", does: "Reads its title and text." },
+          { icon: "close", name: "Stop reading aloud", how: "Right-click → Explore ▸", does: "Shown while something reads; stops it." },
         ],
       },
       {
@@ -492,7 +557,17 @@ export const reading: DocPage[] = [
         controls: [
           { icon: "thread", name: "An earlier thread", how: "Click", does: "Opens that thread. **Back** returns here." },
           { icon: "chevron-right", name: "Show all", how: "Click", does: "Three show at first; this lists the rest, for example **Show all 5**." },
+          { icon: "swap", name: "Compare", how: "Click", does: "Puts this thread beside the earlier ones, [side by side](#compare)." },
         ],
+      },
+      {
+        id: "compare",
+        title: "Comparing the threads",
+        body: [
+          "**Compare** on the Discussed before card shows this thread beside the three earlier ones with the most points: for each, its day and title, then **Points**, **Comments**, **Comments per 100 points** (how much it got people talking), **Posted by** and the **Top comment** Hacker News ranks first. It shows how the same link landed each time.",
+        ],
+        shot: { file: "thread-compare.webp", alt: "The same link, side by side: the Driftwood thread beside its three earlier threads, with points, comments, comments per 100 points, who posted it and the top comment" },
+        controls: [{ icon: "thread", name: "A column's title", how: "Click", does: "Opens that thread." }],
       },
       {
         id: "related",
@@ -520,6 +595,7 @@ export const reading: DocPage[] = [
           { name: "Enter", how: "Key", does: "On a comment above the post, a conversation card or a match, opens that comment's thread. On the post you opened, opens its link." },
           { name: "o", how: "Key", does: "Opens the post's link in your browser (or its Hacker News page, if it has no link) and marks it read." },
           { name: "s", how: "Key", does: "Saves the selected parent or reply, or the post the thread opened on, to [Saved](/docs/saved/#saving); again to take it out." },
+          { name: "Shift+R", how: "Key", does: "[Replies](#reply-box) to the selected parent or reply, or the post on screen: the reply box comes into view with the cursor in it." },
           { name: "Esc, Backspace, Alt+←", how: "Key", does: "Goes back to where you were before." },
         ],
       },
@@ -556,21 +632,32 @@ export const reading: DocPage[] = [
         title: "Thread tabs",
         body: [
           "Open a second thread and a strip of tabs appears under the header, one per thread, with its title. The thread on screen has the lit tab. Up to ten are kept; opening an eleventh closes the oldest. Tabs last until you quit.",
+          "A tab remembers how many comments its thread had when you left it. When more come in while you read something else, the tab says how many, for example **+3**, until you go back to it.",
         ],
-        shot: { file: "thread-tabs.webp", alt: "Three thread tabs under the header, the third lit, over the thread “The quiet return of server-rendered HTML”" },
+        shot: { file: "thread-tabs.webp", alt: "Three thread tabs under the header, the first two showing +3 and +4 new comments, the third lit, over the thread “The quiet return of server-rendered HTML”" },
         controls: [
           { icon: "thread", name: "A tab", how: "Click", does: "Shows that thread, where you left it." },
           { icon: "close", name: "×  on a tab", how: "Click  Middle-click", does: "Closes it. Closing the one on screen shows the tab beside it." },
           { name: "Next / previous tab", how: "Ctrl Tab  Ctrl Shift Tab", does: "Goes through the tabs, round from the last to the first. **Ctrl+PageDown** and **Ctrl+PageUp** too." },
           { name: "Close this tab", how: "Ctrl W", does: "Closes the thread on screen (⌘W on macOS)." },
+          { name: "+3 on a tab", how: "Hover", does: "New comments since you left it; the tooltip says “3 new comments since you looked”." },
         ],
         tip: "While two or more are open, the [command palette](/docs/command-palette/) has **Next thread tab**, **Previous thread tab** and **Close this thread tab**.",
+      },
+      {
+        id: "reopen",
+        title: "Reopening a closed tab",
+        body: [
+          "Closed one too soon? **Ctrl+Shift+T** (⌘⇧T on macOS), or the arrow at the right end of the strip, reopens the tab you closed last, at the end of the strip; press it again for the one before. The arrow shows while there's a tab to reopen.",
+        ],
+        shot: { file: "tab-reopen.webp", alt: "Two tabs left after closing one, and the reopen arrow at the right end of the strip" },
+        controls: [{ icon: "resume", name: "Reopen the tab you closed last", how: "Click  Ctrl Shift T", does: "Brings the last closed tab back with its thread." }],
       },
       {
         id: "window",
         title: "A thread in its own window",
         body: [
-          "Click the window button over a thread (beside **Remind me**), or choose **Open in new window** in any post's [menu](/docs/menus/), and the thread opens in a window of its own, to keep beside the main window or on another screen. It has a slim title bar with the story's title and the thread as the middle column shows it.",
+          "Click the window button over a thread (beside **Remind me**), or choose **Open ▸** → **Open in new window** in any post's [menu](/docs/menus/), and the thread opens in a window of its own, to keep beside the main window or on another screen. It has a slim title bar with the story's title and the thread as the middle column shows it.",
           "The [reading keys](/docs/shortcuts/#reading) work in it: **j** and **k**, **Enter**, **o**, **r**, **c**, **n** and **p**, and **Ctrl+F**. Links to other threads and people open in the main window.",
         ],
         shot: { file: "thread-window.webp", alt: "The Driftwood thread in a window of its own, titled “Show HN: Driftwood – a local-first notes app that syncs over plain files”" },
@@ -644,7 +731,7 @@ export const reading: DocPage[] = [
         ],
         controls: [
           { name: "The launch", how: "Click", does: "Opens its thread." },
-          { name: "The launch", how: "Right-click", does: "The [item menu](/docs/menus/), including **Open article** to visit the project." },
+          { name: "The launch", how: "Right-click", does: "The [item menu](/docs/menus/), including **Open ▸** → **Open article** to visit the project." },
           { icon: "user", name: "Maker's name", how: "Click", does: "Opens their profile." },
           { icon: "globe", name: "Site", how: "Click", does: "Opens the [site view](/docs/domains/): everything else posted from the project's site." },
           { icon: "comment", name: "Comment box", how: "Click", does: "Opens the discussion (tooltip “Open the discussion”). Shows the number of comments." },
@@ -663,7 +750,7 @@ export const reading: DocPage[] = [
     tone: "text-lagoon",
     group: "Reading",
     intro:
-      "Click the domain on any story (or right-click → **More from this site**) to see every story Hacker News has from that site, like HN's own “from” page, as conversation cards.",
+      "Click the domain on any story (or right-click → **Open ▸** → **More from this site**) to see every story Hacker News has from that site, like HN's own “from” page, as conversation cards.",
     hero: { file: "domain.webp", alt: "The site view for one domain, with its stories as cards" },
     blocks: [
       {
@@ -687,6 +774,15 @@ export const reading: DocPage[] = [
           { icon: "medal", name: "Top story", how: "Click", does: "Opens its thread." },
           { icon: "user", name: "A poster", how: "Click", does: "Opens their profile." },
         ],
+      },
+      {
+        id: "yours",
+        title: "Your reading from the site",
+        body: [
+          "Under the stats, a line says how much of the site you've read, from your [History](/docs/history/): for example **You've read 3 stories from this site · last read 1d ago · about 12 min of articles · 1 saved**, or **You haven't read anything from this site yet.**",
+        ],
+        shot: { file: "domain-yours.webp", alt: "The driftwoodnotes.app page with the line “You've read 2 stories from this site · last read 1d ago” and an In History button" },
+        controls: [{ icon: "clock", name: "In History", how: "Click", does: "Opens History searching for the site." }],
       },
       {
         id: "stories",

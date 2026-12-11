@@ -172,7 +172,7 @@ export const learn: DocPage[] = [
         id: "keep",
         title: "4. Keep it for later",
         body: [
-          "Click the bookmark on the card to put it in **Saved**, or right-click → **Save to ▸** to file it into a collection. See [Save posts into collections](/docs/save-to-collections/).",
+          "Click the bookmark on the card to put it in **Saved**, or right-click → **Save ▸** → **Save to ▸** to file it into a collection. See [Save posts into collections](/docs/save-to-collections/).",
         ],
       },
       {

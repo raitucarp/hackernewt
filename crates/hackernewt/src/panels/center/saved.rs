@@ -3,12 +3,17 @@
 //! the title and author kept in the collections file stand in. A box in
 //! the bar filters them by words (see `saved_find`), a row of chips by
 //! your tags (see `saved_tags`), and select mode acts on many at once
-//! (see `saved_select`).
+//! (see `saved_select`). One collection, unfiltered, shows its own order
+//! with buttons to change it (see `saved_order`).
 
 #[path = "saved_listen.rs"]
 mod saved_listen;
+#[path = "saved_order.rs"]
+mod saved_order;
 #[path = "saved_select.rs"]
 mod saved_select;
+#[path = "saved_stub.rs"]
+mod saved_stub;
 #[path = "saved_tags.rs"]
 mod saved_tags;
 
@@ -24,11 +29,10 @@ use super::cards::{self, Shape};
 use super::saved_bar;
 use crate::state::batch::{Changed, on_media};
 use crate::state::collections::{self, Bookmark, Collections};
-use crate::state::{AppState, Route, prefs};
-use crate::theme::{Palette, gradient};
-use crate::ui::masonry::{Heights, Key, Tile, fit, masonry};
+use crate::state::{AppState, prefs};
+use crate::theme::Palette;
+use crate::ui::masonry::{Heights, Tile, fit, masonry};
 use crate::ui::measure::Width;
-use crate::ui::reach::Reach as _;
 
 pub struct SavedView {
     /// The collection shown; `None` for every bookmark.
@@ -117,37 +121,6 @@ impl SavedView {
     }
 }
 
-/// A bookmark whose item has not loaded (or no longer exists).
-fn stand_in(mark: &Bookmark, p: &Palette) -> Tile {
-    let id = mark.id;
-    let title = if mark.title.is_empty() { format!("Item {id}") } else { mark.title.clone() };
-    let card = div()
-        .id(SharedString::from(format!("saved-stub-{id}")))
-        .flex()
-        .flex_col()
-        .gap(px(4.))
-        .p(px(14.))
-        .rounded(px(16.))
-        .border_1()
-        .border_color(p.border)
-        .bg(gradient::panel(p, 160.))
-        .cursor_pointer()
-        .reach("Open thread", p)
-        .hover(|el| el.bg(p.surface_hover))
-        .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
-        .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child(title))
-        .child(
-            div()
-                .flex()
-                .gap(px(4.))
-                .text_xs()
-                .text_color(p.muted)
-                .when(!mark.by.is_empty(), |el| el.child("by").child(crate::ui::user_name::UserName::new(format!("pending-{id}"), mark.by.clone()).color(p.muted)).child("·"))
-                .child(format!("#{id}")),
-        );
-    Tile::new(Key::Pending(id), 4, card)
-}
-
 impl Render for SavedView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
@@ -157,12 +130,19 @@ impl Render for SavedView {
         let typed = self.query.read(cx).value().trim().to_string();
         let lib = collections::library(cx);
         let weak = cx.weak_entity();
+        let ordered = self.filter.clone().filter(|_| typed.is_empty() && self.tag.is_none() && !self.selecting).map(SharedString::from);
+        let total = marks.len();
         let tiles: Vec<Tile> = marks
             .iter()
-            .map(|mark| {
+            .enumerate()
+            .map(|(rank, mark)| {
                 let tile = match store.get(mark.id).filter(|i| i.is_visible()) {
                     Some(item) => cards::tile("saved", store, item.clone(), shape, &p),
-                    None => stand_in(mark, &p),
+                    None => saved_stub::stand_in(mark, &p),
+                };
+                let tile = match &ordered {
+                    Some(collection) if total > 1 => saved_order::ranked(tile, mark.id, rank, total, collection, &p),
+                    _ => tile,
                 };
                 let tile = super::saved_note::noted(tile, mark.id, lib.note(mark.id), &p);
                 let tile = saved_tags::under(tile, mark.id, lib.tags(mark.id), self.tag.as_deref(), &weak, &p);

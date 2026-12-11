@@ -1,6 +1,7 @@
 //! The "Discussed N times before" card under a story: earlier threads
 //! about the same link (see `state::discussed`), most points first. Three
-//! show at first; the rest open with "Show all".
+//! show at first; the rest open with "Show all". "Compare" sets them side
+//! by side (see `ui::story_compare`).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, SharedString, div, px};
@@ -26,6 +27,12 @@ impl ThreadView {
             n => format!("{n} times"),
         };
         let rows = earlier.iter().take(if all { usize::MAX } else { FIRST }).map(|e| line(e, &p));
+        let (story, beside) = (self.item(self.id, cx), earlier.clone());
+        let compare = crate::ui::pill::pill("discussed-compare", "Compare", AppIcon::Swap, false, &p).on_click(move |_, window, cx| {
+            if let Some(story) = &story {
+                crate::ui::story_compare::open(story, beside.clone(), window, cx);
+            }
+        });
         let more = (!all).then(|| {
             div()
                 .id("discussed-all")
@@ -59,7 +66,8 @@ impl ThreadView {
                     .child(glyph(AppIcon::Comment, 15., p.ember))
                     .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child(format!("Discussed {times} before")))
                     .child(div().flex_1())
-                    .child(div().text_xs().text_color(p.subtle).child("Same link, earlier threads")),
+                    .child(div().text_xs().text_color(p.subtle).child("Same link, earlier threads"))
+                    .child(compare),
             )
             .children(rows)
             .children(more)

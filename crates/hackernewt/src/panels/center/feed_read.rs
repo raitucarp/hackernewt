@@ -12,9 +12,9 @@ use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::reach::Reach as _;
 
-/// Whether `item` is read and hidden on this page, or under its minimum points.
+/// Whether `item` is read and hidden on this page, under its minimum points or too old.
 pub(super) fn hides(view: &FeedView, item: &Item, cx: &App) -> bool {
-    read_hidden(view, item, cx) || super::feed_points::below(view, item, cx)
+    read_hidden(view, item, cx) || super::feed_points::below(view, item, cx) || super::feed_age::older(view, item, cx)
 }
 
 /// Whether `item` is read and Hide read takes it off this page.

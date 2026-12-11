@@ -10,6 +10,9 @@ use crate::theme::typography::{DEFAULT_SIZE, MAX_SIZE, MIN_SIZE, Typography};
 use crate::ui::icons::AppIcon;
 use crate::ui::pill::{icon_pill, pill};
 
+#[path = "font_pairs.rs"]
+mod font_pairs;
+
 fn row(label: &'static str, hint: &'static str, control: impl IntoElement, p: &Palette) -> impl IntoElement {
     div()
         .flex()
@@ -78,6 +81,7 @@ pub fn typography(ui_font: &FontState, mono_font: &FontState, p: &Palette, cx: &
         .gap(px(16.))
         .child(row("Interface font", "Every label, post and comment", Select::new(ui_font).w(px(320.)).menu_max_h(gpui_kit::rems(22.)), p))
         .child(row("Code font", "Code blocks in posts", Select::new(mono_font).w(px(320.)).menu_max_h(gpui_kit::rems(22.)), p))
+        .child(row("Pairings", "Interface, reading and code fonts that go together", font_pairs::pills(p, cx), p))
         .child(row(
             "Text size",
             if cfg!(target_os = "macos") {

@@ -221,12 +221,12 @@ export const people: DocPage[] = [
         title: "Follow someone",
         body: [
           "There's a **Follow** button in four places: next to **View on HN** on a [profile](/docs/profiles/), on the bar that stays at the top while you scroll a profile, on each tile of the [Profile Updates](/docs/profile-updates/) page, and on the profile card that opens when you rest the pointer on an avatar. You can also right-click any story or comment and choose **Follow author**.",
-          "Once you follow someone, every one of those buttons reads **Following** instead, and the right-click menu says **Stop following author**. A small message at the bottom of the window confirms each change, for example “Following mirelle. Their posts are on the Following page.”",
+          "Once you follow someone, every one of those buttons reads **Following** instead, and the right-click menu's **Follow & mute ▸** says **Stop following author**. A small message at the bottom of the window confirms each change, for example “Following mirelle. Their posts are on the Following page.”",
         ],
         controls: [
           { icon: "user-plus", name: "Follow", how: "Click", does: "Follows this person: their newest posts start showing on the [Following](/docs/following/) page, and a toast confirms it. The button then reads **Following**." },
           { icon: "user-check", name: "Following", how: "Click", does: "Stops following this person (tooltip “Stop following mirelle”). The button goes back to **Follow**." },
-          { icon: "user-plus", name: "Follow author / Stop following author", how: "Right-click a post", does: "The same as the button, from any story or comment card. On a profile's header the entry is called **Follow** or **Stop following**." },
+          { icon: "user-plus", name: "Follow author / Stop following author", how: "Right-click a post → Follow & mute ▸", does: "The same as the button, from any story or comment card. On a profile's header the entry is called **Follow** or **Stop following**." },
         ],
       },
       {

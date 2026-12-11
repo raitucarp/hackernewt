@@ -6,7 +6,7 @@
 
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Entity, Render, SharedString, Subscription, Window, div, px};
+use gpui_kit::{App, Context, Entity, Focusable as _, Global, Render, SharedString, Subscription, Window, div, px};
 use hn_api::ItemId;
 
 use crate::state::{account, drafts};
@@ -14,6 +14,20 @@ use crate::theme::Palette;
 use crate::ui::avatar::UserAvatar;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::pill::pill;
+
+/// Shift+R asked to reply to this post: its box takes the cursor once drawn.
+#[derive(Default)]
+struct Wanted(Option<ItemId>);
+
+impl Global for Wanted {}
+
+pub(super) fn want(id: ItemId, cx: &mut App) {
+    cx.set_global(Wanted(Some(id)));
+}
+
+pub(super) fn wanted(cx: &App) -> Option<ItemId> {
+    cx.try_global::<Wanted>().and_then(|w| w.0)
+}
 
 pub struct Composer {
     parent: ItemId,
@@ -74,8 +88,14 @@ impl Composer {
 }
 
 impl Render for Composer {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
+        if wanted(cx) == Some(self.parent) {
+            cx.set_global(Wanted(None));
+            if account::user(cx).is_some() {
+                self.input.read(cx).focus_handle(cx).focus(window, cx);
+            }
+        }
         let shell = div().flex().gap(px(12.)).mx(px(12.)).mb(px(8.)).p(px(12.)).rounded(px(14.)).bg(p.surface_sunken).border_1().border_color(p.hairline);
         let Some(user) = account::user(cx) else {
             return shell

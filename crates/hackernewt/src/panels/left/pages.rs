@@ -42,7 +42,7 @@ pub fn rising(climbing: usize) -> Page {
 
 /// The Past row: any day's front page, yesterday's first.
 pub fn past() -> Page {
-    let yesterday = crate::panels::center::yesterday();
+    let yesterday = crate::panels::center::past::yesterday();
     let hint = "Front pages of days gone by".to_string();
     Page { id: "nav-past", label: "Past", hint, icon: AppIcon::Calendar, active_icon: AppIcon::Calendar, route: Route::Past(yesterday), badge: 0 }
 }

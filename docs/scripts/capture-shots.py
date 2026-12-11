@@ -44,8 +44,9 @@ VK_J = 0x4A  # the j key: next story
 VK_R = 0x52  # the r key: reading mode
 VK_N = 0x4E  # the n key: next page, or a thread's next new comment
 VK_TAB = 0x09
-COMPACT = 853  # the feed header's Compact pill
-ANY_POINTS = (945, 79)  # the feed header's minimum points pill
+COMPACT = 770  # the feed header's Compact pill
+ANY_POINTS = (862, 79)  # the feed header's minimum points pill
+ANY_AGE = (952, 79)  # the feed header's story age pill
 SAVE_FEED = (1012, 79)  # the feed header's funnel: save as your feed
 SPLIT = (1240, 78)  # the center header's split view button
 BACK = (308, 78)  # the center header's back arrow
@@ -133,11 +134,12 @@ SHOTS = {
     "thread-keys": (["--open", "item:47100001"], [("click", 800, 79), ("key", VK_J, 2)]),
     "thread-new": (["--open", "item:47100013"], [("click", 800, 79), ("wheel", *FEED_MIDDLE, -240)]),
     "highlight": (["--open", "feed:show"], []),
-    "menu-filters": (["--open", "feed:show"], [("right", 420, 433)]),
+    "menu-filters": (["--open", "feed:show"], [("right", 420, 433), ("hover", 460, 580), ("hover", 464, 580)]),
     "settings-rising": (["--open", "settings:data"], [("wheel", 880, 600, -400), ("click", 1210, 540), ("click", 1072, 600), ("wheel", *LEFT_NAV, -150)]),
     "split-view": (["--open", "feed:top"], [("click", COMPACT, 78), ("click", *SPLIT), ("click", *COMPACT_ROW[0]), ("hover", 1570, 970)]),
     # The tab strip appears with the second thread and moves the rows down by its height.
-    "thread-tabs": (["--open", "feed:top"], [("click", COMPACT, 78), ("click", *COMPACT_ROW[0]), ("click", *BACK), ("click", *COMPACT_ROW[1]), ("click", *BACK), ("click", COMPACT_ROW[2][0], COMPACT_ROW[2][1] + 41), ("hover", 1570, 970)]),
+    # The demo adds a few comments to a thread a moment after you leave its tab, so the tabs show counts.
+    "thread-tabs": (["--open", "feed:top"], [("click", COMPACT, 78), ("click", *COMPACT_ROW[0]), ("click", *BACK), ("click", *COMPACT_ROW[1]), ("click", *BACK), ("click", COMPACT_ROW[2][0], COMPACT_ROW[2][1] + 41), ("hover", 1570, 970), ("hover", 1572, 970), ("hover", 1574, 970), ("hover", 1576, 970)]),
     "resume": (["--open", "item:47100001"], [("hover", 1570, 970)]),
     "settings-reading": (["--open", "settings:appearance"], [("wheel", 880, 600, -2400), ("hover", 1570, 970)]),
     "left-menu": (["--open", "feed:top"], [("hover", *LEFT_ROW), ("right", *LEFT_ROW)]),
@@ -178,7 +180,7 @@ SHOTS = {
     "settings-offline": (["--open", "settings:data"], [("wheel", 880, 600, -500), ("hover", 1570, 970)]),
     "highlights": (["--open", "highlights"], [("hover", 1570, 970)]),
     # brannoch's comment, its menu's "Highlight a passage…", its first two sentences and a note.
-    "highlight-picker": (["--open", "item:47100109"], [("right", 700, 300), ("click", 780, 364), ("click", 640, 182), ("click", 700, 214), ("click", 790, 290), ("text", "Why plain files beat a sync service", 0), ("hover", 1570, 970)]),
+    "highlight-picker": (["--open", "item:47100109"], [("right", 700, 300), ("hover", 740, 397), ("hover", 744, 397), ("click", 880, 429), ("click", 640, 182), ("click", 700, 214), ("click", 790, 290), ("text", "Why plain files beat a sync service", 0), ("hover", 1570, 970)]),
     "comment-media": (["--open", "item:47100019"], [("wheel", *FEED_MIDDLE, -900), ("hover", 1570, 970)]),
     "settings-your-shortcuts": (["--open", "settings:shortcuts"], [("wheel", 880, 600, -110), ("hover", 1570, 970)]),
     # "Open the link in your browser", Change…, then K: the dialog says Previous has it.
@@ -193,15 +195,30 @@ SHOTS = {
     "search-articles": (["--open", "feed:top", "--search", "modification time"], []),
     "highlights-folder": (["--open", "highlights"], [("click", 1208, 156)]),
     "keys-goto": (["--open", "feed:top"], [("click", 330, 78), ("key", 0x70, 1)]),
-    "thread-muted": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("right", 760, 640), ("click", 840, 894), ("hover", 1570, 970)]),
+    "thread-muted": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("right", 760, 640), ("hover", 800, 787), ("hover", 804, 787), ("click", 920, 819), ("hover", 1570, 970)]),
     "comments-lit": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -700), ("hover", 1570, 970)]),
     "reading-time": (["--open", "item:47100002"], []),
     "history-week": (["--open", "history"], [("click", 1185, 241), ("hover", 1570, 970)]),
     "thread-heated": (["--open", "item:47100004"], [("hover", 1570, 970)]),
     "front-page": (["--open", "item:47100004"], [("wheel", *FEED_MIDDLE, -200), ("hover", 1570, 970)]),
-    "left-pinned": (["--open", "feed:top"], [("right", 440, 156), ("click", 516, 454), ("hover", 1570, 970)]),
+    "left-pinned": (["--open", "feed:top"], [("right", 440, 156), ("hover", 480, 253), ("hover", 484, 253), ("click", 640, 410), ("hover", 1570, 970)]),
     "later-listen": (["--open", "saved:read-later"], [("click", 1185, 179), ("hover", 1570, 970)]),
     "settings-theme-auto": (["--open", "settings:appearance"], [("click", 1187, 260), ("hover", 1570, 970)]),
+    # Batch 5: Read later order, threads at a glance, links, back-and-forths, compare, your reading
+    # from a site, code copy, story age, Surprise me, mute preview, font pairings, tabs and the menu.
+    "saved-order": (["--open", "saved:read-later"], [("hover", 564, 266), ("hover", 566, 266)]),
+    "thread-glance": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 1086, 550), ("hover", 1570, 970)]),
+    "thread-links": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 1086, 550), ("click", 1042, 681), ("hover", 1570, 970)]),
+    "back-and-forth": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("right", 500, 880), ("hover", 544, 903), ("hover", 548, 903), ("click", 720, 903), ("hover", 1570, 970)]),
+    "thread-compare": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -150), ("click", 1200, 706), ("hover", 1570, 970)]),
+    "domain-yours": (["--open", "domain:driftwoodnotes.app"], [("hover", 1570, 970)]),
+    "code-copy": (["--open", "item:47100006"], [("wheel", *FEED_MIDDLE, -600), ("hover", 1570, 970)]),
+    "feed-age": (["--open", "feed:top"], [("click", *ANY_AGE)]),
+    "surprise": (["--open", "feed:top"], [("hover", 166, 72), ("hover", 167, 72)]),
+    "mute-preview": (["--open", "settings:filters"], [("click", 940, 326), ("text", "sqlite", 0), ("hover", 1570, 970)]),
+    "font-pairs": (["--open", "settings:appearance"], [("hover", 900, 600), ("wheel", 900, 600, -1200), ("click", 832, 358), ("hover", 1570, 970)]),
+    "tab-reopen": (["--open", "feed:top"], [("click", COMPACT, 78), ("click", *COMPACT_ROW[0]), ("click", *BACK), ("click", *COMPACT_ROW[1]), ("click", *BACK), ("click", COMPACT_ROW[2][0], COMPACT_ROW[2][1] + 41), ("click", 944, 124), ("hover", 1570, 970), ("hover", 1572, 970), ("hover", 1574, 970), ("hover", 1576, 970)]),
+    "item-menu": (["--open", "feed:top"], [("right", 500, 156), ("hover", 540, 253), ("hover", 545, 253), ("hover", 680, 278), ("hover", 684, 278)]),
     "feed-compact-peek": (["--open", "feed:top"], [("click", COMPACT, 78), ("hover", *COMPACT_ROW[1]), ("hover", COMPACT_ROW[1][0] + 2, COMPACT_ROW[1][1])]),
 }
 
