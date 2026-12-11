@@ -26,6 +26,7 @@ pub mod live_dot;
 pub mod marked;
 pub mod masonry;
 pub mod measure;
+pub mod menu_recent;
 pub mod name_prompt;
 pub mod offline_note;
 pub mod pager;

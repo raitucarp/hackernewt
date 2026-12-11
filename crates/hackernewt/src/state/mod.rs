@@ -119,6 +119,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     muted_chains::init(cx);
     weekly::init(cx);
     pinned::init(cx);
+    crate::ui::menu_recent::init(cx);
     progress::init(cx);
 }
 

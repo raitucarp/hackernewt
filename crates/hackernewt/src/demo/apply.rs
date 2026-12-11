@@ -54,6 +54,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::muted_chains::set_demo(&demo.extra, cx);
     crate::state::front_page::set_demo(&demo.extra, cx);
     crate::state::pinned::set_demo(&demo.extra, cx);
+    crate::ui::menu_recent::set_demo(&demo.extra, cx);
     crate::keys_custom::set_demo(&demo.extra, cx);
     crate::state::edits::set_demo(&demo.extra, cx);
     crate::state::folder_sync::set_demo(&demo.extra, cx);
