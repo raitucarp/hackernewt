@@ -1,5 +1,6 @@
 //! The palette's list for what was typed: pages, settings and actions,
-//! plus collections, people you follow, unsent replies and stories already loaded, ranked
+//! plus collections, pinned threads, people you follow, unsent replies and
+//! stories already loaded, ranked
 //! by how well they match. Some text is read as a target of its own: an
 //! item number or Hacker News link, a site, or `@name`.
 
@@ -7,7 +8,7 @@ use gpui_kit::App;
 
 use super::commands::{Command, Entry, Kind, fixed};
 use super::matcher::{score, words};
-use crate::state::{AppState, Route, collections, follows};
+use crate::state::{AppState, Route, collections, follows, pinned};
 use crate::ui::icons::AppIcon;
 
 /// Rows shown at most.
@@ -15,13 +16,22 @@ const LIMIT: usize = 40;
 /// Loaded stories shown at most.
 const STORIES: usize = 8;
 
-/// Collections, the people you follow and your unsent replies.
+/// Your pinned threads, newest pin first.
+fn pins(cx: &App) -> Vec<Entry> {
+    pinned::list(cx)
+        .iter()
+        .map(|p| Entry::new(p.title.clone(), "Pinned thread, at the top of the left panel", AppIcon::Pin, Kind::Pinned, Command::Go(Route::Item(p.id))))
+        .collect()
+}
+
+/// Collections, pinned threads, the people you follow and your unsent replies.
 fn yours(cx: &App) -> Vec<Entry> {
     let mut out: Vec<Entry> = collections::library(cx)
         .collections
         .iter()
         .map(|c| Entry::new(c.name.clone(), format!("Collection · {} saved", c.items.len()), AppIcon::Folder, Kind::Collection, Command::Go(Route::Saved(Some(c.id.clone())))))
         .collect();
+    out.extend(pins(cx));
     out.extend(follows::list(cx).names().into_iter().map(|name| Entry::new(name.clone(), "Someone you follow", AppIcon::UserCheck, Kind::Person, Command::Go(Route::User(name)))));
     let switch = |name: String| Entry::new(format!("Switch to @{name}"), "Another account signed in here", AppIcon::Swap, Kind::Action, Command::Switch(name));
     out.extend(crate::state::account::accounts::others(cx).into_iter().map(switch));
@@ -69,12 +79,14 @@ pub fn direct(query: &str) -> Vec<Entry> {
     out
 }
 
-/// The rows for `query`. Empty text lists what you ran lately, then everything fixed.
+/// The rows for `query`. Empty text lists what you ran lately, your pinned
+/// threads, then everything fixed.
 pub fn results(query: &str, recent: &[Entry], cx: &App) -> Vec<Entry> {
     let query = query.trim();
     let fixed = fixed(cx);
     if query.is_empty() {
         let mut out: Vec<Entry> = recent.to_vec();
+        out.extend(pins(cx).into_iter().filter(|e| !recent.iter().any(|r| r.command == e.command)));
         out.extend(fixed.into_iter().filter(|e| !recent.iter().any(|r| r.command == e.command)));
         out.truncate(LIMIT);
         return out;
