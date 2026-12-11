@@ -106,6 +106,10 @@ impl Render for LeftPanel {
             .child(
                 PanelHeader::new(AppIcon::Globe, "Discover")
                     .trailing(
+                        crate::ui::pill::icon_pill("nav-surprise", AppIcon::Dice, "Surprise me: a good story you haven't read", &p)
+                            .on_click(|_, window, cx| crate::state::surprise::go(window, cx)),
+                    )
+                    .trailing(
                         crate::ui::pill::icon_pill("nav-submit", AppIcon::Plus, "Submit a story", &p)
                             .on_click(|_, _, cx| crate::state::AppState::go(crate::state::Route::Submit, cx)),
                     )

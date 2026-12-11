@@ -52,6 +52,7 @@ pub mod rising;
 pub mod saved_searches;
 pub mod settings_tab;
 pub mod submit;
+pub mod surprise;
 pub mod tabs;
 pub mod update;
 mod users;
