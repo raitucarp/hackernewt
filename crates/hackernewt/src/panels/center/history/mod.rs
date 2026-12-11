@@ -18,6 +18,7 @@ mod later;
 mod rows;
 mod stats;
 mod week;
+mod week_preview;
 mod week_save;
 use crate::state::batch::Changed;
 use crate::state::{AppState, reading};
