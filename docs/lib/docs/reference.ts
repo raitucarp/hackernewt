@@ -122,6 +122,15 @@ export const reference: DocPage[] = [
         ],
       },
       {
+        id: "copy-keys",
+        title: "Copy the selected story",
+        body: ["With a story selected (**j** and **k**), these copy it in one of your [copy formats](/docs/links/#copy-formats), in the order **Settings → Browser** lists them. A format you haven't added yet says so: **No copy format 3 yet: add one in Settings, Browser**."],
+        shot: { file: "copy-keys.webp", alt: "The shortcut list's Copy the selected story group: With copy format 1, Ctrl Shift 1, through copy format 9, Ctrl Shift 9" },
+        controls: [
+          { icon: "copy", name: "With copy format 1 … 9", how: "Ctrl Shift 1 … 9", does: "Copies the selected story with that format (⌘⇧1 to ⌘⇧9 on macOS); a message says what was copied." },
+        ],
+      },
+      {
         id: "goto",
         title: "Go to (G, then a letter)",
         body: [
@@ -190,6 +199,12 @@ export const reference: DocPage[] = [
         title: "Recent",
         body: [
           "Under **Open thread**, a **Recent** section holds up to three entries you used last, so what you do often is one click away instead of two levels down. An entry shows only when the post you right-clicked has it too: **Copy article link** is left out for an Ask HN. Using any entry, from Recent or its group, moves it to the front. Your own [copy formats](/docs/links/#copy-formats) aren't kept there, since they're named by you.",
+          "Don't want it? **Settings → Data & sync → Right-click menu** has **Recent entries**: off, menus start at **Open thread** and nothing new is kept. **Forget them** clears the list but leaves it on.",
+        ],
+        shot: { file: "menu-recent-off.webp", alt: "Settings, Data & sync: the Right-click menu card with Recent entries on and Forget them with a Clear button" },
+        controls: [
+          { icon: "check", name: "Recent entries", how: "Click", does: "Shows the Recent section, and keeps what you use (on)." },
+          { icon: "close", name: "Clear", how: "Click", does: "Forgets the entries kept so far; a message says so." },
         ],
       },
       {
@@ -316,7 +331,9 @@ export const reference: DocPage[] = [
           { name: "Comment columns", does: "1 to 4, default 3." },
           { icon: "link", name: "Link previews", does: "On." },
           { icon: "play", name: "Pictures in comments", does: "On. See [Pictures in comments](/docs/threads/#pictures)." },
+          { icon: "check", name: "Fold one-line replies", does: "Off. See [Folding one-line replies](/docs/threads/#fold-short)." },
           { icon: "eye-off", name: "Only new to this feed", does: "Off. See [Only new to this feed](/docs/feeds/#only-new)." },
+          { icon: "check", name: "Recent entries, Forget them", does: "On. See [Recent](/docs/menus/#recent)." },
           { icon: "trend", name: "Score trends", does: "On. See [Score trends](/docs/score-trends/)." },
           { icon: "trend", name: "Notify me when a story climbs fast", does: "Off. See [Rising alerts](/docs/rising/#alerts)." },
           { name: "Climbing fast means", does: "+25, +50, +100 or +200 points in the last hour; default +50." },

@@ -236,14 +236,14 @@
     {"id": 47090031, "by": "tamsin_k", "ago": "9w", "score": 412, "title": "What I learned shipping a local-first app to 10,000 users", "url": "https://inkpond.dev/local-first-lessons", "comments": [{"by": "pellucid", "ago": "9w", "text": "The part about sync conflicts being rarer than you fear matches what we saw."}], "archive": true},
     {"id": 47090032, "by": "quietlamp", "ago": "21w", "score": 176, "title": "Local-first sync without a server, explained with diagrams", "url": "https://lowtide.io/local-first-sync", "comments": [{"by": "ferro", "ago": "21w", "text": "Finally an explanation of CRDTs that I could follow to the end."}], "archive": true},
     {"id": 47100019, "type": "poll", "by": "ferro", "ago": "5h", "score": 182, "title": "Poll: Where do you keep your notes?", "text": "Curious where everyone ended up after the last few years of app churn.", "options": [{"text": "Plain text or Markdown files", "score": 412}, {"text": "Obsidian", "score": 296}, {"text": "Notion", "score": 141}, {"text": "Apple Notes", "score": 118}, {"text": "Paper notebook", "score": 87}], "comments": [{"by": "quietlamp", "ago": "4h", "text": "Plain files, synced with Syncthing. Every app I tried before that is gone."}, {"by": "oskarv", "ago": "3h", "text": "Paper for thinking, files for keeping."}, {"by": "tamsin_k", "ago": "2h", "text": "Folders of Markdown. My setup, for the curious: <a href=\"https://driftwoodnotes.app/.demo/media/driftwood.png\">screenshot</a><p>This talk is what got me to stop using apps for it: <a href=\"https://www.youtube.com/watch?v=pL41bEw7Qxc\">https://www.youtube.com/watch?v=pL41bEw7Qxc</a>"}]},
-    { "id": 47090040, "by": "rhea_m", "ago": "3h", "score": 96, "title": "Ask HN: What small habit made your code reviews better?", "text": "Not tools, just habits. What changed how you review, or how your reviews land?", "comments": [
-      { "by": "ferro", "ago": "3h", "text": "I read the tests first. If I can't tell what the change is for from the tests, that's my first comment, and usually the most useful one.", "replies": [
-        { "by": "brannoch", "ago": "2h", "text": "+1, works for me." },
-        { "by": "mirelle", "ago": "2h", "text": "Same, and it catches the changes that have no tests at all before I've spent ten minutes on the diff." }
+    { "id": 47090040, "by": "rhea_m", "ago": "3d", "score": 96, "title": "Ask HN: What small habit made your code reviews better?", "text": "Not tools, just habits. What changed how you review, or how your reviews land?", "comments": [
+      { "by": "ferro", "ago": "3d", "text": "I read the tests first. If I can't tell what the change is for from the tests, that's my first comment, and usually the most useful one.", "replies": [
+        { "by": "brannoch", "ago": "2d", "text": "+1, works for me." },
+        { "by": "mirelle", "ago": "2d", "text": "Same, and it catches the changes that have no tests at all before I've spent ten minutes on the diff." }
       ] },
-      { "by": "quietlamp", "ago": "2h", "text": "Leave one comment saying what you liked. People take the rest of the review far better when they know you actually read it." },
-      { "by": "pellucid", "ago": "1h", "text": "Needed to hear this." },
-      { "by": "oskarv", "ago": "40m", "text": "Review in two passes: the shape of the change first, the lines second. Most of my nitpicks disappear once I've understood the shape." }
+      { "by": "quietlamp", "ago": "2d", "text": "Leave one comment saying what you liked. People take the rest of the review far better when they know you actually read it." },
+      { "by": "pellucid", "ago": "2d", "text": "Needed to hear this." },
+      { "by": "oskarv", "ago": "1d", "text": "Review in two passes: the shape of the change first, the lines second. Most of my nitpicks disappear once I've understood the shape." }
     ], "archive": true }
   ],
   "previews": {
