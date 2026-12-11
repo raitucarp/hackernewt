@@ -43,6 +43,7 @@ pub mod progress;
 pub mod quiet;
 pub mod read_later;
 pub mod reading;
+pub mod reading_goal;
 pub mod reading_stats;
 pub mod reading_time;
 mod reading_width;
@@ -125,6 +126,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     snooze::init(cx);
     crate::ui::menu_recent::init(cx);
     copy_formats::init(cx);
+    reading_goal::init(cx);
     progress::init(cx);
 }
 

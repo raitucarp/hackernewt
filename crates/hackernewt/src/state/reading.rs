@@ -50,6 +50,7 @@ pub fn mark_read(item: &Item, cx: &mut App) {
         }
     })
     .detach();
+    super::reading_goal::after_visit(cx);
     cx.refresh_windows();
 }
 
