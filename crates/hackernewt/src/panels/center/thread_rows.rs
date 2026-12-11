@@ -53,7 +53,10 @@ impl ThreadView {
 }
 
 impl Render for ThreadView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if crate::state::find_word::waiting(self.id, cx) {
+            cx.defer_in(window, |this, window, cx| this.find_wanted(window, cx));
+        }
         if self.rows.is_empty() && crate::ui::offline_note::offline(cx) {
             return crate::ui::offline_note::note("this thread", crate::theme::Palette::get(cx)).into_any_element();
         }

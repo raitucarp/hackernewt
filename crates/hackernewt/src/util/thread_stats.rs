@@ -1,6 +1,6 @@
 //! A thread at a glance: who talked most, which comments drew the most
-//! replies, when it was busiest, how deep it went, and the links people
-//! shared in it (see `ui::thread_glance`).
+//! replies, when it was busiest, how deep it went, the words that keep
+//! coming up, and the links people shared in it (see `ui::thread_glance`).
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -48,6 +48,8 @@ pub struct Glance {
     /// The longest chain of replies, counting from a top comment as 1.
     pub deepest: usize,
     pub links: Vec<Shared>,
+    /// The words used in the most comments (see `top_words`).
+    pub words: Vec<(String, usize)>,
 }
 
 /// `comments` in reading order (parents before their replies), as
@@ -82,7 +84,10 @@ pub fn of(root: &Item, comments: &[&Item]) -> Glance {
     let peak = hours.iter().enumerate().max_by_key(|(h, n)| (**n, std::cmp::Reverse(*h))).filter(|(_, n)| **n > 0).map(|(h, n)| (h, *n));
     let last = hours.iter().rposition(|n| *n > 0).map_or(0, |h| h + 1);
     hours.truncate(last.clamp(6, HOURS));
-    Glance { comments: shown.len(), people: by.len(), busiest, drew, hours, peak, deepest: depth.values().copied().max().unwrap_or_default(), links: links(&shown) }
+    let plain: Vec<String> = shown.iter().map(|c| crate::util::html::plain(c.text.as_deref().unwrap_or_default())).collect();
+    let words = super::top_words::top(plain.iter().map(String::as_str), 8);
+    let deepest = depth.values().copied().max().unwrap_or_default();
+    Glance { comments: shown.len(), people: by.len(), busiest, drew, hours, peak, deepest, links: links(&shown), words }
 }
 
 fn start(c: &Item) -> String {

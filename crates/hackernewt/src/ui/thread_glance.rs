@@ -1,6 +1,7 @@
 //! A thread at a glance, from the "At a glance" button over its replies:
 //! how many people talked, who talked most, the comments that drew the
-//! most replies, the hours it was busiest, and the links people shared.
+//! most replies, the hours it was busiest, the words that kept coming up
+//! (click one to find it in the thread), and the links people shared.
 //! Comments not loaded yet load while the dialog is open.
 
 use std::time::Duration;
@@ -111,6 +112,34 @@ fn hours(g: &Glance, p: &Palette) -> Div {
     section("When", p).child(bars).child(div().text_xs().text_color(p.muted).child(said))
 }
 
+/// The words used in the most comments; each finds itself in the thread.
+fn words(story: ItemId, g: &Glance, p: &Palette) -> Div {
+    section("Words that kept coming up", p).child(div().flex().flex_wrap().gap(px(6.)).children(g.words.iter().map(|(word, n)| {
+        let find = word.clone();
+        div()
+            .id(SharedString::from(format!("glance-word-{word}")))
+            .flex()
+            .items_center()
+            .gap(px(6.))
+            .px(px(10.))
+            .py(px(3.))
+            .rounded_full()
+            .border_1()
+            .border_color(p.border)
+            .text_sm()
+            .text_color(p.text)
+            .cursor_pointer()
+            .hover(|el| el.bg(p.surface_hover))
+            .reach(format!("Find “{word}” in the thread"), p)
+            .on_click(move |_, window, cx| {
+                window.close_all_dialogs(cx);
+                crate::state::find_word::want(story, find.clone(), cx);
+            })
+            .child(word.clone())
+            .child(div().text_xs().text_color(p.subtle).child(n.to_string()))
+    })))
+}
+
 fn links(story: ItemId, g: &Glance, p: &Palette) -> AnyElement {
     let n = g.links.len();
     let open = pill("glance-links", "See the links", AppIcon::Link, false, p).on_click(move |_, window, cx| crate::ui::thread_links::open(story, window, cx));
@@ -151,6 +180,7 @@ pub fn open(story: ItemId, window: &mut Window, cx: &mut App) {
                 .child(people(&g, &p))
                 .when(!g.drew.is_empty(), |el| el.child(drew(&g, &p)))
                 .child(hours(&g, &p))
+                .when(!g.words.is_empty(), |el| el.child(words(story, &g, &p)))
                 .child(links(story, &g, &p)),
         )
     });

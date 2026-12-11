@@ -14,6 +14,7 @@ pub mod drafts;
 pub mod edits;
 pub mod feed_rss;
 pub mod filters;
+pub mod find_word;
 pub mod focus_mode;
 pub mod folder_sync;
 pub mod follows;
