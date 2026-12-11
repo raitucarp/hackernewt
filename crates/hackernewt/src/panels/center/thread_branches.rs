@@ -71,7 +71,7 @@ impl ThreadView {
     }
 
     /// Show top-level reply `ix` (`id`) and pick it, as j/k would.
-    fn jump_to_reply(&mut self, ix: usize, id: ItemId, cx: &mut Context<Self>) {
+    pub(super) fn jump_to_reply(&mut self, ix: usize, id: ItemId, cx: &mut Context<Self>) {
         self.shown = self.shown.max(ix + 1);
         self.sync(None, cx);
         (self.selected, self.picked, self.reveal) = (None, Some(id), true);

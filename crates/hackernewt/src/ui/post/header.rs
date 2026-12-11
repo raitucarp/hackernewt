@@ -57,6 +57,8 @@ pub struct Marks {
     pub op: bool,
     /// Its text changed since HackerNewt first saw it.
     pub edited: bool,
+    /// The last comment you could have read before your last visit.
+    pub here: bool,
     /// Minutes to read its article, when known (see `state::reading_time`).
     pub reading: Option<usize>,
 }
@@ -144,6 +146,7 @@ pub fn header(item: &Item, key: &SharedString, marks: Marks, p: &Palette) -> Any
         .children(super::heated::tag(item, key))
         .when(marks.edited, |el| el.child(edited_tag(item.id, key)))
         .when(marks.fresh, |el| el.child(Chip::new("New", Tone::Accent)))
+        .when(marks.here, |el| el.child(Chip::new("You were here", Tone::Violet).icon(AppIcon::Pin)))
         .when_some(marks.highlight, |el, why| el.child(highlight_tag(why, key)))
         .child(id_label(item.id, key, p))
         .when_some(kind_badge(item), |el, chip| el.child(chip))

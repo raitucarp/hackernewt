@@ -94,6 +94,7 @@ impl RenderOnce for PostCard {
             highlight: crate::state::filters::highlight(&item, cx),
             op: self.op,
             edited: crate::state::edits::get(item.id, cx).is_some(),
+            here: crate::state::were_here::is(item.id, cx),
             reading: crate::state::reading_time::article(&item, cx),
         };
         let edge = marks.highlight.is_some();

@@ -1,5 +1,5 @@
 //! The line over a thread's replies: how many there are and the buttons
-//! for the thread (new, poster's comments, best, order, collapse, Latest
+//! for the thread (new, You were here (see `thread_here`), poster's comments, best, order, collapse, Latest
 //! (see `thread_latest`), At a glance (see `ui::thread_glance`) and find),
 //! or while a list is showing, what it holds. Under it, the outline of
 //! the top-level branches (see `thread_outline`).
@@ -9,6 +9,8 @@ use gpui_kit::{AnyElement, Context, div, px};
 
 use super::thread::ThreadView;
 
+#[path = "thread_here.rs"]
+mod here;
 #[path = "thread_latest.rs"]
 mod latest;
 use crate::theme::Palette;
@@ -71,6 +73,7 @@ impl ThreadView {
             ))
             .child(div().flex_1().min_w(px(180.)).child(label))
             .when(self.find.is_none() && fresh > 0, |el| el.child(show_new))
+            .when(self.find.is_none(), |el| el.children(self.here_pill(&p, cx)))
             .when(self.find.is_none() && self.visit.is_some() && total > 0, |el| el.child(self.read_pill(&p, cx)))
             .when(self.find.is_none() && total > 0, |el| {
                 el.children(self.poster_pill(&p, cx))
