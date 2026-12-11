@@ -1,6 +1,7 @@
 //! The Mute and Highlight entries of a post's right-click menu: mute or
 //! highlight a story's site, mute its author, for good or for a week
-//! (Mute for a week ▸), and snooze the story itself (Snooze ▸); on a
+//! (Mute for a week ▸), snooze its author until a time (Snooze @name ▸, see
+//! `snooze_person`), and snooze the story itself (Snooze ▸); on a
 //! comment, mute the conversation it starts (see `state::muted_chains`).
 //! Each confirms with a toast; a snooze offers Undo.
 
@@ -65,13 +66,14 @@ pub fn add(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<P
             targets.iter().fold(menu, |menu, (kind, shown, value)| {
                 let (kind, value) = (*kind, value.clone());
                 menu.item(PopupMenuItem::new(shown.clone()).on_click(move |_, window, cx| {
-                    if let Some(said) = expiry::add_for(kind, &value, expiry::WEEK, cx) {
+                    if let Some(said) = expiry::add_for(kind, &value, expiry::WEEK, "for a week", cx) {
                         window.push_notification(said, cx);
                     }
                 }))
             })
         });
     }
+    let menu = crate::ui::snooze_person::add(menu, item.author(), window, cx);
     snoozing(menu.separator(), item, window, cx)
 }
 

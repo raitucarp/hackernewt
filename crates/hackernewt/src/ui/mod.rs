@@ -42,6 +42,7 @@ pub mod saved_book;
 pub mod saved_epub;
 pub mod scrollbar;
 pub mod skeleton;
+pub mod snooze_person;
 pub mod story_compare;
 pub mod thread_glance;
 pub mod thread_html;
