@@ -2,6 +2,7 @@
 
 pub mod browser;
 pub mod diff;
+pub mod exchange;
 pub mod format;
 pub mod hn_format;
 pub mod html;

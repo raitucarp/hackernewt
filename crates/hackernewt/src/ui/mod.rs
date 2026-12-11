@@ -2,6 +2,7 @@
 
 pub mod ago;
 pub mod avatar;
+pub mod back_and_forth;
 pub mod badges;
 pub mod banner;
 pub mod chip;

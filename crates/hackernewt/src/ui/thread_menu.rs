@@ -1,5 +1,6 @@
 //! The thread entries of the item menu: At a glance and the links shared,
-//! for a story with replies.
+//! for a story with replies, and the back-and-forth, for a reply that
+//! answers someone else.
 
 use gpui_kit::App;
 use gpui_kit::component::Icon;
@@ -12,7 +13,7 @@ fn entry(label: impl Into<gpui_kit::SharedString>, icon: AppIcon, run: impl Fn(&
     PopupMenuItem::new(label).icon(Icon::default().path(icon.path())).on_click(move |_, window, cx| run(window, cx))
 }
 
-pub fn add(mut menu: PopupMenu, item: &Item, _cx: &App) -> PopupMenu {
+pub fn add(mut menu: PopupMenu, item: &Item, cx: &App) -> PopupMenu {
     let id = item.id;
     if item.parent.is_none() && !item.kids.is_empty() {
         menu = menu.item(entry("At a glance…", AppIcon::Chart, move |w, cx| super::thread_glance::open(id, w, cx))).item(entry(
@@ -20,6 +21,9 @@ pub fn add(mut menu: PopupMenu, item: &Item, _cx: &App) -> PopupMenu {
             AppIcon::Link,
             move |w, cx| super::thread_links::open(id, w, cx),
         ));
+    }
+    if let Some(other) = super::back_and_forth::other(item, cx) {
+        menu = menu.item(entry(format!("The back-and-forth with @{other}"), AppIcon::Swap, move |w, cx| super::back_and_forth::open(id, w, cx)));
     }
     menu
 }
