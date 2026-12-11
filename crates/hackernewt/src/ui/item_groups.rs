@@ -87,7 +87,13 @@ fn save(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<Popu
         menu = menu.item(entry("Highlight a passage…", AppIcon::Highlight, move |w, cx| super::highlight_picker::for_item(&it, w, cx)));
     }
     if item.parent.is_none() || !item.kids.is_empty() {
-        menu = menu.item(entry("Save thread as a web page…", AppIcon::Download, move |w, cx| super::thread_html::save(id, w, cx)));
+        menu = menu.submenu_with_icon(Some(Icon::default().path(AppIcon::Download.path())), "Save thread", window, cx, move |menu, _, _| {
+            menu.item(entry("Save as a web page…", AppIcon::Link, move |w, cx| super::thread_html::save(id, false, w, cx))).item(entry(
+                "Save as a PDF…",
+                AppIcon::Download,
+                move |w, cx| super::thread_html::save(id, true, w, cx),
+            ))
+        });
     }
     if item.title.is_some() && !item.is_comment() {
         let (pinned, story) = (crate::state::pinned::is_pinned(id, cx), item.clone());

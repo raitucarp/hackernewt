@@ -2,6 +2,7 @@
 //! and counts, then every loaded reply nested under the one it answers,
 //! in a page that reads well in any browser, light or dark, with no
 //! connection. Replies that haven't loaded are fetched for a second save.
+//! Or the same page printed to PDF (see `util::print_pdf`).
 
 use std::path::PathBuf;
 
@@ -18,7 +19,7 @@ main{max-width:760px;margin:0 auto;padding:40px 20px}h1{font:600 26px/1.3 system
 a{color:#b4501f}.meta,.by{font:13px system-ui,sans-serif;color:#77706a}.post{border-bottom:1px solid #e3ddd5;padding-bottom:18px}\
 .c{border-left:2px solid #e3ddd5;padding:2px 0 2px 14px;margin:14px 0}.gone{color:#77706a;font-style:italic}\
 pre{overflow-x:auto;background:#f0ebe4;padding:10px;border-radius:6px;font-size:14px}\
-@media(prefers-color-scheme:dark){body{background:#161514;color:#e8e4de}a{color:#f08a5d}.c,.post{border-color:#34312d}pre{background:#24221f}}";
+@page{margin:16mm}@media print{.c{break-inside:avoid}}\n@media screen and (prefers-color-scheme:dark){body{background:#161514;color:#e8e4de}a{color:#f08a5d}.c,.post{border-color:#34312d}pre{background:#24221f}}";
 
 /// The page, how many replies it holds, and those still to load.
 pub struct Page {
@@ -77,14 +78,15 @@ pub fn page(store: &ItemStore, root: &Item) -> Page {
 }
 
 /// A file name from a title, without characters file systems refuse.
-fn file_name(title: &str) -> String {
+fn file_name(title: &str, ext: &str) -> String {
     const BAD: &[char] = &['\\', '/', ':', '*', '?', '"', '<', '>', '|'];
     let clean: String = title.chars().map(|c| if BAD.contains(&c) { '-' } else { c }).take(80).collect();
-    format!("{}.html", clean.trim())
+    format!("{}.{ext}", clean.trim())
 }
 
-/// Ask where to save `id`'s thread, write it, and say how much it held.
-pub fn save(id: ItemId, window: &mut Window, cx: &mut App) {
+/// Ask where to save `id`'s thread, write it (as a web page, or printed
+/// to PDF), and say how much it held.
+pub fn save(id: ItemId, pdf: bool, window: &mut Window, cx: &mut App) {
     let store = AppState::items(cx).read(cx);
     let Some(root) = store.get(id).cloned() else { return };
     let Page { html, replies, missing } = page(store, &root);
@@ -94,13 +96,27 @@ pub fn save(id: ItemId, window: &mut Window, cx: &mut App) {
     }
     let home = std::env::home_dir().unwrap_or_default();
     let dir: PathBuf = Some(home.join("Documents")).filter(|d| d.is_dir()).unwrap_or(home);
-    let picked = cx.prompt_for_new_path(&dir, Some(&file_name(root.title.as_deref().unwrap_or("Hacker News thread"))));
+    let title = root.title.as_deref().unwrap_or("Hacker News thread");
+    let printer = pdf.then(crate::util::print_pdf::printer);
+    // No browser that prints: save the web page instead, and say so.
+    let ext = if matches!(printer, Some(Some(_))) { "pdf" } else { "html" };
+    let picked = cx.prompt_for_new_path(&dir, Some(&file_name(title, ext)));
     let handle = window.window_handle();
     cx.spawn(async move |cx| {
         let Ok(Ok(Some(path))) = picked.await else { return };
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let noun = format::noun(replies, "reply", "replies");
-        let said = match (std::fs::write(&path, html), missing.len()) {
+        let fell_back = printer == Some(None);
+        let wrote = match printer {
+            Some(Some(browser)) => cx.background_executor().spawn(async move { crate::util::print_pdf::print(&browser, &html, &path) }).await,
+            _ => std::fs::write(&path, html).map_err(|e| e.to_string()),
+        };
+        let noun = if fell_back {
+            format!("{noun} (as a web page: no Edge or Chrome to print a PDF with)")
+        } else {
+            noun.to_string()
+        };
+        let said = match (wrote, missing.len()) {
             (Err(err), _) => format!("Could not write {name}: {err}"),
             (Ok(()), 0) => format!("Saved the thread with {replies} {noun} to {name}"),
             (Ok(()), n) => format!("Saved {replies} {noun} to {name}; {n} more are loading, save again in a moment for all of them"),
@@ -133,6 +149,6 @@ mod tests {
         assert!(page.html.contains("href=\"https://e.com/?a=1&amp;b=2\""), "{}", page.html);
         let (ann, bo) = (page.html.find("<b>ann</b>").unwrap(), page.html.find("<b>bo</b>").unwrap());
         assert!(ann < bo && page.html[ann..bo].matches("</div>").count() == 1, "bo sits inside ann's reply");
-        assert_eq!(file_name("Show HN: a/b?"), "Show HN- a-b-.html");
+        assert_eq!(file_name("Show HN: a/b?", "html"), "Show HN- a-b-.html");
     }
 }

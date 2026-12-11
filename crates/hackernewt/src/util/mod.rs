@@ -11,6 +11,7 @@ pub mod links;
 pub mod lit_words;
 pub mod markdown;
 pub mod media_links;
+pub mod print_pdf;
 pub mod speech;
 pub mod thread_stats;
 pub mod time;
