@@ -1,5 +1,6 @@
 //! The top of the Watching page: how many stories you watch and how many
-//! have comments you haven't read; the line over each card; the empty note.
+//! have comments you haven't read, with Catch up while some have; the line
+//! over each card; the empty note.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, div, px};
@@ -32,7 +33,20 @@ pub fn header(watched: usize, fresh: usize, p: &Palette) -> AnyElement {
         .child(div().text_xl().font_weight(gpui_kit::FontWeight::EXTRA_BOLD).text_color(p.text).child("Stories you watch"))
         .child(div().text_sm().text_color(p.muted).child(count(watched, fresh)))
         .child(div().text_xs().text_color(p.subtle).child("Checked every 2 minutes. Opening a story marks its comments read."));
-    div().flex().items_center().gap(px(14.)).px(px(20.)).pt(px(18.)).pb(px(14.)).border_b_1().border_color(p.hairline).child(badge).child(title).into_any_element()
+    let catch_up = (fresh > 0).then(|| crate::ui::pill::pill("watching-catch-up", "Catch up", AppIcon::Play, true, p).on_click(|_, _, cx| crate::state::catch_up::start(cx)));
+    div()
+        .flex()
+        .items_center()
+        .gap(px(14.))
+        .px(px(20.))
+        .pt(px(18.))
+        .pb(px(14.))
+        .border_b_1()
+        .border_color(p.hairline)
+        .child(badge)
+        .child(title)
+        .children(catch_up)
+        .into_any_element()
 }
 
 /// "12 new comments", or "Nothing new", over a story's card.

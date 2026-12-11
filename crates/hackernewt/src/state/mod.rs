@@ -5,6 +5,7 @@ pub mod account;
 pub mod article_search;
 pub mod articles;
 pub mod batch;
+pub mod catch_up;
 pub mod collections;
 pub mod comment_media;
 pub mod copy_formats;
