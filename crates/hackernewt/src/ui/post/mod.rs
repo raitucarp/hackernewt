@@ -80,6 +80,9 @@ impl RenderOnce for PostCard {
         if self.seen && crate::state::prefs::get(cx).fold_read && !crate::state::filters::revealed(item.id, cx) {
             return muted::read_line(&item, &self.key, &p);
         }
+        if crate::state::prefs::get(cx).fold_short && muted::short(&item) && !crate::state::filters::revealed(item.id, cx) {
+            return muted::short_line(&item, &self.key, &p);
+        }
         let compact = self.density == Density::Compact;
         let avatar_px = if compact { 32. } else { 42. };
         let id = item.id;
