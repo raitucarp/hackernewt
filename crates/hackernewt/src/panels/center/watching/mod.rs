@@ -126,9 +126,10 @@ impl Render for WatchingView {
             .collect();
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
         let empty = self.shown.is_empty();
-        let body = div().child(header::header(self.shown.len(), watching::fresh_count(cx), &p)).when(empty, |el| el.child(header::empty(&p))).child(
-            div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).when(!empty, |el| el.child(masonry(columns, 10., &self.heights, tiles, false))),
-        );
+        let body =
+            div().child(header::header(self.shown.len(), watching::fresh_count(cx), crate::state::caught_up::since(cx), &p)).when(empty, |el| el.child(header::empty(&p))).child(
+                div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).when(!empty, |el| el.child(masonry(columns, 10., &self.heights, tiles, false))),
+            );
         div()
             .size_full()
             .relative()

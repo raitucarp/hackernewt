@@ -6,6 +6,7 @@ pub mod article_search;
 pub mod articles;
 pub mod batch;
 pub mod catch_up;
+pub mod caught_up;
 pub mod collections;
 pub mod comment_media;
 pub mod copy_formats;
@@ -139,6 +140,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     copy_formats::init(cx);
     reading_goal::init(cx);
     read_by::init(cx);
+    caught_up::init(cx);
     read_by_alert::init(cx);
     progress::init(cx);
 }

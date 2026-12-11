@@ -53,14 +53,19 @@ pub fn hiring() -> Page {
     Page { id: "nav-hiring", label: "Who is hiring", hint, icon: AppIcon::Briefcase, active_icon: AppIcon::Briefcase, route: Route::Hiring, badge: 0 }
 }
 
-/// The Watching row: stories you watch, with how many have new comments.
-pub fn watching(count: usize, fresh: usize) -> Page {
+/// The Watching row: stories you watch, with how many have new comments,
+/// and the comments since the last Catch up.
+pub fn watching(count: usize, fresh: usize, since: i64) -> Page {
     let hint = match (count, fresh) {
         (_, 1) => "1 story with new comments".to_string(),
         (_, n) if n > 1 => format!("{n} stories with new comments"),
         (0, _) => "Stories you watch".to_string(),
         (1, _) => "1 story".to_string(),
         (n, _) => format!("{n} stories"),
+    };
+    let hint = match since {
+        0 => hint,
+        n => format!("{hint} · {n} since Catch up"),
     };
     Page { id: "nav-watching", label: "Watching", hint, icon: AppIcon::Eye, active_icon: AppIcon::EyeOn, route: Route::Watching, badge: fresh }
 }

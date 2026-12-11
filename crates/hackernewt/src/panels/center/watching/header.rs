@@ -1,5 +1,6 @@
 //! The top of the Watching page: how many stories you watch and how many
-//! have comments you haven't read, with Catch up while some have; the line
+//! have comments you haven't read, and how many came since the last Catch
+//! up, with Catch up while some have; the line
 //! over each card; the empty note.
 
 use gpui_kit::prelude::*;
@@ -9,19 +10,23 @@ use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::util::format;
 
-fn count(watched: usize, fresh: usize) -> String {
+fn count(watched: usize, fresh: usize, since: Option<(i64, i64)>) -> String {
     let stories = match watched {
         0 => return "You aren't watching any stories yet".to_string(),
         1 => "1 story".to_string(),
         n => format!("{n} stories"),
     };
-    match fresh {
+    let line = match fresh {
         0 => format!("{stories} · nothing new"),
         n => format!("{stories} · {n} with new comments"),
+    };
+    match since {
+        Some((n, at)) => format!("{line} · {n} {} since your last Catch up, {}", format::noun(n as usize, "comment", "comments"), crate::util::time::ago_phrase(at)),
+        None => line,
     }
 }
 
-pub fn header(watched: usize, fresh: usize, p: &Palette) -> AnyElement {
+pub fn header(watched: usize, fresh: usize, since: Option<(i64, i64)>, p: &Palette) -> AnyElement {
     let badge =
         div().size(px(56.)).flex_none().flex().items_center().justify_center().rounded(px(16.)).bg(gradient::accent_soft(p, 135., 0.22)).child(glyph(AppIcon::EyeOn, 26., p.ember));
     let title = div()
@@ -31,7 +36,7 @@ pub fn header(watched: usize, fresh: usize, p: &Palette) -> AnyElement {
         .flex_col()
         .gap(px(2.))
         .child(div().text_xl().font_weight(gpui_kit::FontWeight::EXTRA_BOLD).text_color(p.text).child("Stories you watch"))
-        .child(div().text_sm().text_color(p.muted).child(count(watched, fresh)))
+        .child(div().text_sm().text_color(p.muted).child(count(watched, fresh, since)))
         .child(div().text_xs().text_color(p.subtle).child("Checked every 2 minutes. Opening a story marks its comments read."));
     let catch_up = (fresh > 0).then(|| crate::ui::pill::pill("watching-catch-up", "Catch up", AppIcon::Play, true, p).on_click(|_, _, cx| crate::state::catch_up::start(cx)));
     div()

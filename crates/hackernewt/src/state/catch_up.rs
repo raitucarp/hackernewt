@@ -3,7 +3,8 @@
 //! (most unread first) and opens the first; each thread then says where
 //! you are and opens the next. The list is fixed when you start, since
 //! opening a thread marks its comments read. It lasts until the last
-//! thread, or until you stop.
+//! thread, or until you stop; reaching the last notes where you are (see
+//! `caught_up`).
 
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::{App, Global};
@@ -61,6 +62,7 @@ pub fn next(id: ItemId, cx: &mut App) {
     match after(id, cx) {
         Some(next) => AppState::go(Route::Item(next), cx),
         None => {
+            super::caught_up::note(cx);
             stop(cx);
             if let Some(window) = cx.active_window() {
                 let _ = window.update(cx, |_, window, cx| window.push_notification("All caught up", cx));
