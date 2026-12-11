@@ -14,7 +14,7 @@ use html_escape::{encode_double_quoted_attribute as attr, encode_text as text};
 use crate::state::{AppState, ItemStore};
 use crate::util::{format, time};
 
-const STYLE: &str = "body{margin:0;background:#faf8f5;color:#1f1d1a;font:16px/1.55 Georgia,Charter,serif}\
+pub(crate) const STYLE: &str = "body{margin:0;background:#faf8f5;color:#1f1d1a;font:16px/1.55 Georgia,Charter,serif}\
 main{max-width:760px;margin:0 auto;padding:40px 20px}h1{font:600 26px/1.3 system-ui,sans-serif;margin:0 0 6px}\
 a{color:#b4501f}.meta,.by{font:13px system-ui,sans-serif;color:#77706a}.post{border-bottom:1px solid #e3ddd5;padding-bottom:18px}\
 .c{border-left:2px solid #e3ddd5;padding:2px 0 2px 14px;margin:14px 0}.gone{color:#77706a;font-style:italic}\
@@ -84,19 +84,17 @@ fn file_name(title: &str, ext: &str) -> String {
     format!("{}.{ext}", clean.trim())
 }
 
-/// Ask where to save `id`'s thread, write it (as a web page, or printed
-/// to PDF), and say how much it held.
-pub fn save(id: ItemId, pdf: bool, window: &mut Window, cx: &mut App) {
-    let store = AppState::items(cx).read(cx);
-    let Some(root) = store.get(id).cloned() else { return };
-    let Page { html, replies, missing } = page(store, &root);
-    if !missing.is_empty() {
-        let missing = missing.clone();
-        AppState::items(cx).update(cx, |store, cx| store.ensure(missing, cx));
-    }
+/// What a save says when a PDF was asked for but no browser could print.
+pub(crate) fn fallback(fell_back: bool) -> &'static str {
+    if fell_back { " (as a web page: no Edge or Chrome to print a PDF with)" } else { "" }
+}
+
+/// Ask where to save `html` (named after `title`), write it as a web page
+/// or printed to PDF, then show what `said` makes of the outcome, the
+/// file's name, and whether a PDF fell back to a web page.
+pub(crate) fn export(title: &str, html: String, pdf: bool, said: impl FnOnce(Result<(), String>, String, bool) -> String + 'static, window: &mut Window, cx: &mut App) {
     let home = std::env::home_dir().unwrap_or_default();
     let dir: PathBuf = Some(home.join("Documents")).filter(|d| d.is_dir()).unwrap_or(home);
-    let title = root.title.as_deref().unwrap_or("Hacker News thread");
     let printer = pdf.then(crate::util::print_pdf::printer);
     // No browser that prints: save the web page instead, and say so.
     let ext = if matches!(printer, Some(Some(_))) { "pdf" } else { "html" };
@@ -105,25 +103,37 @@ pub fn save(id: ItemId, pdf: bool, window: &mut Window, cx: &mut App) {
     cx.spawn(async move |cx| {
         let Ok(Ok(Some(path))) = picked.await else { return };
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let noun = format::noun(replies, "reply", "replies");
         let fell_back = printer == Some(None);
         let wrote = match printer {
             Some(Some(browser)) => cx.background_executor().spawn(async move { crate::util::print_pdf::print(&browser, &html, &path) }).await,
             _ => std::fs::write(&path, html).map_err(|e| e.to_string()),
         };
-        let noun = if fell_back {
-            format!("{noun} (as a web page: no Edge or Chrome to print a PDF with)")
-        } else {
-            noun.to_string()
-        };
-        let said = match (wrote, missing.len()) {
-            (Err(err), _) => format!("Could not write {name}: {err}"),
-            (Ok(()), 0) => format!("Saved the thread with {replies} {noun} to {name}"),
-            (Ok(()), n) => format!("Saved {replies} {noun} to {name}; {n} more are loading, save again in a moment for all of them"),
-        };
+        let said = said(wrote, name, fell_back);
         let _ = handle.update(cx, |_, window, cx| window.push_notification(said, cx));
     })
     .detach();
+}
+
+/// Ask where to save `id`'s thread, write it (as a web page, or printed
+/// to PDF), and say how much it held.
+pub fn save(id: ItemId, pdf: bool, window: &mut Window, cx: &mut App) {
+    let store = AppState::items(cx).read(cx);
+    let Some(root) = store.get(id).cloned() else { return };
+    let Page { html, replies, missing } = page(store, &root);
+    let left = missing.len();
+    if left > 0 {
+        AppState::items(cx).update(cx, |store, cx| store.ensure(missing, cx));
+    }
+    let title = root.title.clone().unwrap_or_else(|| "Hacker News thread".into());
+    let said = move |wrote: Result<(), String>, name: String, fell_back: bool| {
+        let noun = format!("{}{}", format::noun(replies, "reply", "replies"), fallback(fell_back));
+        match (wrote, left) {
+            (Err(err), _) => format!("Could not write {name}: {err}"),
+            (Ok(()), 0) => format!("Saved the thread with {replies} {noun} to {name}"),
+            (Ok(()), n) => format!("Saved {replies} {noun} to {name}; {n} more are loading, save again in a moment for all of them"),
+        }
+    };
+    export(&title, html, pdf, said, window, cx);
 }
 
 #[cfg(test)]
