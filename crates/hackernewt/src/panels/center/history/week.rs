@@ -1,7 +1,8 @@
 //! "Your week" on History (see `state::weekly`): folded, one line with the
 //! week's count and "See your week"; open, a card of tiles (stories read,
 //! busiest day, minutes of articles, highlights, saved posts) and the week's
-//! top sites, each opening its page. The Sunday notification opens it.
+//! top sites, each opening its page, and Save as Markdown (see
+//! `week_save`). The Sunday notification opens it.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, SharedString, div, px};
@@ -77,6 +78,10 @@ pub(super) fn section(week: &Week, p: &Palette, cx: &App) -> AnyElement {
         .child(glyph(AppIcon::Calendar, 16., p.ember))
         .child(div().flex_1().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child("Your week"))
         .child(div().text_xs().text_color(p.subtle).child("The last seven days"))
+        .child({
+            let kept = week.clone();
+            pill("history-week-save", "Save as Markdown", AppIcon::Download, false, p).on_click(move |_, window, cx| super::week_save::save(&kept, window, cx))
+        })
         .child(pill("history-week-close", "Hide", AppIcon::Close, false, p).on_click(|_, _, cx| set_open(false, cx)));
     let card = div()
         .flex()
