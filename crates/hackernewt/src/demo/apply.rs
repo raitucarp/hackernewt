@@ -61,6 +61,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::theme::accent::set_demo(&demo.extra, cx);
     crate::keys_custom::set_demo(&demo.extra, cx);
     crate::state::edits::set_demo(&demo.extra, cx);
+    crate::state::retitled::set_demo(&demo.extra, cx);
     crate::state::folder_sync::set_demo(&demo.extra, cx);
     crate::state::drafts::set_demo(&demo.extra, cx);
     crate::state::account::accounts::set_demo(&demo.extra, cx);
