@@ -33,7 +33,7 @@ macro_rules! cmd {
     };
 }
 
-pub fn commands() -> [Command; 17] {
+pub fn commands() -> [Command; 18] {
     [
         cmd!("palette", "Command palette", false, if MAC { &["cmd-p", "cmd-shift-p"] } else { &["ctrl-p", "ctrl-shift-p"] }, OpenPalette),
         cmd!("search", "Search", false, if MAC { &["cmd-k"] } else { &["ctrl-k"] }, FocusSearch),
@@ -48,6 +48,7 @@ pub fn commands() -> [Command; 17] {
         cmd!("open", "Open the selected thread or reply", true, &["enter"], OpenSelected),
         cmd!("open-link", "Open the link in your browser", true, &["o"], OpenLink),
         cmd!("save", "Save or unsave the selected story", true, &["s"], SaveSelected),
+        cmd!("reply", "Reply to the selected story or comment", true, &["shift-r"], ReplySelected),
         cmd!("reader", "Reading mode: the article in a thread", true, &["r"], ToggleReader),
         cmd!("replies", "Collapse or expand a thread's replies", true, &["c"], ToggleReplies),
         cmd!("next-page", "Next / previous page; in a thread, new comment", true, &["n"], NextPage),

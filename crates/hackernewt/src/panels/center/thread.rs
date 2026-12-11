@@ -170,6 +170,7 @@ impl ThreadView {
             }
         }
         self.rows = next;
+        self.reveal_composer(cx);
         reading::mark_read(&item, cx);
         crate::state::watching::opened(&item, cx);
         cx.notify();
