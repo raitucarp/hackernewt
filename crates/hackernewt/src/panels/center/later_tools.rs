@@ -3,13 +3,15 @@
 //!
 
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, div, px};
+use gpui_kit::{AnyElement, App, Window, div, px};
+use hn_api::ItemId;
 
 use crate::state::collections::{self, Bookmark};
 use crate::state::read_later::ID;
 use crate::state::{AppState, reading_time};
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::pill::pill;
 use crate::util::format::noun;
 
 /// The queue, with each story's minutes (article and comments) once it's
@@ -28,6 +30,20 @@ pub fn total(minutes: usize) -> String {
     }
 }
 
+/// The queue's ids, shortest read first; those without an estimate last.
+pub fn shortest_first(queue: &[(Bookmark, Option<usize>)]) -> Vec<ItemId> {
+    let mut ids: Vec<(ItemId, usize)> = queue.iter().map(|(b, m)| (b.id, m.unwrap_or(usize::MAX))).collect();
+    ids.sort_by_key(|(_, m)| *m);
+    ids.into_iter().map(|(id, _)| id).collect()
+}
+
+/// Change the library, say so, and offer to put it back.
+fn change(said: String, window: &mut Window, cx: &mut App, f: impl FnOnce(&mut collections::Library)) {
+    let before = collections::library(cx).clone();
+    collections::update(cx, f);
+    crate::ui::undo::offer(said, move |_, cx| collections::update(cx, |lib| *lib = before.clone()), window, cx);
+}
+
 /// The row, while Read later holds two stories or more.
 pub(in crate::panels::center) fn strip(p: &Palette, cx: &App) -> Option<AnyElement> {
     let marks = queue(cx);
@@ -42,8 +58,14 @@ pub(in crate::panels::center) fn strip(p: &Palette, cx: &App) -> Option<AnyEleme
     if untimed > 0 {
         note.push_str(&format!(" · {untimed} {} not timed yet", noun(untimed, "article", "articles")));
     }
+    let sort = pill("later-shortest", "Shortest first", AppIcon::ArrowUp, false, p).on_click(|_, window, cx| {
+        let order = shortest_first(&queue(cx));
+        change("Shortest first".into(), window, cx, |lib| {
+            lib.arrange(ID, &order);
+        });
+    });
     let row = div().flex().flex_none().items_center().gap(px(8.)).px(px(14.)).py(px(6.)).border_b_1().border_color(p.hairline).text_sm().text_color(p.muted);
-    Some(row.child(glyph(AppIcon::Clock, 14., p.muted)).child(div().flex_1().min_w_0().truncate().child(note)).into_any_element())
+    Some(row.child(glyph(AppIcon::Clock, 14., p.muted)).child(div().flex_1().min_w_0().truncate().child(note)).child(sort).into_any_element())
 }
 
 #[cfg(test)]
@@ -51,7 +73,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn totals_in_minutes_and_hours() {
+    fn totals_and_orders_by_minutes() {
         assert_eq!([total(42), total(65)], ["About 42 min of reading", "About 1 h 5 min of reading"]);
+        let mark = |id| Bookmark { id, added: 0, title: String::new(), by: String::new() };
+        let queue = [(mark(1), Some(12)), (mark(2), None), (mark(3), Some(4)), (mark(4), Some(12))];
+        assert_eq!(shortest_first(&queue), [3, 1, 4, 2]);
     }
 }

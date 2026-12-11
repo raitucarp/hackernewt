@@ -1,5 +1,6 @@
 //! The order of a collection, which you can change: Read later is a queue,
-//! and listening to it follows this order (see `state::listen`).
+//! and listening to it follows this order (see `state::listen`). Also
+//! putting a whole collection in an order.
 
 use hn_api::ItemId;
 
@@ -34,6 +35,15 @@ impl Library {
         c.items.insert(target, mark);
         true
     }
+
+    /// Put `collection` in the order of `ids`; any not named keep their
+    /// order after them. False when nothing moved.
+    pub fn arrange(&mut self, collection: &str, ids: &[ItemId]) -> bool {
+        let Some(c) = self.collections.iter_mut().find(|c| c.id == collection) else { return false };
+        let before: Vec<ItemId> = c.items.iter().map(|b| b.id).collect();
+        c.items.sort_by_key(|b| ids.iter().position(|id| *id == b.id).unwrap_or(usize::MAX));
+        c.items.iter().map(|b| b.id).ne(before)
+    }
 }
 
 #[cfg(test)]
@@ -56,5 +66,7 @@ mod tests {
         assert!(!lib.place(SAVED, 1, Place::Down) && !lib.place(SAVED, 3, Place::Up) && !lib.place(SAVED, 9, Place::Top));
         assert!(lib.place(SAVED, 3, Place::Bottom) && lib.place(SAVED, 1, Place::Up));
         assert_eq!(order(&lib), [1, 2, 3]);
+        assert!(lib.arrange(SAVED, &[2, 3]) && order(&lib) == [2, 3, 1]);
+        assert!(!lib.arrange(SAVED, &[2, 3]));
     }
 }
