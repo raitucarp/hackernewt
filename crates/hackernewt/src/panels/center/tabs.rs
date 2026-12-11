@@ -2,12 +2,16 @@
 //! tab to switch, its x or a middle click to close. Ctrl+Tab and
 //! Ctrl+Shift+Tab go through them, Ctrl+W closes the one on screen. A tab
 //! you've left shows how many comments its thread got since, and
-//! Ctrl+Shift+T reopens the one closed last.
+//! Ctrl+Shift+T reopens the one closed last. Right-click a tab to pin it
+//! (it stays first, shows a pin and no ×), close it or close the others.
 
 #[path = "thread_window.rs"]
 pub(crate) mod thread_window;
 
+use gpui_kit::component::WindowExt as _;
+use gpui_kit::component::menu::{ContextMenuExt as _, PopupMenuItem};
 use gpui_kit::component::tooltip::Tooltip;
+use gpui_kit::component::{Icon, menu::PopupMenu};
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, KeyBinding, MouseButton, SharedString, actions, div, px};
 use hn_api::ItemId;
@@ -55,7 +59,7 @@ pub(super) fn strip(p: &Palette, cx: &App) -> Option<AnyElement> {
         Route::Item(id) => Some(*id),
         _ => None,
     };
-    let tabs = open.into_iter().map(|id| tab(id, label(id, cx), shown == Some(id), tabs::new_in(id, cx), p));
+    let tabs = open.into_iter().map(|id| tab(id, label(id, cx), (shown == Some(id), tabs::is_pinned(id, cx)), tabs::new_in(id, cx), p));
     Some(
         div()
             .id("thread-tabs")
@@ -82,7 +86,22 @@ pub(super) fn strip(p: &Palette, cx: &App) -> Option<AnyElement> {
     )
 }
 
-fn tab(id: ItemId, title: SharedString, active: bool, new: i64, p: &Palette) -> AnyElement {
+/// A tab's right-click menu.
+fn menu(menu: PopupMenu, id: ItemId, pinned: bool) -> PopupMenu {
+    let icon = |icon: AppIcon| Icon::default().path(icon.path());
+    let menu = menu.item(PopupMenuItem::new(if pinned { "Unpin tab" } else { "Pin tab" }).icon(icon(AppIcon::Pin)).on_click(move |_, window, cx| {
+        let said = tabs::toggle_pin(id, cx);
+        window.push_notification(said, cx);
+    }));
+    let menu = if pinned {
+        menu
+    } else {
+        menu.item(PopupMenuItem::new("Close tab").icon(icon(AppIcon::Close)).on_click(move |_, _, cx| tabs::close(id, cx)))
+    };
+    menu.item(PopupMenuItem::new("Close other tabs").on_click(move |_, _, cx| tabs::close_others(id, cx)))
+}
+
+fn tab(id: ItemId, title: SharedString, (active, pinned): (bool, bool), new: i64, p: &Palette) -> AnyElement {
     let group = SharedString::from(format!("tab-{id}"));
     let tip: SharedString = match new {
         0 => title.clone(),
@@ -96,10 +115,10 @@ fn tab(id: ItemId, title: SharedString, active: bool, new: i64, p: &Palette) -> 
         .flex_none()
         .items_center()
         .gap(px(6.))
-        .max_w(px(220.))
+        .max_w(px(if pinned { 150. } else { 220. }))
         .h(px(28.))
         .pl(px(10.))
-        .pr(px(4.))
+        .pr(px(if pinned { 10. } else { 4. }))
         .rounded(px(8.))
         .cursor_pointer()
         .reach(title.clone(), p)
@@ -114,6 +133,7 @@ fn tab(id: ItemId, title: SharedString, active: bool, new: i64, p: &Palette) -> 
         .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
         .on_click(move |_, _, cx| tabs::show(id, cx))
         .on_mouse_down(MouseButton::Middle, move |_, _, cx| tabs::close(id, cx))
+        .when(pinned, |el| el.child(glyph(AppIcon::Pin, 11., if active { p.ember } else { p.subtle })))
         .child(div().min_w_0().truncate().font_weight(if active { gpui_kit::FontWeight::SEMIBOLD } else { gpui_kit::FontWeight::NORMAL }).child(title))
         .when(new > 0 && !active, |el| {
             el.child(
@@ -127,22 +147,25 @@ fn tab(id: ItemId, title: SharedString, active: bool, new: i64, p: &Palette) -> 
                     .child(format!("+{new}")),
             )
         })
-        .child(
-            div()
-                .id(SharedString::from(format!("tab-close-{id}")))
-                .size(px(18.))
-                .flex()
-                .flex_none()
-                .items_center()
-                .justify_center()
-                .rounded(px(5.))
-                .when(!active, |el| el.invisible().group_hover(group, |el| el.visible()))
-                .hover(|el| el.bg(p.surface_hover))
-                .on_click(move |_, _, cx| {
-                    cx.stop_propagation();
-                    tabs::close(id, cx);
-                })
-                .child(glyph(AppIcon::Close, 10., p.muted)),
-        )
+        .when(!pinned, |el| {
+            el.child(
+                div()
+                    .id(SharedString::from(format!("tab-close-{id}")))
+                    .size(px(18.))
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(5.))
+                    .when(!active, |el| el.invisible().group_hover(group, |el| el.visible()))
+                    .hover(|el| el.bg(p.surface_hover))
+                    .on_click(move |_, _, cx| {
+                        cx.stop_propagation();
+                        tabs::close(id, cx);
+                    })
+                    .child(glyph(AppIcon::Close, 10., p.muted)),
+            )
+        })
+        .context_menu(move |m, _, _| menu(m, id, pinned))
         .into_any_element()
 }

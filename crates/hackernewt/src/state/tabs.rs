@@ -2,7 +2,8 @@
 //! closing first), so several conversations stay one click away. Tabs last
 //! for the session; switching to one finds the thread as you left it.
 //! Each remembers how many comments its thread had when you left it, so
-//! the strip can say how many came since.
+//! the strip can say how many came since. A pinned tab stays first, is
+//! never the one closed to make room, and Ctrl+W leaves it open.
 
 use std::collections::HashMap;
 
@@ -23,12 +24,36 @@ pub struct Tabs {
     shown: Option<ItemId>,
     /// Tabs closed this session, the latest last, for Ctrl+Shift+T.
     closed: Vec<ItemId>,
+    /// Pinned tabs, in the order they were pinned.
+    pinned: Vec<ItemId>,
 }
 
 impl Global for Tabs {}
 
+/// The open tabs, pinned ones first.
 pub fn list(cx: &App) -> Vec<ItemId> {
-    cx.try_global::<Tabs>().map(|t| t.open.clone()).unwrap_or_default()
+    let Some(tabs) = cx.try_global::<Tabs>() else { return Vec::new() };
+    tabs.pinned.iter().copied().chain(tabs.open.iter().copied().filter(|id| !tabs.pinned.contains(id))).collect()
+}
+
+pub fn is_pinned(id: ItemId, cx: &App) -> bool {
+    cx.try_global::<Tabs>().is_some_and(|t| t.pinned.contains(&id))
+}
+
+/// Pin `id`'s tab, or unpin it; says what happened.
+pub fn toggle_pin(id: ItemId, cx: &mut App) -> &'static str {
+    let said = cx.update_default_global::<Tabs, _>(|tabs, _| match tabs.pinned.iter().position(|t| *t == id) {
+        Some(at) => {
+            tabs.pinned.remove(at);
+            "Tab unpinned"
+        }
+        None => {
+            tabs.pinned.push(id);
+            "Tab pinned: it stays first, and Ctrl+W leaves it open"
+        }
+    });
+    cx.refresh_windows();
+    said
 }
 
 /// The page changed to `route`: the thread left keeps its comment count
@@ -63,8 +88,11 @@ fn opened(id: ItemId, cx: &mut App) {
     }
     cx.update_default_global::<Tabs, _>(|tabs, _| {
         tabs.open.push(id);
-        if tabs.open.len() > MOST {
-            tabs.open.remove(0);
+        // Too many: the oldest tab that isn't pinned makes room.
+        if tabs.open.len() > MOST
+            && let Some(at) = tabs.open.iter().position(|t| !tabs.pinned.contains(t))
+        {
+            tabs.open.remove(at);
         }
     });
 }
@@ -97,10 +125,13 @@ pub fn cycle(by: isize, cx: &mut App) {
     show(open[next], cx);
 }
 
-/// Close `id`'s tab. Closing the one on screen shows its neighbour, or
-/// goes back when it was the last.
+/// Close `id`'s tab, unless it's pinned. Closing the one on screen shows
+/// its neighbour, or goes back when it was the last.
 pub fn close(id: ItemId, cx: &mut App) {
     let open = list(cx);
+    if is_pinned(id, cx) {
+        return;
+    }
     let Some(at) = open.iter().position(|t| *t == id) else { return };
     cx.update_default_global::<Tabs, _>(|tabs, _| {
         tabs.open.retain(|t| *t != id);
@@ -135,9 +166,22 @@ pub fn reopen(cx: &mut App) {
     AppState::go(Route::Item(id), cx);
 }
 
-/// Close the tab on screen (Ctrl+W).
+/// Close the tab on screen (Ctrl+W); a pinned one stays, and says so.
 pub fn close_current(cx: &mut App) {
-    if let Some(id) = current(cx) {
-        close(id, cx);
+    let Some(id) = current(cx) else { return };
+    if !is_pinned(id, cx) {
+        return close(id, cx);
+    }
+    if let Some(window) = cx.active_window() {
+        use gpui_kit::component::WindowExt as _;
+        let _ = window.update(cx, |_, window, cx| window.push_notification("This tab is pinned. Unpin it to close it", cx));
+    }
+}
+
+/// Show `id` and close every other tab but the pinned ones.
+pub fn close_others(id: ItemId, cx: &mut App) {
+    show(id, cx);
+    for other in list(cx).into_iter().filter(|t| *t != id) {
+        close(other, cx);
     }
 }
