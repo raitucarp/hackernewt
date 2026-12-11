@@ -62,6 +62,7 @@ pub mod reminders;
 pub mod resume;
 pub mod retitled;
 pub mod revisit;
+pub mod revisit_digest;
 pub mod rising;
 pub mod saved_searches;
 pub mod search_alerts;
@@ -150,6 +151,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     caught_up::init(cx);
     read_by_alert::init(cx);
     catch_up_alert::init(cx);
+    revisit_digest::init(cx);
     progress::init(cx);
 }
 
