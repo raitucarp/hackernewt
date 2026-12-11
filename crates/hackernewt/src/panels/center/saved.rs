@@ -159,8 +159,9 @@ impl Render for SavedView {
         let strip = self.selecting.then(|| saved_select::strip(self, &p, cx));
         let later = collections::library(cx).get(crate::state::read_later::ID).filter(|_| self.filter.as_deref() == Some(crate::state::read_later::ID)).map(|c| c.items.len());
         let listen = later.and_then(|n| saved_listen::strip(n, &p, cx));
+        let tools = later.and_then(|_| saved_listen::tools::strip(&p, cx));
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
-        div().size_full().flex().flex_col().child(saved_bar::bar(self, &p, cx)).children(listen).children(tags).children(strip).child(
+        div().size_full().flex().flex_col().child(saved_bar::bar(self, &p, cx)).children(listen).children(tools).children(tags).children(strip).child(
             div().id("saved-scroll").flex_1().min_h_0().overflow_y_scrollbar().child(div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).map(|el| {
                 if empty && narrowed {
                     let what = if typed.is_empty() { String::new() } else { format!(" match “{typed}”") };
