@@ -150,7 +150,7 @@ export const you: DocPage[] = [
         controls: [
           { icon: "bookmark", name: "Bookmark on a card", how: "Click", does: "Adds it to **Saved**, or removes it from every collection when lit. A message offers **Undo** for a few seconds: it puts the post back in the same collections and places, with its note." },
           { icon: "bookmark", name: "s", how: "Key", does: "Saves the selected story, or takes it out of your collections. With nothing selected, a message says to pick one with **j** or **k** first." },
-          { icon: "bookmark", name: "Save to ▸", how: "Right-click", does: "In the [item menu](/docs/menus/): tick or untick any collection, or **New collection…** to make one and add the post to it." },
+          { icon: "bookmark", name: "Save to ▸", how: "Right-click → Save ▸", does: "In the [item menu](/docs/menus/): tick or untick any collection, or **New collection…** to make one and add the post to it." },
         ],
       },
       {
@@ -186,27 +186,27 @@ export const you: DocPage[] = [
         id: "notes",
         title: "Notes on saved posts",
         body: [
-          "Jot down why you saved something. Right-click a saved post anywhere, choose **Add note…**, type a line and press **Save note** (or Enter). On the Saved page the note sits above the post's card, and clicking it opens it again to change. A post in several collections has one note.",
-          "To take a note away, right-click the post and choose **Remove note**. Unsaving a post from its last collection removes its note too. Notes go into [exports](#export), the [filter](#filter) searches them, and they're kept in `collections.json` beside your bookmarks.",
+          "Jot down why you saved something. Right-click a saved post anywhere, choose **Save ▸** → **Add note…**, type a line and press **Save note** (or Enter). On the Saved page the note sits above the post's card, and clicking it opens it again to change. A post in several collections has one note.",
+          "To take a note away, right-click the post and choose **Save ▸** → **Remove note**. Unsaving a post from its last collection removes its note too. Notes go into [exports](#export), the [filter](#filter) searches them, and they're kept in `collections.json` beside your bookmarks.",
         ],
         shot: { file: "saved-note.webp", alt: "The Note dialog over the Saved page, editing “Try this for the team wiki”, with Cancel and Save note" },
         controls: [
-          { icon: "quill", name: "Add note… / Edit note…", how: "Right-click a saved post", does: "Opens the **Note** dialog. Shown only for saved posts." },
+          { icon: "quill", name: "Add note… / Edit note…", how: "Right-click a saved post → Save ▸", does: "Opens the **Note** dialog. Shown only for saved posts." },
           { icon: "quill", name: "A note above a card", how: "Click", does: "Opens the note to edit." },
           { name: "Save note", how: "Click  Enter", does: "Keeps the note; a message says **Note saved**. An empty box changes nothing." },
-          { name: "Remove note", how: "Right-click a saved post", does: "Takes the note away; a message says **Note removed**, with **Undo**." },
+          { name: "Remove note", how: "Right-click a saved post → Save ▸", does: "Takes the note away; a message says **Note removed**, with **Undo**." },
         ],
       },
       {
         id: "tags",
         title: "Tags",
         body: [
-          "Collections hold a post in one place; tags cut across them. Right-click a saved post and choose **Tags…**, type a few separated by commas, for example **rust, to-try**, and click **Save tags**. A leading # is fine, capitals don't matter, and an empty box takes them all away.",
+          "Collections hold a post in one place; tags cut across them. Right-click a saved post and choose **Save ▸** → **Tags…**, type a few separated by commas, for example **rust, to-try**, and click **Save tags**. A leading # is fine, capitals don't matter, and an empty box takes them all away.",
           "On the Saved page a row of your tags sits under the bar, each with how many posts carry it, for example **#rust 2**. Click one to show only those posts, in whatever collection is on show; click it again for all of them. Each card shows its own tags under it, and they filter the same way. Tags go into [exports](#export) and come back with [imports](#import), and the [filter](#filter) finds them too.",
         ],
         shot: { file: "saved-tags.webp", alt: "Saved filtered to #rust: the tag row with #rust lit and the two posts tagged rust, each with its tags under the card" },
         controls: [
-          { icon: "tag", name: "Tags…", how: "Right-click a saved post", does: "Opens the **Tags** dialog with the post's tags; **Save tags** keeps them." },
+          { icon: "tag", name: "Tags…", how: "Right-click a saved post → Save ▸", does: "Opens the **Tags** dialog with the post's tags; **Save tags** keeps them." },
           { icon: "tag", name: "A tag in the row", how: "Click", does: "Shows only the posts with that tag, or every post again. Its tooltip says which." },
           { icon: "tag", name: "A tag under a card", how: "Click", does: "The same filter." },
           { icon: "pencil", name: "Pencil beside a card's tags", how: "Click", does: "Edits that post's tags (tooltip “Edit tags”)." },
@@ -266,11 +266,11 @@ export const you: DocPage[] = [
         id: "queue",
         title: "Queueing a story",
         body: [
-          "Right-click any story and choose **Read later**. HackerNewt fetches its whole thread and, for a link, the article text that [reading mode](/docs/threads/#reader) shows, and keeps them. **Remove from Read later** in the same menu takes it off.",
+          "Right-click any story and choose **Save ▸** → **Read later**. HackerNewt fetches its whole thread and, for a link, the article text that [reading mode](/docs/threads/#reader) shows, and keeps them. **Remove from Read later** in the same menu takes it off.",
         ],
         controls: [
-          { icon: "later", name: "Read later", how: "Right-click a story", does: "Queues it; a message confirms it." },
-          { icon: "later", name: "Remove from Read later", how: "Right-click", does: "Takes it off the queue." },
+          { icon: "later", name: "Read later", how: "Right-click a story → Save ▸", does: "Queues it; a message confirms it." },
+          { icon: "later", name: "Remove from Read later", how: "Right-click → Save ▸", does: "Takes it off the queue." },
         ],
       },
       {
@@ -283,6 +283,18 @@ export const you: DocPage[] = [
         controls: [
           { icon: "later", name: "Read later (left panel)", how: "Click", does: "Opens the queue." },
           { name: "A story", how: "Click", does: "Opens its thread, from the cache when offline." },
+        ],
+      },
+      {
+        id: "order",
+        title: "Putting it in order",
+        body: [
+          "The queue reads in the order you choose. On the Saved page with one collection on show, Read later or any other, and nothing filtered, each card has a strip above it with its place, for example **2 of 4**, and four arrows. Move what you want to read next to the top; [listening](#listen) follows the same order. Typing in the filter, picking a tag or selecting hides the strip, since the cards then aren't the whole collection.",
+        ],
+        shot: { file: "saved-order.webp", alt: "Read later with a strip over each card, “1 of 4” and its arrows, the pointer on Move down" },
+        controls: [
+          { icon: "arrow-up", name: "Move to the top / Move up", how: "Click", does: "First in the collection, or one place earlier." },
+          { icon: "arrow-down", name: "Move down / Move to the bottom", how: "Click", does: "One place later, or last." },
         ],
       },
       {
@@ -324,7 +336,7 @@ export const you: DocPage[] = [
         controls: [
           { icon: "eye", name: "Eye", how: "Click", does: "Starts watching the story (tooltip “Watch for new comments”). The comments it has now count as read." },
           { icon: "eye-on", name: "Lit eye", how: "Click", does: "Stops watching (tooltip “Stop watching”). The story leaves the Watching page." },
-          { icon: "eye", name: "Watch for new comments / Stop watching", how: "Right-click a story", does: "The same as the eye, from the [item menu](/docs/menus/)." },
+          { icon: "eye", name: "Watch for new comments / Stop watching", how: "Right-click a story → Explore ▸", does: "The same as the eye, from the [item menu](/docs/menus/)." },
         ],
       },
       {
@@ -376,7 +388,7 @@ export const you: DocPage[] = [
       {
         id: "empty",
         title: "Before you watch anything",
-        body: ["The page says “You aren't watching any stories yet” and how to start: the eye under any story, or **Watch for new comments** in its right-click menu."],
+        body: ["The page says “You aren't watching any stories yet” and how to start: the eye under any story, or **Watch for new comments** in its right-click menu, under **Explore ▸**."],
         tip: "The stories you watch are kept in a small file, `watching.json`, in the app's data folder ([where it is](/docs/files/)). Clearing the cache never touches it.",
       },
     ],
@@ -491,11 +503,11 @@ export const you: DocPage[] = [
         id: "keep",
         title: "Keeping a passage",
         body: [
-          "Right-click a comment (or a post with text) and choose **Highlight a passage…**, or click **Highlight** over an article in [reading mode](/docs/threads/#reader). A dialog lists the text sentence by sentence: click the ones to keep, in any order (a gap between them becomes “…”), add a note if you like, and click **Save highlight**.",
+          "Right-click a comment (or a post with text) and choose **Save ▸** → **Highlight a passage…**, or click **Highlight** over an article in [reading mode](/docs/threads/#reader). A dialog lists the text sentence by sentence: click the ones to keep, in any order (a gap between them becomes “…”), add a note if you like, and click **Save highlight**.",
         ],
         shot: { file: "highlight-picker.webp", alt: "The Highlight a passage dialog over the Driftwood thread: brannoch's comment in three sentences, the first two picked with an amber edge, “2 picked”, the note “Why plain files beat a sync service” and Save highlight" },
         controls: [
-          { icon: "highlight", name: "Highlight a passage…", how: "Right-click", does: "In the [item menu](/docs/menus/) of anything with text." },
+          { icon: "highlight", name: "Highlight a passage…", how: "Right-click → Save ▸", does: "In the [item menu](/docs/menus/) of anything with text." },
           { icon: "highlight", name: "Highlight", how: "Click", does: "Over an article you read in the app: the same dialog, with the article's text." },
           { name: "A sentence", how: "Click", does: "Picks it, or unpicks it. The line at the top counts them." },
           { icon: "check", name: "Save highlight", how: "Click", does: "Keeps the passage and your note. Dimmed until a sentence is picked; **Cancel** closes the dialog." },

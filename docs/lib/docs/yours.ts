@@ -50,9 +50,11 @@ export const yours: DocPage[] = [
       {
         id: "type",
         title: "Fonts and size",
+        shot: { file: "font-pairs.webp", alt: "Appearance → Typography with the Pairings row, Bookish lit, the code font Cascadia Mono and the reading font Georgia" },
         controls: [
           { icon: "type", name: "Interface font", how: "Click", does: "Any installed font, searchable, each shown in itself. Default: System UI." },
           { icon: "code", name: "Code font", how: "Click", does: "For code in posts. Default: your system's monospace." },
+          { icon: "type", name: "Pairings: Clean, Bookish, Editorial, Terminal", how: "Click", does: "An interface, reading and code font that go together, in one click: **Clean** is the defaults, **Bookish** reads posts in a serif such as Georgia, **Editorial** pairs a magazine serif with a classic sans, **Terminal** reads everything in a monospace. Each takes the first of its fonts installed on your computer, and its tooltip names them; one with none of its fonts isn't shown. The one in use is lit." },
           { name: "Text size − / +", how: "Click", does: "Scales the whole interface, 11 to 20 px (14 by default). From anywhere, **Ctrl+=** and **Ctrl+-** (**⌘=** and **⌘-** on macOS) do the same, and **Ctrl+0** goes back to 14 px." },
           { icon: "refresh", name: "Reset", how: "Click", does: "Back to the default fonts and size." },
         ],
@@ -116,11 +118,11 @@ export const yours: DocPage[] = [
         id: "pinned",
         title: "Pinned threads",
         body: [
-          "Keep the threads you return to at hand: right-click a story and choose **Pin to the left panel**. Up to eight show under **PINNED** at the top of the left panel, with **+N** when comments came in since you last opened them. Click one to open it; **×** at its end (or **Unpin from the left panel** in the menu) takes it off.",
+          "Keep the threads you return to at hand: right-click a story and choose **Save ▸** → **Pin to the left panel**. Up to eight show under **PINNED** at the top of the left panel, with **+N** when comments came in since you last opened them. Click one to open it; **×** at its end (or **Unpin from the left panel** in the menu) takes it off.",
         ],
         shot: { file: "left-pinned.webp", alt: "The left panel with a PINNED section at the top: Show HN: Driftwood just pinned" },
         controls: [
-          { icon: "pin", name: "Pin to the left panel / Unpin from the left panel", how: "Right-click a story", does: "In the [item menu](/docs/menus/)." },
+          { icon: "pin", name: "Pin to the left panel / Unpin from the left panel", how: "Right-click a story → Save ▸", does: "In the [item menu](/docs/menus/)." },
           { icon: "thread", name: "A pinned thread", how: "Click", does: "Opens it. **+4** says how many comments are new since you read it." },
           { icon: "close", name: "×", how: "Click", does: "Unpins it (tooltip “Unpin this thread”)." },
         ],
@@ -281,8 +283,8 @@ export const yours: DocPage[] = [
       {
         id: "menu",
         title: "From a story's menu",
-        body: ["Right-click a story anywhere to mute or highlight it without opening Settings."],
-        shot: { file: "menu-filters.webp", alt: "The right-click menu of a Show HN story, with Mute tidepool.dev, Highlight tidepool.dev and Mute @rhea_m above Save to" },
+        body: ["Right-click a story anywhere and point at **Follow & mute ▸** to mute or highlight it without opening Settings."],
+        shot: { file: "menu-filters.webp", alt: "The right-click menu of a Show HN story, with Follow & mute open: Follow author, Mute tidepool.dev, Highlight tidepool.dev and Mute @rhea_m" },
         controls: [
           { icon: "shield", name: "Mute <site>", how: "Click", does: "Mutes the story's site. Stories without a link have no site entries." },
           { icon: "sparkles", name: "Highlight <site>", how: "Click", does: "Highlights the story's site." },
@@ -295,7 +297,9 @@ export const yours: DocPage[] = [
         body: [
           "Muted stories are left out of the six feeds and their boards, [Rising](/docs/rising/) (its count and alerts too) and [Live activity](/docs/profile-updates/). They still show where you went looking for them: a thread you open from a link, a profile, a site's page, search, Saved, Watching and Following.",
           "With the keyboard, **J** and **K** skip muted stories.",
+          "Before you add a word, site or person under **Mute**, a line under the boxes says what it would have hidden from the past week, counting the stories and comments loaded on this computer, for example **“sqlite” would hide 1 story from the past week**, or that it wouldn't hide anything. A word that catches too much shows it before it's added.",
         ],
+        shot: { file: "mute-preview.webp", alt: "Mute & highlight with sqlite typed in the words box and the line “sqlite” would hide 1 story from the past week under the Mute card" },
       },
       {
         id: "comments",
@@ -313,12 +317,12 @@ export const yours: DocPage[] = [
         id: "conversations",
         title: "Muting a conversation",
         body: [
-          "When one argument under a story isn't worth your time, mute it rather than the people in it: right-click any comment in it and choose **Mute this conversation**. Its first comment folds into one line, for example **Muted conversation · pellucid · Tried it this morning…**, and every reply under it is hidden, in this thread and wherever it shows again. The rest of the thread reads as usual.",
-          "Right-click the line, or any comment in the conversation, and choose **Unmute this conversation** to bring it all back.",
+          "When one argument under a story isn't worth your time, mute it rather than the people in it: right-click any comment in it and choose **Follow & mute ▸** → **Mute this conversation**. Its first comment folds into one line, for example **Muted conversation · pellucid · Tried it this morning…**, and every reply under it is hidden, in this thread and wherever it shows again. The rest of the thread reads as usual.",
+          "Right-click the line, or any comment in the conversation, and choose **Follow & mute ▸** → **Unmute this conversation** to bring it all back.",
         ],
         shot: { file: "thread-muted.webp", alt: "The Driftwood thread with pellucid's conversation folded into “Muted conversation · pellucid · Tried it this morning…”" },
         controls: [
-          { icon: "shield", name: "Mute / Unmute this conversation", how: "Right-click a comment", does: "Mutes the whole conversation it belongs to, from its first comment down." },
+          { icon: "shield", name: "Mute / Unmute this conversation", how: "Right-click a comment → Follow & mute ▸", does: "Mutes the whole conversation it belongs to, from its first comment down." },
           { icon: "eye", name: "Show", how: "Click", does: "Opens the first comment until you quit." },
         ],
       },
