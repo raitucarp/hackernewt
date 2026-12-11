@@ -66,10 +66,9 @@ fn copying(menu: PopupMenu, item: &Item, _: &mut Window, cx: &mut Context<PopupM
     let markdown = markdown_link(item);
     menu = menu.item(entry("Copy as Markdown link", AppIcon::Link, move |w, cx| copy(markdown.clone(), "Markdown link", w, cx)));
     // Your own formats (Settings → Browser). Named by you, so not in Recent.
-    for format in crate::state::copy_formats::all(cx).into_iter().filter(|_| item.title.is_some()) {
-        let (text, what) = (crate::state::copy_formats::fill(&format.line, item), format.name.clone());
-        let item = PopupMenuItem::new(format!("Copy as {}", format.name)).icon(Icon::default().path(AppIcon::Quill.path()));
-        menu = menu.item(item.on_click(move |_, w, cx| copy(text.clone(), &what, w, cx)));
+    // Each with its Ctrl+Shift+number keys on the right.
+    for (n, format) in crate::state::copy_formats::all(cx).into_iter().enumerate().filter(|_| item.title.is_some()) {
+        menu = menu.item(super::copy_key_entry::entry(n, format.name.clone(), crate::state::copy_formats::fill(&format.line, item)));
     }
     match item.kids.is_empty() {
         true => menu,

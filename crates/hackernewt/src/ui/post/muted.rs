@@ -1,5 +1,6 @@
 //! A folded comment: one quiet line saying why (a mute rule, read on your
-//! last visit, a conversation you muted, or a reply of a few words), with
+//! last visit, a conversation you muted, a reply of a few words, or one
+//! holding a fold word), with
 //! Show to read it anyway (for this session; a muted conversation's
 //! replies come back with it).
 
@@ -26,6 +27,11 @@ pub(super) fn read_line(item: &Item, key: &str, p: &Palette) -> AnyElement {
 pub(super) fn chain_line(item: &Item, key: &str, p: &Palette) -> AnyElement {
     let start: String = crate::util::html::plain(item.text.as_deref().unwrap_or_default()).chars().take(90).collect();
     folded(item, key, format!("Muted conversation · {} · {start}", item.author()), AppIcon::Shield, p)
+}
+
+/// A comment holding a fold word (see `state::fold_words`).
+pub(super) fn word_line(item: &Item, key: &str, word: &str, p: &Palette) -> AnyElement {
+    folded(item, key, format!("Folded · mentions “{word}” · {}", item.author()), AppIcon::Minus, p)
 }
 
 /// Words a reply can have and still fold as a one-liner.

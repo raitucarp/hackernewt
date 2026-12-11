@@ -260,6 +260,17 @@ export const you: DocPage[] = [
           { icon: "news", name: "Save as a book", how: "Click", does: "Asks where, then writes the collection as one PDF." },
         ],
       },
+      {
+        id: "epub",
+        title: "Save a collection as an e-book",
+        body: [
+          "The **quill** button beside it saves the same thing as an **EPUB** e-book, for a reader app or an e-reader: a contents page listing each story with its comment count, then a chapter per story with its text and the comments HackerNewt has, replies indented under what they answer. It's named after the collection, for example “Read later.epub”. Choose where to save it; a message says when it's written, and, when comments were still loading, to save again in a moment for all of them.",
+        ],
+        shot: { file: "saved-epub.webp", alt: "The Saved bar with the pointer on the quill button and its tooltip “Save as an e-book (EPUB) for a reader app or device”" },
+        controls: [
+          { icon: "quill", name: "Save as an e-book", how: "Click", does: "Asks where, then writes the collection as an EPUB file." },
+        ],
+      },
     ],
   },
   {
@@ -351,11 +362,13 @@ export const you: DocPage[] = [
         body: [
           "Give a queued story a date: right-click it and choose **Save ▸ Read by ▸** **Today**, **Tomorrow**, **This Friday** (offered Monday to Thursday) or **In a week**. Its card in Read later gets a chip, for example **Read by Sunday**; it turns orange on the day (**Read by today**) and says **Overdue since yesterday** once it's past. **No date** takes the date off; so does taking the story out of Read later.",
           "When HackerNewt starts with stories due, a message says so after a few seconds, for example **2 stories in Read later due today**.",
+          "While HackerNewt is in the background, a system notification says the same once a day, **Read by today: 2 stories in Read later due today. Click to open the queue.**, and clicking it opens Read later. Turn it off with **Remind me when Read later stories are due** in **Settings → Account**.",
         ],
         shot: { file: "read-by.webp", alt: "Read later with a story's menu open at Save ▸ Read by ▸: Today, Tomorrow, In a week, and the cards' chips Read by today and Read by Sunday" },
         controls: [
           { icon: "bell", name: "Read by ▸", how: "Right-click a queued story → Save ▸", does: "**Today**, **Tomorrow**, **This Friday**, **In a week**; **No date** once one is set." },
           { icon: "bell", name: "Read by … (chip)", how: "Look", does: "On the card in Read later: orange when due or overdue." },
+          { icon: "bell", name: "Remind me when Read later stories are due", how: "Click", does: "In **Settings → Account**: the once-a-day notification, on or off. On by default." },
         ],
       },
       {
@@ -419,6 +432,7 @@ export const you: DocPage[] = [
         body: [
           "When watched stories have new comments, **Catch up** at the right of the header goes through them one after another, the most new comments first. Each opens with its new comments tagged **New** (and [Show new](/docs/threads/#new) ready), under a bar that says where you are: **Catching up · 1 of 2 · next: Our build cache got 40× faster…**.",
           "**Next thread** moves on; opening a story counts as reading it, so it leaves the list behind it. On the last one the bar says **the last one** and **Done** ends it, with the message **All caught up**. **Stop** ends it where you are.",
+          "Catch up can also start from the [tray icon's](/docs/tray-and-hotkey/#tray) menu, which counts the threads waiting, for example **Catch up: 3 threads with new comments**.",
         ],
         shot: { file: "catch-up.webp", alt: "The tool thread opened by Catch up, with the bar “Catching up · 1 of 2 · next: Our build cache got 40× faster when we stopped hashing timestamps”, Stop and Next thread" },
         controls: [
@@ -426,6 +440,17 @@ export const you: DocPage[] = [
           { icon: "chevron-right", name: "Next thread", how: "Click", does: "Opens the next watched story with new comments." },
           { icon: "check", name: "Done", how: "Click", does: "On the last one: ends it, saying **All caught up**." },
           { icon: "close", name: "Stop", how: "Click", does: "Ends it and leaves you on the thread." },
+        ],
+      },
+      {
+        id: "since",
+        title: "Since your last Catch up",
+        body: [
+          "When a Catch up reaches its last thread, HackerNewt notes how many comments each watched story had. From then on the page's header adds how many came in since, across those stories, and when you finished, for example **· 5 comments since your last Catch up, 5h ago**, and the Watching row in the left panel adds **· 5 since Catch up**. The next finished Catch up starts the count again.",
+        ],
+        shot: { file: "watching-since.webp", alt: "The Watching page's header: 3 stories · 2 with new comments · 5 comments since your last Catch up, 5h ago" },
+        controls: [
+          { icon: "eye", name: "N comments since your last Catch up", how: "Look", does: "On the header line, once a Catch up has finished. Counted from what's loaded." },
         ],
       },
       {
@@ -536,20 +561,43 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "later",
+        title: "Read later at a glance",
+        body: [
+          "Under Your reading, a **Read later** card sums up your [queue](/docs/read-later/): how many stories are **waiting**, how many you've **read, still queued**, how many were **added this week**, how long the **oldest has waited**, the **average wait before reading** (for stories you opened after queueing them), and, when any are due, how many are **due by their read-by date**. It shows once anything is queued.",
+        ],
+        shot: { file: "history-later-stats.webp", alt: "History with the Read later card: 2 waiting, 2 read still queued, 4 added this week, oldest has waited under a day, average wait before reading under a day, and Open Read later" },
+        controls: [
+          { icon: "later", name: "Open Read later", how: "Click", does: "Opens the queue on the Saved page." },
+        ],
+      },
+      {
         id: "week",
         title: "Your week",
         body: [
           "A line over the list sums up the last seven days, for example **Your week: 12 stories read · up 20% on the week before**. Click **See your week** for the card: stories read against the week before, your busiest day, how many articles you read and how long they were, the highlights you kept, and the sites you read most. **Hide** folds it back into the line.",
-          "**Save as Markdown** writes the week to a file you choose (in Documents, for example “My week to 2026-12-11.md”): the card's numbers, then **Read** and **Saved**, every story you opened and every post you saved in those seven days, newest first, each a link to its page. Paste it into a journal or a notes app.",
+          "**Save as Markdown** opens a preview of the week as Markdown: the card's numbers, then **Read** and **Saved**, every story you opened and every post you saved in those seven days, newest first, each a link to its page. **Stories read** and **Posts saved** at the top put each list in or leave it out, and the preview follows. **Copy** puts the text on the clipboard; **Save…** writes it to a file you choose (in Documents, for example “My week to 2026-12-11.md”). Paste it into a journal or a notes app.",
           "On Sunday evening (from 18:00, once a week) HackerNewt sends the same summary as a system notification, **Your week: 12 stories read**, when it's in the background; clicking it opens the card. Turn it off with **Weekly report** in **Settings → Account**.",
         ],
         shot: { file: "history-week.webp", alt: "History with the Your week card open: stories read, busiest day, articles, highlights kept and the top sites, with a Hide button" },
         controls: [
           { icon: "chart", name: "See your week", how: "Click", does: "Opens the card." },
-          { icon: "download", name: "Save as Markdown", how: "Click", does: "Asks where, then writes the week as a Markdown file; a message names it." },
+          { icon: "download", name: "Save as Markdown", how: "Click", does: "Opens the preview." },
           { icon: "close", name: "Hide", how: "Click", does: "Folds it back into one line." },
           { icon: "globe", name: "A site", how: "Click", does: "Opens the [site view](/docs/domains/)." },
           { icon: "bell", name: "Weekly report", how: "Click", does: "In **Settings → Account**: the Sunday notification, on or off. On by default." },
+        ],
+      },
+      {
+        id: "week-preview",
+        title: "Your week as Markdown",
+        body: ["The preview shows exactly what will be copied or saved, in a monospaced box that scrolls."],
+        shot: { file: "history-week-preview.webp", alt: "The Your week as Markdown dialog: Stories read and Posts saved lit, the Markdown text of the week, and Cancel, Copy and Save…" },
+        controls: [
+          { icon: "check", name: "Stories read / Posts saved", how: "Click", does: "Puts that list in (lit) or leaves it out." },
+          { icon: "win-close", name: "Cancel", how: "Click", does: "Closes the preview." },
+          { icon: "copy", name: "Copy", how: "Click", does: "Copies the text shown; a message says so." },
+          { icon: "download", name: "Save…", how: "Click", does: "Asks where, then writes the text shown as a Markdown file; a message names it." },
         ],
       },
       {
@@ -619,6 +667,18 @@ export const you: DocPage[] = [
           { icon: "close", name: "Remove", how: "Click", does: "Takes it away; the message has **Undo**." },
         ],
         tip: "Highlights are kept on this computer, in its database. The Highlights row can be [moved or hidden](/docs/appearance/#left-panel) like the other pages.",
+      },
+      {
+        id: "revisit",
+        title: "Revisit",
+        body: [
+          "Kept passages are easy to forget. Once you have highlights a week old or more, the top of the page brings one back each day in a **Revisit** card: the passage, who wrote it and on which story, your note, and when you kept it, for example **A passage you kept on Nov 26**. The day picks it, so it stays the same until tomorrow. The card hides while you search.",
+        ],
+        shot: { file: "highlights-revisit.webp", alt: "The Highlights page with the Revisit card on top: “The plain-files approach is the right call.” by brannoch, the note, and Open and Another" },
+        controls: [
+          { icon: "thread", name: "Open", how: "Click", does: "Opens the comment or story it's from." },
+          { icon: "refresh", name: "Another", how: "Click", does: "Shows a different passage a week old or more; the card keeps it until you quit." },
+        ],
       },
       {
         id: "folder",

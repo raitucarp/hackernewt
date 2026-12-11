@@ -12,7 +12,7 @@ use ksni::blocking::{Handle, TrayMethods as _};
 use ksni::menu::{MenuItem, StandardItem};
 
 use super::Signal;
-use crate::state::{Route, follows, inbox, reading_goal};
+use crate::state::{Route, catch_up, follows, inbox, reading_goal};
 
 /// The icon's side, in pixels, scaled down from the bundled 256.
 const SIDE: usize = 64;
@@ -24,6 +24,8 @@ struct Newt {
     posts: usize,
     /// Today's reading goal, when one is set.
     goal: Option<String>,
+    /// Watched threads with new comments, for Catch up.
+    catch: usize,
     icon: Vec<ksni::Icon>,
 }
 
@@ -90,10 +92,22 @@ impl ksni::Tray for Newt {
             MenuItem::Separator,
             item(inbox, || Signal::Go(Route::Inbox)),
             item(following, || Signal::Go(Route::Following)),
+            StandardItem { enabled: self.catch > 0, ..catch_up_item(catch_up::tray_label(self.catch)) }.into(),
             StandardItem { label: self.goal.clone().unwrap_or_else(|| "Daily goal: off (set one on History)".into()), enabled: false, ..Default::default() }.into(),
             MenuItem::Separator,
             item("Quit HackerNewt".into(), || Signal::Quit),
         ]
+    }
+}
+
+/// The Catch up entry; `menu` decides whether it's greyed out.
+fn catch_up_item(label: String) -> StandardItem<Newt> {
+    StandardItem {
+        label,
+        activate: Box::new(|tray: &mut Newt| {
+            let _ = tray.tx.send(Signal::CatchUp);
+        }),
+        ..Default::default()
     }
 }
 
@@ -102,7 +116,7 @@ struct Tray {
     handle: Option<Handle<Newt>>,
     /// The tray is being started on another thread.
     starting: bool,
-    shown: (usize, usize, Option<String>),
+    shown: (usize, usize, Option<String>, usize),
 }
 
 impl Global for Tray {}
@@ -128,7 +142,7 @@ pub(super) fn init(tx: flume::Sender<Signal>, cx: &mut App) {
 
 /// Show or hide the icon as the setting says, and bring its counts up to date.
 fn sync(tx: &flume::Sender<Signal>, cx: &mut App) {
-    let (wanted, counts) = (super::get(cx).tray, (inbox::unread(cx), follows::unseen_count(cx), reading_goal::tray_now(cx)));
+    let (wanted, counts) = (super::get(cx).tray, (inbox::unread(cx), follows::unseen_count(cx), reading_goal::tray_now(cx), catch_up::waiting(cx)));
     let tray = cx.global::<Tray>();
     if !wanted {
         if let Some(handle) = &tray.handle {
@@ -139,7 +153,7 @@ fn sync(tx: &flume::Sender<Signal>, cx: &mut App) {
     }
     if tray.handle.is_none() && !tray.starting {
         cx.update_global::<Tray, _>(|tray, _| tray.starting = true);
-        let newt = Newt { tx: tx.clone(), replies: counts.0, posts: counts.1, goal: counts.2.clone(), icon: icon().into_iter().collect() };
+        let newt = Newt { tx: tx.clone(), replies: counts.0, posts: counts.1, goal: counts.2.clone(), catch: counts.3, icon: icon().into_iter().collect() };
         // Reaching D-Bus can take a moment; not on the window's thread.
         let started = cx.background_spawn(async move { newt.spawn() });
         cx.spawn(async move |cx| {
@@ -150,7 +164,7 @@ fn sync(tx: &flume::Sender<Signal>, cx: &mut App) {
         return;
     }
     let now = counts.clone();
-    if tray.shown != counts && tray.handle.as_ref().and_then(|h| h.update(|newt| (newt.replies, newt.posts, newt.goal) = now.clone())).is_some() {
+    if tray.shown != counts && tray.handle.as_ref().and_then(|h| h.update(|newt| (newt.replies, newt.posts, newt.goal, newt.catch) = now.clone())).is_some() {
         cx.update_global::<Tray, _>(|tray, _| tray.shown = counts);
     }
 }

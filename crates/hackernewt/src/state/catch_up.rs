@@ -3,7 +3,8 @@
 //! (most unread first) and opens the first; each thread then says where
 //! you are and opens the next. The list is fixed when you start, since
 //! opening a thread marks its comments read. It lasts until the last
-//! thread, or until you stop.
+//! thread, or until you stop; reaching the last notes where you are (see
+//! `caught_up`).
 
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::{App, Global};
@@ -21,6 +22,19 @@ fn due(cx: &App) -> Vec<ItemId> {
     let mut ids: Vec<(i64, usize, ItemId)> = watching::list(cx).ids().into_iter().enumerate().map(|(at, id)| (watching::unseen(id, cx), at, id)).filter(|(n, ..)| *n > 0).collect();
     ids.sort_by_key(|&(n, at, _)| (std::cmp::Reverse(n), at));
     ids.into_iter().map(|(.., id)| id).collect()
+}
+
+/// How many watched stories have comments you haven't read.
+pub fn waiting(cx: &App) -> usize {
+    due(cx).len()
+}
+
+/// "Catch up: 3 threads with new comments", for the tray.
+pub fn tray_label(n: usize) -> String {
+    match n {
+        0 => "Catch up: nothing new".into(),
+        n => format!("Catch up: {n} {} with new comments", crate::util::format::noun(n, "thread", "threads")),
+    }
 }
 
 /// Start with the first story that has unread comments.
@@ -48,6 +62,7 @@ pub fn next(id: ItemId, cx: &mut App) {
     match after(id, cx) {
         Some(next) => AppState::go(Route::Item(next), cx),
         None => {
+            super::caught_up::note(cx);
             stop(cx);
             if let Some(window) = cx.active_window() {
                 let _ = window.update(cx, |_, window, cx| window.push_notification("All caught up", cx));

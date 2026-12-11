@@ -368,6 +368,17 @@ export const yours: DocPage[] = [
         ],
       },
       {
+        id: "snooze-person",
+        title: "Snoozing a person",
+        body: [
+          "Someone posting a lot today? Right-click one of their stories and choose **Follow & mute ▸** → **Snooze @name ▸**, with the same times as a story: **For a day**, **For 3 days**, **For a week**, then **Until this evening**, **Until the weekend** or **Until Monday morning**. Their stories (and comments, while [Also hide comments](#comments) is on) leave every feed, the message says **Muted @mirelle for a day** with **Undo**, and they come back by themselves when the time is up. It's a mute with an end, so it's listed under **People** in Settings with the time left. The submenu isn't offered for someone already muted.",
+        ],
+        shot: { file: "menu-snooze-person.webp", alt: "A story's menu with Follow & mute open and Snooze @mirelle beside it: For a day, For 3 days, For a week, Until the weekend, Until Monday morning" },
+        controls: [
+          { icon: "bell", name: "Snooze @name ▸", how: "Right-click a story → Follow & mute ▸", does: "Hides the poster's posts until the time you choose, with **Undo**." },
+        ],
+      },
+      {
         id: "until",
         title: "What's muted for a while",
         body: [
@@ -402,6 +413,18 @@ export const yours: DocPage[] = [
           "Turn on **Notify me about new highlighted stories** and, while no HackerNewt window is in front, each new story that matches a highlight rule arrives as a system notification, for example **New story matching rust**, with its title under it. When more than three arrive at once, one notification counts them, for example **5 new highlighted stories**, and says what they matched. Clicking it opens the story, or New stories for the count. Muted stories are never announced.",
         ],
         tip: "Both lists are kept in a small file, `filters.json`, in the app's data folder ([where it is](/docs/files/)). Clearing the cache never touches it.",
+      },
+      {
+        id: "fold-words",
+        title: "Fold words",
+        body: [
+          "**Fold words**, above Word alerts, folds comments mentioning a word into one line in threads, without touching your feeds. Type a word and press **Enter** (or **Add**); the message says **Comments with “streak” now fold**. See [Folding comments by keyword](/docs/threads/#fold-words).",
+        ],
+        shot: { file: "settings-fold-words.webp", alt: "Settings, Mute & highlight: Fold words with the chip streak, the box “A word you'd rather skim past, then Enter” and Add, above Word alerts" },
+        controls: [
+          { icon: "plus", name: "Add", how: "Click  Enter", does: "Adds the word typed." },
+          { icon: "close", name: "A word's ×", how: "Click", does: "Stops folding that word." },
+        ],
       },
       {
         id: "word-alerts",
@@ -460,7 +483,10 @@ export const yours: DocPage[] = [
       {
         id: "copy-menu",
         title: "In the Copy menu",
-        shot: { file: "copy-menu.webp", alt: "A story's menu with Copy open, listing Copy as Slack and Copy as Reading list after Copy as Markdown link" },
+        body: [
+          "Each of the first nine formats shows its key on the right, **Ctrl+Shift+1** for the first and so on, so you can learn them as you go. See [Copy keys](/docs/shortcuts/#copy-keys).",
+        ],
+        shot: { file: "copy-menu.webp", alt: "A story's menu with Copy open, listing Copy as Slack with Ctrl+Shift+1 and Copy as Reading list with Ctrl+Shift+2 after Copy as Markdown link" },
       },
     ],
   },
@@ -488,6 +514,7 @@ export const yours: DocPage[] = [
           { name: "Open HackerNewt", how: "Right-click, then Click", does: "The same as clicking the icon." },
           { icon: "inbox", name: "Inbox: …", how: "Right-click, then Click", does: "Says how many replies are unread, for example **Inbox: 3 unread replies** or **Inbox: no unread replies**, and opens the [Inbox](/docs/inbox/)." },
           { icon: "user-check", name: "Following: …", how: "Right-click, then Click", does: "Says how many new posts people you follow have made, for example **Following: 2 new posts**, and opens [Following](/docs/following/)." },
+          { icon: "play", name: "Catch up: …", how: "Right-click, then Click", does: "Says how many watched threads have new comments, for example **Catch up: 3 threads with new comments**, and starts [Catch up](/docs/watching/#catch-up) on them. Greyed out at **Catch up: nothing new**." },
           { icon: "win-close", name: "Quit HackerNewt", how: "Right-click, then Click", does: "Quits, even while it keeps running with the window closed." },
         ],
       },

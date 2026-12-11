@@ -1,7 +1,8 @@
 //! Latest: the comments posted in the last hour, six hours or day, listed
 //! like Show new (each with the replies leading to it, n and p to step
 //! through them). Show new needs a last visit; Latest works on any thread,
-//! the first time you open it too.
+//! the first time you open it too. The Live activity column can ask for
+//! one (see `state::latest`).
 
 use gpui_kit::component::button::Button;
 use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
@@ -11,10 +12,8 @@ use gpui_kit::{AnyElement, Context, px};
 
 use super::super::thread::ThreadView;
 use super::super::thread_find::Find;
+use crate::state::latest::{self, SPANS};
 use crate::ui::icons::AppIcon;
-
-/// The spans offered: seconds back, and how the list's line names them.
-const SPANS: [(i64, &str, &str); 3] = [(3_600, "In the last hour", "the last hour"), (6 * 3_600, "In the last 6 hours", "the last 6 hours"), (86_400, "Today", "the last day")];
 
 impl ThreadView {
     /// List the comments from the last `secs` seconds, named `span`.
@@ -23,6 +22,15 @@ impl ThreadView {
         find.span = Some(span);
         self.find = Some(find);
         self.sync(None, cx);
+    }
+
+    /// List the span the Live activity column asked for, if it asked.
+    pub(in crate::panels::center) fn latest_wanted(&mut self, cx: &mut Context<Self>) {
+        if latest::waiting(self.id, cx)
+            && let Some(&(secs, _, span)) = latest::take(cx).and_then(|ix| SPANS.get(ix))
+        {
+            self.show_latest(secs, span, cx);
+        }
     }
 
     /// The header's Latest button.

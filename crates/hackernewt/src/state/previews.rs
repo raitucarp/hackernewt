@@ -39,6 +39,9 @@ impl PreviewStore {
             let card = hub.preview(url.clone()).await;
             if card.is_some() {
                 let _ = this.update(cx, |this, cx| {
+                    if let Some(words) = card.as_ref().and_then(|c| c.preview.words) {
+                        super::site_time::note(&url, super::reading_time::minutes(words), cx);
+                    }
                     this.cards.insert(url.clone(), card);
                     this.mark([url], cx);
                 });

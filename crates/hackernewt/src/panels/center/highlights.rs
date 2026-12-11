@@ -2,12 +2,15 @@
 //! first, each with its note. A field finds them by their words, their
 //! note, who wrote them or their story; "Copy all as Markdown" takes them
 //! elsewhere, and "Keep in a folder…" writes them as files for a notes app
-//! (see `highlights_folder`).
+//! (see `highlights_folder`). Over them, Revisit brings back an older
+//! passage each day (see `highlights_revisit`).
 
 #[path = "highlight_card.rs"]
 mod card;
 #[path = "highlights_folder.rs"]
 mod folder;
+#[path = "highlights_revisit.rs"]
+mod revisit;
 
 use gpui_kit::component::Sizable as _;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
@@ -115,6 +118,7 @@ impl Render for HighlightsView {
             .flex_col()
             .gap(px(12.))
             .max_w(px(820.))
+            .when(query.trim().is_empty(), |el| el.children(revisit::card(all, &p, cx)))
             .when(!all.is_empty(), |el| el.child(div().max_w(px(360.)).child(Input::new(&self.find).small())))
             .when(none_found, |el| el.child(div().text_sm().text_color(p.muted).child("No highlight has those words.")))
             .children(shown);

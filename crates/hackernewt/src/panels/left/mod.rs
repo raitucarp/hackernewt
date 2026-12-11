@@ -74,7 +74,7 @@ impl Render for LeftPanel {
         };
         let saved = pages::saved(collections::library(cx).all().len());
         let following = pages::following(crate::state::follows::list(cx).people.len(), crate::state::follows::unseen_count(cx));
-        let watched = pages::watching(watching::list(cx).stories.len(), watching::fresh_count(cx));
+        let watched = pages::watching(watching::list(cx).stories.len(), watching::fresh_count(cx), crate::state::caught_up::since(cx).map_or(0, |(n, _)| n));
         let history = pages::history(crate::state::reading::count(cx));
         let (unread, queued) = crate::state::read_later::counts(cx);
         let later_route = Route::Saved(Some(crate::state::read_later::ID.to_string()));

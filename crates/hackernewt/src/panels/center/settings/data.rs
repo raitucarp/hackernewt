@@ -10,6 +10,8 @@ use super::data_rows;
 
 #[path = "menu_recent.rs"]
 mod menu_recent;
+#[path = "retitled.rs"]
+mod retitled;
 use crate::state::prefs;
 use crate::state::{AppState, account};
 use crate::theme::Palette;
@@ -120,6 +122,7 @@ impl Render for DataPane {
             .child(super::morning::section(&p, cx))
             .child(super::rising::section(&p, cx))
             .child(menu_recent::section(&p, cx))
+            .child(retitled::section(&p, cx))
             .child(heading("Cache", &p))
             .child(cache)
             .child(div().pt(px(6.)).text_xs().text_color(p.subtle).child(format!("{kept} Folder: {folder}")))

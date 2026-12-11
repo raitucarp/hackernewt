@@ -1,6 +1,7 @@
 //! "Save as Markdown" on the Your week card: the week's numbers, then the
 //! stories you read and the posts you saved in the last seven days, each
-//! linked, as a Markdown file you choose where to keep.
+//! linked, as a Markdown file you choose where to keep, after a preview
+//! (see `week_preview`).
 
 use std::path::PathBuf;
 
@@ -49,7 +50,7 @@ pub fn markdown(week: &Week, read: &[Line], saved: &[Line], day: &str) -> String
 }
 
 /// The week's stories read and posts saved, newest first.
-fn lines(cx: &App) -> (Vec<Line>, Vec<Line>) {
+pub(super) fn lines(cx: &App) -> (Vec<Line>, Vec<Line>) {
     let since = hn_cache::now() - WEEK;
     let store = AppState::items(cx).read(cx);
     let line = |id, title: Option<String>| {
@@ -66,11 +67,9 @@ fn lines(cx: &App) -> (Vec<Line>, Vec<Line>) {
     (read, saved)
 }
 
-/// Ask where, then write the week there.
-pub fn save(week: &Week, window: &mut Window, cx: &mut App) {
+/// Ask where, then write `body` (the week, as the preview has it) there.
+pub(super) fn write(body: String, window: &mut Window, cx: &mut App) {
     let day = crate::util::time::day(hn_cache::now());
-    let (read, saved) = lines(cx);
-    let body = markdown(week, &read, &saved, &day);
     let home = std::env::home_dir().unwrap_or_default();
     let dir: PathBuf = Some(home.join("Documents")).filter(|d| d.is_dir()).unwrap_or(home);
     let picked = cx.prompt_for_new_path(&dir, Some(&format!("My week to {}.md", day.replace([',', '/'], ""))));

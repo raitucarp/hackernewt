@@ -1,17 +1,18 @@
 //! The Watching card under Account: how many stories you watch, and
-//! whether their new comments become system notifications.
+//! whether their new comments become system notifications; and whether
+//! Read later stories due today do.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, div};
 
 use super::controls::{card, heading, row, switch};
-use crate::state::{AppState, Route, prefs, watching};
+use crate::state::{AppState, Route, prefs, read_by_alert, watching};
 use crate::theme::Palette;
 use crate::ui::icons::AppIcon;
 use crate::ui::pill::pill;
 
 pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
-    let (notify, followups) = (prefs::get(cx).notify_watching, prefs::get(cx).notify_followups);
+    let (notify, followups, due) = (prefs::get(cx).notify_watching, prefs::get(cx).notify_followups, read_by_alert::on(cx));
     let watched = match watching::list(cx).stories.len() {
         0 => "You aren't watching any stories yet".to_string(),
         1 => "Watching 1 story".to_string(),
@@ -36,6 +37,13 @@ pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
             "Notify me when a poster answers in a thread I read",
             "Stories you read in the last 3 days are checked every 20 minutes for new comments by the person who posted them. History marks them too.",
             switch("notify-followups", followups, p, move |cx| prefs::update(cx, |p| p.notify_followups = !followups)),
+            p,
+        )
+        .into_any_element(),
+        row(
+            "Remind me when Read later stories are due",
+            "Once a day, a system notification counts the unread stories whose read-by date is today or past. Clicking it opens Read later.",
+            switch("notify-read-by", due, p, move |cx| read_by_alert::set_on(!due, cx)),
             p,
         )
         .into_any_element(),

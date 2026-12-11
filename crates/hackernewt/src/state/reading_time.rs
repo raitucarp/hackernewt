@@ -21,7 +21,23 @@ pub fn article(item: &Item, cx: &App) -> Option<usize> {
         return Some(article.minutes());
     }
     let words = AppState::previews(cx).read(cx).card(url)?.preview.words?;
-    Some(words.div_ceil(PACE).max(1))
+    Some(minutes(words))
+}
+
+/// Minutes to read `words`, at least one.
+pub fn minutes(words: usize) -> usize {
+    words.div_ceil(PACE).max(1)
+}
+
+/// What a story's site usually takes, when its own article isn't measured:
+/// (minutes, site, articles counted).
+pub fn typical(item: &Item, cx: &App) -> Option<(usize, String, usize)> {
+    if article(item, cx).is_some() {
+        return None;
+    }
+    let site = item.domain()?;
+    let (minutes, n) = super::site_time::typical(&site, cx)?;
+    Some((minutes, site, n))
 }
 
 /// Minutes to read a story: its article, or its own text for an Ask HN.

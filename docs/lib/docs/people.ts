@@ -313,6 +313,17 @@ export const people: DocPage[] = [
         ],
       },
       {
+        id: "this-thread",
+        title: "The thread you're reading",
+        body: [
+          "While a thread is open, a strip over the list says how busy it is right now: how many of its comments came in the last hour, or else the last 6 hours, or else the last day, for example **This thread: 7 comments in the last 6 hours**. It hides when the thread has been quiet all day.",
+        ],
+        shot: { file: "live-thread.webp", alt: "The right panel over the design docs thread: the strip This thread: 7 comments in the last 6 hours with Show, above Live activity" },
+        controls: [
+          { icon: "clock", name: "Show", how: "Click", does: "Lists those comments in the thread, as its [Latest](/docs/threads/#latest) button does." },
+        ],
+      },
+      {
         id: "page",
         title: "The page",
         body: [

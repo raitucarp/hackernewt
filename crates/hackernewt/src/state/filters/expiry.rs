@@ -23,8 +23,9 @@ fn parse(key: &str) -> Option<(Kind, &str)> {
     Some((Kind::ALL.into_iter().find(|k| format!("{k:?}") == kind)?, value))
 }
 
-/// Mute what was typed for `secs`. Returns the message to show.
-pub fn add_for(kind: Kind, text: &str, secs: i64, cx: &mut App) -> Option<String> {
+/// Mute what was typed for `secs`, which `phrase` names ("for a week",
+/// "until this evening"). Returns the message to show.
+pub fn add_for(kind: Kind, text: &str, secs: i64, phrase: &str, cx: &mut App) -> Option<String> {
     let value = clean(kind, text)?;
     let shown = if kind == Kind::Person { format!("@{value}") } else { value.clone() };
     let until = hn_cache::now() + secs;
@@ -35,7 +36,7 @@ pub fn add_for(kind: Kind, text: &str, secs: i64, cx: &mut App) -> Option<String
         }
         added
     });
-    Some(if added { format!("Muted {shown} for a week") } else { format!("{shown} is already muted") })
+    Some(if added { format!("Muted {shown} {phrase}") } else { format!("{shown} is already muted") })
 }
 
 /// When the mute on `value` ends, if it does.

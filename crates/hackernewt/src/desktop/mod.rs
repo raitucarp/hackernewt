@@ -19,11 +19,13 @@ use gpui_kit::{App, actions};
 use crate::state::Route;
 
 /// What the tray and the hotkey ask for, from the platform's own thread.
-/// Only the tray sends `Go` and `Quit`; BSDs have no tray.
+/// Only the tray sends `Go`, `CatchUp` and `Quit`; BSDs have no tray.
 #[cfg_attr(not(any(windows, target_os = "macos", target_os = "linux")), allow(dead_code))]
 enum Signal {
     Show,
     Go(Route),
+    /// Read the watched threads with new comments, one after another.
+    CatchUp,
     Quit,
 }
 
@@ -72,6 +74,10 @@ pub fn init(instance: std::path::PathBuf, cx: &mut App) {
                 Signal::Go(route) => {
                     bring_forward(cx);
                     crate::state::AppState::go(route, cx);
+                }
+                Signal::CatchUp => {
+                    bring_forward(cx);
+                    crate::state::catch_up::start(cx);
                 }
                 Signal::Quit => cx.quit(),
             });

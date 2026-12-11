@@ -2,7 +2,7 @@
 //! replies are unread, how many new posts people you follow have made, and
 //! how today's reading goal stands, when one is set.
 //! Clicking it brings the window forward; the menu opens Inbox, Following,
-//! or quits.
+//! starts Catch up on the watched threads with new comments, or quits.
 
 use std::time::Duration;
 
@@ -11,13 +11,15 @@ use tray_icon::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
 use super::Signal;
-use crate::state::{Route, follows, inbox, reading_goal};
+use crate::state::{Route, catch_up, follows, inbox, reading_goal};
 
 struct Tray {
     icon: Option<TrayIcon>,
     menu: Menu,
     replies: MenuItem,
     following: MenuItem,
+    /// Catch up, greyed out when no watched thread has new comments.
+    catch_up: MenuItem,
     /// Today's reading goal, greyed out: it only reports.
     goal: MenuItem,
     /// The tooltip last set, so it is only set again when it changes.
@@ -32,6 +34,7 @@ pub(super) fn init(tx: flume::Sender<Signal>, cx: &mut App) {
         let signal = match event.id.as_ref() {
             "replies" => Signal::Go(Route::Inbox),
             "following" => Signal::Go(Route::Following),
+            "catch-up" => Signal::CatchUp,
             "quit" => Signal::Quit,
             _ => Signal::Show,
         };
@@ -49,14 +52,15 @@ pub(super) fn init(tx: flume::Sender<Signal>, cx: &mut App) {
     }));
     let replies = MenuItem::with_id("replies", "Inbox", true, None);
     let following = MenuItem::with_id("following", "Following", true, None);
+    let catch_up = MenuItem::with_id("catch-up", catch_up::tray_label(0), false, None);
     let goal = MenuItem::with_id("goal", "Daily goal: off", false, None);
     let menu = Menu::new();
     let open = MenuItem::with_id("open", "Open HackerNewt", true, None);
     let quit = MenuItem::with_id("quit", "Quit HackerNewt", true, None);
-    if let Err(err) = menu.append_items(&[&open, &PredefinedMenuItem::separator(), &replies, &following, &goal, &PredefinedMenuItem::separator(), &quit]) {
+    if let Err(err) = menu.append_items(&[&open, &PredefinedMenuItem::separator(), &replies, &following, &catch_up, &goal, &PredefinedMenuItem::separator(), &quit]) {
         log::warn!("could not build the tray menu: {err}");
     }
-    cx.set_global(Tray { icon: None, menu, replies, following, goal, shown: String::new() });
+    cx.set_global(Tray { icon: None, menu, replies, following, catch_up, goal, shown: String::new() });
     sync(cx);
     cx.observe_global::<super::prefs::Desktop>(sync).detach();
     // The counts change as replies and posts arrive; a glance every few seconds is plenty.
@@ -84,6 +88,7 @@ fn sync(cx: &mut App) {
         (r, f) => format!("HackerNewt: {}, {} from people you follow", plural(r, "unread reply", "unread replies"), plural(f, "new post", "new posts")),
     };
     let goal = reading_goal::tray_now(cx);
+    let catching = catch_up::waiting(cx);
     let tip = goal.as_ref().map_or(tip.clone(), |goal| {
         format!(
             "{tip}
@@ -99,7 +104,8 @@ fn sync(cx: &mut App) {
         if tray.icon.is_none() {
             tray.icon = build(&tray.menu);
         }
-        if tray.shown == tip {
+        let key = format!("{tip}|{catching}");
+        if tray.shown == key {
             return;
         }
         tray.replies.set_text(if replies == 0 {
@@ -107,6 +113,8 @@ fn sync(cx: &mut App) {
         } else {
             format!("Inbox: {}", plural(replies, "unread reply", "unread replies"))
         });
+        tray.catch_up.set_text(catch_up::tray_label(catching));
+        tray.catch_up.set_enabled(catching > 0);
         tray.goal.set_text(goal.as_deref().unwrap_or("Daily goal: off (set one on History)"));
         tray.following.set_text(if posts == 0 {
             "Following: nothing new".to_string()
@@ -119,7 +127,7 @@ fn sync(cx: &mut App) {
             #[cfg(target_os = "macos")]
             icon.set_title((replies + posts > 0).then(|| (replies + posts).to_string()));
         }
-        tray.shown = tip;
+        tray.shown = key;
     });
 }
 

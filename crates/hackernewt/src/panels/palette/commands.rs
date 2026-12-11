@@ -48,6 +48,8 @@ pub enum Kind {
     Person,
     Collection,
     Draft,
+    /// A thread pinned to the left panel.
+    Pinned,
 }
 
 impl Kind {
@@ -60,6 +62,7 @@ impl Kind {
             Kind::Person => "Person",
             Kind::Collection => "Collection",
             Kind::Draft => "Draft",
+            Kind::Pinned => "Pinned",
         }
     }
 }
