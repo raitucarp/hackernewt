@@ -26,6 +26,8 @@ pub struct Find {
     pub input: Option<Entity<InputState>>,
     /// Showing the comments posted after this (Unix seconds) instead.
     pub since: Option<i64>,
+    /// How Latest named that span ("the last hour"); none for Show new.
+    pub span: Option<&'static str>,
     /// Showing this person's comments instead: the story's poster.
     pub by: Option<String>,
     /// Showing Best of the thread instead (see `thread_branches`).

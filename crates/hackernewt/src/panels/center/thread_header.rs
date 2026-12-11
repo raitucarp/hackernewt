@@ -1,6 +1,6 @@
 //! The line over a thread's replies: how many there are and the buttons
-//! for the thread (new, poster's comments, best, order, collapse, find,
-//! and At a glance: see `ui::thread_glance`),
+//! for the thread (new, poster's comments, best, order, collapse, Latest
+//! (see `thread_latest`), At a glance (see `ui::thread_glance`) and find),
 //! or while a list is showing, what it holds. Under it, the outline of
 //! the top-level branches (see `thread_outline`).
 
@@ -8,6 +8,9 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, div, px};
 
 use super::thread::ThreadView;
+
+#[path = "thread_latest.rs"]
+mod latest;
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::pill::pill;
@@ -22,6 +25,8 @@ impl ThreadView {
         let long = story.as_ref().and_then(crate::state::reading_time::thread).map(|m| format!(" · {}", crate::state::reading_time::thread_label(m))).unwrap_or_default();
         let fresh = self.new_count(cx);
         let label = match self.find.as_ref().filter(|f| f.active()) {
+            Some(f) if f.span.is_some() && f.loading > 0 => format!("{} in {} so far · loading {} more comments…", f.matches.len(), f.span.unwrap_or_default(), f.loading),
+            Some(f) if f.span.is_some() => format!("{} {} in {}", f.matches.len(), crate::util::format::noun(f.matches.len(), "comment", "comments"), f.span.unwrap_or_default()),
             Some(f) if f.since.is_some() && f.loading > 0 => format!("{} new so far · loading {} more comments…", f.matches.len(), f.loading),
             Some(f) if f.since.is_some() => format!("{} new since your last visit", f.matches.len()),
             Some(f) if f.by.is_some() && f.loading > 0 => format!("{} by the poster so far · loading {} more comments…", f.matches.len(), f.loading),
@@ -68,7 +73,13 @@ impl ThreadView {
             .when(self.find.is_none() && fresh > 0, |el| el.child(show_new))
             .when(self.find.is_none() && self.visit.is_some() && total > 0, |el| el.child(self.read_pill(&p, cx)))
             .when(self.find.is_none() && total > 0, |el| {
-                el.children(self.poster_pill(&p, cx)).child(best).child(self.order_pill(&p, cx)).child(self.collapse_pill(&p, cx)).child(glance).child(find)
+                el.children(self.poster_pill(&p, cx))
+                    .child(best)
+                    .child(self.order_pill(&p, cx))
+                    .child(self.collapse_pill(&p, cx))
+                    .child(self.latest_button(cx))
+                    .child(glance)
+                    .child(find)
             });
         let outline = self.find.is_none().then(|| self.outline(&p, cx)).flatten();
         div().flex().flex_col().child(line).children(outline).into_any_element()
