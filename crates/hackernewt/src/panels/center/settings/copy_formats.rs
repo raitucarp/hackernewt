@@ -64,7 +64,11 @@ impl Render for FormatsForm {
                 let gone = f.name.clone();
                 let remove =
                     pill(SharedString::from(format!("copy-format-remove-{ix}")), "Remove", AppIcon::Close, false, &p).on_click(move |_, _, cx| copy_formats::remove(&gone, cx));
-                row(format!("Copy as {}", f.name), copy_formats::fill(&f.line, &story), remove, &p).into_any_element()
+                let name = match ix < 9 {
+                    true => format!("Copy as {} · {}", f.name, crate::keys_copy::keys(ix).join("+")),
+                    false => format!("Copy as {}", f.name),
+                };
+                row(name, copy_formats::fill(&f.line, &story), remove, &p).into_any_element()
             })
             .collect();
         let add = pill("copy-format-add", "Add", AppIcon::Plus, true, &p).on_click(cx.listener(|this, _, window, cx| this.add(window, cx)));
@@ -77,7 +81,10 @@ impl Render for FormatsForm {
             .gap(px(6.))
             .pt(px(22.))
             .child(heading("Copy formats", &p))
-            .child(div().text_xs().text_color(p.muted).pb(px(4.)).child(format!("Your own lines in a story's Copy menu. Placeholders: {keys}.")))
+            .child(div().text_xs().text_color(p.muted).pb(px(4.)).child(format!(
+                "Your own lines in a story's Copy menu; the first nine also copy the selected story with {}+1 to 9. Placeholders: {keys}.",
+                crate::keys_copy::keys(0)[..2].join("+")
+            )))
             .child(card(rows, &p))
     }
 }
