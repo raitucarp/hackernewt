@@ -1,5 +1,6 @@
 //! The line over a thread's replies: how many there are and the buttons
-//! for the thread (new, poster's comments, best, order, collapse, find),
+//! for the thread (new, poster's comments, best, order, collapse, find,
+//! and At a glance: see `ui::thread_glance`),
 //! or while a list is showing, what it holds. Under it, the outline of
 //! the top-level branches (see `thread_outline`).
 
@@ -34,6 +35,8 @@ impl ThreadView {
             None if fresh > 0 => format!("{total} replies · {fresh} new since your last visit{long}"),
             None => format!("{total} replies{long}"),
         };
+        let story_id = self.id;
+        let glance = pill("thread-glance", "At a glance", AppIcon::Chart, false, &p).on_click(move |_, window, cx| crate::ui::thread_glance::open(story_id, window, cx));
         let find = pill("thread-find", "Find in thread", AppIcon::Search, false, &p).on_click(cx.listener(|this, _, window, cx| this.open_find(window, cx)));
         let best = pill("thread-best", "Best of thread", AppIcon::Medal, false, &p).on_click(cx.listener(|this, _, _, cx| this.toggle_best(cx)));
         let show_new = pill("thread-new", "Show new", AppIcon::Sparkles, true, &p).on_click(cx.listener(|this, _, _, cx| this.step_new(1, cx)));
@@ -65,7 +68,7 @@ impl ThreadView {
             .when(self.find.is_none() && fresh > 0, |el| el.child(show_new))
             .when(self.find.is_none() && self.visit.is_some() && total > 0, |el| el.child(self.read_pill(&p, cx)))
             .when(self.find.is_none() && total > 0, |el| {
-                el.children(self.poster_pill(&p, cx)).child(best).child(self.order_pill(&p, cx)).child(self.collapse_pill(&p, cx)).child(find)
+                el.children(self.poster_pill(&p, cx)).child(best).child(self.order_pill(&p, cx)).child(self.collapse_pill(&p, cx)).child(glance).child(find)
             });
         let outline = self.find.is_none().then(|| self.outline(&p, cx)).flatten();
         div().flex().flex_col().child(line).children(outline).into_any_element()

@@ -74,7 +74,7 @@ mod thread_resume;
 mod thread_row;
 mod thread_rows;
 mod thread_sticky;
-mod thread_tree;
+pub mod thread_tree;
 mod watching;
 
 pub(crate) use settings::tab_meta;
