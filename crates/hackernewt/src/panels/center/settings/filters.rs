@@ -80,7 +80,9 @@ impl FiltersPane {
 
     fn list(&self, which: Which, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
         let rows = Kind::ALL.iter().map(|kind| {
-            let values = filters::lists(cx).get(which).list(*kind).clone();
+            let now = hn_cache::now();
+            let ends = |v: &String| (which == Which::Mute).then(|| filters::expiry::ends(*kind, v, cx)).flatten().map(|until| filters::expiry::left(until, now));
+            let values = filters::lists(cx).get(which).list(*kind).iter().map(|v| (v.clone(), ends(v))).collect();
             let add = cx.listener(move |this: &mut Self, _, window, cx| this.add(which, *kind, window, cx));
             rule_row(RuleRow { which, kind: *kind, values, input: Input::new(self.input(which, *kind)).into_any_element(), add: Box::new(add) }, p)
         });

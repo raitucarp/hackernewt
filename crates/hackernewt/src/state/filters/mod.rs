@@ -6,6 +6,7 @@
 //! `filters.json.bad` rather than overwritten.
 
 pub mod alerts;
+pub mod expiry;
 mod rules;
 
 use std::path::{Path, PathBuf};
@@ -35,6 +36,9 @@ pub struct Lists {
     /// Leave comments alone: muted words and people hide stories only.
     #[serde(default)]
     pub keep_comments: bool,
+    /// When timed mutes end (see [`expiry`]), by `Kind:value`.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub until: std::collections::BTreeMap<String, i64>,
 }
 
 impl Lists {
@@ -84,6 +88,7 @@ pub fn init(cx: &mut App) {
     let path = AppState::hub(cx).paths().data.join(FILE);
     cx.set_global(Filters { lists: load(&path), path });
     alerts::init(cx);
+    expiry::start(cx);
 }
 
 pub fn lists(cx: &App) -> &Lists {
@@ -185,5 +190,5 @@ pub fn set_demo(lists: &Lists, cx: &mut App) {
 }
 
 pub fn remove(which: Which, kind: Kind, value: &str, cx: &mut App) {
-    change(cx, |lists| lists.get_mut(which).remove(kind, value));
+    change(cx, |lists| (which == Which::Mute && lists.until.remove(&expiry::key(kind, value)).is_some()) | lists.get_mut(which).remove(kind, value));
 }

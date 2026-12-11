@@ -4,7 +4,7 @@
 
 use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::component::{Icon, WindowExt as _};
-use gpui_kit::{App, Context, Window};
+use gpui_kit::{Context, Window};
 use hn_api::{Item, endpoints};
 
 use super::item_menu::{aloud, copy, entry, follow_entry, markdown_link, quote};
@@ -121,9 +121,9 @@ fn explore(menu: PopupMenu, item: &Item, _: &mut Window, cx: &mut Context<PopupM
     menu
 }
 
-/// Follow & mute ▸: the author, then muting or highlighting.
-fn follow(menu: PopupMenu, item: &Item, _: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+/// Follow & mute ▸: the author, then muting, highlighting and snoozing.
+fn follow(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
     let author = item.author().to_string();
     let menu = menu.item(follow_entry(&author, crate::state::follows::follows(&author, cx), true));
-    super::filter_menu::add(menu, item, cx as &App)
+    super::filter_menu::add(menu, item, window, cx)
 }
