@@ -1,6 +1,7 @@
 //! The right-click menu's recently used entries: the last few you chose
 //! from its groups come back at the top of every post's menu, under
-//! "Recent", so a habit is one click away. Kept in the cache's settings.
+//! "Recent", so a habit is one click away. Kept in the cache's settings;
+//! Settings, Data & sync turns the group off or forgets what it holds.
 //!
 //! The groups are built once more, off screen, while `collect` listens:
 //! each entry offers itself as it's made, and the recent ones are taken
@@ -15,6 +16,7 @@ use super::icons::AppIcon;
 use crate::state::AppState;
 
 const KEY: &str = "menu_recent";
+const OFF: &str = "menu_recent_off";
 /// Entries shown at the top.
 pub const SHOWN: usize = 3;
 /// Labels remembered, so a toggled entry ("Read later") can come back.
@@ -32,9 +34,44 @@ struct Recent(Vec<String>);
 
 impl Global for Recent {}
 
+/// The group is turned off.
+#[derive(Default)]
+struct Off(bool);
+
+impl Global for Off {}
+
 pub fn init(cx: &mut App) {
     let labels: Vec<String> = AppState::hub(cx).store().setting(KEY).unwrap_or_default();
     cx.set_global(Recent(labels));
+    let off = AppState::hub(cx).store().setting(OFF).unwrap_or_default();
+    cx.set_global(Off(off));
+}
+
+/// Whether menus keep a Recent group.
+pub fn on(cx: &App) -> bool {
+    !cx.try_global::<Off>().is_some_and(|o| o.0)
+}
+
+/// Turn the group on or off; off, nothing more is remembered.
+pub fn set_on(on: bool, cx: &mut App) {
+    cx.set_global(Off(!on));
+    write(OFF, &!on, cx);
+    cx.refresh_windows();
+}
+
+/// Forget every entry remembered.
+pub fn clear(cx: &mut App) {
+    cx.set_global(Recent(Vec::new()));
+    write(KEY, &Vec::<String>::new(), cx);
+    cx.refresh_windows();
+}
+
+fn write<T: serde::Serialize>(key: &str, value: &T, cx: &App) {
+    if crate::demo::get(cx).is_none()
+        && let Err(err) = AppState::hub(cx).store().set_setting(key, value)
+    {
+        log::warn!("could not save the recent menu entries: {err}");
+    }
 }
 
 /// The labels, most recent first.
@@ -44,16 +81,15 @@ pub fn labels(cx: &App) -> &[String] {
 
 /// `label` was chosen: it moves to the front.
 pub fn used(label: &str, cx: &mut App) {
+    if !on(cx) {
+        return;
+    }
     let list = &mut cx.default_global::<Recent>().0;
     list.retain(|l| l != label);
     list.insert(0, label.to_string());
     list.truncate(KEPT);
     let list = list.clone();
-    if crate::demo::get(cx).is_none()
-        && let Err(err) = AppState::hub(cx).store().set_setting(KEY, &list)
-    {
-        log::warn!("could not save the recent menu entries: {err}");
-    }
+    write(KEY, &list, cx);
 }
 
 /// Called by each entry as it's made; kept only while `collect` runs.
