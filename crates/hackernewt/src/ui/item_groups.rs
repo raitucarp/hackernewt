@@ -2,7 +2,7 @@
 //! lines long: Open, Copy, Save (with Save to ▸ inside it), Explore and
 //! Follow & mute. A group with nothing to offer for a post is left out.
 
-use gpui_kit::component::menu::PopupMenu;
+use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::component::{Icon, WindowExt as _};
 use gpui_kit::{Context, Window};
 use hn_api::{Item, endpoints};
@@ -48,7 +48,7 @@ fn open(menu: PopupMenu, item: &Item, _: &mut Window, _: &mut Context<PopupMenu>
 }
 
 /// Copy ▸: the text, the links, and the whole thread.
-fn copying(menu: PopupMenu, item: &Item, _: &mut Window, _: &mut Context<PopupMenu>) -> PopupMenu {
+fn copying(menu: PopupMenu, item: &Item, _: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
     let (id, mut menu) = (item.id, menu);
     if let Some(text) = item.text.clone().filter(|t| !t.is_empty()) {
         let quoted = quote(&html::plain(&text), item.author(), id);
@@ -65,6 +65,12 @@ fn copying(menu: PopupMenu, item: &Item, _: &mut Window, _: &mut Context<PopupMe
     }
     let markdown = markdown_link(item);
     menu = menu.item(entry("Copy as Markdown link", AppIcon::Link, move |w, cx| copy(markdown.clone(), "Markdown link", w, cx)));
+    // Your own formats (Settings → Browser). Named by you, so not in Recent.
+    for format in crate::state::copy_formats::all(cx).into_iter().filter(|_| item.title.is_some()) {
+        let (text, what) = (crate::state::copy_formats::fill(&format.line, item), format.name.clone());
+        let item = PopupMenuItem::new(format!("Copy as {}", format.name)).icon(Icon::default().path(AppIcon::Quill.path()));
+        menu = menu.item(item.on_click(move |_, w, cx| copy(text.clone(), &what, w, cx)));
+    }
     match item.kids.is_empty() {
         true => menu,
         false => menu.separator().item(entry("Copy thread as Markdown", AppIcon::Thread, move |w, cx| super::thread_markdown::copy(id, w, cx))),

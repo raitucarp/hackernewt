@@ -1,5 +1,6 @@
 {
   "app": {
+    "copy_formats": [{"name": "Slack", "line": "*{title}* {url} ({points} points, {comments} comments)"}, {"name": "Reading list", "line": "- [ ] [{title}]({url}) · {site}"}],
     "menu_recent": ["Copy Hacker News link", "Read later", "Watch for new comments"],
     "saved": [47100002, 47100001, 47100005, 47100007, 47100004],
     "inbox": "mirelle", "following": ["oskarv", "tamsin_k", "jun_ito"], "following_new": 2,

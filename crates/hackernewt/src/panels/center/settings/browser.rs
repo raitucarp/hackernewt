@@ -1,5 +1,8 @@
 //! Browser: the system default, a detected browser, or any program, and
-//! whether links open in a private window.
+//! whether links open in a private window; then your own Copy formats.
+
+#[path = "copy_formats.rs"]
+mod formats;
 
 use std::path::PathBuf;
 
@@ -15,6 +18,7 @@ use crate::ui::reach::Reach as _;
 use crate::util::browser::{self, BrowserPref};
 
 pub struct BrowserForm {
+    formats: Entity<formats::FormatsForm>,
     custom: Entity<InputState>,
     found: Vec<(&'static str, PathBuf)>,
     _sub: Subscription,
@@ -37,7 +41,7 @@ impl BrowserForm {
                 this.use_custom(cx);
             }
         });
-        Self { custom, found, _sub: sub }
+        Self { custom, found, formats: cx.new(|cx| formats::FormatsForm::new(window, cx)), _sub: sub }
     }
 
     fn use_custom(&mut self, cx: &mut Context<Self>) {
@@ -151,5 +155,6 @@ impl Render for BrowserForm {
                     .pt(px(10.))
                     .child(pill("browser-test", "Test: open Hacker News", AppIcon::External, false, &p).on_click(|_, _, cx| browser::open("https://news.ycombinator.com", cx))),
             )
+            .child(self.formats.clone())
     }
 }

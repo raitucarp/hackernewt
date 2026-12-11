@@ -7,6 +7,7 @@ pub mod articles;
 pub mod batch;
 pub mod collections;
 pub mod comment_media;
+pub mod copy_formats;
 pub mod custom_feeds;
 pub mod digest;
 pub mod discussed;
@@ -123,6 +124,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     pinned::init(cx);
     snooze::init(cx);
     crate::ui::menu_recent::init(cx);
+    copy_formats::init(cx);
     progress::init(cx);
 }
 
