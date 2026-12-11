@@ -1,18 +1,20 @@
 //! A thread at a glance, from the "At a glance" button over its replies:
 //! how many people talked, who talked most, the comments that drew the
-//! most replies, and the hours it was busiest.
+//! most replies, the hours it was busiest, and the links people shared.
 //! Comments not loaded yet load while the dialog is open.
 
 use std::time::Duration;
 
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Div, SharedString, Window, div, px};
+use gpui_kit::{AnyElement, App, Div, SharedString, Window, div, px};
 use hn_api::ItemId;
 
 use crate::panels::center::thread_tree;
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
+use crate::ui::icons::{AppIcon, glyph};
+use crate::ui::pill::pill;
 use crate::ui::reach::Reach as _;
 use crate::ui::user_name::UserName;
 use crate::util::format::noun;
@@ -109,6 +111,24 @@ fn hours(g: &Glance, p: &Palette) -> Div {
     section("When", p).child(bars).child(div().text_xs().text_color(p.muted).child(said))
 }
 
+fn links(story: ItemId, g: &Glance, p: &Palette) -> AnyElement {
+    let n = g.links.len();
+    let open = pill("glance-links", "See the links", AppIcon::Link, false, p).on_click(move |_, window, cx| crate::ui::thread_links::open(story, window, cx));
+    section("Links shared", p)
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap(px(10.))
+                .text_sm()
+                .text_color(p.muted)
+                .child(glyph(AppIcon::Link, 13., p.lagoon))
+                .child(div().flex_1().child(format!("{n} {} shared in the comments", noun(n, "link", "links"))))
+                .when(n > 0, |el| el.child(open)),
+        )
+        .into_any_element()
+}
+
 /// Open the dialog for `story`.
 pub fn open(story: ItemId, window: &mut Window, cx: &mut App) {
     let Some(title) = AppState::items(cx).read(cx).get(story).map(|i| i.title().to_string()) else { return };
@@ -130,7 +150,8 @@ pub fn open(story: ItemId, window: &mut Window, cx: &mut App) {
                 .child(div().text_sm().text_color(p.muted).child(line))
                 .child(people(&g, &p))
                 .when(!g.drew.is_empty(), |el| el.child(drew(&g, &p)))
-                .child(hours(&g, &p)),
+                .child(hours(&g, &p))
+                .child(links(story, &g, &p)),
         )
     });
 }

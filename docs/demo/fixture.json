@@ -49,7 +49,7 @@
       "comments": [
         { "by": "brannoch", "ago": "5h", "text": "The plain-files approach is the right call. I've lost notes to two different sync services shutting down; a folder of Markdown outlives all of them.<p>How do you handle two devices editing the same note while offline?",
           "replies": [
-            { "by": "mirelle", "ago": "5h", "text": "Each device writes a small operation log next to the note, and a merge replays both logs. If two edits touch the same line you get both versions with a marker, like a Git conflict but friendlier.",
+            { "by": "mirelle", "ago": "5h", "text": "Each device writes a small operation log next to the note, and a merge replays both logs. If two edits touch the same line you get both versions with a marker, like a Git conflict but friendlier. The merge rules are written up at <a href=\"https://driftwoodnotes.app/docs/merge\">driftwoodnotes.app/docs/merge</a>.",
               "replies": [
                 { "by": "brannoch", "ago": "4h", "text": "That's a nice middle ground. Conflict markers in prose are much less scary than in code.",
                   "replies": [ { "by": "quietlamp", "ago": "3h", "text": "Until your grocery list has a merge conflict between <i>oat milk</i> and <i>more oat milk</i>." } ] }
@@ -58,15 +58,15 @@
           ] },
         { "by": "pellucid", "ago": "5h", "text": "Tried it this morning. Startup is instant and search over about 4,000 notes felt immediate. What's the index built on?",
           "replies": [
-            { "by": "mirelle", "ago": "4h", "text": "A small trigram index stored in a hidden folder. It rebuilds in the background if you edit files outside the app.",
+            { "by": "mirelle", "ago": "4h", "text": "A small trigram index stored in a hidden folder. It rebuilds in the background if you edit files outside the app. It follows <a href=\"https://fernhollow.dev/posts/trigram-search\">this trigram write-up</a> closely.",
               "replies": [ { "by": "pellucid", "ago": "3h", "text": "Clever. Being able to edit in vim and have the app just notice is exactly what I wanted." } ] }
           ] },
         { "by": "ferro", "ago": "4h", "text": "Feature request: backlinks. Half the value of my notes is finding what points at what.",
           "replies": [ { "by": "mirelle", "ago": "3h", "text": "They're in the next release, behind a toggle while I make sure they stay fast on big folders." } ] },
         { "by": "oskarv", "ago": "3h", "text": "Lovely UI. Is there a reason it's not open source? The local-first pitch would land even better if I could read the sync code.",
           "replies": [
-            { "by": "mirelle", "ago": "2h", "text": "Fair question. The file format and the merge rules are documented and MIT-licensed, so anyone can write a compatible tool. The app itself has to pay for itself first.",
-              "replies": [ { "by": "oskarv", "ago": "2h", "text": "That's reasonable, and the open format is the part that matters for longevity." } ] }
+            { "by": "mirelle", "ago": "2h", "text": "Fair question. The file format and the merge rules are documented and MIT-licensed, so anyone can write a compatible tool. The app itself has to pay for itself first. The spec is at <a href=\"https://driftwoodnotes.app/spec\">driftwoodnotes.app/spec</a>.",
+              "replies": [ { "by": "oskarv", "ago": "2h", "text": "That's reasonable, and the open format is the part that matters for longevity. For anyone else curious: <a href=\"https://driftwoodnotes.app/spec\">the spec</a>." } ] }
           ] },
         { "by": "rhea_m", "ago": "1h", "text": "The onboarding that asks you to pick an existing folder instead of importing is such a small thing, but it made me trust the app immediately." },
         { "by": "tamsin_k", "ago": "40s", "text": "Does it handle images and PDFs in the folder, or just Markdown?",

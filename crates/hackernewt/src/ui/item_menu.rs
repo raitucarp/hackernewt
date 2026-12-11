@@ -66,7 +66,7 @@ pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Cont
     if !item.kids.is_empty() {
         menu = menu.item(entry("Copy thread as Markdown", AppIcon::Thread, move |w, cx| super::thread_markdown::copy(id, w, cx)));
     }
-    menu = menu.separator().item(entry("Open thread", AppIcon::Thread, move |_, cx| AppState::go(Route::Item(id), cx)));
+    menu = super::thread_menu::add(menu.separator(), item, cx).item(entry("Open thread", AppIcon::Thread, move |_, cx| AppState::go(Route::Item(id), cx)));
     menu = menu.item(entry("Open in new window", AppIcon::NewWindow, move |_, cx| crate::panels::center::tabs::thread_window::open(id, cx))).item(entry(
         "Open on Hacker News",
         AppIcon::Globe,
