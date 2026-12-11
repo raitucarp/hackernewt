@@ -57,6 +57,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::ui::menu_recent::set_demo(&demo.extra, cx);
     crate::state::copy_formats::set_demo(&demo.extra, cx);
     crate::state::reading_goal::set_demo(&demo.extra, cx);
+    crate::theme::accent::set_demo(&demo.extra, cx);
     crate::keys_custom::set_demo(&demo.extra, cx);
     crate::state::edits::set_demo(&demo.extra, cx);
     crate::state::folder_sync::set_demo(&demo.extra, cx);
