@@ -23,6 +23,19 @@ fn due(cx: &App) -> Vec<ItemId> {
     ids.into_iter().map(|(.., id)| id).collect()
 }
 
+/// How many watched stories have comments you haven't read.
+pub fn waiting(cx: &App) -> usize {
+    due(cx).len()
+}
+
+/// "Catch up: 3 threads with new comments", for the tray.
+pub fn tray_label(n: usize) -> String {
+    match n {
+        0 => "Catch up: nothing new".into(),
+        n => format!("Catch up: {n} {} with new comments", crate::util::format::noun(n, "thread", "threads")),
+    }
+}
+
 /// Start with the first story that has unread comments.
 pub fn start(cx: &mut App) {
     let queue = due(cx);
