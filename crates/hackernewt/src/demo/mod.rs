@@ -26,6 +26,7 @@
 
 mod apply;
 mod args;
+mod live_tabs;
 mod trends;
 
 use std::path::{Path, PathBuf};

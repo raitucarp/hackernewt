@@ -1,6 +1,7 @@
 //! The strip of thread tabs under the header (see `state::tabs`): click a
 //! tab to switch, its x or a middle click to close. Ctrl+Tab and
-//! Ctrl+Shift+Tab go through them, Ctrl+W closes the one on screen.
+//! Ctrl+Shift+Tab go through them, Ctrl+W closes the one on screen. A tab
+//! you've left shows how many comments its thread got since.
 
 #[path = "thread_window.rs"]
 pub(crate) mod thread_window;
@@ -50,7 +51,7 @@ pub(super) fn strip(p: &Palette, cx: &App) -> Option<AnyElement> {
         Route::Item(id) => Some(*id),
         _ => None,
     };
-    let tabs = open.into_iter().map(|id| tab(id, label(id, cx), shown == Some(id), p));
+    let tabs = open.into_iter().map(|id| tab(id, label(id, cx), shown == Some(id), tabs::new_in(id, cx), p));
     Some(
         div()
             .id("thread-tabs")
@@ -69,9 +70,13 @@ pub(super) fn strip(p: &Palette, cx: &App) -> Option<AnyElement> {
     )
 }
 
-fn tab(id: ItemId, title: SharedString, active: bool, p: &Palette) -> AnyElement {
+fn tab(id: ItemId, title: SharedString, active: bool, new: i64, p: &Palette) -> AnyElement {
     let group = SharedString::from(format!("tab-{id}"));
-    let tip = title.clone();
+    let tip: SharedString = match new {
+        0 => title.clone(),
+        1 => format!("{title}\n1 new comment since you looked").into(),
+        n => format!("{title}\n{n} new comments since you looked").into(),
+    };
     div()
         .id(group.clone())
         .group(group.clone())
@@ -98,6 +103,18 @@ fn tab(id: ItemId, title: SharedString, active: bool, p: &Palette) -> AnyElement
         .on_click(move |_, _, cx| tabs::show(id, cx))
         .on_mouse_down(MouseButton::Middle, move |_, _, cx| tabs::close(id, cx))
         .child(div().min_w_0().truncate().font_weight(if active { gpui_kit::FontWeight::SEMIBOLD } else { gpui_kit::FontWeight::NORMAL }).child(title))
+        .when(new > 0 && !active, |el| {
+            el.child(
+                div()
+                    .flex_none()
+                    .px(px(6.))
+                    .rounded_full()
+                    .bg(gradient::with_alpha(p.ember, 0.18))
+                    .text_color(p.ember)
+                    .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+                    .child(format!("+{new}")),
+            )
+        })
         .child(
             div()
                 .id(SharedString::from(format!("tab-close-{id}")))

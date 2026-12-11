@@ -133,9 +133,7 @@ impl CenterPanel {
     fn sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let nav = AppState::nav(cx).read(cx);
         let (route, root, returning) = (nav.current().clone(), nav.root().clone(), nav.returning());
-        if let Route::Item(id) = route {
-            crate::state::tabs::opened(id, cx);
-        }
+        crate::state::tabs::shown(&route, cx);
         self.side = self.split_for(&route, window, cx);
         // Beside a thread, the list it was opened from stays as it was.
         let (shown, reuse) = if self.side.is_some() { (root, true) } else { (route, returning) };

@@ -1,6 +1,10 @@
 //! Thread tabs: every thread you open gets a tab (up to ten, the oldest
 //! closing first), so several conversations stay one click away. Tabs last
 //! for the session; switching to one finds the thread as you left it.
+//! Each remembers how many comments its thread had when you left it, so
+//! the strip can say how many came since.
+
+use std::collections::HashMap;
 
 use gpui_kit::{App, BorrowAppContext as _, Global};
 use hn_api::ItemId;
@@ -13,6 +17,10 @@ pub const MOST: usize = 10;
 #[derive(Default)]
 pub struct Tabs {
     open: Vec<ItemId>,
+    /// Each tab's comment count when it was last on screen.
+    seen: HashMap<ItemId, i64>,
+    /// The thread on screen now.
+    shown: Option<ItemId>,
 }
 
 impl Global for Tabs {}
@@ -21,8 +29,33 @@ pub fn list(cx: &App) -> Vec<ItemId> {
     cx.try_global::<Tabs>().map(|t| t.open.clone()).unwrap_or_default()
 }
 
+/// The page changed to `route`: the thread left keeps its comment count
+/// for its tab, and a thread opened gets a tab if it has none.
+pub fn shown(route: &Route, cx: &mut App) {
+    let now = match route {
+        Route::Item(id) => Some(*id),
+        _ => None,
+    };
+    let before = cx.try_global::<Tabs>().and_then(|t| t.shown);
+    if let Some(id) = now {
+        opened(id, cx);
+    }
+    let store = AppState::items(cx).read(cx);
+    let counts: Vec<(ItemId, i64)> = before.into_iter().chain(now).filter_map(|id| Some((id, store.get(id)?.descendants))).collect();
+    cx.update_default_global::<Tabs, _>(|tabs, _| {
+        tabs.seen.extend(counts);
+        tabs.shown = now;
+    });
+}
+
+/// Comments posted in `id` since its tab was last on screen.
+pub fn new_in(id: ItemId, cx: &App) -> i64 {
+    let Some(seen) = cx.try_global::<Tabs>().and_then(|t| t.seen.get(&id).copied()) else { return 0 };
+    AppState::items(cx).read(cx).get(id).map_or(0, |item| (item.descendants - seen).max(0))
+}
+
 /// A thread was opened: give it a tab if it has none.
-pub fn opened(id: ItemId, cx: &mut App) {
+fn opened(id: ItemId, cx: &mut App) {
     if list(cx).contains(&id) {
         return;
     }
