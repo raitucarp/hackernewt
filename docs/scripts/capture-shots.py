@@ -266,7 +266,26 @@ SHOTS = {
     "thread-latest-menu": (["--open", "item:47100001"], [("wheel", 790, 600, -700), ("click", 1102, 184), ("hover", 1130, 240), ("hover", 1132, 240)]),
     "thread-latest": (["--open", "item:47100001"], [("wheel", 790, 600, -700), ("click", 1102, 184), ("click", 1130, 240), ("hover", 1570, 970)]),
     "retitled": (["--open", "item:47100006"], [("hover", 1213, 170), ("hover", 1214, 170)]),
+    # Batch 8: Read later stats, retitled stories, read-by reminders, you were here, this thread in
+    # Live activity, fold words, since Catch up, Revisit, the week's preview, EPUB, typical reading
+    # time, snoozing a person, pinned threads in the palette.
+    "history-later-stats": (["--open", "history"], [("hover", 800, 30), ("hover", 801, 30)]),
+    "history-week-preview": (["--open", "history"], [("click", 1185, 241), ("click", 1093, 248), ("hover", 800, 30)]),
+    "settings-retitled": (["--open", "settings:data"], [("wheel", 880, 600, -3000), ("hover", 1570, 970)]),
+    "notify-read-by": (["--open", "settings:account"], [("wheel", 880, 600, -1500), ("hover", 1570, 970)]),
+    "settings-fold-words": (["--open", "settings:filters"], [("wheel", 880, 600, -1400), ("hover", 1570, 970)]),
+    "thread-fold-word": (["--open", "item:47100008"], [("wheel", 790, 600, -500), ("hover", 800, 30)]),
+    "thread-were-here": (["--open", "item:47100013"], [("wheel", 790, 600, -500), ("click", 713, 191), ("hover", 800, 30)]),
+    "live-thread": (["--open", "item:47100013"], [("wheel", 790, 600, -500), ("hover", 1523, 180), ("hover", 1524, 180)]),
+    "watching-since": (["--open", "watching"], [("hover", 1570, 970)]),
+    "highlights-revisit": (["--open", "highlights"], [("hover", 1570, 970)]),
+    "saved-epub": (["--open", "saved"], [("hover", 1208, 128), ("hover", 1209, 128)]),
+    "domain-typical": (["--open", "domain:fernhollow.dev"], [("hover", 340, 360), ("hover", 341, 360)]),
+    "typical-tag": (["--open", "item:47100016"], [("hover", 630, 143), ("hover", 631, 143)]),
+    "menu-snooze-person": (["--open", "feed:top"], [("right", 500, 156), ("hover", 560, 408), ("hover", 564, 408), ("hover", 740, 541), ("hover", 744, 541)]),
 }
+# The palette with a pinned thread: pin the first story as left-pinned does, then open the palette.
+SHOTS["palette-pinned"] = (["--open", "feed:top"], [*SHOTS["left-pinned"][1][:-1], ("click", 1342, 25), ("hover", 1570, 970)])
 # A pinned tab: the tab strip of thread-tabs, then the first tab's menu ▸ Pin tab.
 SHOTS["tab-pinned"] = (SHOTS["thread-tabs"][0], [*SHOTS["thread-tabs"][1][:-4], ("right", 400, 124), ("hover", 440, 138), ("click", 440, 138), ("hover", 1570, 970)])
 

@@ -442,6 +442,17 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "fold-words",
+        title: "Folding comments by keyword",
+        body: [
+          "Some subjects you'd rather skim past without hiding the stories about them. Add a word to **Fold words** in **Settings → Mute & highlight** and comments mentioning it fold into one line, **Folded · mentions “streak” · oskarv**, with **Show** to open one. Unlike a [muted word](/docs/mute-highlight/#comments), the stories stay in your feeds. Words match whole, ignoring case. See [Fold words](/docs/mute-highlight/#fold-words).",
+        ],
+        shot: { file: "thread-fold-word.webp", alt: "The side-project thread with two comments folded to “Folded · mentions “streak” · oskarv” and “· rhea_m”, each with Show" },
+        controls: [
+          { icon: "eye", name: "Show", how: "Click", does: "Opens that one comment until you quit." },
+        ],
+      },
+      {
         id: "new",
         title: "New since your last visit",
         body: [
@@ -500,6 +511,18 @@ export const reading: DocPage[] = [
         title: "Reading the latest",
         body: ["Each comment in the list is a card with the line of replies above it showing where it was posted, so a reply deep in a long thread reads in context. Click one to open its own thread."],
         shot: { file: "thread-latest.webp", alt: "The Driftwood thread listing the comments from the last 6 hours under the bar “Posted in the last 6 hours”, 1 of 16" },
+      },
+      {
+        id: "were-here",
+        title: "You were here",
+        body: [
+          "Back in a thread with comments posted since your last visit, the newest comment from before that visit gets a violet **You were here** chip: what's after it in time is what you haven't seen. **You were here** on the line over the replies goes straight to its conversation and selects it, revealing more replies first if it's further down. It's worked out from the comments loaded, and shows only when there's something new.",
+        ],
+        shot: { file: "thread-were-here.webp", alt: "The design docs thread after clicking You were here: pellucid's comment selected with the violet You were here chip, among cards tagged New" },
+        controls: [
+          { icon: "pin", name: "You were here", how: "Click", does: "Scrolls to the comment and selects it (tooltip “The newest comment from before your last visit”)." },
+          { icon: "pin", name: "You were here (chip)", how: "Look", does: "On that comment's card." },
+        ],
       },
       {
         id: "map",
@@ -602,6 +625,19 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "retitled-list",
+        title: "Every retitled story",
+        body: [
+          "**Retitled stories** in **Settings → Data & sync** lists the latest eight, each with its title now, what it was and when the change was noticed, for example **Was: SQLite's WAL mode, explained · noticed 10m ago**, and says how many are kept.",
+        ],
+        shot: { file: "settings-retitled.webp", alt: "Settings, Data & sync: the Retitled stories card with A field guide to SQLite's WAL mode, Was: SQLite's WAL mode, explained, and Forget all" },
+        controls: [
+          { icon: "external", name: "Open the story", how: "Click", does: "Opens its thread." },
+          { icon: "close", name: "Forget its old title", how: "Click", does: "Takes the chip off that story." },
+          { icon: "close", name: "Forget all", how: "Click", does: "Forgets every old title." },
+        ],
+      },
+      {
         id: "reading-time",
         title: "How long it takes",
         body: [
@@ -610,6 +646,17 @@ export const reading: DocPage[] = [
         shot: { file: "reading-time.webp", alt: "The build cache story with a “2 min read” tag beside its id" },
         controls: [
           { icon: "clock", name: "N min read", how: "Look", does: "The article's length. See [Story marks](/docs/feeds/#marks)." },
+        ],
+      },
+      {
+        id: "typical",
+        title: "What a site usually takes",
+        body: [
+          "Each time an article's length becomes known, in [reading mode](#reader) or from a link preview, HackerNewt notes it under its site (the latest 20 a site). Once a site has three, a story from it whose own article isn't measured yet shows an estimate beside the site, **≈ 7 min**, the middle of those times, and the [site view](/docs/domains/#stats) shows it as **Typical read**.",
+        ],
+        shot: { file: "typical-tag.webp", alt: "The Lanternfish story with “≈ 7 min” beside its site and the tooltip “Typical for lanternfish.sh: about 7 min, the middle of the 4 articles you've seen measured there”" },
+        controls: [
+          { icon: "clock", name: "≈ N min", how: "Hover", does: "Names the site and how many of its articles the estimate is from." },
         ],
       },
       {
@@ -881,7 +928,9 @@ export const reading: DocPage[] = [
         controls: [
           { icon: "medal", name: "Top story", how: "Click", does: "Opens its thread." },
           { icon: "user", name: "A poster", how: "Click", does: "Opens their profile." },
+          { icon: "clock", name: "Typical read", how: "Hover", does: "Once three of the site's articles have been measured: the middle of their reading times, and how many it's from. See [What a site usually takes](/docs/threads/#typical)." },
         ],
+        shot: { file: "domain-typical.webp", alt: "fernhollow.dev's site view: Median points 249, Comments a story 105, Reached 100 points 75%, the top story, Posts it most, and Typical read 7 min" },
       },
       {
         id: "yours",
@@ -1360,13 +1409,15 @@ export const reading: DocPage[] = [
         id: "list",
         title: "What's in the list",
         body: [
-          "With nothing typed, the list starts with what you ran recently (up to five, for this session), then every page and setting. Each row has an icon, a name, a line about it, its keyboard shortcut if it has one, and a tag on the right saying what it is.",
+          "With nothing typed, the list starts with what you ran recently (up to five, for this session) and your pinned threads, then every page and setting. Each row has an icon, a name, a line about it, its keyboard shortcut if it has one, and a tag on the right saying what it is.",
         ],
+        shot: { file: "palette-pinned.webp", alt: "The command palette with nothing typed: the pinned Driftwood thread on top, tagged Pinned, with “Pinned thread, at the top of the left panel”, then the pages" },
         controls: [
           { icon: "nav-top", name: "Page", does: "Top, New, Best, Ask HN, Show HN, Jobs, Rising, Daily digest, Past front pages, Who is hiring, Saved, Watching, History, Highlights, Inbox, Following, Live, Profile updates, Submit a story and Settings." },
           { icon: "settings", name: "Setting", does: "Each settings tab, for example **Settings: Data & sync**." },
           { icon: "sun", name: "Action", does: "**Switch to light theme** (or dark), **Larger text**, **Smaller text** and **Default text size**, **Turn split view on** (or off), **Focus mode** (or **Leave focus mode**, see [Focus mode](/docs/appearance/#focus)), **Go back** and **Go forward** when there's somewhere to go, **Next thread tab**, **Previous thread tab** and **Close this thread tab** while two or more [tabs](/docs/split-view/#tabs) are open, **Mark … as read** on a feed (see [Hide read](/docs/feeds/#hide-read)), and the search and open actions described below." },
           { icon: "folder", name: "Collection", does: "Each of your [collections](/docs/saved/), with how many items it holds." },
+          { icon: "pin", name: "Pinned", does: "Each [pinned thread](/docs/appearance/#pinned), listed after what you ran recently, and found by its title when you type." },
           { icon: "user-check", name: "Person", does: "Everyone you [follow](/docs/following/)." },
           { icon: "quill", name: "Draft", does: "Each reply you started and didn't send, for example **Reply: We have a few thousand notes too…**; it opens the thread, where the box has your text. Type **draft** or **reply** to find them. See [Unsent replies](/docs/account/#drafts)." },
           { icon: "swap", name: "Switch to @name", does: "An Action for each [other account](/docs/account/#accounts) signed in on this computer." },
