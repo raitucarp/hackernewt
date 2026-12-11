@@ -29,6 +29,7 @@ pub mod hiring;
 pub mod inbox;
 mod items;
 pub mod karma;
+pub mod later_stats;
 pub mod left_rows;
 pub mod listen;
 mod live;

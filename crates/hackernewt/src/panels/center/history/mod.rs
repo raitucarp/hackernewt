@@ -14,6 +14,7 @@ use hn_cache::ReadMark;
 
 use super::card_nav::{self, CardNav};
 mod hits;
+mod later;
 mod rows;
 mod stats;
 mod week;
@@ -141,7 +142,9 @@ impl Render for HistoryView {
         let body = div()
             .child(rows::header(self.visits.len(), &self.filter, &p))
             .when(!filtering && !self.visits.is_empty(), |el| {
-                el.child(week::section(&crate::state::weekly::now(cx), &p, cx)).child(stats::card(&self.stats(cx), crate::state::reading_goal::get(cx), &p))
+                el.child(week::section(&crate::state::weekly::now(cx), &p, cx))
+                    .child(stats::card(&self.stats(cx), crate::state::reading_goal::get(cx), &p))
+                    .children(later::card(&crate::state::later_stats::now(cx), &p))
             })
             .when(self.visits.is_empty(), |el| el.child(rows::empty(&p)))
             .when(filtering && shown.is_empty() && !self.visits.is_empty(), |el| el.child(rows::no_match(&p)))
