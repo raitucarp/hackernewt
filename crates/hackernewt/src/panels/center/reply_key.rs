@@ -1,7 +1,8 @@
 //! Shift+R while reading: reply to the selected story or comment. The
 //! thread opens on it, or stays when it's the post on screen, and the reply
 //! box under it comes into view with the cursor in it. Signed out, the box
-//! offers to sign in instead, and a message says so.
+//! offers to sign in instead, and a message says so. `m` opens the
+//! selected post's menu (see `ui::key_menu`).
 
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::{App, Window};
@@ -44,6 +45,15 @@ impl Current {
         }
         if account::user(cx).is_none() {
             window.push_notification("Sign in to Hacker News to reply", cx);
+        }
+    }
+
+    /// The selected post's right-click menu, opened by it.
+    pub fn menu(&self, window: &mut Window, cx: &mut App) {
+        let item = self.selected(cx).and_then(|id| AppState::items(cx).read(cx).get(id).cloned());
+        match item {
+            Some(item) => crate::ui::key_menu::open(item, window.focused(cx), window, cx),
+            None => window.push_notification("Select a story or comment with j or k first", cx),
         }
     }
 }

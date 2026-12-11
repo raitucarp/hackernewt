@@ -33,6 +33,7 @@ actions!(
         OpenLink,
         SaveSelected,
         ReplySelected,
+        OpenMenu,
         ShowShortcuts,
         ToggleReader,
         ToggleReplies,

@@ -96,10 +96,11 @@ pub(super) fn sync_card(prefs: &Prefs, p: &Palette) -> Div {
     card(sync_rows, p)
 }
 
-/// How many comments, how deep, how many columns, link previews, trends.
+/// How many comments, how deep, how many columns, link previews, stories
+/// seen in another feed, trends.
 pub(super) fn reading_card(prefs: &Prefs, p: &Palette) -> Div {
     let (count, depth, previews, cols, trends) = (prefs.comments_per_story, prefs.chain_depth, prefs.link_previews, prefs.columns, prefs.trends);
-    let pictures = prefs.comment_media;
+    let (pictures, seen) = (prefs.comment_media, prefs.hide_seen);
     let shown = if count == 0 { "Off".to_string() } else { count.to_string() };
     card(
         [
@@ -136,6 +137,13 @@ pub(super) fn reading_card(prefs: &Prefs, p: &Palette) -> Div {
                 "Pictures in comments",
                 "Images a comment links to, and thumbnails of YouTube videos, under the comment. They come from the sites the links point to.",
                 switch("comment-media", pictures, p, set(move |p| p.comment_media = !pictures)),
+                p,
+            )
+            .into_any_element(),
+            row(
+                "Only new to this feed",
+                "Leave out the stories another feed showed you first, so moving from Top to Best shows only what you haven't seen yet. Until you quit.",
+                switch("hide-seen", seen, p, set(move |p| p.hide_seen = !seen)),
                 p,
             )
             .into_any_element(),

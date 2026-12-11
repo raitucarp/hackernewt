@@ -1,11 +1,16 @@
 //! "Your reading" over the history: stories opened on each of the last 14
 //! days, the hours you read at, and your top sites (see
-//! `state::reading_stats`). A site opens its page.
+//! `state::reading_stats`). A site opens its page. The header holds the
+//! daily goal (see `state::reading_goal`) and today's progress toward it.
 
+use gpui_kit::component::button::Button;
+use gpui_kit::component::menu::{DropdownMenu as _, PopupMenuItem};
 use gpui_kit::component::tooltip::Tooltip;
+use gpui_kit::component::{Icon, Sizable as _};
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, SharedString, div, px, relative};
 
+use crate::state::reading_goal;
 use crate::state::reading_stats::{DAYS, Stats};
 use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
@@ -15,7 +20,7 @@ use crate::util::format;
 
 const CHART: f32 = 64.;
 
-pub(super) fn card(stats: &Stats, p: &Palette) -> AnyElement {
+pub(super) fn card(stats: &Stats, goal: u32, p: &Palette) -> AnyElement {
     let (week, last) = (stats.this_week(), stats.last_week());
     let trend = match (week, last) {
         (_, 0) => String::new(),
@@ -51,7 +56,9 @@ pub(super) fn card(stats: &Stats, p: &Palette) -> AnyElement {
                 .child(glyph(AppIcon::Chart, 15., p.ember))
                 .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child("Your reading"))
                 .child(div().flex_1())
-                .child(div().text_xs().text_color(p.subtle).child("Each story counts once, on its last visit")),
+                .child(div().text_xs().text_color(p.subtle).child("Each story counts once, on its last visit"))
+                .children(goal_progress(stats.days[DAYS - 1], goal, p))
+                .child(goal_button(goal, p)),
         )
         .child(div().flex().gap(px(22.)).child(days).child(hours).child(sites))
         .into_any_element()
@@ -92,6 +99,38 @@ fn bars(id: &str, counts: &[u32], label: impl Fn(usize) -> String, p: &Palette) 
 fn day_label(i: usize) -> String {
     let at = hn_cache::now() - (DAYS - 1 - i) as i64 * 86_400;
     crate::util::time::day_heading(at, hn_cache::now())
+}
+
+/// Today's stories against the goal: a short bar and "3 of 5 today".
+fn goal_progress(read: u32, goal: u32, p: &Palette) -> Option<AnyElement> {
+    let said = reading_goal::progress(read, goal)?;
+    let met = read >= goal;
+    let fill = if met { p.lagoon } else { p.ember };
+    let bar = div().w(px(64.)).h(px(6.)).rounded_full().bg(p.surface_sunken).child(div().h_full().w(relative((read as f32 / goal as f32).min(1.))).rounded_full().bg(fill));
+    let text = div().text_xs().font_weight(gpui_kit::FontWeight::MEDIUM).text_color(if met { p.lagoon } else { p.text }).child(said);
+    Some(div().id("stats-goal-progress").flex().items_center().gap(px(6.)).ml(px(10.)).child(bar).child(text).into_any_element())
+}
+
+/// "Daily goal: 5 ▾", to pick another or turn it off.
+fn goal_button(goal: u32, p: &Palette) -> AnyElement {
+    let label = if goal == 0 { "Set a daily goal".to_string() } else { format!("Daily goal: {goal}") };
+    Button::new("stats-goal")
+        .label(label)
+        .icon(Icon::default().path(AppIcon::Check.path()))
+        .outline()
+        .small()
+        .rounded_full()
+        .h(px(24.))
+        .when(goal > 0, |el| el.border_color(p.ember))
+        .tooltip("How many stories you mean to read a day")
+        .dropdown_menu(move |menu, _, cx| {
+            let now = reading_goal::get(cx);
+            reading_goal::CHOICES.iter().fold(menu, |menu, &n| {
+                let label = if n == 0 { "Off".to_string() } else { format!("{n} stories a day") };
+                menu.item(PopupMenuItem::new(label).checked(n == now).on_click(move |_, _, cx| reading_goal::set(n, cx)))
+            })
+        })
+        .into_any_element()
 }
 
 /// When you read most, as a phrase.

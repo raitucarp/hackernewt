@@ -1,5 +1,7 @@
 //! One row of the Mute & highlight cards: what the kind matches, the
-//! rules already there as removable chips, and an input to add another.
+//! rules already there as removable chips (a timed mute says how long it
+//! has left), and an input to add another; then how many stories are
+//! snoozed.
 
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
@@ -17,7 +19,8 @@ pub(super) type OnAdd = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 pub(super) struct RuleRow {
     pub which: Which,
     pub kind: Kind,
-    pub values: Vec<String>,
+    /// Each rule, and what's left of it when it ends by itself.
+    pub values: Vec<(String, Option<String>)>,
     pub input: AnyElement,
     pub add: OnAdd,
 }
@@ -36,7 +39,7 @@ fn shown(kind: Kind, value: &str) -> String {
 }
 
 /// A rule as a chip; its × takes it off the list.
-fn rule_chip(which: Which, kind: Kind, value: String, p: &Palette) -> AnyElement {
+fn rule_chip(which: Which, kind: Kind, (value, left): (String, Option<String>), p: &Palette) -> AnyElement {
     let color = if which == Which::Mute { p.muted } else { p.amber };
     let id = SharedString::from(format!("filter-{which:?}-{kind:?}-{value}"));
     let label = shown(kind, &value);
@@ -56,6 +59,7 @@ fn rule_chip(which: Which, kind: Kind, value: String, p: &Palette) -> AnyElement
         .font_weight(gpui_kit::FontWeight::MEDIUM)
         .text_color(if which == Which::Mute { p.text } else { p.amber })
         .child(label.clone())
+        .children(left.map(|left| div().text_color(p.subtle).font_weight(gpui_kit::FontWeight::NORMAL).child(format!("· {left}"))))
         .child(
             div()
                 .id(id)
@@ -110,4 +114,13 @@ pub(super) fn rule_row(row: RuleRow, p: &Palette) -> AnyElement {
                 ),
         )
         .into_any_element()
+}
+
+/// "3 stories snoozed" and a way to wake them, while any are.
+pub(super) fn snoozed(p: &Palette, cx: &App) -> Option<AnyElement> {
+    let n = crate::state::snooze::count(cx);
+    let what = if n == 1 { "1 story is snoozed".to_string() } else { format!("{n} stories are snoozed") };
+    let wake = pill("snooze-wake-all", "Wake them all", AppIcon::Bell, false, p).on_click(|_, _, cx| crate::state::snooze::wake_all(cx));
+    let text = div().flex_1().text_sm().text_color(p.muted).child(format!("{what}, out of your feeds until their time is up."));
+    (n > 0).then(|| div().flex().items_center().gap(px(10.)).py(px(6.)).child(glyph(AppIcon::Later, 14., p.subtle)).child(text).child(wake).into_any_element())
 }

@@ -298,6 +298,30 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "time",
+        title: "How long the queue takes",
+        body: [
+          "Once two stories or more are queued, a line under the listening strip says how long they take to read, for example **About 1 h 25 min of reading, comments included**. Each story counts its article (measured once read, or estimated from the words its link preview counted), or its own text for an Ask HN, and its comments at about 45 words each. A link whose article hasn't been measured yet counts only its comments, and the line names them: **2 articles not timed yet**.",
+          "**Shortest first** on the same line puts the queue in order of reading time, the quickest on top, so a spare ten minutes finds something that fits. It's a one-off sort: the queue keeps that order until you move things, [listening](#listen) follows it, and **Undo** puts it back as it was.",
+        ],
+        controls: [
+          { icon: "arrow-up", name: "Shortest first", how: "Click", does: "Sorts the queue by reading time, quickest first, with **Undo**." },
+        ],
+      },
+      {
+        id: "tidy",
+        title: "Tidying up",
+        body: [
+          "**Tidy up** on the same line takes stories off in one go: **Remove the 2 you've read**, or **Remove the 3 saved over a month ago**. Each says how many it would take and is greyed out at none, and each offers **Undo**, which puts the whole queue back. A story removed here only leaves Read later; it stays in any other collection it's in.",
+        ],
+        shot: { file: "later-tidy.webp", alt: "Read later with the line About 1 h 25 min of reading, comments included, Shortest first, and the Tidy up menu open: Remove the 2 you've read, and Remove the 0 saved over a month ago greyed out" },
+        controls: [
+          { icon: "check", name: "Tidy up", how: "Click", does: "Opens the two choices." },
+          { name: "Remove the N you've read", how: "Click", does: "Takes the stories you've opened off the queue." },
+          { name: "Remove the N saved over a month ago", how: "Click", does: "Takes the stories queued more than 30 days ago off the queue." },
+        ],
+      },
+      {
         id: "listen",
         title: "Listening to the queue",
         body: [
@@ -444,6 +468,19 @@ export const you: DocPage[] = [
         controls: [
           { icon: "chart", name: "A bar", how: "Hover", does: "Its day or hour, and how many stories." },
           { icon: "globe", name: "A top site", how: "Click", does: "Opens the [site view](/docs/domains/)." },
+        ],
+      },
+      {
+        id: "goal",
+        title: "A daily reading goal",
+        body: [
+          "The button at the right of **Your reading** sets how many stories you mean to read a day: **Off** at first (**Set a daily goal**), or **3**, **5** or **10 stories a day**. With a goal set, the header shows today's progress as a short bar and, for example, **4 of 5 today**, turning teal with **Goal met: 5 of 5 today** once you're there.",
+          "Opening the story that meets it says so with a message, **Daily goal met: 5 stories read today**, once a day. Today is your computer's day, and a story counts on its last visit, as on the rest of the card; opening one again counts only when it has new comments.",
+        ],
+        shot: { file: "history-goal.webp", alt: "History's Your reading card with 4 of 5 today and its bar, and the goal menu open: Off, 3, 5 (ticked) and 10 stories a day" },
+        controls: [
+          { icon: "check", name: "Set a daily goal / Daily goal: 5", how: "Click", does: "Opens **Off**, **3 stories a day**, **5 stories a day** and **10 stories a day**." },
+          { name: "4 of 5 today", does: "Today's progress, with a bar." },
         ],
       },
       {

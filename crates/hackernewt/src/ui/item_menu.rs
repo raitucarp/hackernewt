@@ -1,6 +1,7 @@
 //! The right-click menu shared by every story, comment, job and profile.
 //! A post's is short: Open thread, then Open ▸, Copy ▸, Save ▸, Explore ▸
-//! and Follow & mute ▸ (see `item_groups`), then View as JSON. Copies
+//! and Follow & mute ▸ (see `item_groups`), then View as JSON. The
+//! entries you used last come back at the top (see `menu_recent`). Copies
 //! confirm with a small toast.
 
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
@@ -9,12 +10,24 @@ use gpui_kit::{App, ClipboardItem, Context, Window};
 use hn_api::{Item, User, endpoints};
 
 use crate::state::{AppState, Route};
+use std::rc::Rc;
+
+use super::menu_recent::{self, Run};
 use crate::ui::icons::AppIcon;
 use crate::ui::json_view;
 use crate::util::{browser, html};
 
 pub(super) fn entry(label: &'static str, icon: AppIcon, run: impl Fn(&mut Window, &mut App) + 'static) -> PopupMenuItem {
-    PopupMenuItem::new(label).icon(Icon::default().path(icon.path())).on_click(move |_, window, cx| run(window, cx))
+    let run: Run = Rc::new(run);
+    menu_recent::offer(label, icon, &run);
+    shown(label, icon, run)
+}
+
+fn shown(label: &'static str, icon: AppIcon, run: Run) -> PopupMenuItem {
+    PopupMenuItem::new(label).icon(Icon::default().path(icon.path())).on_click(move |_, window, cx| {
+        menu_recent::used(label, cx);
+        run(window, cx)
+    })
 }
 
 /// Follow `name`, or stop; `author` words it for a post's menu.
@@ -38,12 +51,17 @@ pub fn copy(text: String, what: &str, window: &mut Window, cx: &mut App) {
     window.push_notification(format!("Copied {what}"), cx);
 }
 
-/// Menu for a story, comment, job or poll: Open thread, the groups (see
-/// `item_groups`), then the raw JSON.
+/// Menu for a story, comment, job or poll: Open thread, the entries used
+/// last, the groups (see `item_groups`), then the raw JSON.
 pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
     let id = item.id;
     let json = serde_json::to_string_pretty(item).unwrap_or_default();
-    let menu = menu.item(entry("Open thread", AppIcon::Thread, move |_, cx| AppState::go(Route::Item(id), cx))).separator();
+    let found = menu_recent::collect(|| drop(PopupMenu::build(window, cx, |m, w, cx| super::item_groups::add(m, item, w, cx))));
+    let recent = menu_recent::pick(found, menu_recent::labels(cx));
+    let mut menu = menu.item(entry("Open thread", AppIcon::Thread, move |_, cx| AppState::go(Route::Item(id), cx))).separator();
+    if !recent.is_empty() {
+        menu = recent.into_iter().fold(menu.label("Recent"), |menu, (label, icon, run)| menu.item(shown(label, icon, run))).separator();
+    }
     super::item_groups::add(menu, item, window, cx).separator().item(entry("View as JSON", AppIcon::Code, move |w, cx| json_view::open(format!("Item {id}"), json.clone(), w, cx)))
 }
 

@@ -1,6 +1,9 @@
 //! The Listen strip on Read later (see `state::listen`): "Listen to Read
 //! later" while quiet; while reading, which story of how many with its
-//! title, Next and Stop.
+//! title, Next and Stop. Under it, the queue's tools (see `later_tools`).
+
+#[path = "later_tools.rs"]
+pub(super) mod tools;
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, div, px};

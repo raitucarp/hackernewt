@@ -157,6 +157,7 @@ impl RenderOnce for PostCard {
             })
             .when(edge, |el| el.relative().child(header::highlight_edge(&p)))
             .when(self.selected, |el| el.bg(gradient::with_alpha(p.ember, 0.07)).rounded(px(14.)).border_1().border_color(gradient::with_alpha(p.ember, 0.45)))
+            .when(self.selected, |el| el.child(crate::ui::key_menu::mark(id)))
             .hover(|el| el.bg(p.surface_hover))
             .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
             .child(

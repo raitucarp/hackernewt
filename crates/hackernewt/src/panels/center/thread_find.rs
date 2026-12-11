@@ -5,6 +5,9 @@
 //! The same list shows the comments new since your last visit (see
 //! `thread_new`): then it matches by time, not text.
 
+#[path = "thread_find_word.rs"]
+pub(super) mod word;
+
 use std::collections::HashMap;
 
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -114,15 +117,7 @@ impl ThreadView {
     /// Demo mode's `--find`: open the bar with that text in it.
     pub(super) fn demo_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(text) = crate::demo::get(cx).and_then(|d| d.find.clone()) else { return };
-        self.open_find(window, cx);
-        if let Some(find) = self.find.as_mut() {
-            if let Some(input) = &find.input {
-                input.update(cx, |input, cx| input.set_value(text.clone(), window, cx));
-            }
-            find.query = text.to_ascii_lowercase();
-            find.jump = true;
-        }
-        self.sync(None, cx);
+        self.find_text(text, window, cx);
     }
 
     pub fn close_find(&mut self, cx: &mut Context<Self>) {

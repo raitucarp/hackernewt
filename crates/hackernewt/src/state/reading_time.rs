@@ -24,6 +24,20 @@ pub fn article(item: &Item, cx: &App) -> Option<usize> {
     Some(words.div_ceil(PACE).max(1))
 }
 
+/// Minutes to read a story: its article, or its own text for an Ask HN.
+pub fn story(item: &Item, cx: &App) -> Option<usize> {
+    article(item, cx).or_else(|| {
+        let words = crate::util::html::plain(item.text.as_deref().filter(|t| !t.is_empty())?).split_whitespace().count();
+        Some(words.div_ceil(PACE).max(1))
+    })
+}
+
+/// Minutes to read the story and every comment under it, about.
+pub fn with_comments(item: &Item, cx: &App) -> usize {
+    let comments = usize::try_from(item.descendants).unwrap_or_default() * COMMENT_WORDS;
+    story(item, cx).unwrap_or_default() + comments.div_ceil(PACE)
+}
+
 /// Minutes to read every comment of a long thread, about.
 pub fn thread(item: &Item) -> Option<usize> {
     thread_minutes(usize::try_from(item.descendants).ok()?)

@@ -2,9 +2,9 @@
 //! lines long: Open, Copy, Save (with Save to ▸ inside it), Explore and
 //! Follow & mute. A group with nothing to offer for a post is left out.
 
-use gpui_kit::component::menu::PopupMenu;
+use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::component::{Icon, WindowExt as _};
-use gpui_kit::{App, Context, Window};
+use gpui_kit::{Context, Window};
 use hn_api::{Item, endpoints};
 
 use super::item_menu::{aloud, copy, entry, follow_entry, markdown_link, quote};
@@ -48,7 +48,7 @@ fn open(menu: PopupMenu, item: &Item, _: &mut Window, _: &mut Context<PopupMenu>
 }
 
 /// Copy ▸: the text, the links, and the whole thread.
-fn copying(menu: PopupMenu, item: &Item, _: &mut Window, _: &mut Context<PopupMenu>) -> PopupMenu {
+fn copying(menu: PopupMenu, item: &Item, _: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
     let (id, mut menu) = (item.id, menu);
     if let Some(text) = item.text.clone().filter(|t| !t.is_empty()) {
         let quoted = quote(&html::plain(&text), item.author(), id);
@@ -65,6 +65,12 @@ fn copying(menu: PopupMenu, item: &Item, _: &mut Window, _: &mut Context<PopupMe
     }
     let markdown = markdown_link(item);
     menu = menu.item(entry("Copy as Markdown link", AppIcon::Link, move |w, cx| copy(markdown.clone(), "Markdown link", w, cx)));
+    // Your own formats (Settings → Browser). Named by you, so not in Recent.
+    for format in crate::state::copy_formats::all(cx).into_iter().filter(|_| item.title.is_some()) {
+        let (text, what) = (crate::state::copy_formats::fill(&format.line, item), format.name.clone());
+        let item = PopupMenuItem::new(format!("Copy as {}", format.name)).icon(Icon::default().path(AppIcon::Quill.path()));
+        menu = menu.item(item.on_click(move |_, w, cx| copy(text.clone(), &what, w, cx)));
+    }
     match item.kids.is_empty() {
         true => menu,
         false => menu.separator().item(entry("Copy thread as Markdown", AppIcon::Thread, move |w, cx| super::thread_markdown::copy(id, w, cx))),
@@ -87,7 +93,13 @@ fn save(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<Popu
         menu = menu.item(entry("Highlight a passage…", AppIcon::Highlight, move |w, cx| super::highlight_picker::for_item(&it, w, cx)));
     }
     if item.parent.is_none() || !item.kids.is_empty() {
-        menu = menu.item(entry("Save thread as a web page…", AppIcon::Download, move |w, cx| super::thread_html::save(id, w, cx)));
+        menu = menu.submenu_with_icon(Some(Icon::default().path(AppIcon::Download.path())), "Save thread", window, cx, move |menu, _, _| {
+            menu.item(entry("Save as a web page…", AppIcon::Link, move |w, cx| super::thread_html::save(id, false, w, cx))).item(entry(
+                "Save as a PDF…",
+                AppIcon::Download,
+                move |w, cx| super::thread_html::save(id, true, w, cx),
+            ))
+        });
     }
     if item.title.is_some() && !item.is_comment() {
         let (pinned, story) = (crate::state::pinned::is_pinned(id, cx), item.clone());
@@ -121,9 +133,9 @@ fn explore(menu: PopupMenu, item: &Item, _: &mut Window, cx: &mut Context<PopupM
     menu
 }
 
-/// Follow & mute ▸: the author, then muting or highlighting.
-fn follow(menu: PopupMenu, item: &Item, _: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+/// Follow & mute ▸: the author, then muting, highlighting and snoozing.
+fn follow(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
     let author = item.author().to_string();
     let menu = menu.item(follow_entry(&author, crate::state::follows::follows(&author, cx), true));
-    super::filter_menu::add(menu, item, cx as &App)
+    super::filter_menu::add(menu, item, window, cx)
 }

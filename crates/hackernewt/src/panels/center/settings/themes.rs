@@ -2,6 +2,9 @@
 //! live miniature of every theme, grouped by appearance, plus the user's
 //! themes folder and its actions.
 
+#[path = "accent.rs"]
+mod accent;
+
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, SharedString, div, linear_color_stop, linear_gradient, px, relative};
 
@@ -157,5 +160,5 @@ pub fn gallery(view: &SettingsView, cx: &mut Context<SettingsView>) -> AnyElemen
     let dark = group("DARK", true, &current, &p, registry);
     let light = group("LIGHT", false, &current, &p, registry);
     let auto = super::theme_auto::section(&p, cx);
-    div().flex().flex_col().gap(px(18.)).child(auto).child(dark).child(light).child(folder_row(view, &p, cx)).into_any_element()
+    div().flex().flex_col().gap(px(18.)).child(auto).child(accent::row(&p, cx)).child(dark).child(light).child(folder_row(view, &p, cx)).into_any_element()
 }

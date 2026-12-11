@@ -105,6 +105,7 @@ impl Render for Workspace {
             .overflow_hidden()
             .bg(gradient::page(&p))
             .text_color(p.text)
+            .children(crate::ui::key_menu::overlay(cx))
             .child(
                 // Tab walks the title bar, then the left, center and right panels.
                 div().size_full().flex().flex_col().child(div().tab_group().tab_index(1).child(self.title_bar.clone())).child(

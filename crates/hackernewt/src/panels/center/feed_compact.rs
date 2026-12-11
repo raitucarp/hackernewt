@@ -82,6 +82,7 @@ pub(super) fn line(story: &Item, rank: usize, selected: bool, p: &Palette, cx: &
         .reach(story.title.clone().unwrap_or_default(), p)
         .hover(|el| el.bg(p.surface_hover))
         .on_click(move |_, _, cx| AppState::go(Route::Item(id), cx))
+        .when(selected, |el| el.child(crate::ui::key_menu::mark(id)))
         .context_menu(move |menu, window, cx| crate::ui::item_menu::for_item(menu, &for_menu, window, cx))
         .child(div().w(px(28.)).flex_none().text_right().text_sm().text_color(p.subtle).child(rank.to_string()))
         .child(

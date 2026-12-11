@@ -80,7 +80,9 @@ impl FiltersPane {
 
     fn list(&self, which: Which, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
         let rows = Kind::ALL.iter().map(|kind| {
-            let values = filters::lists(cx).get(which).list(*kind).clone();
+            let now = hn_cache::now();
+            let ends = |v: &String| (which == Which::Mute).then(|| filters::expiry::ends(*kind, v, cx)).flatten().map(|until| filters::expiry::left(until, now));
+            let values = filters::lists(cx).get(which).list(*kind).iter().map(|v| (v.clone(), ends(v))).collect();
             let add = cx.listener(move |this: &mut Self, _, window, cx| this.add(which, *kind, window, cx));
             rule_row(RuleRow { which, kind: *kind, values, input: Input::new(self.input(which, *kind)).into_any_element(), add: Box::new(add) }, p)
         });
@@ -101,6 +103,7 @@ impl Render for FiltersPane {
             .child(heading("Mute", &p))
             .child(about("Stories that match are left out of every feed, the boards, Rising and Live activity. Their threads still open from a link."))
             .child(self.list(Which::Mute, &p, cx))
+            .children(super::filter_rows::snoozed(&p, cx))
             .children(Kind::ALL.iter().filter_map(|kind| mute_preview::line(*kind, &self.input(Which::Mute, *kind).read(cx).value(), &p, cx)))
             .child(card(
                 [row(

@@ -2,8 +2,10 @@
 //! and a light slot for the quick toggle, and user typography. Everything is
 //! layered on GPUI Kit's theme so kit components follow along, and every
 //! choice is persisted in the cache. Light and dark can also switch by
-//! themselves (see `auto`).
+//! themselves (see `auto`), and an accent colour of your own can stand in
+//! for any theme's (see `accent`).
 
+pub mod accent;
 pub mod auto;
 mod brand;
 pub mod gradient;
@@ -105,6 +107,14 @@ pub fn export_current(cx: &mut App) -> Option<std::path::PathBuf> {
     Some(path)
 }
 
+/// Use swatch `name` as the accent over every theme, or None for each
+/// theme's own.
+pub fn set_accent(name: Option<&str>, cx: &mut App) {
+    accent::choose(name, cx);
+    let name = current(cx);
+    apply(&name, cx);
+}
+
 pub fn set_typography(typography: Typography, cx: &mut App) {
     typography.save(cx);
     cx.set_global(typography);
@@ -114,7 +124,7 @@ pub fn set_typography(typography: Typography, cx: &mut App) {
 
 fn apply(name: &str, cx: &mut App) {
     let entry = ThemeRegistry::global(cx).resolve(Some(name), true).clone();
-    let palette = entry.palette;
+    let palette = accent::over(entry.palette, accent::chosen(cx).as_deref());
     let typography = Typography::get(cx).clone();
     let kit_mono = cx.global::<KitMono>().0.clone();
     let mode = if palette.dark { ThemeMode::Dark } else { ThemeMode::Light };

@@ -28,7 +28,7 @@ export const reference: DocPage[] = [
         id: "custom",
         title: "Changing a shortcut",
         body: [
-          "**Settings → Shortcuts → Your shortcuts** lists the 17 commands whose keys you can change: the command palette, search, settings, history, the theme, focus mode, back and forward anywhere; next, previous, open, open link, save, reading mode, replies and the next and previous page while reading. Click **Change…**, press the new keys, and click **Use these keys**. The change works at once, and the sheet and lists show your keys.",
+          "**Settings → Shortcuts → Your shortcuts** lists the 18 commands whose keys you can change: the command palette, search, settings, history, the theme, focus mode, back and forward anywhere; next, previous, open, open link, the selected post's menu, save, reading mode, replies and the next and previous page while reading. Click **Change…**, press the new keys, and click **Use these keys**. The change works at once, and the sheet and lists show your keys.",
           "A command that works anywhere needs Ctrl, Alt (⌘ on macOS) or a function key, so typing in a field never sets it off. If another command has the keys, the dialog says so; yours wins, and the other keeps the rest of its keys.",
         ],
         shot: { file: "shortcut-change.webp", alt: "The New keys dialog for “Open the link in your browser”: K pressed, with the note “Now used for Previous story, post or reply: it will do this instead”, Cancel and Use these keys" },
@@ -107,6 +107,7 @@ export const reference: DocPage[] = [
           { name: "First / last story or post", how: "Home  End", does: "Selects the first or last on the page, or in a thread the first or last stop, and scrolls to it." },
           { name: "Open the selected thread", how: "Enter", does: "In a thread, opens the selected parent or reply, or the main post's link. With [split view](/docs/split-view/) on, opens it beside the list." },
           { name: "Open the link in your browser", how: "O", does: "And marks the story read." },
+          { icon: "copy", name: "The selected post's menu", how: "M  Shift F10", does: "Opens its [right-click menu](/docs/menus/#keyboard) over it; the arrow keys go through it. With nothing selected, a note says to pick a story or comment with **j** or **k** first." },
           { icon: "keyboard", name: "All keyboard shortcuts", how: "?", does: "Opens the [shortcut sheet](#sheet); **F1** works anywhere." },
           { name: "Save or unsave", how: "S", does: "The selected story, or in a thread the selected post; like its bookmark button. See [Saved](/docs/saved/#saving)." },
           { icon: "type", name: "Reading mode", how: "R", does: "In a thread, shows the [article](/docs/threads/#reader) above the comments, or hides it." },
@@ -167,16 +168,17 @@ export const reference: DocPage[] = [
         id: "item-menu",
         title: "The item menu",
         body: [
-          "On any card, anywhere. The menu itself is short: **Open thread**, five groups that open to the side when you point at them, and **View as JSON**. **Save ▸** has **Save to ▸** inside it, a menu in a menu. Entries that don't apply (no text, no title, no link) are left out, and so is **Explore ▸** when it would be empty. Copies confirm with a small toast.",
+          "On any card, anywhere. The menu itself is short: **Open thread**, the entries you used last under **Recent** ([below](#recent)), five groups that open to the side when you point at them, and **View as JSON**. **Save ▸** has **Save to ▸** inside it, a menu in a menu. Entries that don't apply (no text, no title, no link) are left out, and so is **Explore ▸** when it would be empty. Copies confirm with a small toast.",
         ],
-        shot: { file: "item-menu.webp", alt: "The right-click menu of the Driftwood story: Open thread, Open, Copy, Save, Explore, Follow & mute and View as JSON, with Save open and Save to open beside it listing Saved and Read later" },
+        shot: { file: "item-menu.webp", alt: "The right-click menu of the Driftwood story: Open thread, three Recent entries, Open, Copy, Save, Explore, Follow & mute and View as JSON, with Save open (Save thread among its entries) and Save to open beside it listing Saved and Read later" },
         controls: [
           { icon: "thread", name: "Open thread", how: "Click", does: "Opens it in the app." },
+          { icon: "clock", name: "Recent", does: "Up to three entries you used last that this post has too, such as **Copy Hacker News link** or **Read later**. See [Recent](#recent)." },
           { icon: "external", name: "Open ▸", how: "Point", does: "**Open in new window** ([a window of its own](/docs/split-view/#window)), **Open on Hacker News** and **Open article** in your browser, **View author** (their profile) and **More from this site** (the [site view](/docs/domains/))." },
-          { icon: "copy", name: "Copy ▸", how: "Point", does: "**Copy text**, **Copy as quote** (a Markdown quote ending **— name, [on Hacker News](…)**), **Copy title**, **Copy ID**; then **Copy Hacker News link**, **Copy article link** and **Copy as Markdown link** (a story's title linked to its article with **(comments)** linking to Hacker News, or **[Comment by name](…)**); and for a post with replies, **Copy thread as Markdown**: every reply as a nested list, fetching those not loaded yet." },
-          { icon: "bookmark", name: "Save ▸", how: "Point", does: "**Read later** or **Remove from Read later** ([Read later](/docs/read-later/)); **Save to ▸**, which ticks [collections](/docs/saved/) on or off or makes a **New collection…**; for a saved post **Tags…**, **Add note…** / **Edit note…** and **Remove note**; then **Highlight a passage…** ([Highlights](/docs/highlights/)), **Save thread as a web page…** ([below](#web-page)) and **Pin to the left panel** ([PINNED](/docs/appearance/#pinned))." },
+          { icon: "copy", name: "Copy ▸", how: "Point", does: "**Copy text**, **Copy as quote** (a Markdown quote ending **— name, [on Hacker News](…)**), **Copy title**, **Copy ID**; then **Copy Hacker News link**, **Copy article link** and **Copy as Markdown link** (a story's title linked to its article with **(comments)** linking to Hacker News, or **[Comment by name](…)**); and for a post with replies, **Copy thread as Markdown**: every reply as a nested list, fetching those not loaded yet. For a story, your own [copy formats](/docs/links/#copy-formats) follow as **Copy as <name>**." },
+          { icon: "bookmark", name: "Save ▸", how: "Point", does: "**Read later** or **Remove from Read later** ([Read later](/docs/read-later/)); **Save to ▸**, which ticks [collections](/docs/saved/) on or off or makes a **New collection…**; for a saved post **Tags…**, **Add note…** / **Edit note…** and **Remove note**; then **Highlight a passage…** ([Highlights](/docs/highlights/)), **Save thread ▸** with **Save as a web page…** and **Save as a PDF…** ([below](#web-page)), and **Pin to the left panel** ([PINNED](/docs/appearance/#pinned))." },
           { icon: "chart", name: "Explore ▸", how: "Point", does: "For a post with replies, [At a glance…](/docs/threads/#glance) and [Links in this thread…](/docs/threads/#links); for a reply, [The back-and-forth with @name](/docs/threads/#back-and-forth); then **Read aloud** / **Stop reading aloud** ([reading aloud](/docs/threads/#aloud)) and **Watch for new comments** / **Stop watching** ([Watching](/docs/watching/))." },
-          { icon: "users", name: "Follow & mute ▸", how: "Point", does: "**Follow author** or **Stop following author** ([Following](/docs/following/)); for a story **Mute <site>**, **Highlight <site>** and **Mute @<name>**; for a comment **Mute this conversation** or **Unmute this conversation** ([Mute & highlight](/docs/mute-highlight/))." },
+          { icon: "users", name: "Follow & mute ▸", how: "Point", does: "**Follow author** or **Stop following author** ([Following](/docs/following/)); for a story **Mute <site>**, **Highlight <site>** and **Mute @<name>**, **Mute for a week ▸** with the site and the person ([for a while](/docs/mute-highlight/#for-a-while)), and **Snooze ▸** (**For a day**, **For 3 days**, **For a week**) or **Wake this story** ([Snoozing](/docs/mute-highlight/#snooze)); for a comment **Mute this conversation** or **Unmute this conversation** ([Mute & highlight](/docs/mute-highlight/))." },
           { icon: "code", name: "View as JSON", how: "Click", does: "The raw item from the API in a viewer you can select and copy from (**Copy JSON**)." },
           { icon: "clock", name: "Remove from History", how: "Click", does: "Only on [History](/docs/history/): forgets that you read the story, with **Undo**." },
           { icon: "tag", name: "Your note on them…", how: "Click", does: "In a profile's menu: your private [note on the person](/docs/profiles/#notes)." },
@@ -184,12 +186,36 @@ export const reference: DocPage[] = [
         tip: "The menu is on every card and line: feeds (compact lines too), threads, profiles, Saved, Watching, History, the boards and the job board. Point at a group, or press → on it, to open it.",
       },
       {
-        id: "web-page",
-        title: "A thread as a web page",
+        id: "recent",
+        title: "Recent",
         body: [
-          "**Save ▸ Save thread as a web page…** asks where to save, starting in Documents, and writes the post and every loaded reply, each nested under the one it answers, as one page that opens in any browser, light or dark, without a connection. Names and times link back to Hacker News. The message says how many replies it saved; replies that hadn't loaded yet are fetched, so saving again a moment later has them all.",
+          "Under **Open thread**, a **Recent** section holds up to three entries you used last, so what you do often is one click away instead of two levels down. An entry shows only when the post you right-clicked has it too: **Copy article link** is left out for an Ask HN. Using any entry, from Recent or its group, moves it to the front. Your own [copy formats](/docs/links/#copy-formats) aren't kept there, since they're named by you.",
         ],
-        controls: [{ icon: "download", name: "Save thread as a web page…", how: "Right-click → Save ▸", does: "Saves the page, named after the story." }],
+      },
+      {
+        id: "keyboard",
+        title: "From the keyboard",
+        body: [
+          "Select a story or comment with **j** and **k**, then press **m** (or **Shift+F10**, the usual menu key) and its menu opens over it, the first entry ready. **↑** and **↓** move through it, **→** opens a group, **←** closes it, **Enter** chooses, and **Esc** closes the menu and puts you back where you were, so **j** and **k** carry on. **m** is one of the [keys you can change](/docs/shortcuts/#custom).",
+        ],
+        shot: { file: "key-menu.webp", alt: "The first story in Top selected, with its menu open over it from the keyboard: Open thread, Recent with three entries, the five groups and View as JSON" },
+        controls: [
+          { icon: "keyboard", name: "M  Shift F10", how: "Key", does: "Opens the selected post's menu." },
+          { name: "↑  ↓  →  ←  Enter  Esc", how: "Key", does: "Move, open a group, close it, choose, or close the menu." },
+        ],
+      },
+      {
+        id: "web-page",
+        title: "Saving a thread",
+        body: [
+          "**Save ▸ Save thread ▸ Save as a web page…** asks where to save, starting in Documents, and writes the post and every loaded reply, each nested under the one it answers, as one page that opens in any browser, light or dark, without a connection. Names and times link back to Hacker News. The message says how many replies it saved; replies that hadn't loaded yet are fetched, so saving again a moment later has them all.",
+          "**Save as a PDF…** prints the same page to a PDF, light, with margins and each reply kept on one page where it fits. It uses a browser that's already on your computer (Microsoft Edge first, which every Windows PC has, then Chrome, Brave, Vivaldi or Chromium), started without a window and with a profile of its own, so a browser you have open isn't touched and nothing is downloaded or sent anywhere. With none of those (Firefox can't print from the command line), the dialog offers a web page instead and the message says so.",
+        ],
+        shot: { file: "save-thread.webp", alt: "A story's menu with Save open and Save thread beside it, offering Save as a web page and Save as a PDF" },
+        controls: [
+          { icon: "link", name: "Save as a web page…", how: "Right-click → Save ▸ Save thread ▸", does: "Saves the page, named after the story." },
+          { icon: "download", name: "Save as a PDF…", how: "Right-click → Save ▸ Save thread ▸", does: "Saves it as a PDF, named after the story." },
+        ],
       },
       {
         id: "json",
@@ -232,6 +258,7 @@ export const reference: DocPage[] = [
           { name: "Reading width", does: "**Full width** (default), **Wide** or **Comfortable**." },
           { name: "Left panel: Rows, Reset order, Show", does: "Every row shown, in its first order. See [Arranging the left panel](/docs/appearance/#left-panel)." },
           { icon: "sun", name: "Light and dark", does: "**By hand** (default), **Follow the system** or **By the clock** (light from 07:00, dark from 19:00). See [Light by day, dark by night](/docs/appearance/#light-and-dark)." },
+          { icon: "palette", name: "Accent colour", does: "Default **Theme's own**; or Ember, Ocean, Teal, Violet, Rose or Forest. See [Accent colour](/docs/appearance/#accent)." },
         ],
       },
       {
@@ -272,6 +299,7 @@ export const reference: DocPage[] = [
           { icon: "shield", name: "Mute: Words in titles, Sites, People", does: "Empty by default. Matching stories leave the feeds, boards, Rising and Live activity." },
           { icon: "sparkles", name: "Highlight: Words in titles, Sites, People", does: "Empty by default. Matching stories get an amber edge and tag." },
           { name: "Also hide comments", does: "On by default: comments by muted people or with muted words fold into one line. See [Muted comments](/docs/mute-highlight/#comments)." },
+          { icon: "clock", name: "Muted for a while, Wake them all", does: "None by default. See [Muting for a while](/docs/mute-highlight/#for-a-while) and [Snoozing a story](/docs/mute-highlight/#snooze)." },
           { name: "Notify me about new highlighted stories", does: "Off by default." },
           { name: "Word alerts", does: "No words by default. See [Word alerts](/docs/mute-highlight/#word-alerts)." },
         ],
@@ -288,6 +316,7 @@ export const reference: DocPage[] = [
           { name: "Comment columns", does: "1 to 4, default 3." },
           { icon: "link", name: "Link previews", does: "On." },
           { icon: "play", name: "Pictures in comments", does: "On. See [Pictures in comments](/docs/threads/#pictures)." },
+          { icon: "eye-off", name: "Only new to this feed", does: "Off. See [Only new to this feed](/docs/feeds/#only-new)." },
           { icon: "trend", name: "Score trends", does: "On. See [Score trends](/docs/score-trends/)." },
           { icon: "trend", name: "Notify me when a story climbs fast", does: "Off. See [Rising alerts](/docs/rising/#alerts)." },
           { name: "Climbing fast means", does: "+25, +50, +100 or +200 points in the last hour; default +50." },
@@ -303,15 +332,16 @@ export const reference: DocPage[] = [
         controls: [
           { icon: "browser", name: "Open links with", does: "Default **System default**; or a detected browser, or any program." },
           { name: "Private window", does: "Off." },
+          { icon: "quill", name: "Copy formats", does: "None by default. See [Copy formats](/docs/links/#copy-formats)." },
         ],
       },
       {
         id: "elsewhere",
         title: "Remembered elsewhere",
         body: [
-          "Some choices are kept without a Settings row: [Hide read](/docs/feeds/#hide-read) and [Compact](/docs/feeds/#compact) in feeds, [collapsed replies](/docs/threads/#collapse) in threads, the **Profile Updates** filter and sort, the window's size and position, the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
+          "Some choices are kept without a Settings row: [Hide read](/docs/feeds/#hide-read) and [Compact](/docs/feeds/#compact) in feeds, [collapsed replies](/docs/threads/#collapse) in threads, the **Profile Updates** filter and sort, the window's size and position, your [daily reading goal](/docs/history/#goal), the update version you skipped, your saved jobs, which posts you've read, and your [recent searches](/docs/search/#recent).",
           "Also remembered: [split view](/docs/split-view/) on or off, [where you stopped](/docs/threads/#resume) in your last 300 threads, and your [notes on people](/docs/profiles/#notes).",
-          "**Shortcuts** has the [global hotkey](/docs/tray-and-hotkey/#hotkey) (default **Ctrl+Alt+N**, or **Off**) lets you [change 17 of the keys](/docs/shortcuts/#custom), and lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
+          "**Shortcuts** has the [global hotkey](/docs/tray-and-hotkey/#hotkey) (default **Ctrl+Alt+N**, or **Off**) lets you [change 18 of the keys](/docs/shortcuts/#custom), and lists every key ([Keyboard shortcuts](/docs/shortcuts/)); **About** has the update check ([About and updates](/docs/about/)).",
         ],
       },
     ],

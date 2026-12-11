@@ -20,6 +20,7 @@ mod feed_nav;
 mod feed_points;
 mod feed_read;
 mod feed_rows;
+mod feed_seen;
 mod feed_story;
 mod following;
 mod following_parts;
