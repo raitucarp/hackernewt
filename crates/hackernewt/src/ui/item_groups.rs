@@ -77,7 +77,8 @@ fn copying(menu: PopupMenu, item: &Item, _: &mut Window, cx: &mut Context<PopupM
     }
 }
 
-/// Save ▸: Read later, Save to ▸, tags and notes, a passage, the page, a pin.
+/// Save ▸: Read later (and Read by ▸ once queued), Save to ▸, tags and
+/// notes, a passage, the page, a pin.
 fn save(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
     let (id, mut menu) = (item.id, menu);
     if item.title.is_some() {
@@ -86,6 +87,9 @@ fn save(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<Popu
             let said = crate::state::read_later::toggle(&story, cx);
             w.push_notification(said, cx);
         }));
+        if queued {
+            menu = read_by(menu, id, window, cx);
+        }
     }
     menu = super::save_menu::add(menu, item, window, cx).separator();
     if item.text.as_deref().is_some_and(|t| !t.is_empty()) {
@@ -109,6 +113,26 @@ fn save(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<Popu
         }));
     }
     menu
+}
+
+/// Read by ▸: today, tomorrow, Friday, in a week; No date once one is set.
+fn read_by(menu: PopupMenu, id: hn_api::ItemId, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+    use crate::state::read_by;
+    let set = read_by::get(id, cx).is_some();
+    menu.submenu_with_icon(Some(Icon::default().path(AppIcon::Bell.path())), "Read by", window, cx, move |menu, _, _| {
+        let now = jiff::ZonedDateTime::now();
+        let menu = read_by::choices(&now).into_iter().fold(menu, |menu, (label, by)| {
+            let said = read_by::label(by, &now).0;
+            menu.item(PopupMenuItem::new(label).on_click(move |_, w, cx| {
+                read_by::set(id, Some(by), cx);
+                w.push_notification(said.clone(), cx);
+            }))
+        });
+        if !set {
+            return menu;
+        }
+        menu.separator().item(PopupMenuItem::new("No date").on_click(move |_, _, cx| read_by::set(id, None, cx)))
+    })
 }
 
 /// Explore ▸: the thread at a glance, its links, a back-and-forth, reading

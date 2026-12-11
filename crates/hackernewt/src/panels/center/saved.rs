@@ -145,6 +145,7 @@ impl Render for SavedView {
                     _ => tile,
                 };
                 let tile = super::saved_note::noted(tile, mark.id, lib.note(mark.id), &p);
+                let tile = super::saved_due::due(tile, mark.id, crate::state::read_by::get(mark.id, cx), &p);
                 let tile = saved_tags::under(tile, mark.id, lib.tags(mark.id), self.tag.as_deref(), &weak, &p);
                 if self.selecting {
                     saved_select::wrap(tile, mark.id, self.picked.contains(&mark.id), &weak, &p)

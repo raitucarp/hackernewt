@@ -42,6 +42,7 @@ pub mod prefs;
 mod previews;
 pub mod progress;
 pub mod quiet;
+pub mod read_by;
 pub mod read_later;
 pub mod reading;
 pub mod reading_goal;
@@ -129,6 +130,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     crate::ui::menu_recent::init(cx);
     copy_formats::init(cx);
     reading_goal::init(cx);
+    read_by::init(cx);
     progress::init(cx);
 }
 
