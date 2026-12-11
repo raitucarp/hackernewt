@@ -1,5 +1,9 @@
 //! Drawing a thread's rows: parents, the post, its growth, reading mode's
-//! article, the reply box, and the replies or what find turned up.
+//! article, the reply box, and the replies or what find turned up; beside
+//! them, the thread's map (see `thread_map`).
+
+#[path = "thread_map.rs"]
+mod map;
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, Render, Window, div, list, px};
@@ -79,6 +83,7 @@ impl Render for ThreadView {
         let pinned = self.pinned(cx);
         let resume = self.resume_pill(cx);
         let body = div().flex_1().min_h_0().relative().child(probe).child(rows).child(scrollbar::overlay("thread-scrollbar", &self.list)).children(pinned).children(resume);
+        let body = div().flex_1().min_h_0().flex().child(body.h_full().min_w_0()).children(self.map(cx));
         let bar = self.find_bar(cx);
         // Reading width: the thread keeps a column of its own in the middle.
         let column = div().size_full().flex().flex_col().when_some(crate::state::prefs::get(cx).reading_width.max(), |el, w| el.max_w(px(w)));
