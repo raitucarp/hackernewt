@@ -13,6 +13,7 @@ use hn_api::ItemId;
 use hn_cache::ReadMark;
 
 use super::card_nav::{self, CardNav};
+mod calendar;
 mod hits;
 mod later;
 mod rows;
@@ -145,6 +146,7 @@ impl Render for HistoryView {
             .when(!filtering && !self.visits.is_empty(), |el| {
                 el.child(week::section(&crate::state::weekly::now(cx), &p, cx))
                     .child(stats::card(&self.stats(cx), crate::state::reading_goal::get(cx), &p))
+                    .child(calendar::card(&calendar::year(cx), &p))
                     .children(later::card(&crate::state::later_stats::now(cx), &p))
             })
             .when(self.visits.is_empty(), |el| el.child(rows::empty(&p)))

@@ -54,6 +54,7 @@ pub mod reading_goal;
 pub mod reading_stats;
 pub mod reading_time;
 mod reading_width;
+pub mod reading_year;
 pub mod recent_searches;
 pub mod related;
 pub mod reminders;
