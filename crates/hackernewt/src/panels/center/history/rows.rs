@@ -18,6 +18,11 @@ use crate::ui::reach::Reach as _;
 use crate::ui::user_name::UserName;
 use crate::util::{format, time};
 
+/// "Export CSV…": the whole history as a spreadsheet file.
+fn export(p: &Palette) -> AnyElement {
+    crate::ui::pill::pill("history-export", "Export CSV…", AppIcon::Download, false, p).on_click(|_, window, cx| super::csv::export(window, cx)).into_any_element()
+}
+
 /// The lowercased words typed in the filter.
 pub(super) fn words(text: &str) -> Vec<String> {
     text.split_whitespace().map(str::to_lowercase).collect()
@@ -67,7 +72,7 @@ pub(super) fn header(count: usize, filter: &Entity<InputState>, p: &Palette) -> 
         .border_color(p.hairline)
         .child(badge)
         .child(title)
-        .when(count > 0, |el| el.child(field))
+        .when(count > 0, |el| el.child(field).child(export(p)))
         .into_any_element()
 }
 

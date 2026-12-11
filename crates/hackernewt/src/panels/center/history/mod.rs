@@ -14,6 +14,7 @@ use hn_cache::ReadMark;
 
 use super::card_nav::{self, CardNav};
 mod calendar;
+mod csv;
 mod hits;
 mod later;
 mod rows;
