@@ -64,6 +64,7 @@ pub mod retitled;
 pub mod revisit;
 pub mod rising;
 pub mod saved_searches;
+pub mod search_alerts;
 pub mod settings_tab;
 pub mod site_time;
 pub mod snooze;
@@ -127,6 +128,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     folder_sync::init(cx);
     watching::init(cx);
     filters::init(cx);
+    search_alerts::init(cx);
     saved_searches::init(cx);
     quiet::init(cx);
     resume::init(cx);

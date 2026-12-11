@@ -1,0 +1,84 @@
+//! Saved search alerts: when a pinned search (see `saved_searches`) finds
+//! more new posts than it had at its last count, a system notification
+//! says how many; clicking it runs the search. The first count after
+//! starting only sets where to count from, so what came while HackerNewt
+//! was closed shows as the panel's badge, not a burst of notifications.
+//! A switch under Account turns them off, kept in the cache's settings.
+
+use std::collections::HashMap;
+
+use gpui_kit::{App, Global, SystemNotification};
+
+use super::{AppState, saved_searches};
+use crate::util::format::noun;
+
+const ON: &str = "search_alerts";
+const TAG: &str = "search:";
+
+#[derive(Default)]
+struct Alerts {
+    on: bool,
+    /// Each search's count as last seen this session.
+    counts: HashMap<String, u64>,
+}
+
+impl Global for Alerts {}
+
+pub fn init(cx: &mut App) {
+    let on = AppState::hub(cx).store().setting(ON).unwrap_or(true);
+    cx.set_global(Alerts { on, counts: HashMap::new() });
+}
+
+/// Whether saved searches notify.
+pub fn on(cx: &App) -> bool {
+    cx.try_global::<Alerts>().is_none_or(|a| a.on)
+}
+
+pub fn set_on(on: bool, cx: &mut App) {
+    cx.default_global::<Alerts>().on = on;
+    if crate::demo::get(cx).is_none()
+        && let Err(err) = AppState::hub(cx).store().set_setting(ON, &on)
+    {
+        log::warn!("could not save the saved-search alert switch: {err}");
+    }
+    cx.refresh_windows();
+}
+
+/// How many are new to tell about, going from `before` to `now`.
+pub fn news(before: Option<u64>, now: u64) -> u64 {
+    before.map_or(0, |b| now.saturating_sub(b))
+}
+
+/// `text` now has `total` new posts: tell about the ones since last time.
+pub fn counted(text: &str, total: u64, cx: &mut App) {
+    if !cx.has_global::<Alerts>() {
+        return;
+    }
+    let before = cx.global_mut::<Alerts>().counts.insert(text.to_string(), total);
+    let new = news(before, total);
+    if new == 0 || !on(cx) || crate::demo::get(cx).is_some() {
+        return;
+    }
+    let body = format!("{new} new {} your saved search. Click to see them.", noun(new as usize, "post matches", "posts match"));
+    let note = SystemNotification { tag: format!("{TAG}{text}").into(), title: format!("New for “{text}”").into(), body: body.into(), actions: Vec::new() };
+    crate::state::quiet::show(note, ("saved search", "saved searches"), cx);
+}
+
+/// Clicking a notification with `tag`: if it's a saved search's, run it
+/// and say so.
+pub fn open(tag: &str, cx: &mut App) -> bool {
+    let Some(text) = tag.strip_prefix(TAG) else { return false };
+    saved_searches::opened(text, cx);
+    crate::panels::titlebar::ask(text.to_string(), cx);
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn tells_only_about_growth_after_the_first_count() {
+        assert_eq!(super::news(None, 9), 0);
+        assert_eq!(super::news(Some(2), 5), 3);
+        assert_eq!(super::news(Some(5), 0), 0);
+    }
+}
