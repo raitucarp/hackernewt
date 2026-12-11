@@ -7,6 +7,7 @@ pub mod badges;
 pub mod banner;
 pub mod chip;
 pub mod code_copy;
+pub mod copy_key_entry;
 pub mod credits;
 pub mod domain;
 pub mod edit_diff;
