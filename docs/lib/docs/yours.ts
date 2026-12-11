@@ -206,6 +206,7 @@ export const yours: DocPage[] = [
           { name: "Comment columns", how: "Click", does: "How many columns the comment cards are laid out in: 1 to 4 (3 by default). Narrow windows use fewer, never narrower than 280 px." },
           { icon: "link", name: "Link previews", how: "Click", does: "Images and descriptions from linked pages (on)." },
           { icon: "play", name: "Pictures in comments", how: "Click", does: "Images a comment links to, and thumbnails of YouTube videos, under the comment (on). See [Pictures in comments](/docs/threads/#pictures)." },
+          { icon: "check", name: "Fold one-line replies", how: "Click", does: "Folds short replies nobody answered into one line (off). See [Folding one-line replies](/docs/threads/#fold-short)." },
           { icon: "eye-off", name: "Only new to this feed", how: "Click", does: "Leaves out of a feed the stories another feed showed you first (off). See [Only new to this feed](/docs/feeds/#only-new)." },
           { icon: "trend", name: "Score trends", how: "Click", does: "The small line beside each story's points and the “How this story grew” card on its page (on). See [Score trends](/docs/score-trends/)." },
         ],
@@ -355,12 +356,13 @@ export const yours: DocPage[] = [
         id: "snooze",
         title: "Snoozing a story",
         body: [
-          "Not today? Right-click a story and choose **Follow & mute ▸** → **Snooze ▸** → **For a day**, **For 3 days** or **For a week**. It leaves the feeds, boards and Rising like a muted story, says **Snoozed until tomorrow** (or **for 3 days**) with **Undo**, and comes back by itself when its time is up. A snoozed story you open from elsewhere has **Wake this story** in the same place, to bring it back now.",
+          "Not today? Right-click a story and choose **Follow & mute ▸** → **Snooze ▸** → **For a day**, **For 3 days** or **For a week**, or, under those, until a time: **Until this evening** (19:00, offered before 17:00), **Until the weekend** (Saturday 09:00, offered Monday to Friday) or **Until Monday morning** (08:00). It leaves the feeds, boards and Rising like a muted story, says **Snoozed until tomorrow** (or **for 3 days**) with **Undo**, and comes back by itself when its time is up. A snoozed story you open from elsewhere has **Wake this story** in the same place, to bring it back now.",
           "**Settings → Mute & highlight** says how many are snoozed, for example **2 stories are snoozed, out of your feeds until their time is up**, with **Wake them all**.",
         ],
-        shot: { file: "menu-snooze.webp", alt: "A story's menu with Follow & mute open and Snooze beside it: For a day, For 3 days and For a week" },
+        shot: { file: "menu-snooze.webp", alt: "A story's menu with Follow & mute open and Snooze beside it: For a day, For 3 days and For a week, then Until the weekend and Until Monday morning" },
         controls: [
           { icon: "later", name: "Snooze ▸ For a day / For 3 days / For a week", how: "Right-click a story → Follow & mute ▸", does: "Hides it until then, with **Undo**." },
+          { icon: "clock", name: "Until this evening / Until the weekend / Until Monday morning", how: "Right-click a story → Follow & mute ▸ Snooze ▸", does: "Hides it until that time; the message names it, for example **Snoozed until Saturday morning**." },
           { icon: "bell", name: "Wake this story", how: "Right-click a snoozed story → Follow & mute ▸", does: "Brings it back now." },
           { icon: "bell", name: "Wake them all", how: "Click", does: "In **Settings → Mute & highlight**: brings every snoozed story back." },
         ],
@@ -446,6 +448,7 @@ export const yours: DocPage[] = [
         body: [
           "Under the browser choices, **Copy formats** adds your own lines to a story's **Copy ▸** menu. Give a format a name and a line with placeholders, press **Enter** or **Add**, and the menu offers **Copy as <name>**. The placeholders are `{title}`, `{url}` (the article, or the thread for an Ask HN), `{hn}` (the Hacker News link), `{site}`, `{author}`, `{points}`, `{comments}` and `{id}`; a line needs at least one.",
           "Each format shows how it fills in for an example story, for example **Copy as Slack** with `*Show HN: Driftwood* https://driftwoodnotes.app/ (742 points, 16 comments)`. Adding one under a name you already used replaces it.",
+          "The first nine have keys: select a story with **j** and **k** and press **Ctrl+Shift+1** for the first format, up to **Ctrl+Shift+9** (**⌘⇧1** to **⌘⇧9** on macOS). Each format's name shows its key, for example **Slack · Ctrl+Shift+1**. See [Copy the selected story](/docs/shortcuts/#copy-keys).",
         ],
         shot: { file: "copy-formats.webp", alt: "Settings, Browser: Copy formats with Copy as Slack and Copy as Reading list, each filled in for the Driftwood story with a Remove button, and boxes for a name and a line with an Add button" },
         controls: [
@@ -477,7 +480,7 @@ export const yours: DocPage[] = [
         id: "tray",
         title: "The tray icon",
         body: [
-          "HackerNewt's icon sits in the tray while it runs. Hover it for a summary, for example **HackerNewt: 3 unread replies, 2 new posts from people you follow**, or **HackerNewt: nothing new**. On macOS the count also shows beside the icon in the menu bar.",
+          "HackerNewt's icon sits in the tray while it runs. Hover it for a summary, for example **HackerNewt: 3 unread replies, 2 new posts from people you follow**, or **HackerNewt: nothing new**. With a [daily goal](/docs/history/#goal) set, a second line says how it's going, for example **Daily goal: 3 of 5 today**, and the menu shows the same line, greyed out. On macOS the count also shows beside the icon in the menu bar.",
           "On Linux the icon is a StatusNotifierItem, which KDE Plasma, Xfce, Cinnamon and most other desktops show; on GNOME it needs the AppIndicator extension. Where no tray takes the icon, closing the window quits, even with [Keep running](#window) on, so HackerNewt never runs where you can't reach it.",
         ],
         controls: [

@@ -14,6 +14,7 @@ mod assets;
 mod demo;
 mod desktop;
 mod keys;
+mod keys_copy;
 mod keys_custom;
 mod keys_goto;
 mod logging;

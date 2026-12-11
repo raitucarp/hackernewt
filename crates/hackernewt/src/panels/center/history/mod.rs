@@ -17,6 +17,7 @@ mod hits;
 mod rows;
 mod stats;
 mod week;
+mod week_save;
 use crate::state::batch::Changed;
 use crate::state::{AppState, reading};
 use crate::theme::Palette;

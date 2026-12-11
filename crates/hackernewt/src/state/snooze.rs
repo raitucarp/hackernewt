@@ -1,7 +1,8 @@
 //! Snoozed stories: a story you put off leaves the feeds, the boards,
-//! Rising and Live activity for a day, three days or a week, then comes
-//! back by itself. Its thread still opens from anywhere else. Kept in the
-//! cache's settings until it wakes.
+//! Rising and Live activity for a day, three days, a week, or until this
+//! evening, the weekend or Monday morning, then comes back by itself. Its
+//! thread still opens from anywhere else. Kept in the cache's settings
+//! until it wakes.
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -10,6 +11,9 @@ use gpui_kit::{App, Global};
 use hn_api::{Item, ItemId};
 
 use super::AppState;
+
+#[path = "snooze_when.rs"]
+pub mod when;
 
 const KEY: &str = "snoozed";
 const DAY: i64 = 86_400;
@@ -61,10 +65,14 @@ pub fn phrase(days: i64) -> String {
 
 /// Snooze `story` for `days`; says what happened.
 pub fn snooze(story: &Item, days: i64, cx: &mut App) -> String {
-    let until = hn_cache::now() + days * DAY;
-    cx.default_global::<Snoozed>().0.insert(story.id, until);
+    until(story, hn_cache::now() + days * DAY, &phrase(days), cx)
+}
+
+/// Snooze `story` until the second `at`; `said` is how the message puts it.
+pub fn until(story: &Item, at: i64, said: &str, cx: &mut App) -> String {
+    cx.default_global::<Snoozed>().0.insert(story.id, at);
     save(cx);
-    format!("Snoozed {}", phrase(days))
+    format!("Snoozed {said}")
 }
 
 /// Bring `id` back now.

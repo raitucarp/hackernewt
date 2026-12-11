@@ -63,6 +63,22 @@ pub fn progress(read: u32, goal: u32) -> Option<String> {
     }
 }
 
+/// The tray's line: "Daily goal: 3 of 5 today", "Daily goal met: 6 of 5
+/// today", or nothing when off.
+pub fn tray_line(read: u32, goal: u32) -> Option<String> {
+    match goal {
+        0 => None,
+        g if read >= g => Some(format!("Daily goal met: {read} of {g} today")),
+        g => Some(format!("Daily goal: {read} of {g} today")),
+    }
+}
+
+/// The tray's line for today.
+pub fn tray_now(cx: &App) -> Option<String> {
+    let goal = get(cx);
+    if goal == 0 { None } else { tray_line(today(cx), goal) }
+}
+
 /// After a visit: say so if it just met today's goal.
 pub fn after_visit(cx: &mut App) {
     let goal = get(cx);
@@ -94,5 +110,7 @@ mod tests {
         assert_eq!(progress(2, 0), None);
         assert_eq!(progress(2, 5).as_deref(), Some("2 of 5 today"));
         assert_eq!(progress(6, 5).as_deref(), Some("Goal met: 6 of 5 today"));
+        assert_eq!(tray_line(2, 5).as_deref(), Some("Daily goal: 2 of 5 today"));
+        assert_eq!(tray_line(5, 5).as_deref(), Some("Daily goal met: 5 of 5 today"));
     }
 }

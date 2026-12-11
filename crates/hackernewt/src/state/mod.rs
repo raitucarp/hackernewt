@@ -5,6 +5,7 @@ pub mod account;
 pub mod article_search;
 pub mod articles;
 pub mod batch;
+pub mod catch_up;
 pub mod collections;
 pub mod comment_media;
 pub mod copy_formats;
@@ -41,6 +42,7 @@ pub mod prefs;
 mod previews;
 pub mod progress;
 pub mod quiet;
+pub mod read_by;
 pub mod read_later;
 pub mod reading;
 pub mod reading_goal;
@@ -51,6 +53,7 @@ pub mod recent_searches;
 pub mod related;
 pub mod reminders;
 pub mod resume;
+pub mod retitled;
 pub mod rising;
 pub mod saved_searches;
 pub mod settings_tab;
@@ -109,6 +112,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     word_alerts::init(cx);
     feed_rss::init(cx);
     edits::init(cx);
+    retitled::init(cx);
     folder_sync::init(cx);
     watching::init(cx);
     filters::init(cx);
@@ -123,10 +127,12 @@ pub fn init(hub: Hub, cx: &mut App) {
     muted_chains::init(cx);
     weekly::init(cx);
     pinned::init(cx);
+    tabs::init(cx);
     snooze::init(cx);
     crate::ui::menu_recent::init(cx);
     copy_formats::init(cx);
     reading_goal::init(cx);
+    read_by::init(cx);
     progress::init(cx);
 }
 

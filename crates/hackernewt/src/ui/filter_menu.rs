@@ -75,7 +75,8 @@ pub fn add(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<P
     snoozing(menu.separator(), item, window, cx)
 }
 
-/// Snooze ▸ (a day, 3 days, a week), or Wake this story for one snoozed.
+/// Snooze ▸ (a day, 3 days, a week, then this evening, the weekend or
+/// Monday morning while they're ahead), or Wake this story for one snoozed.
 fn snoozing(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
     let id = item.id;
     if snooze::sleeping(id, cx) {
@@ -86,10 +87,17 @@ fn snoozing(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<
     }
     let story = item.clone();
     menu.submenu_with_icon(Some(Icon::default().path(AppIcon::Later.path())), "Snooze", window, cx, move |menu, _, _| {
-        snooze::SPANS.iter().fold(menu, |menu, (days, label)| {
+        let menu = snooze::SPANS.iter().fold(menu, |menu, (days, label)| {
             let (days, story) = (*days, story.clone());
             menu.item(PopupMenuItem::new(*label).on_click(move |_, window, cx: &mut App| {
                 let said = snooze::snooze(&story, days, cx);
+                crate::ui::undo::offer(said, move |_, cx| snooze::wake(id, cx), window, cx);
+            }))
+        });
+        snooze::when::choices(&jiff::ZonedDateTime::now()).into_iter().fold(menu.separator(), |menu, (when, at)| {
+            let story = story.clone();
+            menu.item(PopupMenuItem::new(when.label()).on_click(move |_, window, cx: &mut App| {
+                let said = snooze::until(&story, at, when.phrase(), cx);
                 crate::ui::undo::offer(said, move |_, cx| snooze::wake(id, cx), window, cx);
             }))
         })

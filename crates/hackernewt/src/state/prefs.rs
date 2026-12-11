@@ -65,6 +65,8 @@ pub struct Prefs {
     pub newest_first: bool,
     /// Threads fold the comments posted before your last visit to a line.
     pub fold_read: bool,
+    /// Comments of a few words with no replies ("+1") fold to a line.
+    pub fold_short: bool,
     /// Hold system notifications from the first hour to the second (local).
     pub quiet_hours: Option<(u8, u8)>,
     /// Per feed, the fewest points a story needs to be shown.
@@ -122,6 +124,7 @@ impl Default for Prefs {
             compact_feed: false,
             newest_first: false,
             fold_read: false,
+            fold_short: false,
             min_points: Default::default(),
             max_age: Default::default(),
             quiet_hours: None,

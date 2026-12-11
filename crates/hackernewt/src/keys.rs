@@ -70,6 +70,7 @@ pub fn init(cx: &mut App) {
     // The keys you can change (palette, search, j/k, …) are bound there.
     crate::keys_custom::init(cx);
     crate::keys_goto::init(cx);
+    crate::keys_copy::init(cx);
     cx.bind_keys([
         KeyBinding::new(find, FindInThread, None),
         KeyBinding::new(text[0], TextBigger, None),

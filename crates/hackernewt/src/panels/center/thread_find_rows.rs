@@ -52,12 +52,15 @@ impl ThreadView {
             (Some(input), _, _) => div().flex_1().child(Input::new(input).appearance(false).cleanable(true)),
             (None, _, _) if find.best => div().flex_1().text_sm().text_color(p.text).child("Best of the thread: the comments that drew the most replies"),
             (None, _, Some(by)) => div().flex_1().text_sm().text_color(p.text).child(format!("Comments by {by}, who posted the story")),
+            (None, _, None) if find.span.is_some() => div().flex_1().text_sm().text_color(p.text).child(format!("Posted in {}", find.span.unwrap_or_default())),
             (None, since, None) => div().flex_1().text_sm().text_color(p.text).child(format!("New since your last visit {}", time::ago_phrase(since.unwrap_or_default()))),
         };
         let tips = if find.best {
             ["Previous comment", "Next comment"]
         } else if find.by.is_some() {
             ["Previous comment by the poster", "Next comment by the poster"]
+        } else if find.span.is_some() {
+            ["Previous comment (P)", "Next comment (N)"]
         } else if fresh {
             ["Previous new comment (P)", "Next new comment (N)"]
         } else {

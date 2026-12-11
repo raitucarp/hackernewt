@@ -297,6 +297,18 @@ export const reading: DocPage[] = [
         tip: "Reminders are kept on this computer and live through restarts. [Quiet hours](/docs/account/#quiet-hours) hold their notifications like any other.",
       },
       {
+        id: "reply-to",
+        title: "What a reply answers",
+        body: [
+          "A comment shown on its own, in Live activity, the Inbox, a profile or search results, says who it answers, for example **Replying to @ferro**. Rest the pointer on it to read the comment or post it answers in a card, without leaving the page; click it to open that one.",
+        ],
+        shot: { file: "reply-parent.webp", alt: "Live activity with the pointer on “Replying to @ferro” under oskarv's comment, and a card showing ferro's poll “Where do you keep your notes?”" },
+        controls: [
+          { icon: "comment", name: "Replying to @name", how: "Hover", does: "Shows the comment or post it answers." },
+          { icon: "comment", name: "Replying to @name", how: "Click", does: "Opens that comment's thread, or the story." },
+        ],
+      },
+      {
         id: "reply-box",
         title: "Replying",
         body: [
@@ -418,6 +430,18 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "fold-short",
+        title: "Folding one-line replies",
+        body: [
+          "Turn on **Fold one-line replies** in **Settings → Data & sync** and short replies nobody answered, four words or fewer like “+1” or “Thanks!”, fold into one line: **Short reply · brannoch · +1, works for me.** A reply with answers under it always shows in full, so a conversation never loses its start.",
+        ],
+        shot: { file: "fold-short.webp", alt: "A thread about code reviews with two folded lines, “Short reply · brannoch · +1, works for me.” and “Short reply · pellucid · Needed to hear this.”, each with a Show button" },
+        controls: [
+          { icon: "check", name: "Fold one-line replies", how: "Click", does: "In **Settings → Data & sync**, under Reading. Off by default." },
+          { icon: "eye", name: "Show", how: "Click", does: "Opens that one reply until you quit." },
+        ],
+      },
+      {
         id: "new",
         title: "New since your last visit",
         body: [
@@ -457,6 +481,27 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "latest",
+        title: "The latest comments",
+        body: [
+          "**Show new** needs a last visit. **Latest**, on the line over the replies, lists what was said lately in any thread: choose **In the last hour**, **In the last 6 hours** or **Today** (the last day).",
+          "The comments posted in that time are listed the way Show new lists new ones: oldest first, each with the replies leading to it. A bar over the thread says **Posted in the last 6 hours** and **1 of 16**, and the line over the replies counts them, for example **16 comments in the last 6 hours** (**… so far · loading 12 more comments…** while the rest of the thread loads). **N** and **P** step through them, and **Esc** closes the list.",
+        ],
+        shot: { file: "thread-latest-menu.webp", alt: "The Driftwood thread with the Latest menu open over the replies: In the last hour, In the last 6 hours, Today" },
+        controls: [
+          { icon: "clock", name: "Latest", how: "Click", does: "Opens the three spans." },
+          { name: "In the last hour / In the last 6 hours / Today", how: "Click", does: "Lists the comments posted in that time." },
+          { name: "Next / previous comment", how: "N  P  ↓  ↑", does: "Steps through the list." },
+          { name: "Close", how: "Esc  ×", does: "Back to the conversation cards." },
+        ],
+      },
+      {
+        id: "latest-list",
+        title: "Reading the latest",
+        body: ["Each comment in the list is a card with the line of replies above it showing where it was posted, so a reply deep in a long thread reads in context. Click one to open its own thread."],
+        shot: { file: "thread-latest.webp", alt: "The Driftwood thread listing the comments from the last 6 hours under the bar “Posted in the last 6 hours”, 1 of 16" },
+      },
+      {
         id: "map",
         title: "The thread's map",
         body: [
@@ -466,6 +511,17 @@ export const reading: DocPage[] = [
         controls: [
           { icon: "outline", name: "A segment", how: "Hover", does: "Who started that conversation and how many comments are in it, and how many are new, for example **@mirelle · 3 comments · 1 new**." },
           { icon: "outline", name: "A segment", how: "Click", does: "Scrolls to that reply and selects it, revealing more replies first if it's further down." },
+        ],
+      },
+      {
+        id: "map-yours",
+        title: "Your part on the map",
+        body: [
+          "Signed in, the map also shows where you took part: a segment holding a comment of yours has a white dot at its top, and its tooltip adds how many comments are yours and how many replies answer you, for example **@brannoch · 5 comments · 1 yours**. In a long thread you can find your own conversations, and the replies to them, at a glance.",
+        ],
+        shot: { file: "thread-map-yours.webp", alt: "The Driftwood thread's map with a white dot on the first segment and the tooltip “@brannoch · 5 comments · 1 yours”" },
+        controls: [
+          { icon: "outline", name: "A segment with a dot", how: "Hover", does: "Adds **N yours** and **N replies to you** to the tooltip." },
         ],
       },
       {
@@ -531,6 +587,18 @@ export const reading: DocPage[] = [
         controls: [
           { icon: "pencil", name: "Edited", how: "Click", does: "Opens the dialog; its tooltip says “Edited since HackerNewt first saw it: click to see what changed”." },
           { name: "Close", how: "Esc  ×", does: "Closes the dialog." },
+        ],
+      },
+      {
+        id: "retitled",
+        title: "Retitled stories",
+        body: [
+          "Titles on Hacker News change after posting: moderators shorten them or take out the spin, and posters fix typos. When a story's title comes back different from the one HackerNewt saw, the story gets a violet **Retitled** chip; rest the pointer on it to read what it was called, for example **Was: SQLite's WAL mode, explained**.",
+          "The first title seen is kept through later changes. Like edits, these are remembered on this computer for 30 days (the latest 300).",
+        ],
+        shot: { file: "retitled.webp", alt: "The SQLite story “A field guide to SQLite's WAL mode” with a Retitled chip and its tooltip “Was: SQLite's WAL mode, explained”" },
+        controls: [
+          { name: "Retitled", how: "Hover", does: "Shows the earlier title." },
         ],
       },
       {
@@ -676,7 +744,7 @@ export const reading: DocPage[] = [
         id: "pin",
         title: "Pinned tabs",
         body: [
-          "Right-click a tab and choose **Pin tab** to keep that thread at hand: pinned tabs move to the front of the strip, show a pin instead of the ×, and stay when the strip is full and the oldest tab would be closed. **Ctrl+W** and **Close other tabs** leave them open too; **Ctrl+W** on a pinned tab says to unpin it first. Right-click it and choose **Unpin tab** to make it an ordinary tab again. Pins last until you quit.",
+          "Right-click a tab and choose **Pin tab** to keep that thread at hand: pinned tabs move to the front of the strip, show a pin instead of the ×, and stay when the strip is full and the oldest tab would be closed. **Ctrl+W** and **Close other tabs** leave them open too; **Ctrl+W** on a pinned tab says to unpin it first. Right-click it and choose **Unpin tab** to make it an ordinary tab again. Pins are kept when you quit: the next time HackerNewt starts, the pinned threads are back at the front of the strip.",
         ],
         shot: { file: "tab-pinned.webp", alt: "The tab strip with the Driftwood thread pinned at the front, a pin in place of its close button, before two ordinary tabs" },
         controls: [

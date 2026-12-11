@@ -2,7 +2,8 @@
 //! thread opens on it, or stays when it's the post on screen, and the reply
 //! box under it comes into view with the cursor in it. Signed out, the box
 //! offers to sign in instead, and a message says so. `m` opens the
-//! selected post's menu (see `ui::key_menu`).
+//! selected post's menu (see `ui::key_menu`); Ctrl+Shift+1 to 9 copy it
+//! with a copy format (see `keys_copy`).
 
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::{App, Window};
@@ -45,6 +46,16 @@ impl Current {
         }
         if account::user(cx).is_none() {
             window.push_notification("Sign in to Hacker News to reply", cx);
+        }
+    }
+
+    /// Copy the selected story with copy format `n`, from 0.
+    pub fn copy_as(&self, n: usize, window: &mut Window, cx: &mut App) {
+        let item = self.selected(cx).and_then(|id| AppState::items(cx).read(cx).get(id).cloned()).filter(|i| i.title.is_some());
+        match (item, crate::state::copy_formats::all(cx).get(n)) {
+            (Some(item), Some(f)) => crate::ui::item_menu::copy(crate::state::copy_formats::fill(&f.line, &item), &format!("as {}", f.name), window, cx),
+            (None, _) => window.push_notification("Select a story with j or k first", cx),
+            (_, None) => window.push_notification(format!("No copy format {} yet: add one in Settings, Browser", n + 1), cx),
         }
     }
 

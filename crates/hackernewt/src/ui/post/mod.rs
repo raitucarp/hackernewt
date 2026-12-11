@@ -8,6 +8,7 @@ pub(crate) mod header;
 pub mod heated;
 mod media;
 mod muted;
+mod reply_to;
 mod title;
 
 use gpui_kit::component::menu::ContextMenuExt as _;
@@ -79,6 +80,9 @@ impl RenderOnce for PostCard {
         if self.seen && crate::state::prefs::get(cx).fold_read && !crate::state::filters::revealed(item.id, cx) {
             return muted::read_line(&item, &self.key, &p);
         }
+        if crate::state::prefs::get(cx).fold_short && muted::short(&item) && !crate::state::filters::revealed(item.id, cx) {
+            return muted::short_line(&item, &self.key, &p);
+        }
         let compact = self.density == Density::Compact;
         let avatar_px = if compact { 32. } else { 42. };
         let id = item.id;
@@ -116,7 +120,7 @@ impl RenderOnce for PostCard {
                         .text_color(p.muted)
                         .flex()
                         .gap(px(4.))
-                        .child("Replying to")
+                        .child(reply_to::words(&self.key, item.parent, &p))
                         .child(UserName::new(format!("{}-to", self.key), author.clone()).label(format!("@{author}")).color(p.ember)),
                 )
             })

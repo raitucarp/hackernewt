@@ -1,6 +1,7 @@
 //! A folded comment: one quiet line saying why (a mute rule, read on your
-//! last visit, or a conversation you muted), with Show to read it anyway
-//! (for this session; a muted conversation's replies come back with it).
+//! last visit, a conversation you muted, or a reply of a few words), with
+//! Show to read it anyway (for this session; a muted conversation's
+//! replies come back with it).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, SharedString, div, px};
@@ -25,6 +26,21 @@ pub(super) fn read_line(item: &Item, key: &str, p: &Palette) -> AnyElement {
 pub(super) fn chain_line(item: &Item, key: &str, p: &Palette) -> AnyElement {
     let start: String = crate::util::html::plain(item.text.as_deref().unwrap_or_default()).chars().take(90).collect();
     folded(item, key, format!("Muted conversation · {} · {start}", item.author()), AppIcon::Shield, p)
+}
+
+/// Words a reply can have and still fold as a one-liner.
+const SHORT: usize = 4;
+
+/// A comment of a few words that nobody answered, like "+1" or "Thanks!".
+pub(super) fn short(item: &Item) -> bool {
+    let text = crate::util::html::plain(item.text.as_deref().unwrap_or_default());
+    item.is_comment() && item.kids.is_empty() && !text.trim().is_empty() && text.split_whitespace().count() <= SHORT
+}
+
+/// A one-liner: who wrote it and what it says, which is all of it.
+pub(super) fn short_line(item: &Item, key: &str, p: &Palette) -> AnyElement {
+    let text = crate::util::html::plain(item.text.as_deref().unwrap_or_default());
+    folded(item, key, format!("Short reply · {} · {}", item.author(), text.trim()), AppIcon::Minus, p)
 }
 
 fn folded(item: &Item, key: &str, label: String, icon: AppIcon, p: &Palette) -> AnyElement {

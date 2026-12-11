@@ -96,11 +96,11 @@ pub(super) fn sync_card(prefs: &Prefs, p: &Palette) -> Div {
     card(sync_rows, p)
 }
 
-/// How many comments, how deep, how many columns, link previews, stories
-/// seen in another feed, trends.
+/// How many comments, how deep, how many columns, link previews, pictures,
+/// one-line replies, stories seen in another feed, trends.
 pub(super) fn reading_card(prefs: &Prefs, p: &Palette) -> Div {
     let (count, depth, previews, cols, trends) = (prefs.comments_per_story, prefs.chain_depth, prefs.link_previews, prefs.columns, prefs.trends);
-    let (pictures, seen) = (prefs.comment_media, prefs.hide_seen);
+    let (pictures, seen, short) = (prefs.comment_media, prefs.hide_seen, prefs.fold_short);
     let shown = if count == 0 { "Off".to_string() } else { count.to_string() };
     card(
         [
@@ -137,6 +137,13 @@ pub(super) fn reading_card(prefs: &Prefs, p: &Palette) -> Div {
                 "Pictures in comments",
                 "Images a comment links to, and thumbnails of YouTube videos, under the comment. They come from the sites the links point to.",
                 switch("comment-media", pictures, p, set(move |p| p.comment_media = !pictures)),
+                p,
+            )
+            .into_any_element(),
+            row(
+                "Fold one-line replies",
+                "Comments of four words or fewer that nobody answered, like \"+1\" or \"Thanks!\", fold to a line. Show opens one.",
+                switch("fold-short", short, p, set(move |p| p.fold_short = !short)),
                 p,
             )
             .into_any_element(),

@@ -120,6 +120,7 @@ impl ItemStore {
                 changed.push(item.id);
                 if let Some(before) = self.items.insert(item.id, item.clone()) {
                     super::edits::note(&before, &item, cx);
+                    super::retitled::note(&before, &item, cx);
                 }
             }
         }

@@ -248,6 +248,18 @@ export const you: DocPage[] = [
           "Name the file with `.json` instead to get **JSON**: a list of collections, each with its bookmarks' `id`, `title`, `by`, `url`, `hn` (the discussion), `points`, `comments`, `text`, your `note` and `saved` date, for scripts and other tools. Facts HackerNewt doesn't have for an item (one never loaded, for example) are left out.",
         ],
       },
+      {
+        id: "book",
+        title: "Save a collection as a book",
+        body: [
+          "The **book** button beside Export saves the collection you're looking at (or, under **All**, everything you saved) as one PDF: a list of contents, then every story with its text and the comments HackerNewt has, each starting a new page. Choose where to save it; a message says when it's written. Comments still loading are fetched as it saves, and the message says to save again in a moment for all of them.",
+          "Where no browser can print a PDF, it's saved as a web page instead, which any browser opens and prints.",
+        ],
+        shot: { file: "saved-book.webp", alt: "The Saved bar with the pointer on the book button and its tooltip “Save as a book: every story and its comments in one PDF”" },
+        controls: [
+          { icon: "news", name: "Save as a book", how: "Click", does: "Asks where, then writes the collection as one PDF." },
+        ],
+      },
     ],
   },
   {
@@ -309,6 +321,18 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "spare",
+        title: "Something that fits the time you have",
+        body: [
+          "**I have…** on the same line asks how long you have: **5 minutes**, **10 minutes** or **20 minutes**, each with how many unread stories fit, for example **10 minutes · 2 fit**. Choose one and HackerNewt opens the longest unread story that fits (the higher in the queue, of two the same) and says so, for example **About 8 min: The quiet return of server-rendered HTML**. A time nothing fits is greyed out. Stories whose article hasn't been timed yet aren't offered.",
+        ],
+        shot: { file: "later-spare.webp", alt: "Read later with the I have… menu open: 5 minutes · 1 fits, 10 minutes · 1 fits, 20 minutes · 1 fits" },
+        controls: [
+          { icon: "clock", name: "I have…", how: "Click", does: "Opens the three times." },
+          { name: "5 / 10 / 20 minutes · N fit", how: "Click", does: "Opens the longest unread story that fits." },
+        ],
+      },
+      {
         id: "tidy",
         title: "Tidying up",
         body: [
@@ -319,6 +343,19 @@ export const you: DocPage[] = [
           { icon: "check", name: "Tidy up", how: "Click", does: "Opens the two choices." },
           { name: "Remove the N you've read", how: "Click", does: "Takes the stories you've opened off the queue." },
           { name: "Remove the N saved over a month ago", how: "Click", does: "Takes the stories queued more than 30 days ago off the queue." },
+        ],
+      },
+      {
+        id: "read-by",
+        title: "Read by a date",
+        body: [
+          "Give a queued story a date: right-click it and choose **Save ▸ Read by ▸** **Today**, **Tomorrow**, **This Friday** (offered Monday to Thursday) or **In a week**. Its card in Read later gets a chip, for example **Read by Sunday**; it turns orange on the day (**Read by today**) and says **Overdue since yesterday** once it's past. **No date** takes the date off; so does taking the story out of Read later.",
+          "When HackerNewt starts with stories due, a message says so after a few seconds, for example **2 stories in Read later due today**.",
+        ],
+        shot: { file: "read-by.webp", alt: "Read later with a story's menu open at Save ▸ Read by ▸: Today, Tomorrow, In a week, and the cards' chips Read by today and Read by Sunday" },
+        controls: [
+          { icon: "bell", name: "Read by ▸", how: "Right-click a queued story → Save ▸", does: "**Today**, **Tomorrow**, **This Friday**, **In a week**; **No date** once one is set." },
+          { icon: "bell", name: "Read by … (chip)", how: "Look", does: "On the card in Read later: orange when due or overdue." },
         ],
       },
       {
@@ -374,6 +411,21 @@ export const you: DocPage[] = [
           { icon: "eye", name: "Watching (left panel)", how: "Click", does: "Opens the Watching page. The eye fills in while the page is open. When watched stories have new comments, the row shows how many stories, for example **2 stories with new comments**, with a badge." },
           { name: "A card", how: "Click", does: "Opens the story, which marks its comments read." },
           { icon: "eye-on", name: "Lit eye on a card", how: "Click", does: "Stops watching; the card leaves the page." },
+        ],
+      },
+      {
+        id: "catch-up",
+        title: "Catching up",
+        body: [
+          "When watched stories have new comments, **Catch up** at the right of the header goes through them one after another, the most new comments first. Each opens with its new comments tagged **New** (and [Show new](/docs/threads/#new) ready), under a bar that says where you are: **Catching up · 1 of 2 · next: Our build cache got 40× faster…**.",
+          "**Next thread** moves on; opening a story counts as reading it, so it leaves the list behind it. On the last one the bar says **the last one** and **Done** ends it, with the message **All caught up**. **Stop** ends it where you are.",
+        ],
+        shot: { file: "catch-up.webp", alt: "The tool thread opened by Catch up, with the bar “Catching up · 1 of 2 · next: Our build cache got 40× faster when we stopped hashing timestamps”, Stop and Next thread" },
+        controls: [
+          { icon: "play", name: "Catch up", how: "Click", does: "On the Watching page's header, when any watched story has new comments: opens the first." },
+          { icon: "chevron-right", name: "Next thread", how: "Click", does: "Opens the next watched story with new comments." },
+          { icon: "check", name: "Done", how: "Click", does: "On the last one: ends it, saying **All caught up**." },
+          { icon: "close", name: "Stop", how: "Click", does: "Ends it and leaves you on the thread." },
         ],
       },
       {
@@ -488,11 +540,13 @@ export const you: DocPage[] = [
         title: "Your week",
         body: [
           "A line over the list sums up the last seven days, for example **Your week: 12 stories read · up 20% on the week before**. Click **See your week** for the card: stories read against the week before, your busiest day, how many articles you read and how long they were, the highlights you kept, and the sites you read most. **Hide** folds it back into the line.",
+          "**Save as Markdown** writes the week to a file you choose (in Documents, for example “My week to 2026-12-11.md”): the card's numbers, then **Read** and **Saved**, every story you opened and every post you saved in those seven days, newest first, each a link to its page. Paste it into a journal or a notes app.",
           "On Sunday evening (from 18:00, once a week) HackerNewt sends the same summary as a system notification, **Your week: 12 stories read**, when it's in the background; clicking it opens the card. Turn it off with **Weekly report** in **Settings → Account**.",
         ],
         shot: { file: "history-week.webp", alt: "History with the Your week card open: stories read, busiest day, articles, highlights kept and the top sites, with a Hide button" },
         controls: [
           { icon: "chart", name: "See your week", how: "Click", does: "Opens the card." },
+          { icon: "download", name: "Save as Markdown", how: "Click", does: "Asks where, then writes the week as a Markdown file; a message names it." },
           { icon: "close", name: "Hide", how: "Click", does: "Folds it back into one line." },
           { icon: "globe", name: "A site", how: "Click", does: "Opens the [site view](/docs/domains/)." },
           { icon: "bell", name: "Weekly report", how: "Click", does: "In **Settings → Account**: the Sunday notification, on or off. On by default." },

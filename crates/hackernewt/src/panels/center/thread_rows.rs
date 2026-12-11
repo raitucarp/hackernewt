@@ -1,7 +1,9 @@
 //! Drawing a thread's rows: parents, the post, its growth, reading mode's
 //! article, the reply box, and the replies or what find turned up; beside
-//! them, the thread's map (see `thread_map`).
+//! them, the thread's map (see `thread_map`); over them, Catch up's bar.
 
+#[path = "thread_catch_up.rs"]
+mod catch_up;
 #[path = "thread_map.rs"]
 mod map;
 
@@ -87,7 +89,7 @@ impl Render for ThreadView {
         let bar = self.find_bar(cx);
         // Reading width: the thread keeps a column of its own in the middle.
         let column = div().size_full().flex().flex_col().when_some(crate::state::prefs::get(cx).reading_width.max(), |el, w| el.max_w(px(w)));
-        let column = column.children(bar).child(body);
+        let column = column.children(self.catch_up_bar(cx)).children(bar).child(body);
         div().size_full().flex().justify_center().capture_key_down(cx.listener(Self::find_key)).child(column).into_any_element()
     }
 }

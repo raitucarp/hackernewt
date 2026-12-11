@@ -56,8 +56,10 @@ pub fn copy(text: String, what: &str, window: &mut Window, cx: &mut App) {
 pub fn for_item(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
     let id = item.id;
     let json = serde_json::to_string_pretty(item).unwrap_or_default();
-    let found = menu_recent::collect(|| drop(PopupMenu::build(window, cx, |m, w, cx| super::item_groups::add(m, item, w, cx))));
-    let recent = menu_recent::pick(found, menu_recent::labels(cx));
+    let recent = match menu_recent::on(cx) {
+        true => menu_recent::pick(menu_recent::collect(|| drop(PopupMenu::build(window, cx, |m, w, cx| super::item_groups::add(m, item, w, cx)))), menu_recent::labels(cx)),
+        false => Vec::new(),
+    };
     let mut menu = menu.item(entry("Open thread", AppIcon::Thread, move |_, cx| AppState::go(Route::Item(id), cx))).separator();
     if !recent.is_empty() {
         menu = recent.into_iter().fold(menu.label("Recent"), |menu, (label, icon, run)| menu.item(shown(label, icon, run))).separator();

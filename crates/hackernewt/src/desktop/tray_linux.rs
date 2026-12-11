@@ -1,8 +1,8 @@
 //! The tray icon on Linux: a StatusNotifierItem over D-Bus (KDE Plasma,
 //! GNOME with the AppIndicator extension, Xfce, Cinnamon, …) through
 //! ksni, which needs no GTK. As on Windows, its tooltip and menu say how
-//! many replies are unread and how many new posts people you follow have
-//! made; clicking it brings the window forward; the menu opens Inbox,
+//! many replies are unread, how many new posts people you follow have
+//! made and how today's reading goal stands; clicking it brings the window forward; the menu opens Inbox,
 //! Following, or quits. A desktop with no tray host just has no icon.
 
 use std::time::Duration;
@@ -12,7 +12,7 @@ use ksni::blocking::{Handle, TrayMethods as _};
 use ksni::menu::{MenuItem, StandardItem};
 
 use super::Signal;
-use crate::state::{Route, follows, inbox};
+use crate::state::{Route, follows, inbox, reading_goal};
 
 /// The icon's side, in pixels, scaled down from the bundled 256.
 const SIDE: usize = 64;
@@ -22,6 +22,8 @@ struct Newt {
     tx: flume::Sender<Signal>,
     replies: usize,
     posts: usize,
+    /// Today's reading goal, when one is set.
+    goal: Option<String>,
     icon: Vec<ksni::Icon>,
 }
 
@@ -49,6 +51,12 @@ impl ksni::Tray for Newt {
             (0, f) => format!("{} from people you follow", plural(f, "new post", "new posts")),
             (r, f) => format!("{}, {} from people you follow", plural(r, "unread reply", "unread replies"), plural(f, "new post", "new posts")),
         };
+        let description = self.goal.as_ref().map_or(description.clone(), |goal| {
+            format!(
+                "{description}
+{goal}"
+            )
+        });
         ksni::ToolTip { title: "HackerNewt".into(), description, ..Default::default() }
     }
 
@@ -82,6 +90,7 @@ impl ksni::Tray for Newt {
             MenuItem::Separator,
             item(inbox, || Signal::Go(Route::Inbox)),
             item(following, || Signal::Go(Route::Following)),
+            StandardItem { label: self.goal.clone().unwrap_or_else(|| "Daily goal: off (set one on History)".into()), enabled: false, ..Default::default() }.into(),
             MenuItem::Separator,
             item("Quit HackerNewt".into(), || Signal::Quit),
         ]
@@ -93,7 +102,7 @@ struct Tray {
     handle: Option<Handle<Newt>>,
     /// The tray is being started on another thread.
     starting: bool,
-    shown: (usize, usize),
+    shown: (usize, usize, Option<String>),
 }
 
 impl Global for Tray {}
@@ -119,7 +128,7 @@ pub(super) fn init(tx: flume::Sender<Signal>, cx: &mut App) {
 
 /// Show or hide the icon as the setting says, and bring its counts up to date.
 fn sync(tx: &flume::Sender<Signal>, cx: &mut App) {
-    let (wanted, counts) = (super::get(cx).tray, (inbox::unread(cx), follows::unseen_count(cx)));
+    let (wanted, counts) = (super::get(cx).tray, (inbox::unread(cx), follows::unseen_count(cx), reading_goal::tray_now(cx)));
     let tray = cx.global::<Tray>();
     if !wanted {
         if let Some(handle) = &tray.handle {
@@ -130,7 +139,7 @@ fn sync(tx: &flume::Sender<Signal>, cx: &mut App) {
     }
     if tray.handle.is_none() && !tray.starting {
         cx.update_global::<Tray, _>(|tray, _| tray.starting = true);
-        let newt = Newt { tx: tx.clone(), replies: counts.0, posts: counts.1, icon: icon().into_iter().collect() };
+        let newt = Newt { tx: tx.clone(), replies: counts.0, posts: counts.1, goal: counts.2.clone(), icon: icon().into_iter().collect() };
         // Reaching D-Bus can take a moment; not on the window's thread.
         let started = cx.background_spawn(async move { newt.spawn() });
         cx.spawn(async move |cx| {
@@ -140,7 +149,8 @@ fn sync(tx: &flume::Sender<Signal>, cx: &mut App) {
         .detach();
         return;
     }
-    if tray.shown != counts && tray.handle.as_ref().and_then(|h| h.update(|newt| (newt.replies, newt.posts) = counts)).is_some() {
+    let now = counts.clone();
+    if tray.shown != counts && tray.handle.as_ref().and_then(|h| h.update(|newt| (newt.replies, newt.posts, newt.goal) = now.clone())).is_some() {
         cx.update_global::<Tray, _>(|tray, _| tray.shown = counts);
     }
 }

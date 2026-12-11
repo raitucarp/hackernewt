@@ -249,6 +249,23 @@ SHOTS = {
     "copy-formats": (["--open", "settings:browser"], [("wheel", 880, 600, -1500), ("hover", 1570, 970)]),
     "history-goal": (["--open", "history"], [("click", 1194, 301)]),
     "accent": (["--open", "settings:appearance"], [("click", 647, 352), ("hover", 1570, 970)]),
+    # Batch 7: catch up, your part on the map, the parent preview, read-by dates, the time you have,
+    # folded one-line replies, books, the copy keys, Recent's switch, Latest, retitled stories.
+    "catch-up": (["--open", "watching"], [("click", 1209, 157), ("hover", 1570, 970)]),
+    "thread-map-yours": (["--open", "item:47100001", "--as", "jun_ito"], [("hover", 1267, 200), ("hover", 1268, 200)]),
+    "reply-parent": (["--open", "feed:top"], [("hover", 1365, 482), ("hover", 1366, 482)]),
+    "read-by": (["--open", "saved:read-later"], [("right", 400, 450), ("hover", 436, 626), ("hover", 438, 626), ("hover", 620, 652), ("hover", 624, 652)]),
+    "later-spare": (["--open", "saved:read-later"], [("click", 1027, 224), ("hover", 1060, 258), ("hover", 1062, 258)]),
+    "fold-short": (
+        ["--open", "item:47090040"],
+        [("click", 1382, 24), ("click", 362, 322), ("click", 1211, 937), ("click", *BACK), ("wheel", 790, 600, -480), ("hover", 1570, 970)],
+    ),
+    "saved-book": (["--open", "saved"], [("hover", 1206, 130), ("hover", 1207, 130)]),
+    "copy-keys": (["--open", "settings:shortcuts"], [("wheel", 880, 600, -2400), ("hover", 1570, 970)]),
+    "menu-recent-off": (["--open", "settings:data"], [("wheel", 880, 600, -2500), ("hover", 1570, 970)]),
+    "thread-latest-menu": (["--open", "item:47100001"], [("wheel", 790, 600, -700), ("click", 1102, 184), ("hover", 1130, 240), ("hover", 1132, 240)]),
+    "thread-latest": (["--open", "item:47100001"], [("wheel", 790, 600, -700), ("click", 1102, 184), ("click", 1130, 240), ("hover", 1570, 970)]),
+    "retitled": (["--open", "item:47100006"], [("hover", 1213, 170), ("hover", 1214, 170)]),
 }
 # A pinned tab: the tab strip of thread-tabs, then the first tab's menu ▸ Pin tab.
 SHOTS["tab-pinned"] = (SHOTS["thread-tabs"][0], [*SHOTS["thread-tabs"][1][:-4], ("right", 400, 124), ("hover", 440, 138), ("click", 440, 138), ("hover", 1570, 970)])
