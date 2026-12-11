@@ -57,6 +57,7 @@ pub fn extras(feed: &Entity<FeedView>, p: &Palette, cx: &App) -> (Option<AnyElem
         .text_color(p.subtle)
         .child(super::feed_compact::switch(p, cx))
         .child(super::feed_points::switch(feed, p, cx))
+        .child(super::feed_age::switch(feed, p, cx))
         .child(super::stories::save_button(view.kind, super::feed_points::floor(view.kind, cx), p))
         .child(super::feed_read::switch(feed, p, cx))
         .child(live_dot(SharedString::from(format!("feed-live-{}", view.kind.key())), view.status, p))

@@ -12,6 +12,7 @@ mod domain_header;
 mod domain_stats;
 mod domain_yours;
 mod feed;
+mod feed_age;
 mod feed_compact;
 mod feed_header;
 mod feed_hidden;
