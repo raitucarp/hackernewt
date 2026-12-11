@@ -1,9 +1,11 @@
 //! Site stats on the Domain page, from the stories loaded so far (Newest
 //! or Popular): their median points, comments per story, how many reached
-//! 100 points, the top one, and who posts the site most.
+//! 100 points, the top one, who posts the site most, and how long its
+//! articles usually take to read (see `state::site_time`).
 
 use std::collections::HashMap;
 
+use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, SharedString, div, px};
 use hn_api::{Item, ItemId};
@@ -93,6 +95,10 @@ pub fn strip(ids: &[ItemId], more: bool, p: &Palette, cx: &App) -> Option<AnyEle
     if !stats.posters.is_empty() {
         let names = stats.posters.iter().map(|(name, n)| format!("{name} ({n})")).collect::<Vec<_>>().join(", ");
         row = row.child(tile("Posts it most", names, p));
+    }
+    if let Some((minutes, n)) = items.first().and_then(|i| i.domain()).and_then(|site| crate::state::site_time::typical(&site, cx)) {
+        let tip = format!("The middle of the {n} articles from here you've seen measured");
+        row = row.child(tile("Typical read", format!("{minutes} min"), p).id("domain-typical-read").tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx)));
     }
     let note = match more {
         true => format!("From the {} stories shown. Show more to count more.", stats.stories),

@@ -99,6 +99,7 @@ impl RenderOnce for PostCard {
             edited: crate::state::edits::get(item.id, cx).is_some(),
             here: crate::state::were_here::is(item.id, cx),
             reading: crate::state::reading_time::article(&item, cx),
+            typical: crate::state::reading_time::typical(&item, cx),
         };
         let edge = marks.highlight.is_some();
         let title = item.title.clone().filter(|t| !t.is_empty());

@@ -61,6 +61,8 @@ pub struct Marks {
     pub here: bool,
     /// Minutes to read its article, when known (see `state::reading_time`).
     pub reading: Option<usize>,
+    /// Otherwise what its site's articles usually take: (minutes, site, articles).
+    pub typical: Option<(usize, String, usize)>,
 }
 
 /// A small tick after the name of someone you follow.
@@ -103,6 +105,21 @@ fn edited_tag(id: hn_api::ItemId, key: &SharedString) -> impl IntoElement {
 }
 
 /// "6 min read", with a clock and a tooltip saying where it comes from.
+/// "≈ 7 min", what the site's articles usually take.
+fn typical_tag((minutes, site, n): (usize, String, usize), key: &SharedString, p: &Palette) -> impl IntoElement {
+    let tip = format!("Typical for {site}: about {minutes} min, the middle of the {n} articles you've seen measured there");
+    div()
+        .id(SharedString::from(format!("{key}-typical")))
+        .flex()
+        .flex_none()
+        .items_center()
+        .gap(px(4.))
+        .text_color(p.subtle)
+        .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+        .child(glyph(AppIcon::Clock, 12., p.subtle))
+        .child(format!("≈ {minutes} min"))
+}
+
 fn reading_tag(minutes: usize, key: &SharedString, p: &Palette) -> impl IntoElement {
     div()
         .id(SharedString::from(format!("{key}-reading")))
@@ -142,6 +159,7 @@ pub fn header(item: &Item, key: &SharedString, marks: Marks, p: &Palette) -> Any
         .child(crate::ui::ago::ago(SharedString::from(format!("{key}-time")), item.time).text_color(p.subtle))
         .when_some(item.domain(), |el, domain| el.child(div().text_color(p.subtle).child("·")).child(crate::ui::domain::link(format!("{key}-domain"), domain, p)))
         .when_some(marks.reading, |el, minutes| el.child(div().text_color(p.subtle).child("·")).child(reading_tag(minutes, key, p)))
+        .when_some(marks.typical, |el, typical| el.child(div().text_color(p.subtle).child("·")).child(typical_tag(typical, key, p)))
         .child(div().flex_1())
         .children(super::heated::tag(item, key))
         .when(marks.edited, |el| el.child(edited_tag(item.id, key)))

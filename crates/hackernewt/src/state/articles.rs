@@ -69,6 +69,9 @@ fn set(url: String, status: Status, cx: &mut App) {
     if let (Some(story), Status::Ready(article)) = (story, &status) {
         store(story, url.clone(), article.clone(), cx);
     }
+    if let Status::Ready(article) = &status {
+        super::site_time::note(&url, article.minutes(), cx);
+    }
     cx.default_global::<Articles>().by_url.insert(url, status);
     cx.refresh_windows();
 }

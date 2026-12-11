@@ -63,6 +63,7 @@ pub mod revisit;
 pub mod rising;
 pub mod saved_searches;
 pub mod settings_tab;
+pub mod site_time;
 pub mod snooze;
 pub mod submit;
 pub mod surprise;
@@ -141,6 +142,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     copy_formats::init(cx);
     reading_goal::init(cx);
     read_by::init(cx);
+    site_time::init(cx);
     caught_up::init(cx);
     read_by_alert::init(cx);
     progress::init(cx);
