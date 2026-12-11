@@ -82,6 +82,7 @@ pub fn header(view: &DomainView, p: &Palette, cx: &mut Context<DomainView>) -> A
         .child(div().flex().items_center().gap(px(14.)).child(badge).child(title).child(actions))
         .child(sorts)
         .children(super::domain_stats::strip(&view.ids, (view.ids.len() as u64) < view.total, p, cx))
+        .child(super::domain_yours::line(&view.domain, p, cx))
         .into_any_element()
 }
 

@@ -21,6 +21,17 @@ use crate::state::batch::Changed;
 use crate::state::{AppState, reading};
 use crate::theme::Palette;
 
+/// Words to put in the search box next time History draws, from a site's
+/// page ("In History").
+struct Asked(Option<String>);
+
+impl gpui_kit::Global for Asked {}
+
+/// Open History searching for `words`.
+pub fn search_for(words: &str, cx: &mut App) {
+    cx.set_global(Asked(Some(words.to_string())));
+}
+
 /// The most visits listed; older ones are still remembered.
 const SHOWN: usize = 500;
 
@@ -116,7 +127,12 @@ impl HistoryView {
 }
 
 impl Render for HistoryView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Some(words) = cx.try_global::<Asked>().and_then(|a| a.0.clone()) {
+            cx.set_global(Asked(None));
+            self.filter.update(cx, |f, cx| f.set_value(words, window, cx));
+            self.search(cx);
+        }
         let p = *Palette::get(cx);
         let shown = self.shown(cx);
         let filtering = !self.filter.read(cx).value().trim().is_empty();

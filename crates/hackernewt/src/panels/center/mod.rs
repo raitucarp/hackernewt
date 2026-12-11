@@ -10,6 +10,7 @@ mod current;
 mod domain;
 mod domain_header;
 mod domain_stats;
+mod domain_yours;
 mod feed;
 mod feed_compact;
 mod feed_header;
@@ -24,7 +25,7 @@ mod following_parts;
 mod header;
 mod hiring;
 mod hiring_card;
-mod history;
+pub mod history;
 mod inbox;
 mod inbox_posts;
 mod inbox_welcome;
@@ -149,9 +150,7 @@ impl CenterPanel {
         self.focus.focus(window, cx);
         cx.notify();
     }
-}
 
-impl CenterPanel {
     /// Give the reading keys back to this panel.
     pub fn focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.focus.focus(window, cx);
