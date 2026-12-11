@@ -1,5 +1,6 @@
 //! The tray icon (the menu bar on macOS): its tooltip and menu say how many
-//! replies are unread and how many new posts people you follow have made.
+//! replies are unread, how many new posts people you follow have made, and
+//! how today's reading goal stands, when one is set.
 //! Clicking it brings the window forward; the menu opens Inbox, Following,
 //! or quits.
 
@@ -10,13 +11,15 @@ use tray_icon::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
 use super::Signal;
-use crate::state::{Route, follows, inbox};
+use crate::state::{Route, follows, inbox, reading_goal};
 
 struct Tray {
     icon: Option<TrayIcon>,
     menu: Menu,
     replies: MenuItem,
     following: MenuItem,
+    /// Today's reading goal, greyed out: it only reports.
+    goal: MenuItem,
     /// The tooltip last set, so it is only set again when it changes.
     shown: String,
 }
@@ -46,13 +49,14 @@ pub(super) fn init(tx: flume::Sender<Signal>, cx: &mut App) {
     }));
     let replies = MenuItem::with_id("replies", "Inbox", true, None);
     let following = MenuItem::with_id("following", "Following", true, None);
+    let goal = MenuItem::with_id("goal", "Daily goal: off", false, None);
     let menu = Menu::new();
     let open = MenuItem::with_id("open", "Open HackerNewt", true, None);
     let quit = MenuItem::with_id("quit", "Quit HackerNewt", true, None);
-    if let Err(err) = menu.append_items(&[&open, &PredefinedMenuItem::separator(), &replies, &following, &PredefinedMenuItem::separator(), &quit]) {
+    if let Err(err) = menu.append_items(&[&open, &PredefinedMenuItem::separator(), &replies, &following, &goal, &PredefinedMenuItem::separator(), &quit]) {
         log::warn!("could not build the tray menu: {err}");
     }
-    cx.set_global(Tray { icon: None, menu, replies, following, shown: String::new() });
+    cx.set_global(Tray { icon: None, menu, replies, following, goal, shown: String::new() });
     sync(cx);
     cx.observe_global::<super::prefs::Desktop>(sync).detach();
     // The counts change as replies and posts arrive; a glance every few seconds is plenty.
@@ -79,6 +83,13 @@ fn sync(cx: &mut App) {
         (0, f) => format!("HackerNewt: {} from people you follow", plural(f, "new post", "new posts")),
         (r, f) => format!("HackerNewt: {}, {} from people you follow", plural(r, "unread reply", "unread replies"), plural(f, "new post", "new posts")),
     };
+    let goal = reading_goal::tray_now(cx);
+    let tip = goal.as_ref().map_or(tip.clone(), |goal| {
+        format!(
+            "{tip}
+{goal}"
+        )
+    });
     cx.update_global::<Tray, _>(|tray, _| {
         if !wanted {
             tray.icon = None;
@@ -96,6 +107,7 @@ fn sync(cx: &mut App) {
         } else {
             format!("Inbox: {}", plural(replies, "unread reply", "unread replies"))
         });
+        tray.goal.set_text(goal.as_deref().unwrap_or("Daily goal: off (set one on History)"));
         tray.following.set_text(if posts == 0 {
             "Following: nothing new".to_string()
         } else {
