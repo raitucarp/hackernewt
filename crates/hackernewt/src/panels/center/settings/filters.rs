@@ -31,6 +31,9 @@ fn placeholder(kind: Kind) -> &'static str {
     }
 }
 
+#[path = "mute_preview.rs"]
+mod mute_preview;
+
 impl FiltersPane {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let mut subs = Vec::new();
@@ -41,8 +44,11 @@ impl FiltersPane {
                     let kind = *kind;
                     let input = cx.new(|cx| InputState::new(window, cx).placeholder(placeholder(kind)));
                     subs.push(cx.subscribe_in(&input, window, move |this, _, event: &InputEvent, window, cx| {
-                        if let InputEvent::PressEnter { .. } = event {
-                            this.add(which, kind, window, cx);
+                        match event {
+                            InputEvent::PressEnter { .. } => this.add(which, kind, window, cx),
+                            // What a word would hide shows as it's typed.
+                            InputEvent::Change if which == Which::Mute => cx.notify(),
+                            _ => {}
                         }
                     }));
                     input
@@ -95,6 +101,7 @@ impl Render for FiltersPane {
             .child(heading("Mute", &p))
             .child(about("Stories that match are left out of every feed, the boards, Rising and Live activity. Their threads still open from a link."))
             .child(self.list(Which::Mute, &p, cx))
+            .children(Kind::ALL.iter().filter_map(|kind| mute_preview::line(*kind, &self.input(Which::Mute, *kind).read(cx).value(), &p, cx)))
             .child(card(
                 [row(
                     "Also hide comments",

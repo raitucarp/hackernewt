@@ -59,6 +59,11 @@ impl ItemStore {
         self.items.values().filter(|i| hn_cache::history::tracked(i) && i.title.is_some())
     }
 
+    /// Every loaded item: stories, comments and the rest.
+    pub fn all(&self) -> impl Iterator<Item = &Item> {
+        self.items.values()
+    }
+
     /// Who posted the story `id` sits under, walking up loaded parents.
     pub fn poster(&self, id: ItemId) -> Option<String> {
         self.story_of(id)?.by.clone()
