@@ -114,6 +114,19 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "only-new",
+        title: "Only new to this feed",
+        body: [
+          "The feeds share many stories: a hit on Top is usually on Best too. Turn on **Only new to this feed** in **Settings → Data & sync** and a feed leaves out the stories another feed showed you first, so moving from Top to Best shows only what you haven't seen yet. Stories count as shown once a feed's page has drawn them, until you quit.",
+          "When that leaves a page empty, the [card in its place](#all-hidden) counts them, for example **5 seen in another feed**, and **Show them here too** turns the setting off.",
+        ],
+        shot: { file: "feed-seen.webp", alt: "Best Stories opened after Top Stories with Only new to this feed on: the stories Top already showed are left out" },
+        controls: [
+          { icon: "eye-off", name: "Only new to this feed", how: "Click", does: "The switch in **Settings → Data & sync → Reading**. Off by default." },
+          { icon: "swap", name: "Show them here too", how: "Click", does: "On the card for an empty page: turns **Only new to this feed** off." },
+        ],
+      },
+      {
         id: "mark-read",
         title: "Mark a feed as read",
         body: [
@@ -157,13 +170,14 @@ export const reading: DocPage[] = [
         id: "all-hidden",
         title: "When every story is hidden",
         body: [
-          "If [Hide read](#hide-read), a [points floor](#min-points), a [story age](#age) or your [mutes](/docs/mute-highlight/) leave nothing on a page, a card says so instead of a blank page, for example **All 5 stories on this page are hidden** over **5 under 500 points**. Its buttons undo whichever of those is hiding them.",
+          "If [Hide read](#hide-read), a [points floor](#min-points), a [story age](#age), [Only new to this feed](#only-new) or your [mutes](/docs/mute-highlight/) leave nothing on a page, a card says so instead of a blank page, for example **All 5 stories on this page are hidden** over **5 under 500 points**. Its buttons undo whichever of those is hiding them.",
         ],
         shot: { file: "feed-all-hidden.webp", alt: "Ask HN with 500+ points chosen: All 5 stories on this page are hidden, 5 under 500 points, and a Show every story button" },
         controls: [
           { icon: "eye-on", name: "Show read stories", how: "Click", does: "Turns Hide read off." },
           { icon: "trend", name: "Show every story", how: "Click", does: "Sets this feed back to Any points." },
           { icon: "clock", name: "Show any age", how: "Click", does: "Sets this feed back to Any age, when stories were too old (“3 older than a day”)." },
+          { icon: "swap", name: "Show them here too", how: "Click", does: "Turns [Only new to this feed](#only-new) off, when another feed showed them first (“5 seen in another feed”)." },
           { icon: "shield", name: "Open filters", how: "Click", does: "Opens Settings → Mute & highlight." },
           { icon: "chevron-right", name: "Next page", how: "Click", does: "When the feed has more pages." },
         ],
@@ -443,16 +457,29 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "map",
+        title: "The thread's map",
+        body: [
+          "Beside the replies, a thin strip runs the height of the thread: one segment per top-level reply, in reading order, as tall as the conversation under it, so the long arguments stand out as you scroll. A segment holding comments that are new since your last visit is orange, the rest teal, and the selected reply's segment is outlined. It shows when a thread has four top-level replies or more.",
+        ],
+        shot: { file: "thread-map.webp", alt: "The design docs thread with the map beside its replies: teal segments for the conversations you've seen, orange ones for those with new comments, and the pointer's tooltip naming who started one and how big it is" },
+        controls: [
+          { icon: "outline", name: "A segment", how: "Hover", does: "Who started that conversation and how many comments are in it, and how many are new, for example **@mirelle · 3 comments · 1 new**." },
+          { icon: "outline", name: "A segment", how: "Click", does: "Scrolls to that reply and selects it, revealing more replies first if it's further down." },
+        ],
+      },
+      {
         id: "glance",
         title: "At a glance",
         body: [
-          "**At a glance** on the line over the replies (or **Explore ▸ At a glance…** in a story's right-click menu) sums a discussion up in one dialog: how many comments by how many people, and how deep the replies go; the five people who wrote the most, each with a bar; the three comments that drew the most replies under them; and a bar for each hour after the story was posted, with the busiest one named, for example **Busiest 2–3 h after it was posted: 4 comments**. Replies that haven't loaded load while it's open, and the numbers fill in (“loading 12 more…”).",
+          "**At a glance** on the line over the replies (or **Explore ▸ At a glance…** in a story's right-click menu) sums a discussion up in one dialog: how many comments by how many people, and how deep the replies go; the five people who wrote the most, each with a bar; the three comments that drew the most replies under them; a bar for each hour after the story was posted, with the busiest one named, for example **Busiest 2–3 h after it was posted: 4 comments**; and **Words that kept coming up**, the eight words used in the most comments, each with how many used it, leaving out everyday words so what's left is what people talked about. Replies that haven't loaded load while it's open, and the numbers fill in (“loading 12 more…”).",
         ],
         shot: { file: "thread-glance.webp", alt: "At a glance for the Driftwood thread: 16 comments by 7 people, the most active people with bars, the comments that drew the most replies, comments by hour and the links shared" },
         controls: [
           { icon: "chart", name: "At a glance", how: "Click", does: "Opens the dialog." },
           { icon: "thread", name: "A comment under DREW THE MOST REPLIES", how: "Click", does: "Opens that comment as its own thread." },
           { icon: "link", name: "See the links", how: "Click", does: "Opens [Links in this thread](#links)." },
+          { icon: "search", name: "A word under WORDS THAT KEPT COMING UP", how: "Click", does: "Closes the dialog and opens [Find in thread](#find) with that word, going to the thread first if you opened the dialog elsewhere." },
         ],
       },
       {
@@ -641,8 +668,21 @@ export const reading: DocPage[] = [
           { name: "Next / previous tab", how: "Ctrl Tab  Ctrl Shift Tab", does: "Goes through the tabs, round from the last to the first. **Ctrl+PageDown** and **Ctrl+PageUp** too." },
           { name: "Close this tab", how: "Ctrl W", does: "Closes the thread on screen (⌘W on macOS)." },
           { name: "+3 on a tab", how: "Hover", does: "New comments since you left it; the tooltip says “3 new comments since you looked”." },
+          { icon: "pin", name: "A tab", how: "Right-click", does: "**Pin tab** or **Unpin tab** ([below](#pin)), **Close tab** and **Close other tabs**." },
         ],
         tip: "While two or more are open, the [command palette](/docs/command-palette/) has **Next thread tab**, **Previous thread tab** and **Close this thread tab**.",
+      },
+      {
+        id: "pin",
+        title: "Pinned tabs",
+        body: [
+          "Right-click a tab and choose **Pin tab** to keep that thread at hand: pinned tabs move to the front of the strip, show a pin instead of the ×, and stay when the strip is full and the oldest tab would be closed. **Ctrl+W** and **Close other tabs** leave them open too; **Ctrl+W** on a pinned tab says to unpin it first. Right-click it and choose **Unpin tab** to make it an ordinary tab again. Pins last until you quit.",
+        ],
+        shot: { file: "tab-pinned.webp", alt: "The tab strip with the Driftwood thread pinned at the front, a pin in place of its close button, before two ordinary tabs" },
+        controls: [
+          { icon: "pin", name: "Pin tab / Unpin tab", how: "Right-click a tab", does: "Pins it at the front, or makes it ordinary again." },
+          { icon: "close", name: "Close other tabs", how: "Right-click a tab", does: "Closes every tab but that one and the pinned ones." },
+        ],
       },
       {
         id: "reopen",

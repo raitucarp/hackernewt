@@ -22,6 +22,18 @@ export const yours: DocPage[] = [
         shot: { file: "light.webp", alt: "HackerNewt in the Ember Day light theme" },
       },
       {
+        id: "accent",
+        title: "Accent colour",
+        body: [
+          "Under the **Light and dark** card, **Accent colour** swaps the colour of buttons, links, highlights and the selected card in every theme, without changing anything else: **Theme's own** (the default), **Ember**, **Ocean**, **Teal**, **Violet**, **Rose** or **Forest**. Each has a shade for dark themes and one for light, chosen so white text on it stays readable, and each swatch is drawn in the shade for the theme on screen. The one in use has a ring and a tick. It stays as you switch themes, by hand or by the clock.",
+        ],
+        shot: { file: "accent.webp", alt: "Settings, Appearance with the Ocean accent picked: the swatches under Accent colour, and the selected theme card, buttons and highlights in blue" },
+        controls: [
+          { icon: "palette", name: "Theme's own", how: "Click", does: "Each theme's own accent (the default)." },
+          { icon: "palette", name: "Ember / Ocean / Teal / Violet / Rose / Forest", how: "Click", does: "Uses that colour in every theme." },
+        ],
+      },
+      {
         id: "light-and-dark",
         title: "Light by day, dark by night",
         body: [
@@ -194,6 +206,7 @@ export const yours: DocPage[] = [
           { name: "Comment columns", how: "Click", does: "How many columns the comment cards are laid out in: 1 to 4 (3 by default). Narrow windows use fewer, never narrower than 280 px." },
           { icon: "link", name: "Link previews", how: "Click", does: "Images and descriptions from linked pages (on)." },
           { icon: "play", name: "Pictures in comments", how: "Click", does: "Images a comment links to, and thumbnails of YouTube videos, under the comment (on). See [Pictures in comments](/docs/threads/#pictures)." },
+          { icon: "eye-off", name: "Only new to this feed", how: "Click", does: "Leaves out of a feed the stories another feed showed you first (off). See [Only new to this feed](/docs/feeds/#only-new)." },
           { icon: "trend", name: "Score trends", how: "Click", does: "The small line beside each story's points and the “How this story grew” card on its page (on). See [Score trends](/docs/score-trends/)." },
         ],
       },
@@ -327,6 +340,40 @@ export const yours: DocPage[] = [
         ],
       },
       {
+        id: "for-a-while",
+        title: "Muting for a while",
+        body: [
+          "Tired of a site or a person this week, but not for good? Right-click a story and choose **Follow & mute ▸** → **Mute for a week ▸**, then the site or **@name**. It's muted like any other, and in **Settings → Mute & highlight** its chip says how long is left, for example **driftwoodnotes.app · 7 days left**. When the week is up it comes off the list by itself (HackerNewt checks at start and every ten minutes). Removing the chip ends it early.",
+        ],
+        shot: { file: "menu-mute-week.webp", alt: "A story's menu with Follow & mute open and Mute for a week beside it, offering driftwoodnotes.app and @mirelle" },
+        controls: [
+          { icon: "clock", name: "Mute for a week ▸", how: "Right-click a story → Follow & mute ▸", does: "Its site or its poster, muted for seven days; a message confirms it, for example **Muted driftwoodnotes.app for a week**." },
+          { icon: "close", name: "× on the chip", how: "Click", does: "Unmutes it now." },
+        ],
+      },
+      {
+        id: "snooze",
+        title: "Snoozing a story",
+        body: [
+          "Not today? Right-click a story and choose **Follow & mute ▸** → **Snooze ▸** → **For a day**, **For 3 days** or **For a week**. It leaves the feeds, boards and Rising like a muted story, says **Snoozed until tomorrow** (or **for 3 days**) with **Undo**, and comes back by itself when its time is up. A snoozed story you open from elsewhere has **Wake this story** in the same place, to bring it back now.",
+          "**Settings → Mute & highlight** says how many are snoozed, for example **2 stories are snoozed, out of your feeds until their time is up**, with **Wake them all**.",
+        ],
+        shot: { file: "menu-snooze.webp", alt: "A story's menu with Follow & mute open and Snooze beside it: For a day, For 3 days and For a week" },
+        controls: [
+          { icon: "later", name: "Snooze ▸ For a day / For 3 days / For a week", how: "Right-click a story → Follow & mute ▸", does: "Hides it until then, with **Undo**." },
+          { icon: "bell", name: "Wake this story", how: "Right-click a snoozed story → Follow & mute ▸", does: "Brings it back now." },
+          { icon: "bell", name: "Wake them all", how: "Click", does: "In **Settings → Mute & highlight**: brings every snoozed story back." },
+        ],
+      },
+      {
+        id: "until",
+        title: "What's muted for a while",
+        body: [
+          "Mutes with an end show how long is left on their chip, and the snoozed stories are counted under the lists.",
+        ],
+        shot: { file: "filters-until.webp", alt: "Settings, Mute & highlight: driftwoodnotes.app under Sites with 7 days left, and the line 1 story is snoozed, out of your feeds until their time is up, with Wake them all" },
+      },
+      {
         id: "highlight",
         title: "What highlighting shows",
         body: [
@@ -375,12 +422,12 @@ export const yours: DocPage[] = [
     slug: "links",
     kind: "feature",
     title: "Browser",
-    subtitle: "Where links open",
+    subtitle: "Where links open, and how stories copy",
     icon: "browser",
     tone: "text-ember",
     group: "Make it yours",
-    intro: "Settings → **Browser** chooses the program that opens links, and whether it uses a private window.",
-    hero: { file: "settings-browser.webp", alt: "Settings, Browser: open links with, and private window" },
+    intro: "Settings → **Browser** chooses the program that opens links, and whether it uses a private window, and keeps your own copy formats.",
+    hero: { file: "settings-browser.webp", alt: "Settings, Browser: open links with, private window, and the start of Copy formats" },
     blocks: [
       {
         id: "program",
@@ -392,6 +439,25 @@ export const yours: DocPage[] = [
           { name: "Private window", how: "Click", does: "Incognito, InPrivate or a private window, for a browser chosen above." },
           { icon: "globe", name: "Test: open Hacker News", how: "Click", does: "Opens news.ycombinator.com the way links will open." },
         ],
+      },
+      {
+        id: "copy-formats",
+        title: "Copy formats",
+        body: [
+          "Under the browser choices, **Copy formats** adds your own lines to a story's **Copy ▸** menu. Give a format a name and a line with placeholders, press **Enter** or **Add**, and the menu offers **Copy as <name>**. The placeholders are `{title}`, `{url}` (the article, or the thread for an Ask HN), `{hn}` (the Hacker News link), `{site}`, `{author}`, `{points}`, `{comments}` and `{id}`; a line needs at least one.",
+          "Each format shows how it fills in for an example story, for example **Copy as Slack** with `*Show HN: Driftwood* https://driftwoodnotes.app/ (742 points, 16 comments)`. Adding one under a name you already used replaces it.",
+        ],
+        shot: { file: "copy-formats.webp", alt: "Settings, Browser: Copy formats with Copy as Slack and Copy as Reading list, each filled in for the Driftwood story with a Remove button, and boxes for a name and a line with an Add button" },
+        controls: [
+          { name: "Name, Line → Add", how: "Type", does: "Adds the format, or replaces the one with that name." },
+          { icon: "close", name: "Remove", how: "Click", does: "Takes the format out of the menu." },
+          { icon: "quill", name: "Copy as <name>", how: "Right-click a story → Copy ▸", does: "Copies the line filled in for that story." },
+        ],
+      },
+      {
+        id: "copy-menu",
+        title: "In the Copy menu",
+        shot: { file: "copy-menu.webp", alt: "A story's menu with Copy open, listing Copy as Slack and Copy as Reading list after Copy as Markdown link" },
       },
     ],
   },

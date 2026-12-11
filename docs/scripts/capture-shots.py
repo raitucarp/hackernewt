@@ -55,6 +55,11 @@ LEFT_ROW = (110, 170)  # New Stories in the left panel
 VK_F11 = 0x7A  # focus mode
 REMIND = (1125, 79)  # a thread's Remind me button
 NEW_WINDOW = (1198, 79)  # a thread's Open in a new window button
+VK_M = 0x4D  # the m key: the selected post's menu
+FIRST_CARD = (500, 156)  # the first story in Top, for its right-click menu
+FOLLOW_MUTE = [("hover", 560, 408), ("hover", 564, 408)]  # its Follow & mute ▸, under Recent
+SNOOZE = (717, 548)  # Follow & mute ▸ Snooze ▸
+MUTE_WEEK = (742, 515)  # Follow & mute ▸ Mute for a week ▸
 
 # name -> (flags, steps); a step is (action, x, y[, amount]).
 SHOTS = {
@@ -121,12 +126,12 @@ SHOTS = {
     "thread-next": (["--open", "feed:top"], [("click", 330, 78), ("key", VK_J, 1), ("key", 0x0D, 1), ("wheel", *FEED_MIDDLE, -3000), ("wheel", *FEED_MIDDLE, -3000)]),
     "feed-compact": (["--open", "feed:top"], [("click", COMPACT, 78), ("hover", 1570, 970)]),
     "palette-mark-read": (["--open", "feed:ask", "--palette", "mark"], []),
-    "thread-poster": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -420), ("click", 938, 313)]),
+    "thread-poster": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 587, 547), ("hover", 1570, 970)]),
     "hovercard-name": (["--open", "item:47100001"], [("hover", 382, 143)]),
     "history": (["--open", "history"], [("hover", 1570, 970)]),
     "feed-min-points": (["--open", "feed:top"], [("click", *ANY_POINTS)]),
     "feed-all-hidden": (["--open", "feed:ask"], [("click", *ANY_POINTS), ("click", ANY_POINTS[0] + 11, 235), ("hover", 1570, 970)]),
-    "thread-newest": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -420), ("click", 950, 314), ("hover", 1570, 970)]),
+    "thread-newest": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 830, 547), ("hover", 1570, 970)]),
     "settings-quiet": (["--open", "settings:account"], [("wheel", *FEED_MIDDLE, -1500), ("click", 1211, 906), ("wheel", *FEED_MIDDLE, -1500), ("hover", 1570, 970)]),
     "search-saved": (["--open", "feed:top", "--search", "rust"], [("click", 652, 75), ("key", 0x1B, 1), ("wheel", 140, 150, -3000), ("hover", 1570, 970)]),
     "profile-missing": (["--open", "user:nobody_here"], [("hover", 1570, 970)]),
@@ -134,7 +139,7 @@ SHOTS = {
     "thread-keys": (["--open", "item:47100001"], [("click", 800, 79), ("key", VK_J, 2)]),
     "thread-new": (["--open", "item:47100013"], [("click", 800, 79), ("wheel", *FEED_MIDDLE, -240)]),
     "highlight": (["--open", "feed:show"], []),
-    "menu-filters": (["--open", "feed:show"], [("right", 420, 433), ("hover", 460, 580), ("hover", 464, 580)]),
+    "menu-filters": (["--open", "feed:show"], [("right", 420, 433), ("hover", 460, 685), ("hover", 464, 685)]),
     "settings-rising": (["--open", "settings:data"], [("wheel", 880, 600, -400), ("click", 1210, 540), ("click", 1072, 600), ("wheel", *LEFT_NAV, -150)]),
     "split-view": (["--open", "feed:top"], [("click", COMPACT, 78), ("click", *SPLIT), ("click", *COMPACT_ROW[0]), ("hover", 1570, 970)]),
     # The tab strip appears with the second thread and moves the rows down by its height.
@@ -162,8 +167,8 @@ SHOTS = {
     "custom-feed-save": (["--open", "feed:top"], [("click", *SAVE_FEED)]),
     "history-search": (["--open", "history"], [("click", 1130, 158), ("text", "checkpoint", 0), ("hover", 1570, 970)]),
     # The outline strip and Best of thread sit on the line over the replies, under the Related discussions card.
-    "thread-outline": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("hover", 441, 567)]),
-    "thread-best": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 850, 540), ("hover", 1570, 970)]),
+    "thread-outline": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("hover", 441, 573), ("hover", 443, 573)]),
+    "thread-best": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 730, 547), ("hover", 1570, 970)]),
     # brannoch's first reply carries the demo's edit; its Edited chip opens what changed.
     "edited": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 548, 600)]),
     "settings-digest": (["--open", "settings:account"], [("wheel", 880, 600, -1500), ("click", 1210, 495), ("hover", 1570, 970)]),
@@ -180,7 +185,7 @@ SHOTS = {
     "settings-offline": (["--open", "settings:data"], [("wheel", 880, 600, -500), ("hover", 1570, 970)]),
     "highlights": (["--open", "highlights"], [("hover", 1570, 970)]),
     # brannoch's comment, its menu's "Highlight a passage…", its first two sentences and a note.
-    "highlight-picker": (["--open", "item:47100109"], [("right", 700, 300), ("hover", 740, 397), ("hover", 744, 397), ("click", 880, 429), ("click", 640, 182), ("click", 700, 214), ("click", 790, 290), ("text", "Why plain files beat a sync service", 0), ("hover", 1570, 970)]),
+    "highlight-picker": (["--open", "item:47100109"], [("right", 700, 300), ("hover", 740, 451), ("hover", 744, 451), ("click", 880, 483), ("click", 640, 182), ("click", 700, 214), ("click", 790, 290), ("text", "Why plain files beat a sync service", 0), ("hover", 1570, 970)]),
     "comment-media": (["--open", "item:47100019"], [("wheel", *FEED_MIDDLE, -900), ("hover", 1570, 970)]),
     "settings-your-shortcuts": (["--open", "settings:shortcuts"], [("wheel", 880, 600, -110), ("hover", 1570, 970)]),
     # "Open the link in your browser", Change…, then K: the dialog says Previous has it.
@@ -195,20 +200,20 @@ SHOTS = {
     "search-articles": (["--open", "feed:top", "--search", "modification time"], []),
     "highlights-folder": (["--open", "highlights"], [("click", 1208, 156)]),
     "keys-goto": (["--open", "feed:top"], [("click", 330, 78), ("key", 0x70, 1)]),
-    "thread-muted": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("right", 760, 640), ("hover", 800, 787), ("hover", 804, 787), ("click", 920, 819), ("hover", 1570, 970)]),
+    "thread-muted": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("right", 760, 640), ("hover", 822, 842), ("hover", 826, 842), ("hover", 1000, 867), ("click", 1000, 867), ("hover", 1570, 970)]),
     "comments-lit": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -700), ("hover", 1570, 970)]),
     "reading-time": (["--open", "item:47100002"], []),
     "history-week": (["--open", "history"], [("click", 1185, 241), ("hover", 1570, 970)]),
     "thread-heated": (["--open", "item:47100004"], [("hover", 1570, 970)]),
     "front-page": (["--open", "item:47100004"], [("wheel", *FEED_MIDDLE, -200), ("hover", 1570, 970)]),
-    "left-pinned": (["--open", "feed:top"], [("right", 440, 156), ("hover", 480, 253), ("hover", 484, 253), ("click", 640, 410), ("hover", 1570, 970)]),
+    "left-pinned": (["--open", "feed:top"], [("right", 440, 156), ("hover", 480, 358), ("hover", 484, 358), ("click", 640, 515), ("hover", 1570, 970)]),
     "later-listen": (["--open", "saved:read-later"], [("click", 1185, 179), ("hover", 1570, 970)]),
     "settings-theme-auto": (["--open", "settings:appearance"], [("click", 1187, 260), ("hover", 1570, 970)]),
     # Batch 5: Read later order, threads at a glance, links, back-and-forths, compare, your reading
     # from a site, code copy, story age, Surprise me, mute preview, font pairings, tabs and the menu.
-    "saved-order": (["--open", "saved:read-later"], [("hover", 564, 266), ("hover", 566, 266)]),
+    "saved-order": (["--open", "saved:read-later"], [("hover", 564, 311), ("hover", 566, 311)]),
     "thread-glance": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 1086, 550), ("hover", 1570, 970)]),
-    "thread-links": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 1086, 550), ("click", 1042, 681), ("hover", 1570, 970)]),
+    "thread-links": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 1086, 550), ("click", 1042, 742), ("hover", 1570, 970)]),
     "back-and-forth": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("right", 500, 880), ("hover", 544, 903), ("hover", 548, 903), ("click", 720, 903), ("hover", 1570, 970)]),
     "thread-compare": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -150), ("click", 1200, 706), ("hover", 1570, 970)]),
     "domain-yours": (["--open", "domain:driftwoodnotes.app"], [("hover", 1570, 970)]),
@@ -218,9 +223,35 @@ SHOTS = {
     "mute-preview": (["--open", "settings:filters"], [("click", 940, 326), ("text", "sqlite", 0), ("hover", 1570, 970)]),
     "font-pairs": (["--open", "settings:appearance"], [("hover", 900, 600), ("wheel", 900, 600, -1200), ("click", 832, 358), ("hover", 1570, 970)]),
     "tab-reopen": (["--open", "feed:top"], [("click", COMPACT, 78), ("click", *COMPACT_ROW[0]), ("click", *BACK), ("click", *COMPACT_ROW[1]), ("click", *BACK), ("click", COMPACT_ROW[2][0], COMPACT_ROW[2][1] + 41), ("click", 944, 124), ("hover", 1570, 970), ("hover", 1572, 970), ("hover", 1574, 970), ("hover", 1576, 970)]),
-    "item-menu": (["--open", "feed:top"], [("right", 500, 156), ("hover", 540, 253), ("hover", 545, 253), ("hover", 680, 278), ("hover", 684, 278)]),
+    "item-menu": (["--open", "feed:top"], [("right", 500, 156), ("hover", 540, 358), ("hover", 545, 358), ("hover", 680, 383), ("hover", 684, 383)]),
     "feed-compact-peek": (["--open", "feed:top"], [("click", COMPACT, 78), ("hover", *COMPACT_ROW[1]), ("hover", COMPACT_ROW[1][0] + 2, COMPACT_ROW[1][1])]),
+    # Batch 6: the keyboard menu, Recent, snooze, mute for a week, only-new feeds, pinned tabs,
+    # thread map, Read later tools, saving as PDF, copy formats, the daily goal and the accent.
+    "key-menu": (["--open", "feed:top"], [("click", 600, 79), ("key", VK_J, 1), ("key", VK_M, 1)]),
+    "menu-snooze": (["--open", "feed:top"], [("right", *FIRST_CARD), *FOLLOW_MUTE, ("hover", *SNOOZE), ("hover", SNOOZE[0] + 4, SNOOZE[1])]),
+    "menu-mute-week": (["--open", "feed:top"], [("right", *FIRST_CARD), *FOLLOW_MUTE, ("hover", *MUTE_WEEK), ("hover", MUTE_WEEK[0] + 4, MUTE_WEEK[1])]),
+    "filters-until": (
+        ["--open", "feed:top"],
+        [
+            *[("right", *FIRST_CARD), *FOLLOW_MUTE, ("hover", *MUTE_WEEK), ("hover", MUTE_WEEK[0] + 4, MUTE_WEEK[1]), ("hover", 933, 517), ("click", 933, 517)],
+            # The next story is watched already, so its Recent is one entry shorter: every row 25 px up.
+            *[("right", *FIRST_CARD), ("hover", 560, 383), ("hover", 564, 383), ("hover", 717, 523), ("hover", 721, 523), ("hover", 905, 549), ("click", 905, 549)],
+            ("click", 1382, 25),
+            ("click", 373, 283),
+            ("hover", 1570, 970),
+        ],
+    ),
+    "feed-seen": (["--open", "settings:data"], [("click", 1210, 937), ("click", 108, 117), ("hover", 1570, 970), ("click", 108, 228), ("hover", 1570, 970)]),
+    "thread-map": (["--open", "item:47100013"], [("hover", 1267, 700), ("hover", 1268, 700)]),
+    "later-tidy": (["--open", "saved:read-later"], [("click", 1220, 225), ("hover", 1250, 253), ("hover", 1252, 253)]),
+    "save-thread": (["--open", "feed:top"], [("click", 600, 79), ("key", VK_J, 1), ("key", VK_M, 1), ("hover", 423, 344), ("hover", 425, 345), ("hover", 567, 476), ("hover", 569, 476)]),
+    "copy-menu": (["--open", "feed:top"], [("click", 600, 79), ("key", VK_J, 1), ("key", VK_M, 1), ("hover", 423, 318), ("hover", 425, 319)]),
+    "copy-formats": (["--open", "settings:browser"], [("wheel", 880, 600, -1500), ("hover", 1570, 970)]),
+    "history-goal": (["--open", "history"], [("click", 1194, 301)]),
+    "accent": (["--open", "settings:appearance"], [("click", 647, 352), ("hover", 1570, 970)]),
 }
+# A pinned tab: the tab strip of thread-tabs, then the first tab's menu ▸ Pin tab.
+SHOTS["tab-pinned"] = (SHOTS["thread-tabs"][0], [*SHOTS["thread-tabs"][1][:-4], ("right", 400, 124), ("hover", 440, 138), ("click", 440, 138), ("hover", 1570, 970)])
 
 user32 = ctypes.windll.user32
 gdi32 = ctypes.windll.gdi32
