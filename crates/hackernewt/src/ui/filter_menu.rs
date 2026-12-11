@@ -1,15 +1,17 @@
 //! The Mute and Highlight entries of a post's right-click menu: mute or
 //! highlight a story's site, mute its author, for good or for a week
-//! (Mute for a week ▸); on a comment, mute the conversation it starts
-//! (see `state::muted_chains`). Each confirms with a toast.
+//! (Mute for a week ▸), and snooze the story itself (Snooze ▸); on a
+//! comment, mute the conversation it starts (see `state::muted_chains`).
+//! Each confirms with a toast; a snooze offers Undo.
 
 use gpui_kit::component::Icon;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
-use gpui_kit::{Context, Window};
+use gpui_kit::{App, Context, Window};
 use hn_api::Item;
 
 use crate::state::filters::{self, Kind, Which, expiry};
+use crate::state::snooze;
 use crate::ui::icons::AppIcon;
 
 fn entry(label: String, icon: AppIcon, which: Which, kind: Kind, value: String) -> PopupMenuItem {
@@ -70,5 +72,26 @@ pub fn add(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<P
             })
         });
     }
-    menu
+    snoozing(menu.separator(), item, window, cx)
+}
+
+/// Snooze ▸ (a day, 3 days, a week), or Wake this story for one snoozed.
+fn snoozing(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+    let id = item.id;
+    if snooze::sleeping(id, cx) {
+        return menu.item(PopupMenuItem::new("Wake this story").icon(Icon::default().path(AppIcon::Bell.path())).on_click(move |_, window, cx| {
+            snooze::wake(id, cx);
+            window.push_notification("It's back in your feeds", cx);
+        }));
+    }
+    let story = item.clone();
+    menu.submenu_with_icon(Some(Icon::default().path(AppIcon::Later.path())), "Snooze", window, cx, move |menu, _, _| {
+        snooze::SPANS.iter().fold(menu, |menu, (days, label)| {
+            let (days, story) = (*days, story.clone());
+            menu.item(PopupMenuItem::new(*label).on_click(move |_, window, cx: &mut App| {
+                let said = snooze::snooze(&story, days, cx);
+                crate::ui::undo::offer(said, move |_, cx| snooze::wake(id, cx), window, cx);
+            }))
+        })
+    })
 }

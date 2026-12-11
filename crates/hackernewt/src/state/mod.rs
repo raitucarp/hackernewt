@@ -51,6 +51,7 @@ pub mod resume;
 pub mod rising;
 pub mod saved_searches;
 pub mod settings_tab;
+pub mod snooze;
 pub mod submit;
 pub mod surprise;
 pub mod tabs;
@@ -119,6 +120,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     muted_chains::init(cx);
     weekly::init(cx);
     pinned::init(cx);
+    snooze::init(cx);
     crate::ui::menu_recent::init(cx);
     progress::init(cx);
 }

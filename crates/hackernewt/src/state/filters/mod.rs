@@ -95,9 +95,9 @@ pub fn lists(cx: &App) -> &Lists {
     &cx.global::<Filters>().lists
 }
 
-/// Whether `item` is muted: a story you asked not to see.
+/// Whether `item` is muted: a story you asked not to see, or snoozed.
 pub fn muted(item: &Item, cx: &App) -> bool {
-    cx.try_global::<Filters>().is_some_and(|f| f.lists.mute.find(item).is_some())
+    cx.try_global::<Filters>().is_some_and(|f| f.lists.mute.find(item).is_some()) || super::snooze::sleeping(item.id, cx)
 }
 
 /// Shown in lists: neither deleted, dead nor muted.

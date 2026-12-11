@@ -103,6 +103,7 @@ impl Render for FiltersPane {
             .child(heading("Mute", &p))
             .child(about("Stories that match are left out of every feed, the boards, Rising and Live activity. Their threads still open from a link."))
             .child(self.list(Which::Mute, &p, cx))
+            .children(super::filter_rows::snoozed(&p, cx))
             .children(Kind::ALL.iter().filter_map(|kind| mute_preview::line(*kind, &self.input(Which::Mute, *kind).read(cx).value(), &p, cx)))
             .child(card(
                 [row(
