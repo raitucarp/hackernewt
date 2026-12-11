@@ -9,6 +9,7 @@ mod composer;
 mod current;
 mod domain;
 mod domain_header;
+mod domain_reads;
 mod domain_stats;
 mod domain_yours;
 mod feed;
@@ -140,10 +141,7 @@ impl CenterPanel {
         // Beside a thread, the list it was opened from stays as it was.
         let (shown, reuse) = if self.side.is_some() { (root, true) } else { (route, returning) };
         let (current, view, title) = self.view_for(shown, reuse, window, cx);
-        self._feed = match &current {
-            Current::Feed(feed) => Some(cx.observe(feed, |_, _, cx| cx.notify())),
-            _ => None,
-        };
+        self._feed = current.feed().map(|feed| cx.observe(feed, |_, _, cx| cx.notify()));
         self.current = current;
         self.view = view;
         self.title = title;
