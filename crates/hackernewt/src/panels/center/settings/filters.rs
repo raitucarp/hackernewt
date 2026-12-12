@@ -1,5 +1,6 @@
 //! Mute & highlight: words, sites and people to hide from every feed, and
-//! ones to mark with an amber edge (and, optionally, announce).
+//! ones to mark with an amber edge (and, optionally, announce). Under the
+//! mutes, the ones that end (see `for_a_while`).
 
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
@@ -8,6 +9,8 @@ use gpui_kit::{AnyElement, Context, Entity, Render, SharedString, Subscription, 
 
 #[path = "fold_words.rs"]
 mod fold_words;
+#[path = "for_a_while.rs"]
+mod for_a_while;
 #[path = "word_alerts.rs"]
 mod word_alerts;
 
@@ -107,7 +110,7 @@ impl Render for FiltersPane {
             .child(heading("Mute", &p))
             .child(about("Stories that match are left out of every feed, the boards, Rising and Live activity. Their threads still open from a link."))
             .child(self.list(Which::Mute, &p, cx))
-            .children(super::filter_rows::snoozed(&p, cx))
+            .children(for_a_while::card(&p, cx))
             .children(Kind::ALL.iter().filter_map(|kind| mute_preview::line(*kind, &self.input(Which::Mute, *kind).read(cx).value(), &p, cx)))
             .child(card(
                 [row(

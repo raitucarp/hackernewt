@@ -27,6 +27,7 @@ pub mod fold_words;
 pub mod folder_sync;
 pub mod follows;
 pub mod followups;
+pub mod for_a_while;
 pub mod front_page;
 mod held;
 pub mod highlights;
