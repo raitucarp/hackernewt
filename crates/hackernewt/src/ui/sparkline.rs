@@ -1,6 +1,7 @@
 //! A person's last 30 days as a row of thin bars, one a day, today last,
 //! with how many posts they made (see `state::activity`); each bar's
-//! tooltip gives its day and count. On profiles and hover cards.
+//! tooltip gives its day and count, and the line ends with the hour they
+//! usually post around, once it stands out. On profiles and hover cards.
 
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
@@ -35,10 +36,13 @@ pub fn view(scope: &str, name: &str, height: f32, p: &Palette, cx: &mut App) -> 
             .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
             .child(div().w_full().h(relative((f32::from(*n) / most).max(0.08))).rounded(px(1.5)).bg(fill))
     };
-    let said = match total {
+    let mut said = match total {
         0 => "No posts in the last 30 days".to_string(),
         n => format!("{n} {} in the last 30 days", noun(n as usize, "post", "posts")),
     };
+    if let Some(hour) = activity::usual(name, cx) {
+        said.push_str(&format!(" · usually posts around {hour:02}:00"));
+    }
     let line = div().h(px(height)).w(px(DAYS as f32 * 5.)).flex().items_end().gap(px(1.)).children(days.iter().enumerate().map(bar));
     Some(div().flex().items_center().gap(px(10.)).child(line).child(div().text_xs().text_color(p.muted).child(said)).into_any_element())
 }
