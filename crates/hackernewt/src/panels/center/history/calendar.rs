@@ -2,7 +2,7 @@
 //! darker the more stories you opened (see `state::reading_year`), with
 //! the month above its first week, the days read and the streaks. A
 //! square's tooltip gives its day and count; clicking it lists that day
-//! (see `day`).
+//! (see `day`). "Save as image…" keeps it as a PNG (see `year_image`).
 
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
@@ -54,6 +54,7 @@ pub(super) fn card(year: &Year, picked: Option<jiff::civil::Date>, p: &Palette) 
                 .child(div().text_sm().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.text).child("Your year"))
                 .child(div().flex_1())
                 .child(div().id("reading-year-summary").text_xs().text_color(p.muted).child(said.join(" · ")))
+                .child(crate::ui::pill::pill("reading-year-image", "Save as image…", AppIcon::Download, false, p).on_click(|_, window, cx| super::year_image::save(window, cx))),
         )
         .child(div().id("reading-year-grid").flex().gap(px(6.)).overflow_x_scroll().child(weekdays).child(grid))
         .child(legend(p))

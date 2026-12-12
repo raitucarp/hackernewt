@@ -25,6 +25,7 @@ mod stats;
 mod week;
 mod week_preview;
 mod week_save;
+mod year_image;
 use crate::state::batch::Changed;
 use crate::state::{AppState, reading};
 use crate::theme::Palette;
