@@ -30,6 +30,16 @@ pub fn unread(cx: &App) -> Vec<hn_api::ItemId> {
     queue.items.iter().map(|b| b.id).filter(|id| reading::mark(*id, cx).is_none()).collect()
 }
 
+/// The unread story queued longest ago, with its title: what the tray's
+/// Next up opens.
+pub fn next_up(cx: &App) -> Option<(hn_api::ItemId, String)> {
+    let queue = collections::library(cx).get(ID)?;
+    let next = queue.items.iter().filter(|b| reading::mark(b.id, cx).is_none()).min_by_key(|b| b.added)?;
+    let stored = super::AppState::items(cx).read(cx).get(next.id).map(|i| i.title().to_string());
+    let title = Some(next.title.clone()).filter(|t| !t.is_empty()).or(stored).unwrap_or_else(|| format!("Story {}", next.id));
+    Some((next.id, title))
+}
+
 /// Demo mode: `"read_later": [ids]`, newest first.
 pub fn set_demo(app: &serde_json::Value, cx: &mut App) {
     let Some(ids) = app.get("read_later").and_then(|v| v.as_array()) else { return };
