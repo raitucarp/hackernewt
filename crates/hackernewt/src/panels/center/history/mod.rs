@@ -21,6 +21,7 @@ mod day;
 mod hits;
 mod later;
 mod rows;
+mod site;
 mod stats;
 mod week;
 mod week_preview;
@@ -116,9 +117,10 @@ impl HistoryView {
         let words = rows::words(&self.filter.read(cx).value());
         let store = AppState::items(cx).read(cx);
         let matches = |id: &ItemId| store.get(*id).is_some_and(|item| rows::matches(&words, item)) || self.hits.contains_key(id);
-        let picked = day::picked(cx);
+        let (picked, only) = (day::picked(cx), site::picked(cx));
         let on_day = |at: i64| picked.is_none_or(|d| day::on(at, d));
-        self.visits.iter().copied().filter(|(id, m)| on_day(m.at) && (words.is_empty() || matches(id))).collect()
+        let on_site = |id: &ItemId| only.as_deref().is_none_or(|s| site::from(store.get(*id).and_then(|i| i.domain()).as_deref(), s));
+        self.visits.iter().copied().filter(|(id, m)| on_day(m.at) && on_site(id) && (words.is_empty() || matches(id))).collect()
     }
 
     pub fn select(&mut self, delta: isize, cx: &mut Context<Self>) {
@@ -146,18 +148,19 @@ impl Render for HistoryView {
         }
         let p = *Palette::get(cx);
         let shown = self.shown(cx);
-        let picked = day::picked(cx);
+        let (picked, only) = (day::picked(cx), site::picked(cx));
         let filtering = !self.filter.read(cx).value().trim().is_empty();
         let list = rows::list(&shown, self, &p, cx);
         let body = div()
             .child(rows::header(self.visits.len(), &self.filter, &p))
             .when(!filtering && !self.visits.is_empty(), |el| {
                 el.child(week::section(&crate::state::weekly::now(cx), &p, cx))
-                    .child(stats::card(&self.stats(cx), crate::state::reading_goal::get(cx), &p))
+                    .child(stats::card(&self.stats(cx), crate::state::reading_goal::get(cx), only.as_deref(), &p))
                     .child(calendar::card(&calendar::year(cx), picked, &day_notes::all(cx), &p))
                     .children(later::card(&crate::state::later_stats::now(cx), &p))
             })
             .children(picked.map(|d| day::bar(d, shown.len(), day_notes::get(d, cx), &p)))
+            .children(only.as_deref().map(|s| site::bar(s, shown.len(), &p)))
             .when(self.visits.is_empty(), |el| el.child(rows::empty(&p)))
             .when(filtering && shown.is_empty() && !self.visits.is_empty(), |el| el.child(rows::no_match(&p)))
             .child(div().px(px(12.)).pb(px(24.)).flex().flex_col().gap(px(2.)).children(list));
