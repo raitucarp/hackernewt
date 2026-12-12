@@ -47,6 +47,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     person_notes::init(cx);
     day_notes::init(cx);
     highlights::init(cx);
+    recent_tags::init(cx);
     highlights_folder::init(cx);
     muted_chains::init(cx);
     weekly::init(cx);

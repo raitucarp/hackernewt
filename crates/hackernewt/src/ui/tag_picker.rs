@@ -32,6 +32,9 @@ fn toggle(id: ItemId, tag: &str, cx: &mut App) {
         }
         lib.set_tags(id, tags);
     });
+    if collections::library(cx).tags(id).iter().any(|t| t.eq_ignore_ascii_case(tag)) {
+        crate::state::recent_tags::note(crate::state::recent_tags::On::Saved, tag, cx);
+    }
 }
 
 /// Enter: the first chip left, or what's typed as a new tag.
