@@ -10,4 +10,5 @@ pub fn init(cx: &mut App) {
     super::revisit_digest::init(cx);
     super::progress::init(cx);
     super::streak_nudge::init(cx);
+    super::search_digest::init(cx);
 }

@@ -1,6 +1,7 @@
 //! "Following": the recent stories and comments of the people you follow,
 //! newest first, as conversation cards in a masonry. A row of chips on top
-//! narrows it to one person. Each person's newest posts come from their
+//! narrows it to one person; they can be ordered by when each usually
+//! posts (see `following_hours`). Each person's newest posts come from their
 //! profile, which the live profile updates keep fresh.
 
 use std::collections::HashSet;
@@ -11,6 +12,8 @@ use hn_api::{Item, ItemId};
 
 use super::cards::{self, Shape};
 use super::following_parts::{chip, empty, replies};
+#[path = "following_hours.rs"]
+mod hours;
 use crate::state::batch::{Changed, on_media};
 use crate::state::{AppState, follows, prefs};
 use crate::theme::Palette;
@@ -83,6 +86,9 @@ impl FollowingView {
             names.iter().for_each(|n| users.ensure_user(n, cx));
             users.refresh(&names, cx);
         });
+        if hours::on(cx) {
+            names.iter().for_each(|n| crate::state::activity::ensure(n, cx));
+        }
         self.ensure(cx);
     }
 
@@ -145,11 +151,12 @@ impl Render for FollowingView {
         let mut chips = vec![
             chip("following-all".into(), "Everyone".into(), None, 0, self.only.is_none(), &p, cx).on_click(cx.listener(|this, _, _, cx| this.pick(None, cx))).into_any_element(),
         ];
-        for (name, new) in names.iter().zip(news) {
+        for (ix, hour) in hours::order(&names, cx) {
+            let (name, new) = (&names[ix], news[ix]);
             let pick = name.clone();
             let active = self.only.as_deref() == Some(name.as_str());
             chips.push(
-                chip(format!("following-{name}"), name.clone().into(), Some(name), new, active, &p, cx)
+                chip(format!("following-{name}"), hours::label(name, hour), Some(name), new, active, &p, cx)
                     .on_click(cx.listener(move |this, _, _, cx| this.pick(Some(pick.clone()), cx)))
                     .into_any_element(),
             );
@@ -169,6 +176,7 @@ impl Render for FollowingView {
                 0 => format!("{people} · {count} recent posts"),
                 n => format!("{people} · {count} recent posts · {n} new"),
             }))
+            .child(hours::button(&names, &p, cx))
             .children(chips);
         let body = div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).map(|el| {
             if names.is_empty() {

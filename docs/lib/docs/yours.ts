@@ -420,6 +420,20 @@ export const yours: DocPage[] = [
         ],
       },
       {
+        id: "scrolled-past",
+        title: "Sites you keep scrolling past",
+        body: [
+          "Some sites post often and you never open them, yet they fill every feed. HackerNewt notes each story a feed shows you under its site, and once a site has had 12 or more shown with not one opened, **Settings → Mute & highlight** offers it in a card, **Sites you keep scrolling past**: the site, for example **seo-weekly.com · 30 stories shown, none opened**, the busiest first, three at a time.",
+          "**Mute for a week** mutes it with an end, like a site page's [Mute for a while](/docs/domains/#mute): it moves to [Muted for a while](#until) and the message has **Undo**. **Not now** stops offering that site. Sites you already mute are never offered, and the card shows only while there's one to offer. What was shown stays on this computer.",
+        ],
+        shot: { file: "settings-site-offers.webp", alt: "Settings, Mute & highlight: under Muted for a while, the card Sites you keep scrolling past with seo-weekly.com (30 stories shown, none opened), growthloop.io (21) and listicle.news (14), each with Mute for a week and Not now" },
+        controls: [
+          { icon: "bell-off", name: "Mute for a week", how: "Click", does: "Mutes the site for a week, with **Undo** in the message." },
+          { icon: "close", name: "Not now", how: "Click", does: "Takes the site off the card for good." },
+          { name: "N stories shown, none opened", how: "Look", does: "How many of its stories went by in your feeds (the latest 60 count)." },
+        ],
+      },
+      {
         id: "highlight",
         title: "What highlighting shows",
         body: [
@@ -463,11 +477,13 @@ export const yours: DocPage[] = [
         id: "fold-suggestions",
         title: "Fold-word suggestions",
         body: [
-          "Under the box, **Folded in single threads:** offers the words you folded in one thread with [Fold here](/docs/threads/#fold-here) and don't fold everywhere yet, the one folded in most threads first, each with that count, for example **+ search (2)**. Click one to fold it in every thread; it moves up among your fold words. The line shows only while there's something to suggest.",
+          "Under the box, **Folded in single threads:** offers the words you folded in one thread with [Fold here](/docs/threads/#fold-here) and don't fold everywhere yet, the one folded in most threads first. Click one to fold it in every thread; it moves up among your fold words. The line shows only while there's something to suggest.",
+          "Each suggestion says how much it would catch before you add it, for example **+ search · folds 14**: how many comments from the past week loaded on this computer hold the word. A word that would fold half of every thread shows it here first. Its tooltip also says how many threads you folded it in.",
         ],
-        shot: { file: "settings-fold-suggestions.webp", alt: "Settings, Mute & highlight: Fold words with the chip streak, and under the box Folded in single threads: search (2), benchmark (1), llm (1)" },
+        shot: { file: "settings-fold-suggestions.webp", alt: "Settings, Mute & highlight: Fold words with the chip streak, and under the box Folded in single threads: search · folds 2, benchmark · folds 0, llm · folds 0" },
         controls: [
-          { icon: "plus", name: "A suggestion (“+ search (2)”)", how: "Click", does: "Folds that word in every thread; its tooltip says how many threads fold it so far." },
+          { icon: "plus", name: "A suggestion (“+ search · folds 14”)", how: "Click", does: "Folds that word in every thread. The number is the comments of the past week loaded here that hold it." },
+          { icon: "plus", name: "A suggestion", how: "Hover", does: "For example **Fold “search” in every thread: folded in 2 threads so far, and 14 comments from the past week loaded here hold it**." },
         ],
       },
       {
@@ -559,6 +575,7 @@ export const yours: DocPage[] = [
           { icon: "inbox", name: "Inbox: …", how: "Right-click, then Click", does: "Says how many replies are unread, for example **Inbox: 3 unread replies** or **Inbox: no unread replies**, and opens the [Inbox](/docs/inbox/)." },
           { icon: "user-check", name: "Following: …", how: "Right-click, then Click", does: "Says how many new posts people you follow have made, for example **Following: 2 new posts**, and opens [Following](/docs/following/)." },
           { icon: "later", name: "Read later: …", how: "Right-click, then Click", does: "Says how many queued stories you haven't opened, for example **Read later: 3 unread** or **Read later: nothing unread**, and opens the [queue](/docs/read-later/)." },
+          { icon: "later", name: "Next up: …", how: "Right-click, then Click", does: "The unread story queued longest ago, for example **Next up: Show HN: Driftwood – a local-first notes…**, cut to fit. Opens its thread straight away; once it's read, the entry moves on to the next. Greyed out at **Next up: nothing unread**." },
           { icon: "play", name: "Catch up: …", how: "Right-click, then Click", does: "Says how many watched threads have new comments, for example **Catch up: 3 threads with new comments**, and starts [Catch up](/docs/watching/#catch-up) on them. Greyed out at **Catch up: nothing new**." },
           { icon: "win-close", name: "Quit HackerNewt", how: "Right-click, then Click", does: "Quits, even while it keeps running with the window closed." },
         ],

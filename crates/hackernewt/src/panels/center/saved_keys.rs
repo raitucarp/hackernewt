@@ -1,6 +1,6 @@
 //! The Saved page from the keyboard (see `keys_later`): j/k select a card
 //! in page order, Enter opens it, O its link; Alt+arrows move it in the
-//! collection's own order, D steps its read-by date.
+//! collection's own order, D steps its read-by date, T tags it.
 
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::{App, Context, Window};
@@ -43,6 +43,14 @@ impl SavedView {
             return;
         };
         collections::update(cx, |lib| lib.place(&collection, id, to));
+    }
+
+    /// T: the tag picker for the selected card.
+    pub fn tag_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        match self.nav.selected {
+            Some(id) => crate::ui::tag_picker::open(id, window, cx),
+            None => window.push_notification("Select a card with j or k first", cx),
+        }
     }
 
     /// D: the next read-by date for the selected card, after the last none.

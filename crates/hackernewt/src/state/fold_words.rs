@@ -37,6 +37,13 @@ pub fn find(item: &Item, words: &[String]) -> Option<String> {
     words.iter().find(|w| has_words(&text, w)).cloned()
 }
 
+/// How many comments in `items` posted since `since` each of `words`
+/// would fold, for a word's preview before it's added.
+pub fn would_fold<'a>(words: &[String], items: impl Iterator<Item = &'a Item>, since: i64) -> Vec<usize> {
+    let texts: Vec<String> = items.filter(|i| i.is_comment() && i.time >= since).map(|i| crate::util::html::plain(i.text.as_deref().unwrap_or_default())).collect();
+    words.iter().map(|w| texts.iter().filter(|t| has_words(t, w)).count()).collect()
+}
+
 /// The fold word comment `item` holds, if any.
 pub fn matches(item: &Item, cx: &App) -> Option<String> {
     find(item, &cx.try_global::<FoldWords>()?.0)
@@ -85,5 +92,8 @@ mod tests {
         assert_eq!(find(&comment("cryptography is fine"), &words), None);
         let story = Item { id: 3, title: Some("Crypto news".into()), ..Item::default() };
         assert_eq!(find(&story, &words), None);
+        let (new, old) = (Item { time: 50, ..comment("crypto again") }, Item { time: 5, ..comment("crypto then") });
+        let all = [new, old, story, comment("rust")];
+        assert_eq!(would_fold(&["crypto".into(), "rust".into(), "zig".into()], all.iter(), 10), [1, 0, 0]);
     }
 }

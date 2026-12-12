@@ -86,7 +86,8 @@ pub fn results(query: &str, recent: &[Entry], cx: &App) -> Vec<Entry> {
     let query = query.trim();
     let fixed = fixed(cx);
     if query.is_empty() {
-        let mut out: Vec<Entry> = recent.to_vec();
+        let mut out: Vec<Entry> = super::tags::recent(cx);
+        out.extend(recent.iter().filter(|r| !out.iter().any(|t| t.command == r.command)).cloned().collect::<Vec<_>>());
         out.extend(pins(cx).into_iter().filter(|e| !recent.iter().any(|r| r.command == e.command)));
         out.extend(fixed.into_iter().filter(|e| !recent.iter().any(|r| r.command == e.command)));
         out.truncate(LIMIT);

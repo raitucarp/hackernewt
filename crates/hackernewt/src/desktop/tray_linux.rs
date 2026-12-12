@@ -3,8 +3,8 @@
 //! ksni, which needs no GTK. As on Windows, its tooltip and menu say how
 //! many replies are unread, how many new posts people you follow have
 //! made, what's unread in Read later and how today's reading goal stands;
-//! clicking it brings the window forward; the menu opens Inbox, Following
-//! or Read later, or quits. A desktop with no tray host just has no icon.
+//! clicking it brings the window forward; the menu opens Inbox, Following,
+//! Read later or its next unread story, or quits. A desktop with no tray host just has no icon.
 
 use std::time::Duration;
 
@@ -79,7 +79,8 @@ impl ksni::Tray for Newt {
             item(words::inbox(self.replies), || Signal::Go(Route::Inbox)),
             item(words::following(self.posts), || Signal::Go(Route::Following)),
             item(words::later(self.later), || Signal::Go(words::later_route())),
-            StandardItem { enabled: self.catch > 0, ..catch_up_item(catch_up::tray_label(self.catch)) }.into(),
+            StandardItem { enabled: words::has_next(), ..item_of(words::next_label(), words::next_signal) }.into(),
+            StandardItem { enabled: self.catch > 0, ..item_of(catch_up::tray_label(self.catch), || Signal::CatchUp) }.into(),
             StandardItem { label: self.goal.clone().unwrap_or_else(|| "Daily goal: off (set one on History)".into()), enabled: false, ..Default::default() }.into(),
             MenuItem::Separator,
             item("Quit HackerNewt".into(), || Signal::Quit),
@@ -87,12 +88,12 @@ impl ksni::Tray for Newt {
     }
 }
 
-/// The Catch up entry; `menu` decides whether it's greyed out.
-fn catch_up_item(label: String) -> StandardItem<Newt> {
+/// An entry sending `signal`'s signal; `menu` decides whether it's greyed out.
+fn item_of(label: String, signal: fn() -> Signal) -> StandardItem<Newt> {
     StandardItem {
         label,
-        activate: Box::new(|tray: &mut Newt| {
-            let _ = tray.tx.send(Signal::CatchUp);
+        activate: Box::new(move |tray: &mut Newt| {
+            let _ = tray.tx.send(signal());
         }),
         ..Default::default()
     }
@@ -129,6 +130,7 @@ pub(super) fn init(tx: flume::Sender<Signal>, cx: &mut App) {
 
 /// Show or hide the icon as the setting says, and bring its counts up to date.
 fn sync(tx: &flume::Sender<Signal>, cx: &mut App) {
+    words::refresh_next(cx);
     let (wanted, counts) = (super::get(cx).tray, (inbox::unread(cx), follows::unseen_count(cx), reading_goal::tray_now(cx), catch_up::waiting(cx), words::later_count(cx)));
     let tray = cx.global::<Tray>();
     if !wanted {

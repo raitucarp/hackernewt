@@ -132,8 +132,8 @@ SHOTS = {
     "history": (["--open", "history"], [("hover", 1570, 970)]),
     "feed-min-points": (["--open", "feed:top"], [("click", *ANY_POINTS)]),
     "feed-all-hidden": (["--open", "feed:ask"], [("click", *ANY_POINTS), ("click", ANY_POINTS[0] + 11, 235), ("hover", 1570, 970)]),
-    "thread-newest": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 830, 547), ("hover", 1570, 970)]),
-    "settings-quiet": (["--open", "settings:account"], [("wheel", *FEED_MIDDLE, -1500), ("click", 1211, 906), ("wheel", *FEED_MIDDLE, -1500), ("hover", 1570, 970)]),
+    "thread-newest": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 889, 550), ("hover", 1570, 970)]),
+    "settings-quiet": (["--open", "settings:account"], [("wheel", *FEED_MIDDLE, -1500), ("click", 1211, 701), ("wheel", *FEED_MIDDLE, -1500), ("hover", 1570, 970)]),
     "search-saved": (["--open", "feed:top", "--search", "rust"], [("click", 652, 75), ("key", 0x1B, 1), ("wheel", 140, 150, -3000), ("hover", 1570, 970)]),
     "profile-missing": (["--open", "user:nobody_here"], [("hover", 1570, 970)]),
     "following-replies": (["--open", "following"], [("hover", 1570, 970)]),
@@ -171,8 +171,8 @@ SHOTS = {
     "thread-outline": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("hover", 441, 573), ("hover", 443, 573)]),
     "thread-best": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 730, 547), ("hover", 1570, 970)]),
     # brannoch's first reply carries the demo's edit; its Edited chip opens what changed.
-    "edited": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 548, 600)]),
-    "settings-digest": (["--open", "settings:account"], [("wheel", 880, 600, -1500), ("click", 1210, 495), ("hover", 1570, 970)]),
+    "edited": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 540, 648)]),
+    "settings-digest": (["--open", "settings:account"], [("wheel", 880, 600, -1500), ("click", 1210, 359), ("hover", 1570, 970)]),
     "settings-accounts": (["--open", "settings:account", "--as", "jun_ito"], [("hover", 1570, 970)]),
     "palette-draft": (["--open", "feed:top", "--palette", "draft"], []),
     "focus-mode": (["--open", "item:47100001"], [("key", VK_F11, 1), ("hover", 1570, 970)]),
@@ -180,7 +180,7 @@ SHOTS = {
     "poll": (["--open", "item:47100019"], [("hover", 1570, 970)]),
     "remind": (["--open", "item:47100001"], [("click", *REMIND)]),
     "word-alerts": (["--open", "settings:filters"], [("wheel", 880, 600, -1200), ("hover", 1570, 970)]),
-    "hide-read": (["--open", "item:47100013"], [("click", 800, 79), ("wheel", *FEED_MIDDLE, -240), ("click", 704, 220), ("hover", 1570, 970)]),
+    "hide-read": (["--open", "item:47100013"], [("click", 800, 79), ("wheel", *FEED_MIDDLE, -240), ("click", 830, 218), ("hover", 1570, 970)]),
     # The fixture's draft on Pebble uses *italics* and code, so the preview shows.
     "reply-preview": (["--open", "item:47100005", "--as", "jun_ito"], [("wheel", *FEED_MIDDLE, -300), ("hover", 1570, 970)]),
     "settings-offline": (["--open", "settings:data"], [("wheel", 880, 600, -500), ("hover", 1570, 970)]),
@@ -213,8 +213,8 @@ SHOTS = {
     # Batch 5: Read later order, threads at a glance, links, back-and-forths, compare, your reading
     # from a site, code copy, story age, Surprise me, mute preview, font pairings, tabs and the menu.
     "saved-order": (["--open", "saved:read-later"], [("hover", 564, 311), ("hover", 566, 311)]),
-    "thread-glance": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 1086, 550), ("hover", 1570, 970)]),
-    "thread-links": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 1086, 550), ("click", 1042, 742), ("hover", 1570, 970)]),
+    "thread-glance": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 442, 589), ("hover", 1570, 970)]),
+    "thread-links": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("click", 442, 589), ("click", 1042, 742), ("hover", 1570, 970)]),
     "back-and-forth": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -480), ("right", 500, 880), ("hover", 544, 903), ("hover", 548, 903), ("click", 720, 903), ("hover", 1570, 970)]),
     "thread-compare": (["--open", "item:47100001"], [("wheel", *FEED_MIDDLE, -150), ("click", 1200, 706), ("hover", 1570, 970)]),
     "domain-yours": (["--open", "domain:driftwoodnotes.app"], [("hover", 1570, 970)]),
@@ -264,8 +264,8 @@ SHOTS = {
     "saved-book": (["--open", "saved"], [("hover", 1206, 130), ("hover", 1207, 130)]),
     "copy-keys": (["--open", "settings:shortcuts"], [("wheel", 880, 600, -2400), ("hover", 1570, 970)]),
     "menu-recent-off": (["--open", "settings:data"], [("wheel", 880, 600, -2500), ("hover", 1570, 970)]),
-    "thread-latest-menu": (["--open", "item:47100001"], [("wheel", 790, 600, -700), ("click", 1102, 184), ("hover", 1130, 240), ("hover", 1132, 240)]),
-    "thread-latest": (["--open", "item:47100001"], [("wheel", 790, 600, -700), ("click", 1102, 184), ("click", 1130, 240), ("hover", 1570, 970)]),
+    "thread-latest-menu": (["--open", "item:47100001"], [("wheel", 790, 600, -700), ("click", 1212, 184), ("hover", 1240, 240), ("hover", 1242, 240)]),
+    "thread-latest": (["--open", "item:47100001"], [("wheel", 790, 600, -700), ("click", 1212, 184), ("click", 1240, 240), ("hover", 1570, 970)]),
     "retitled": (["--open", "item:47100006"], [("hover", 1213, 170), ("hover", 1214, 170)]),
     # Batch 8: Read later stats, retitled stories, read-by reminders, you were here, this thread in
     # Live activity, fold words, since Catch up, Revisit, the week's preview, EPUB, typical reading
@@ -276,7 +276,7 @@ SHOTS = {
     "notify-read-by": (["--open", "settings:account"], [("wheel", 880, 600, -1500), ("hover", 1570, 970)]),
     "settings-fold-words": (["--open", "settings:filters"], [("wheel", 880, 600, -1400), ("hover", 1570, 970)]),
     "thread-fold-word": (["--open", "item:47100008"], [("wheel", 790, 600, -500), ("hover", 800, 30)]),
-    "thread-were-here": (["--open", "item:47100013"], [("wheel", 790, 600, -500), ("click", 713, 191), ("hover", 800, 30)]),
+    "thread-were-here": (["--open", "item:47100013"], [("wheel", 790, 600, -500), ("click", 720, 166), ("hover", 800, 30)]),
     "live-thread": (["--open", "item:47100013"], [("wheel", 790, 600, -500), ("hover", 1523, 180), ("hover", 1524, 180)]),
     "watching-since": (["--open", "watching"], [("hover", 1570, 970)]),
     "highlights-revisit": (["--open", "highlights"], [("hover", 1570, 970)]),
@@ -301,13 +301,21 @@ SHOTS = {
     # Batch 10: one day of History, the streak nudge, What changed links, a bell per saved search,
     # the usual posting hour, the morning e-book, snoozing and highlighting from the keyboard,
     # fold-word suggestions, muting a site for a while, History import, tags in the palette.
-    "history-day": (["--open", "history"], [("wheel", 790, 600, -120), ("click", 1068, 391), ("hover", 1570, 970)]),
-    "settings-streak-nudge": (["--open", "settings:account"], [("wheel", 880, 600, -1500), ("hover", 1570, 970)]),
+    "history-day": (["--open", "history"], [("wheel", 790, 600, -60), ("click", 1067, 508), ("hover", 800, 30)]),
+    "settings-streak-nudge": (["--open", "settings:account"], [("wheel", 880, 600, -400), ("hover", 1570, 970)]),
     "left-search-bells": (["--open", "feed:top"], [("wheel", 140, 150, -3000), ("hover", 140, 300)]),
     "settings-morning-book": (["--open", "settings:data"], [("wheel", 880, 600, -500), ("hover", 1570, 970)]),
     "settings-fold-suggestions": (["--open", "settings:filters"], [("wheel", 880, 600, -1400), ("hover", 1570, 970)]),
     "domain-mute": (["--open", "domain:fernhollow.dev"], [("click", 1192, 151), ("hover", 1200, 196)]),
     "palette-tags": (["--open", "feed:top", "--palette", "rust"], []),
+    "thread-every": (["--open", "item:47100001"], [("wheel", 790, 600, -700), ("click", 1105, 184), ("hover", 800, 30), ("hover", 801, 30)]),
+    "thread-quiet": (["--open", "item:47100001"], [("wheel", 790, 600, -700), ("click", 340, 222), ("hover", 380, 262), ("hover", 381, 262)]),
+    "history-day-note": (["--open", "history"], [("wheel", 790, 600, -60), ("click", 1067, 494), ("hover", 800, 30)]),
+    "history-site": (["--open", "history"], [("wheel", 790, 600, -60), ("click", 968, 268), ("hover", 800, 30)]),
+    "settings-site-offers": (["--open", "settings:filters"], [("wheel", 880, 600, -280), ("hover", 800, 30)]),
+    "saved-tag-picker": (["--open", "saved"], [("key", 0x4A, 1), ("key", 0x54, 1), ("text", "ru", 0)]),
+    "history-year-image-menu": (["--open", "history"], [("wheel", 790, 600, -60), ("click", 1185, 406), ("hover", 1200, 478), ("hover", 1202, 478)]),
+    "palette-recent-tags": (["--open", "feed:top", "--palette", ""], []),
 }
 # The palette with a pinned thread: pin the first story as left-pinned does, then open the palette.
 SHOTS["palette-pinned"] = (["--open", "feed:top"], [*SHOTS["left-pinned"][1][:-1], ("click", 1342, 25), ("hover", 1570, 970)])

@@ -35,6 +35,7 @@ fn chip(id: String, label: String, active: bool, p: &Palette) -> Stateful<Div> {
 
 /// Show only posts tagged `tag`, or every post when it is already shown.
 fn pick(view: &WeakEntity<SavedView>, tag: &str, cx: &mut gpui_kit::App) {
+    crate::state::recent_tags::note(crate::state::recent_tags::On::Saved, tag, cx);
     let tag = tag.to_string();
     let _ = view.update(cx, |this, cx| {
         this.tag = if this.tag.as_deref() == Some(tag.as_str()) { None } else { Some(tag) };

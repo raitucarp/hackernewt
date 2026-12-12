@@ -1,5 +1,6 @@
-//! Import bookmarks from a file: HackerNewt's own exports (Markdown or
-//! JSON), a `collections.json`, or any text with Hacker News links in it.
+//! Import bookmarks from a file: HackerNewt's own exports (Markdown, JSON
+//! or CSV, see `csv`), a `collections.json`, or any text with Hacker News
+//! links in it.
 //! Markdown headings (`## Name`) name collections; anything else goes to
 //! Saved. Posts already saved stay as they are.
 
@@ -16,6 +17,7 @@ use super::model::{Bookmark, Library};
 pub struct Found {
     pub sections: Vec<(String, Vec<Bookmark>)>,
     pub notes: BTreeMap<ItemId, String>,
+    pub tags: BTreeMap<ItemId, Vec<String>>,
 }
 
 /// A collection in an exported JSON file.
@@ -39,7 +41,10 @@ struct ExportedItem {
 /// Read `text`; `now` dates the bookmarks, the first listed newest.
 pub fn read(text: &str, now: i64) -> Found {
     if let Ok(lib) = serde_json::from_str::<Library>(text) {
-        return Found { sections: lib.collections.into_iter().map(|c| (c.name, c.items)).collect(), notes: lib.notes };
+        return Found { sections: lib.collections.into_iter().map(|c| (c.name, c.items)).collect(), notes: lib.notes, tags: lib.tags };
+    }
+    if let Some(found) = super::csv::read(text, now) {
+        return found;
     }
     if let Ok(sections) = serde_json::from_str::<Vec<Exported>>(text) {
         let mut found = Found::default();
@@ -104,7 +109,7 @@ fn title(line: &str) -> Option<String> {
 
 impl Library {
     /// Add what `found` holds: each collection into the one of that name
-    /// (made if missing), and notes where a post has none. Returns how many
+    /// (made if missing), and notes and tags where a post has none. Returns how many
     /// bookmarks were new.
     pub fn import(&mut self, found: Found) -> usize {
         let mut added = 0;
@@ -123,6 +128,11 @@ impl Library {
         for (id, note) in found.notes {
             if self.contains(id) && self.note(id).is_none() {
                 self.set_note(id, &note);
+            }
+        }
+        for (id, tags) in found.tags {
+            if self.contains(id) && self.tags(id).is_empty() {
+                self.set_tags(id, tags);
             }
         }
         added

@@ -375,6 +375,19 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "every",
+        title: "Every reply, flat",
+        body: [
+          "A conversation card shows a reply chain: the reply, the best answer to it, the answer to that. Side answers stay folded behind **N replies**. To see all of them without opening each, click **Show every reply** beside **Collapse replies**. Each card then holds its whole conversation, every reply in thread order, the deeper ones indented with a line back to the one they answer, so nothing waits behind a count.",
+          "The button turns orange and reads **Every reply**; click it again for reply chains. A very large conversation lists its first 120 replies; open the thread's [Find](#find) or a reply's own page for the rest. HackerNewt remembers the choice for every thread.",
+        ],
+        shot: { file: "thread-every.webp", alt: "The Driftwood thread with Every reply on: brannoch's card with both replies under it in thread order, mirelle's and brannoch's, each with a line to the comment it answers" },
+        controls: [
+          { icon: "thread", name: "Show every reply", how: "Click", does: "Every reply of each conversation, flat; the message says **Showing every reply, flat**." },
+          { icon: "thread", name: "Every reply", how: "Click", does: "Back to reply chains; the message says **Showing reply chains**." },
+        ],
+      },
+      {
         id: "order",
         title: "Newest replies first",
         body: [
@@ -517,6 +530,19 @@ export const reading: DocPage[] = [
           { name: "In the last hour / In the last 6 hours / Today", how: "Click", does: "Lists the comments posted in that time." },
           { name: "Next / previous comment", how: "N  P  ↓  ↑", does: "Steps through the list." },
           { name: "Close", how: "Esc  ×", does: "Back to the conversation cards." },
+        ],
+      },
+      {
+        id: "quiet",
+        title: "Quieting a thread",
+        body: [
+          "A thread you watch, posted in or are mentioned in can notify you often while it's busy. **Quiet for…**, on the line over the replies, hushes it: choose **For a day**, **For 3 days** or **For a week**. Until then no system notification about the thread pops up: not its new comments, the poster's follow-ups, replies to you in it or mentions there. Badges and counts in the app go on as before, so nothing is missed, only not announced.",
+          "The button then reads, for example, **Quiet · 3 days left**. Click it to hear the thread again sooner; otherwise it ends by itself.",
+        ],
+        shot: { file: "thread-quiet.webp", alt: "The Driftwood thread with the Quiet for… menu open over the replies: For a day, For 3 days, For a week" },
+        controls: [
+          { icon: "bell-off", name: "Quiet for…", how: "Click", does: "Opens **For a day**, **For 3 days** and **For a week** (tooltip “Hush notifications about this thread for a while”). A message says, for example, **This thread is quiet for 3 days**." },
+          { icon: "bell-off", name: "Quiet · N days left", how: "Click", does: "Ends the quiet now; the message says **This thread's notifications are back on**." },
         ],
       },
       {
@@ -1166,6 +1192,7 @@ export const reading: DocPage[] = [
           "Every ten minutes HackerNewt asks Hacker News's search how many posts matched each saved search since you last ran it, and shows the count beside it in orange. Click the search to run it again, which also resets its count.",
           "When the count grows, a system notification says so, for example **New for “rust”**, then **3 new posts match your saved search. Click to see them.**, and clicking it runs the search. What came in while HackerNewt was closed only shows as the count, so starting up doesn't bring a burst of notifications. Turn them off with **Notify me about new posts for saved searches** in **Settings → Account → Watching**.",
           "To quiet just one search, click the bell on its row (it shows when you point at the row). Its bell then stays showing, struck through, and that search keeps counting but no longer notifies; click the bell again to have it notify once more.",
+          "To hear about them once a day instead, turn on **Bundle saved searches into one morning notification** in the same place. What the searches find then adds up quietly, and at 8:00 one notification sums it up, for example **11 new posts for 2 saved searches**, then **“rust” 9, “sqlite wal” 2. Click for “rust”.** Clicking it runs the busiest search. If HackerNewt isn't running at 8:00, it comes within ten minutes of its next start that day, and only when a search found something. Searches whose bell is struck through stay out of it.",
         ],
         shot: { file: "left-search-bells.webp", alt: "The left panel's Saved searches: by:tamsin_k, local-first sync with 3 new, and sqlite wal with 12 new and its bell struck through" },
         controls: [
@@ -1175,6 +1202,8 @@ export const reading: DocPage[] = [
           { icon: "bell-off", name: "A struck-through bell", how: "Click", does: "Shows on a search that doesn't notify; notifies for it again (tooltip “Notify me for this search again”)." },
           { name: "×", how: "Hover, click", does: "Appears at the end of a saved search's row; removes it." },
           { icon: "bell", name: "Notify me about new posts for saved searches", how: "Click", does: "In **Settings → Account → Watching**. On by default." },
+          { icon: "bell", name: "Bundle saved searches into one morning notification", how: "Click", does: "In **Settings → Account → Watching**: one notification at 8:00 in place of one per search. Off by default." },
+          { icon: "bell", name: "The morning notification", how: "Click", does: "Runs the search that found the most." },
         ],
       },
       {
@@ -1507,11 +1536,24 @@ export const reading: DocPage[] = [
         title: "Tags",
         body: [
           "Type a tag's name, with or without **#**, and its row comes up, tagged **Tag**. Running it opens [Saved](/docs/saved/#tags) with only the posts carrying that tag, or [Highlights](/docs/highlights/#tags) with only those passages, the tag's chip lit as if you'd clicked it there. Clicking the chip again shows everything.",
+          "With nothing typed, the tags you used last come first, before the pages: up to five, the latest at the top, each marked **Recent tag**, for example **#rust · Recent tag · 2 saved posts**. A tag counts as used when you open it here, pick it in a tag row on Saved or Highlights, or put it on a post with [T](/docs/saved/#tag-keys). A tag that no post or passage carries any more drops out.",
         ],
         shot: { file: "palette-tags.webp", alt: "The command palette with “rust” typed: the row #rust, Tag · 2 saved posts, tagged Tag, above stories about Rust and Search Hacker News for rust" },
         controls: [
           { icon: "tag", name: "#tag · Tag · N saved posts", how: "Enter  Click", does: "Opens Saved showing only posts with that tag." },
           { icon: "highlight", name: "#tag · Highlight tag · N passages", how: "Enter  Click", does: "Opens Highlights showing only passages with that tag." },
+        ],
+      },
+      {
+        id: "recent-tags",
+        title: "Recent tags",
+        body: [
+          "Open the palette with nothing typed and your recent tags head the list, so the tag you keep coming back to is **Ctrl+K**, **Enter** away.",
+        ],
+        shot: { file: "palette-recent-tags.webp", alt: "The command palette with nothing typed: #rust (Recent tag · 2 saved posts), #sync (Recent tag · 4 passages) and #local-first (Recent tag · 1 saved post) above Top stories, New stories and the other pages" },
+        controls: [
+          { icon: "tag", name: "#tag · Recent tag · N saved posts", how: "Enter  Click", does: "Opens Saved with that tag." },
+          { icon: "highlight", name: "#tag · Recent tag · N passages", how: "Enter  Click", does: "Opens Highlights with that tag." },
         ],
       },
       {

@@ -1,6 +1,6 @@
 //! "Your reading" over the history: stories opened on each of the last 14
 //! days, the hours you read at, and your top sites (see
-//! `state::reading_stats`). A site opens its page. The header holds the
+//! `state::reading_stats`). A site lists only its stories (see `site`). The header holds the
 //! daily goal (see `state::reading_goal`) and today's progress toward it.
 
 use gpui_kit::component::button::Button;
@@ -12,7 +12,6 @@ use gpui_kit::{AnyElement, App, SharedString, div, px, relative};
 
 use crate::state::reading_goal;
 use crate::state::reading_stats::{DAYS, Stats};
-use crate::state::{AppState, Route};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::reach::Reach as _;
@@ -20,7 +19,7 @@ use crate::util::format;
 
 const CHART: f32 = 64.;
 
-pub(super) fn card(stats: &Stats, goal: u32, p: &Palette) -> AnyElement {
+pub(super) fn card(stats: &Stats, goal: u32, picked: Option<&str>, p: &Palette) -> AnyElement {
     let (week, last) = (stats.this_week(), stats.last_week());
     let trend = match (week, last) {
         (_, 0) => String::new(),
@@ -34,7 +33,7 @@ pub(super) fn card(stats: &Stats, goal: u32, p: &Palette) -> AnyElement {
     let days = section("Last two weeks", format!("{week} this week{trend}{streak}"), bars("stats-day", &stats.days, day_label, p), p);
     let hours = section("When you read", peak(&stats.hours), bars("stats-hour", &stats.hours, |h| format!("{h:02}:00"), p), p);
     let top = stats.sites.first().map_or(1, |(_, n)| *n).max(1);
-    let sites = div().flex().flex_col().gap(px(6.)).children(stats.sites.iter().map(|(site, n)| site_row(site, *n, top, p)));
+    let sites = div().flex().flex_col().gap(px(6.)).children(stats.sites.iter().map(|(site, n)| site_row(site, *n, top, picked == Some(site.as_str()), p)));
     let sites = section("Top sites", if stats.sites.is_empty() { "No links read yet".into() } else { String::new() }, sites.into_any_element(), p);
     div()
         .id("reading-stats")
@@ -148,7 +147,7 @@ fn peak(hours: &[u32; 24]) -> String {
     format!("Mostly {part}, around {hour:02}:00")
 }
 
-fn site_row(site: &str, n: u32, top: u32, p: &Palette) -> AnyElement {
+fn site_row(site: &str, n: u32, top: u32, picked: bool, p: &Palette) -> AnyElement {
     let go = site.to_string();
     div()
         .id(SharedString::from(format!("stats-site-{site}")))
@@ -156,10 +155,19 @@ fn site_row(site: &str, n: u32, top: u32, p: &Palette) -> AnyElement {
         .items_center()
         .gap(px(8.))
         .cursor_pointer()
-        .reach(format!("Stories from {site}"), p)
+        .reach(format!("Your stories from {site}"), p)
         .hover(|el| el.opacity(0.8))
-        .on_click(move |_, _, cx: &mut App| AppState::go(Route::Domain(go.clone()), cx))
-        .child(div().w(px(110.)).flex_none().truncate().text_xs().text_color(p.text).child(site.to_string()))
+        .on_click(move |_, window, cx: &mut App| super::site::pick(Some(go.clone()), window, cx))
+        .child(
+            div()
+                .w(px(110.))
+                .flex_none()
+                .truncate()
+                .text_xs()
+                .text_color(if picked { p.lagoon } else { p.text })
+                .when(picked, |el| el.font_weight(gpui_kit::FontWeight::BOLD))
+                .child(site.to_string()),
+        )
         .child(div().flex_1().h(px(6.)).rounded_full().bg(p.surface_sunken).child(div().h_full().w(relative(n as f32 / top as f32)).rounded_full().bg(p.lagoon)))
         .child(div().w(px(26.)).flex_none().text_xs().text_color(p.muted).text_right().child(n.to_string()))
         .into_any_element()

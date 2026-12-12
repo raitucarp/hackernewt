@@ -1,11 +1,13 @@
 //! Tags in the palette: each tag on your saved posts and on your
 //! highlights is a row of its own, "#rust · 3 saved posts". Running one
 //! opens Saved or Highlights showing only what carries it; the page takes
-//! the tag the next time it draws (see `take`).
+//! the tag the next time it draws (see `take`). With nothing typed, the
+//! tags you used last (see `state::recent_tags`) come first.
 
 use gpui_kit::{App, Global};
 
 use super::commands::{Command, Entry, Kind};
+use crate::state::recent_tags::{self, On};
 use crate::state::{AppState, Route, collections, highlights};
 use crate::ui::icons::AppIcon;
 use crate::util::format::noun;
@@ -34,8 +36,26 @@ pub fn entries(cx: &App) -> Vec<Entry> {
     saved.chain(kept).collect()
 }
 
+/// The tags you used last that are still in use, latest first.
+pub fn recent(cx: &App) -> Vec<Entry> {
+    let (saved, kept) = (collections::library(cx).all_tags(), highlights::tag_counts(highlights::list(cx)));
+    recent_tags::list(cx)
+        .into_iter()
+        .filter_map(|(on, tag)| {
+            let (page, counts, what, icon) = match on {
+                On::Saved => (Page::Saved, &saved, ("saved post", "saved posts"), AppIcon::Tag),
+                On::Highlights => (Page::Highlights, &kept, ("passage", "passages"), AppIcon::Highlight),
+            };
+            let n = counts.iter().find(|(t, _)| *t == tag)?.1;
+            let hint = format!("Recent tag · {n} {}", noun(n, what.0, what.1));
+            Some(Entry::new(format!("#{tag}"), hint, icon, Kind::Tag, Command::Tag(page, tag)))
+        })
+        .collect()
+}
+
 /// Go to `page`, showing only `tag`.
 pub fn open(page: Page, tag: &str, cx: &mut App) {
+    recent_tags::note(if page == Page::Saved { On::Saved } else { On::Highlights }, tag, cx);
     cx.set_global(Asked(Some((page, tag.to_string()))));
     AppState::go(if page == Page::Saved { Route::Saved(None) } else { Route::Highlights }, cx);
     cx.refresh_windows();

@@ -93,7 +93,7 @@ pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyEle
         );
     });
     let shown = filter.clone();
-    let export = icon_pill("saved-export", AppIcon::Download, "Export as Markdown (name the file .json for JSON)", p)
+    let export = icon_pill("saved-export", AppIcon::Download, "Export as Markdown (name the file .json for JSON, .csv for a spreadsheet)", p)
         .on_click(move |_, window, cx| super::saved_export::export(shown.clone(), window, cx));
     let (book_of, lib) = (filter.clone(), collections::library(cx));
     let (title, ids) = match book_of.as_deref().and_then(|id| lib.get(id)) {
@@ -105,7 +105,8 @@ pub fn bar(view: &SavedView, p: &Palette, cx: &mut Context<SavedView>) -> AnyEle
         .on_click(move |_, window, cx| crate::ui::saved_book::save(title.clone(), ids.clone(), window, cx));
     let epub = icon_pill("saved-epub", AppIcon::Quill, "Save as an e-book (EPUB) for a reader app or device", p)
         .on_click(move |_, window, cx| crate::ui::saved_epub::save(epub_title.clone(), epub_ids.clone(), window, cx));
-    let import = icon_pill("saved-import", AppIcon::Upload, "Import bookmarks from a Markdown or JSON file", p).on_click(|_, window, cx| super::saved_import::import(window, cx));
+    let import =
+        icon_pill("saved-import", AppIcon::Upload, "Import bookmarks from a Markdown, JSON or CSV file", p).on_click(|_, window, cx| super::saved_import::import(window, cx));
     let select = pill("saved-select", if selecting { "Done" } else { "Select" }, AppIcon::Check, selecting, p)
         .on_click(cx.listener(move |this, _, _, cx| this.set_selecting(!selecting, cx)));
     let reveal = icon_pill("saved-file", AppIcon::Folder, "Show the collections file", p).on_click(|_, _, cx| cx.reveal_path(&collections::file(cx)));

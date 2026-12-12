@@ -51,6 +51,7 @@ pub fn bar(view: &HighlightsView, all: &[Highlight], p: &Palette, cx: &mut Conte
         let pick = tag.clone();
         chip(SharedString::from(format!("hl-tag-{tag}")), format!("#{tag} {n}"), on, p).on_click(cx.listener(move |this, _, _, cx| {
             this.tag = if this.tag.as_deref() == Some(pick.as_str()) { None } else { Some(pick.clone()) };
+            crate::state::recent_tags::note(crate::state::recent_tags::On::Highlights, &pick, cx);
             cx.notify();
         }))
     });

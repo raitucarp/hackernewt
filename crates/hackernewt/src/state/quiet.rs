@@ -56,6 +56,9 @@ pub fn now(cx: &App) -> bool {
 
 /// Show `note` now, or hold it until quiet hours end.
 pub fn show(note: SystemNotification, kind: Kind, cx: &mut App) {
+    if super::thread_quiet::hushes(&note.tag, cx) {
+        return log::info!("held back a notification about a quiet thread");
+    }
     if now(cx) && cx.has_global::<Held>() {
         cx.update_global::<Held, _>(|held, _| held.0.push((note, kind)));
     } else {

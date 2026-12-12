@@ -4,6 +4,7 @@
 //! than overwritten.
 
 mod bulk;
+pub mod csv;
 pub mod export;
 pub mod import;
 mod model;

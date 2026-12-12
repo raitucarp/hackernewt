@@ -139,6 +139,7 @@ export const reference: DocPage[] = [
           { icon: "arrow-up", name: "Move the selected card up / down", how: "Alt+↑  Alt+↓", does: "In its collection's order." },
           { icon: "arrow-up", name: "Move it to the top / bottom", how: "Alt+Home  Alt+End", does: "First or last." },
           { icon: "bell", name: "Read by", how: "D", does: "Today, tomorrow, Friday, in a week, or no date." },
+          { icon: "tag", name: "Tag the selected card", how: "T", does: "Opens a tag picker for it. See [Tagging from the keyboard](/docs/saved/#tag-keys)." },
           { icon: "later", name: "Read later the Hacker News link you copied", how: "Ctrl+V", does: "Anywhere you read. See [From the clipboard](/docs/read-later/#clipboard)." },
           { icon: "later", name: "Snooze the selected story until tomorrow", how: "Shift+Z", does: "With **Undo**. See [Snoozing a story](/docs/mute-highlight/#snooze)." },
           { icon: "highlight", name: "Highlight a passage of the selected comment", how: "Shift+H", does: "Opens the passage dialog. See [Keeping a passage](/docs/highlights/#keep)." },

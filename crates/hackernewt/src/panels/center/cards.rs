@@ -1,7 +1,8 @@
 //! Conversation tiles for every masonry outside the feed (threads, profiles,
 //! Domain, Saved), drawn the way the feed draws a story: the post, then up
 //! to [`BRANCHES`] of its replies under it, each grown one reply per level
-//! into an X-style reply chain joined by a thread line. Replies sit flat in
+//! into an X-style reply chain joined by a thread line, or, with every
+//! reply on (thread pages), the whole conversation in reading order. Replies sit flat in
 //! the post's own card, at its left edge, with no indent or inner frame.
 
 use std::collections::HashSet;
@@ -28,13 +29,15 @@ pub struct Shape {
     pub depth: usize,
     /// Your last visit (Unix seconds): posts after it are marked **New**.
     pub since: Option<i64>,
+    /// Every reply under the post, flat, instead of the chains.
+    pub every: bool,
 }
 
 impl Shape {
     /// From the comment settings, never more than [`BRANCHES`] replies.
     pub fn from_prefs(cx: &App) -> Self {
         let prefs = prefs::get(cx);
-        Self { branches: prefs.comments_per_story.min(BRANCHES), depth: prefs.chain_depth, since: None }
+        Self { branches: prefs.comments_per_story.min(BRANCHES), depth: prefs.chain_depth, since: None, every: false }
     }
 }
 
@@ -42,6 +45,9 @@ impl Shape {
 pub fn wanted(store: &ItemStore, root: &Item, shape: Shape) -> Vec<ItemId> {
     if shape.branches == 0 {
         return Vec::new();
+    }
+    if shape.every {
+        return reply_chain::every_ids(store, root);
     }
     let mut ids: Vec<ItemId> = root.kids.iter().take(shape.branches + 2).copied().collect();
     for chain in reply_chain::chains(store, root, shape.branches, shape.depth) {
@@ -82,10 +88,10 @@ pub fn tile(scope: &str, store: &ItemStore, root: Item, shape: Shape, p: &Palett
 pub fn tile_marked(scope: &str, store: &ItemStore, root: Item, shape: Shape, fresh: bool, p: &Palette) -> Tile {
     let fresh = fresh || shape.since.is_some_and(|since| root.time > since);
     let seen = !fresh && root.is_comment() && shape.since.is_some_and(|since| root.time <= since);
-    let branches = if shape.branches == 0 {
-        Vec::new()
-    } else {
-        reply_chain::chains(store, &root, shape.branches, shape.depth)
+    let branches = match (shape.branches, shape.every) {
+        (0, _) => Vec::new(),
+        (_, true) => Some(reply_chain::every(store, &root)).filter(|all| !all.is_empty()).into_iter().collect(),
+        _ => reply_chain::chains(store, &root, shape.branches, shape.depth),
     };
     let estimate = own_estimate(&root) + branches.iter().map(|c| reply_chain::weight(c) + 1).sum::<usize>();
     let (key, total) = (Key::Item(root.id), root.descendants.max(root.kids.len() as i64));
@@ -95,6 +101,7 @@ pub fn tile_marked(scope: &str, store: &ItemStore, root: Item, shape: Shape, fre
     // Story cards pad 16px, compact replies 12px: line their avatars up.
     let edge = if compact { 0. } else { 4. };
     let mine = compact && op.as_deref() == root.by.as_deref();
+    let poster = (root.id, root.author().to_string());
     let card = PostCard::new(scope, root).density(if compact { Density::Compact } else { Density::Feed }).full_text().no_divider().fresh(fresh).seen(seen).op(mine);
     let replies = (!branches.is_empty()).then(|| {
         let label = if total == 1 { "1 reply".to_string() } else { format!("{total} replies") };
@@ -109,10 +116,14 @@ pub fn tile_marked(scope: &str, store: &ItemStore, root: Item, shape: Shape, fre
             .text_color(p.muted)
             .child(glyph(AppIcon::Thread, 13., p.ember))
             .child(label);
-        let chains = branches
-            .into_iter()
-            .enumerate()
-            .map(|(ix, chain)| div().flex().flex_col().when(ix > 0, |el| el.border_t_1().border_color(p.hairline)).children(reply_chain::posts(chain, shape.since, op.as_deref())));
+        let chains = branches.into_iter().enumerate().map(|(ix, chain)| {
+            let posts = if shape.every {
+                reply_chain::every_posts(chain, poster.clone(), shape.since, op.as_deref())
+            } else {
+                reply_chain::posts(chain, shape.since, op.as_deref())
+            };
+            div().flex().flex_col().when(ix > 0, |el| el.border_t_1().border_color(p.hairline)).children(posts)
+        });
         div().flex().flex_col().px(px(edge)).pb(px(4.)).border_t_1().border_color(p.hairline).child(head).children(chains)
     });
     let element = div()
