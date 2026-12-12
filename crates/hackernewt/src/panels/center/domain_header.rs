@@ -1,6 +1,7 @@
 //! The top of the Domain page: the site's icon and name, how many stories
 //! HN has from it, buttons to open the site or its HN page, and the
-//! Newest / Popular switch. Also the buttons under the cards.
+//! Newest / Popular switch, and Mute for a while (see `domain_mute`).
+//! Also the buttons under the cards.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, Div, SharedString, Stateful, div, px};
@@ -55,7 +56,8 @@ pub fn header(view: &DomainView, p: &Palette, cx: &mut Context<DomainView>) -> A
         .flex()
         .gap(px(8.))
         .child(pill("domain-open", "Open site", AppIcon::External, false, p).on_click(move |_, _, cx| browser::open(&open_site, cx)))
-        .child(pill("domain-hn", "View on HN", AppIcon::Globe, false, p).on_click(move |_, _, cx| browser::open(&on_hn, cx)));
+        .child(pill("domain-hn", "View on HN", AppIcon::Globe, false, p).on_click(move |_, _, cx| browser::open(&on_hn, cx)))
+        .child(super::domain_mute::button(&view.domain, p, cx));
     let title = div()
         .flex_1()
         .min_w_0()

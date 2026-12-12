@@ -9,6 +9,7 @@ mod composer;
 mod current;
 mod domain;
 mod domain_header;
+mod domain_mute;
 mod domain_reads;
 mod domain_stats;
 mod domain_yours;
