@@ -8,7 +8,7 @@
     "fold_here": { "47100014": ["search"], "47099001": ["search", "benchmark"], "47099002": ["llm"] },
   "reading_year": { "days": 330, "seed": 7 },
   "site_passes": { "growthloop.io": 21, "listicle.news": 14, "seo-weekly.com": 30 },
-  "flags": { "streak_freeze": true, "search_digest": true },
+  "flags": { "streak_freeze": true, "search_digest": true, "following_by_hour": true },
   "catch_up_at": 8,
   "activity_seed": 3,
   "mute_until": { "Person:growthhacker": 52, "Site:medium.com": 140 },

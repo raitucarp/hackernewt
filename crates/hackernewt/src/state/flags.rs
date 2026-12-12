@@ -1,6 +1,6 @@
 //! Small on/off choices that need no store of their own (thread pages
 //! showing every reply, the streak freeze, one morning digest for saved
-//! searches, the year image's look), each kept in the cache's settings
+//! searches, the year image's look, Following by posting hour), each kept in the cache's settings
 //! under its own key. Unset keys read as the default the caller gives.
 
 use std::collections::HashMap;
@@ -19,8 +19,10 @@ pub const SEARCH_DIGEST: &str = "search_digest";
 pub const YEAR_LIGHT: &str = "year_image_light";
 /// The year image is square, for social posts.
 pub const YEAR_SQUARE: &str = "year_image_square";
+/// Following orders people by when they usually post.
+pub const FOLLOW_BY_HOUR: &str = "following_by_hour";
 
-const KEYS: [&str; 5] = [EVERY_REPLY, STREAK_FREEZE, SEARCH_DIGEST, YEAR_LIGHT, YEAR_SQUARE];
+const KEYS: [&str; 6] = [EVERY_REPLY, STREAK_FREEZE, SEARCH_DIGEST, YEAR_LIGHT, YEAR_SQUARE, FOLLOW_BY_HOUR];
 
 #[derive(Default)]
 struct Flags(HashMap<&'static str, bool>);
