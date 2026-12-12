@@ -55,7 +55,7 @@ fn names(name: &SharedString, p: &Palette) -> Div {
 }
 
 /// Badges, stats, join date and about, or skeletons while loading.
-fn details(name: &SharedString, scope: &str, p: &Palette, cx: &App) -> AnyElement {
+fn details(name: &SharedString, scope: &str, spark: Option<AnyElement>, p: &Palette, cx: &App) -> AnyElement {
     let Some(user) = AppState::users(cx).read(cx).user(name).cloned() else {
         return div().flex().flex_col().gap(px(8.)).child(Skeleton::new().h(px(12.)).w(px(140.))).child(Skeleton::new().h(px(12.)).w(px(200.))).into_any_element();
     };
@@ -72,6 +72,7 @@ fn details(name: &SharedString, scope: &str, p: &Palette, cx: &App) -> AnyElemen
             p,
         )))
         .child(div().flex().items_center().gap(px(6.)).text_sm().text_color(p.muted).child(glyph(AppIcon::Calendar, 13., p.muted)).child(time::joined(user.created)))
+        .children(spark)
         .when_some(user.about.filter(|a| !a.trim().is_empty()), |el, about| {
             el.child(
                 div().text_sm().text_color(p.text).child(
@@ -104,7 +105,7 @@ impl RenderOnce for UserCard {
                 .hover(|el| el.border_color(gradient::with_alpha(p.ember, 0.45)).bg(p.surface_hover))
                 .on_click(open)
                 .child(head)
-                .child(details(&name, "tile", &p, cx))
+                .child(details(&name, "tile", crate::ui::sparkline::view("tile", &name, 18., &p, cx), &p, cx))
                 .into_any_element();
         }
         let avatar = face(&name, 56., cx).border_4().border_color(p.surface);
@@ -136,7 +137,7 @@ impl RenderOnce for UserCard {
                             )
                             .child(crate::ui::follow::button(format!("card-follow-{name}"), &name, true, &p, cx)),
                     )
-                    .child(details(&name, "card", &p, cx))
+                    .child(details(&name, "card", crate::ui::sparkline::view("card", &name, 18., &p, cx), &p, cx))
                     .child(div().pt(px(8.)).border_t_1().border_color(p.hairline).child(crate::ui::person_note::line(&name, &p, cx))),
             )
             .into_any_element()

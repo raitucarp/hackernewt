@@ -71,6 +71,7 @@ pub fn init(cx: &mut App) {
     crate::keys_custom::init(cx);
     crate::keys_goto::init(cx);
     crate::keys_copy::init(cx);
+    crate::keys_later::init(cx);
     cx.bind_keys([
         KeyBinding::new(find, FindInThread, None),
         KeyBinding::new(text[0], TextBigger, None),

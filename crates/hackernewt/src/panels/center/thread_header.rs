@@ -2,13 +2,19 @@
 //! for the thread (new, You were here (see `thread_here`), poster's comments, best, order, collapse, Latest
 //! (see `thread_latest`), At a glance (see `ui::thread_glance`) and find),
 //! or while a list is showing, what it holds. Under it, the outline of
-//! the top-level branches (see `thread_outline`).
+//! the top-level branches (see `thread_outline`), where the new comments
+//! landed (see `thread_changed`) and the words folded in this thread (see
+//! `thread_fold`).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, div, px};
 
 use super::thread::ThreadView;
 
+#[path = "thread_changed.rs"]
+mod changed;
+#[path = "thread_fold.rs"]
+mod fold;
 #[path = "thread_here.rs"]
 mod here;
 #[path = "thread_latest.rs"]
@@ -85,6 +91,7 @@ impl ThreadView {
                     .child(find)
             });
         let outline = self.find.is_none().then(|| self.outline(&p, cx)).flatten();
-        div().flex().flex_col().child(line).children(outline).into_any_element()
+        let (changed, folded) = (self.changed_line(&p, cx), self.fold_strip(&p, cx));
+        div().flex().flex_col().child(line).children(changed).children(folded).children(outline).into_any_element()
     }
 }

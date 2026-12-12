@@ -59,7 +59,8 @@ impl CenterPanel {
             Route::Domain(domain) => (Current::Other, cx.new(|cx| DomainView::new(domain.clone(), cx)).into(), domain.into()),
             Route::Saved(filter) => {
                 let title = if filter.as_deref() == Some(crate::state::read_later::ID) { "Read later" } else { "Saved" };
-                (Current::Other, cx.new(|cx| SavedView::new(filter.clone(), window, cx)).into(), title.into())
+                let page = cx.new(|cx| SavedView::new(filter.clone(), window, cx));
+                (Current::Saved(page.clone()), page.into(), title.into())
             }
             Route::Inbox => (Current::Other, cx.new(InboxView::new).into(), "Inbox".into()),
             Route::Profiles => (Current::Other, cx.new(ProfilesView::new).into(), "Profile Updates".into()),

@@ -1,13 +1,11 @@
-//! A collection as an EPUB e-book, for a reader app or device: a contents
+//! A collection, or one thread, as an EPUB e-book, for a reader app or
+//! device (a thread from the item menu's Save thread ▸): a contents
 //! page, then one chapter per story with its link, its text and every
 //! loaded comment nested under the one it answers. Comment text goes in as
 //! plain paragraphs (EPUB wants strict XHTML; Hacker News sends loose
 //! HTML). Comments still loading are fetched for a second save, as for
 //! the PDF book.
 
-use std::path::PathBuf;
-
-use gpui_kit::component::WindowExt as _;
 use gpui_kit::{App, Window};
 use hn_api::{Item, ItemId, endpoints};
 use html_escape::{encode_double_quoted_attribute as attr, encode_text as text};
@@ -19,10 +17,12 @@ use crate::util::{html, time, zip_store};
 const CSS: &str = "body{font-family:serif;line-height:1.5}h1{font-family:sans-serif;font-size:1.4em}.meta,.by{font-family:sans-serif;font-size:.8em;color:#77706a}\
 .c{border-left:2px solid #ddd;padding-left:.8em;margin:.8em 0}";
 
-/// The book's bytes, how many stories it holds, and what's still to load.
+/// The book's bytes, how many stories and comments it holds, and what's
+/// still to load.
 pub struct Epub {
     pub bytes: Vec<u8>,
     pub stories: usize,
+    pub comments: usize,
     pub missing: Vec<ItemId>,
 }
 
@@ -74,12 +74,14 @@ fn chapter(store: &ItemStore, root: &Item, missing: &mut Vec<ItemId>) -> (Vec<u8
 /// `ids` in order, under `title`, saved on `day` at `modified` (UTC, `2026-12-11T09:00:00Z`).
 pub fn epub(store: &ItemStore, ids: &[ItemId], title: &str, day: &str, modified: &str) -> Epub {
     let (mut files, mut missing, mut toc, mut manifest, mut spine) = (Vec::new(), Vec::new(), String::new(), String::new(), String::new());
+    let mut comments = 0;
     for id in ids {
         let Some(root) = store.get(*id).filter(|r| r.is_visible()) else {
             missing.push(*id);
             continue;
         };
         let (page, n) = chapter(store, root, &mut missing);
+        comments += n;
         files.push((format!("OEBPS/s{id}.xhtml"), page));
         toc.push_str(&format!("<li><a href=\"s{id}.xhtml\">{}</a> <span class=\"meta\">· {n} {}</span></li>", text(root.title()), noun(n, "comment", "comments")));
         manifest.push_str(&format!("<item id=\"s{id}\" href=\"s{id}.xhtml\" media-type=\"application/xhtml+xml\"/>"));
@@ -103,35 +105,29 @@ pub fn epub(store: &ItemStore, ids: &[ItemId], title: &str, day: &str, modified:
         ("OEBPS/nav.xhtml".to_string(), xhtml(title, &nav)),
     ];
     all.extend(files);
-    Epub { bytes: zip_store::zip(&all), stories, missing }
+    Epub { bytes: zip_store::zip(&all), stories, comments, missing }
 }
 
 /// Ask where, then save `ids` as an e-book called `title`.
 pub fn save(title: String, ids: Vec<ItemId>, window: &mut Window, cx: &mut App) {
+    let one = ids.len() == 1;
     let day = time::day(hn_cache::now());
     let modified = jiff::Timestamp::now().strftime("%Y-%m-%dT%H:%M:%SZ").to_string();
-    let Epub { bytes, stories, missing } = epub(AppState::items(cx).read(cx), &ids, &title, &day, &modified);
+    let Epub { bytes, stories, comments, missing } = epub(AppState::items(cx).read(cx), &ids, &title, &day, &modified);
     let left = missing.len();
     if left > 0 {
         AppState::items(cx).update(cx, |store, cx| store.ensure(missing, cx));
     }
-    let home = std::env::home_dir().unwrap_or_default();
-    let dir: PathBuf = Some(home.join("Documents")).filter(|d| d.is_dir()).unwrap_or(home);
-    let name: String = title.chars().map(|c| if r#"\/:*?"<>|"#.contains(c) { '-' } else { c }).take(80).collect();
-    let picked = cx.prompt_for_new_path(&dir, Some(&format!("{}.epub", name.trim())));
-    let handle = window.window_handle();
-    cx.spawn(async move |cx| {
-        let Ok(Ok(Some(path))) = picked.await else { return };
-        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let what = format!("{stories} {}", noun(stories, "story", "stories"));
-        let said = match (std::fs::write(&path, bytes), left) {
-            (Err(err), _) => format!("Could not write {name}: {err}"),
-            (Ok(()), 0) => format!("Saved {what} as an e-book, {name}"),
-            (Ok(()), _) => format!("Saved {what} as an e-book, {name}; some comments are still loading, save again in a moment for all of them"),
-        };
-        let _ = handle.update(cx, |_, window, cx| window.push_notification(said, cx));
-    })
-    .detach();
+    let what = if one {
+        format!("the thread with {comments} {}", noun(comments, "comment", "comments"))
+    } else {
+        format!("{stories} {}", noun(stories, "story", "stories"))
+    };
+    let said = move |name: &str, place: &str| match left {
+        0 => format!("Saved {what} as an e-book, {name}, in {place}"),
+        _ => format!("Saved {what} as an e-book, {name}, in {place}; some comments are still loading, save again in a moment for all of them"),
+    };
+    crate::state::ebook_folder::write(&title, bytes, said, window, cx);
 }
 
 #[cfg(test)]

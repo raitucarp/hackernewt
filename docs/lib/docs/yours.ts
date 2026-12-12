@@ -252,6 +252,19 @@ export const yours: DocPage[] = [
         ],
       },
       {
+        id: "ebooks",
+        title: "An e-reader folder",
+        body: [
+          "Every e-book HackerNewt makes, a [collection](/docs/saved/) or a single [thread](/docs/menus/#web-page), asks where to save it. To skip that, click **Choose folder…** under **E-books** and pick the folder your reader watches: Calibre's import folder, a Kindle or Kobo folder that syncs, or the reader itself when it's plugged in. From then on each e-book is written straight there, named after its collection or story, and the message says where, for example **Saved Read later.epub to your e-book folder, To read**.",
+        ],
+        shot: { file: "settings-data.webp", alt: "Settings, Data & sync: the Sync through a folder card, then E-books with the E-reader folder C:\\Users\\you\\Books\\To read, Change… and Ask each time" },
+        controls: [
+          { icon: "folder", name: "Choose folder…", how: "Click", does: "Pick the folder (the picker's button says **Send e-books here**)." },
+          { icon: "folder", name: "Change…", how: "Click", does: "Pick another folder." },
+          { icon: "close", name: "Ask each time", how: "Click", does: "Forgets the folder: each e-book asks where to go again. The files stay." },
+        ],
+      },
+      {
         id: "cache",
         title: "Cache and logs",
         controls: [
@@ -357,14 +370,14 @@ export const yours: DocPage[] = [
         title: "Snoozing a story",
         body: [
           "Not today? Right-click a story and choose **Follow & mute ▸** → **Snooze ▸** → **For a day**, **For 3 days** or **For a week**, or, under those, until a time: **Until this evening** (19:00, offered before 17:00), **Until the weekend** (Saturday 09:00, offered Monday to Friday) or **Until Monday morning** (08:00). It leaves the feeds, boards and Rising like a muted story, says **Snoozed until tomorrow** (or **for 3 days**) with **Undo**, and comes back by itself when its time is up. A snoozed story you open from elsewhere has **Wake this story** in the same place, to bring it back now.",
-          "**Settings → Mute & highlight** says how many are snoozed, for example **2 stories are snoozed, out of your feeds until their time is up**, with **Wake them all**.",
+          "**Settings → Mute & highlight** lists them under [Muted for a while](#until), each with **Wake**.",
         ],
         shot: { file: "menu-snooze.webp", alt: "A story's menu with Follow & mute open and Snooze beside it: For a day, For 3 days and For a week, then Until the weekend and Until Monday morning" },
         controls: [
           { icon: "later", name: "Snooze ▸ For a day / For 3 days / For a week", how: "Right-click a story → Follow & mute ▸", does: "Hides it until then, with **Undo**." },
           { icon: "clock", name: "Until this evening / Until the weekend / Until Monday morning", how: "Right-click a story → Follow & mute ▸ Snooze ▸", does: "Hides it until that time; the message names it, for example **Snoozed until Saturday morning**." },
           { icon: "bell", name: "Wake this story", how: "Right-click a snoozed story → Follow & mute ▸", does: "Brings it back now." },
-          { icon: "bell", name: "Wake them all", how: "Click", does: "In **Settings → Mute & highlight**: brings every snoozed story back." },
+          { icon: "bell", name: "Wake", how: "Click", does: "In **Settings → Mute & highlight → Muted for a while**: brings that story back." },
         ],
       },
       {
@@ -382,9 +395,14 @@ export const yours: DocPage[] = [
         id: "until",
         title: "What's muted for a while",
         body: [
-          "Mutes with an end show how long is left on their chip, and the snoozed stories are counted under the lists.",
+          "Mutes with an end show how long is left on their chip. Under the lists, **Muted for a while** gathers everything that comes back by itself, the soonest first: sites and words muted for a week, [snoozed people](#snooze-person) and [snoozed stories](#snooze). Each row says what it is (**site**, **word**, **person** or **snoozed story**) and when it comes back, for example **back in 7 h** or **back in 3 days**. **Wake** brings one back now; **Wake all**, with two or more, brings them all. The card shows only while something is away.",
         ],
-        shot: { file: "filters-until.webp", alt: "Settings, Mute & highlight: driftwoodnotes.app under Sites with 7 days left, and the line 1 story is snoozed, out of your feeds until their time is up, with Wake them all" },
+        shot: { file: "filters-for-a-while.webp", alt: "Settings, Mute & highlight: the Muted for a while card under the mute lists, with two snoozed stories, @growthhacker and medium.com, each with when it comes back and Wake, and Wake all" },
+        controls: [
+          { icon: "bell", name: "Wake", how: "Click", does: "Ends that mute or snooze now." },
+          { icon: "bell", name: "Wake all", how: "Click", does: "Ends every one of them." },
+          { name: "back in …", how: "Look", does: "When it comes back by itself." },
+        ],
       },
       {
         id: "highlight",

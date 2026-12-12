@@ -1,6 +1,7 @@
 //! The Daily digest card under Account: a notification once a day, at an
 //! hour you choose, with the day's top stories you haven't opened; and
-//! the weekly report's switch (see `state::weekly`).
+//! the switches of the weekly report (see `state::weekly`) and the Monday
+//! Revisit digest (see `state::revisit_digest`).
 
 use gpui_kit::component::Sizable as _;
 use gpui_kit::component::button::Button;
@@ -10,7 +11,7 @@ use gpui_kit::{AnyElement, App, div};
 
 use super::controls::{card, heading, row, switch};
 use super::quiet::hour;
-use crate::state::{AppState, Route, prefs};
+use crate::state::{AppState, Route, prefs, revisit_digest};
 use crate::theme::Palette;
 use crate::ui::icons::AppIcon;
 use crate::ui::pill::pill;
@@ -48,6 +49,16 @@ pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
             "Weekly report",
             "On Sunday evenings, a notification summing up your week: stories read against the week before, and the site you read most. Clicking it shows Your week on History.",
             switch("weekly-on", weekly, p, move |cx| prefs::update(cx, |p| p.weekly_report = !weekly)),
+            p,
+        )
+        .into_any_element(),
+    );
+    let revisit = revisit_digest::on(cx);
+    rows.push(
+        row(
+            "Revisit digest",
+            "On Monday mornings, a notification with three passages from your highlights, a week old or more. Clicking it opens Highlights.",
+            switch("revisit-digest-on", revisit, p, move |cx| revisit_digest::set_on(!revisit, cx)),
             p,
         )
         .into_any_element(),

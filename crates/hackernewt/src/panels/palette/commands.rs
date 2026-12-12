@@ -146,13 +146,13 @@ pub fn fixed(cx: &App) -> Vec<Entry> {
     let split = crate::state::prefs::get(cx).split_view;
     let split_title = if split { "Turn split view off" } else { "Turn split view on" };
     let split_keys = if MAC { "⌘ \\" } else { "Ctrl \\" };
-    all.push(
-        Entry::new(split_title, "Open threads beside the list", AppIcon::Split, Kind::Action, Command::Run(Runner("split", crate::panels::center::split::toggle))).keys(split_keys),
-    );
+    let split = Command::Run(Runner("split", crate::panels::center::split::toggle));
+    all.push(Entry::new(split_title, "Open threads beside the list", AppIcon::Split, Kind::Action, split).keys(split_keys));
+    let paste = Command::Run(Runner("later-paste", crate::state::later_paste::paste));
+    all.push(Entry::new("Read later from the clipboard", "Queue the Hacker News link you copied", AppIcon::Later, Kind::Action, paste).keys(if MAC { "⌘ V" } else { "Ctrl V" }));
     let focus = if crate::state::focus_mode::on(cx) { "Leave focus mode" } else { "Focus mode" };
-    all.push(
-        Entry::new(focus, "Only the center column, no side panels", AppIcon::Focus, Kind::Action, Command::Run(Runner("focus", crate::state::focus_mode::toggle))).keys("F11"),
-    );
+    let run = Command::Run(Runner("focus", crate::state::focus_mode::toggle));
+    all.push(Entry::new(focus, "Only the center column, no side panels", AppIcon::Focus, Kind::Action, run).keys("F11"));
     if crate::state::tabs::list(cx).len() > 1 {
         let tab = |title: &'static str, keys: &'static str, run: fn(&mut App)| {
             Entry::new(title, "Thread tabs", AppIcon::Thread, Kind::Action, Command::Run(Runner(title, run))).keys(keys)

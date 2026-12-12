@@ -1,5 +1,5 @@
 //! One highlight on the Highlights page: the passage, your note, where it
-//! is from, and Open, Note…, Copy and Remove (with Undo).
+//! is from, its tags, and Open, Note…, Tags…, Copy and Remove (with Undo).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, SharedString, div, px};
@@ -20,7 +20,9 @@ pub fn markdown(h: &Highlight) -> String {
         format!("{}, on [{}]({})", h.by, h.title, endpoints::item_web(h.item))
     };
     let note = if h.note.is_empty() { String::new() } else { format!("\n\n{}", h.note) };
-    format!("{}\n>\n> — {from}{note}", quote.join("\n"))
+    let tags: String = h.tags.iter().map(|t| format!(" #{}", t.replace(' ', "-"))).collect();
+    let tags = if tags.is_empty() { tags } else { format!("\n\nTags:{tags}") };
+    format!("{}\n>\n> — {from}{note}{tags}", quote.join("\n"))
 }
 
 fn edit_note(h: &Highlight, window: &mut gpui_kit::Window, cx: &mut gpui_kit::App) {
@@ -48,12 +50,13 @@ pub fn card(h: &Highlight, p: &Palette) -> AnyElement {
     let what = if h.article { "From the article of" } else { "By" };
     let source = if h.article { format!("{what} {}", h.title) } else { format!("{what} {} · on {}", h.by, h.title) };
     let from = div().flex_1().min_w_0().truncate().text_xs().text_color(p.subtle).child(format!("{source} · {}", crate::util::time::ago_phrase(h.added)));
-    let (item, kept, text) = (h.item, h.clone(), markdown(h));
+    let (item, kept, text, tagged) = (h.item, h.clone(), markdown(h), h.clone());
     let actions = div()
         .flex()
         .gap(px(6.))
         .child(pill(SharedString::from(format!("hl-open-{id}")), "Open", AppIcon::Thread, false, p).on_click(move |_, _, cx| AppState::go(Route::Item(item), cx)))
         .child(pill(SharedString::from(format!("hl-note-{id}")), "Note…", AppIcon::Pencil, false, p).on_click(move |_, window, cx| edit_note(&kept, window, cx)))
+        .child(pill(SharedString::from(format!("hl-tags-{id}")), "Tags…", AppIcon::Tag, false, p).on_click(move |_, window, cx| super::tags::edit(&tagged, window, cx)))
         .child(
             pill(SharedString::from(format!("hl-copy-{id}")), "Copy", AppIcon::Copy, false, p)
                 .on_click(move |_, window, cx| crate::ui::item_menu::copy(text.clone(), "the highlight", window, cx)),
@@ -76,7 +79,7 @@ pub fn card(h: &Highlight, p: &Palette) -> AnyElement {
         .bg(gradient::panel(p, 160.))
         .child(quote)
         .children(note)
-        .child(div().flex().flex_wrap().items_center().gap(px(10.)).child(from).child(actions))
+        .child(div().flex().flex_wrap().items_center().gap(px(10.)).child(from).child(super::tags::labels(h, p)).child(actions))
         .into_any_element()
 }
 
@@ -86,10 +89,13 @@ mod tests {
 
     #[test]
     fn markdown_credits_the_passage() {
-        let mut h = Highlight { id: 1, item: 8863, by: "pg".into(), title: "Dropbox".into(), quote: "One.\nTwo.".into(), note: String::new(), added: 0, article: false };
+        let mut h =
+            Highlight { id: 1, item: 8863, by: "pg".into(), title: "Dropbox".into(), quote: "One.\nTwo.".into(), note: String::new(), added: 0, article: false, tags: Vec::new() };
         let web = endpoints::item_web(8863);
         assert_eq!(markdown(&h), format!("> One.\n> Two.\n>\n> — pg, on [Dropbox]({web})"));
         h.note = "Why".into();
         assert!(markdown(&h).ends_with("\n\nWhy"));
+        h.tags = vec!["sync".into(), "open source".into()];
+        assert!(markdown(&h).ends_with("\n\nWhy\n\nTags: #sync #open-source"));
     }
 }

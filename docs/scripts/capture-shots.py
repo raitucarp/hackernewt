@@ -56,6 +56,7 @@ VK_F11 = 0x7A  # focus mode
 REMIND = (1125, 79)  # a thread's Remind me button
 NEW_WINDOW = (1198, 79)  # a thread's Open in a new window button
 VK_M = 0x4D  # the m key: the selected post's menu
+VK_D = 0x44  # the d key: the next read-by date on Saved
 FIRST_CARD = (500, 156)  # the first story in Top, for its right-click menu
 FOLLOW_MUTE = [("hover", 560, 408), ("hover", 564, 408)]  # its Follow & mute ▸, under Recent
 SNOOZE = (717, 548)  # Follow & mute ▸ Snooze ▸
@@ -283,6 +284,20 @@ SHOTS = {
     "domain-typical": (["--open", "domain:fernhollow.dev"], [("hover", 340, 360), ("hover", 341, 360)]),
     "typical-tag": (["--open", "item:47100016"], [("hover", 630, 143), ("hover", 631, 143)]),
     "menu-snooze-person": (["--open", "feed:top"], [("right", 500, 156), ("hover", 560, 408), ("hover", 564, 408), ("hover", 740, 541), ("hover", 744, 541)]),
+    # Batch 9: your year, the reads from a site, the morning Catch up, saved search and Revisit
+    # notifications, a thread as an e-book, highlight tags, folding in one thread, what changed,
+    # activity sparklines, muted for a while, Read later from the keyboard and the clipboard.
+    "history-year": (["--open", "history"], [("wheel", 790, 600, -120), ("hover", 1570, 970)]),
+    "domain-reads": (["--open", "domain:lowtide.io"], [("click", 1184, 380), ("hover", 1570, 970)]),
+    "settings-catch-up": (["--open", "settings:account"], [("wheel", 880, 600, -300), ("hover", 1570, 970)]),
+    "settings-revisit-digest": (["--open", "settings:account"], [("wheel", 880, 600, -600), ("hover", 1570, 970)]),
+    "highlights-tags": (["--open", "highlights"], [("click", 382, 430), ("hover", 1570, 970)]),
+    "thread-fold-here": (["--open", "item:47100014"], [("wheel", 790, 600, -500), ("hover", 1570, 970)]),
+    "thread-what-changed": (["--open", "item:47100013"], [("wheel", 790, 600, -500), ("hover", 1570, 970)]),
+    "filters-for-a-while": (["--open", "settings:filters"], [("hover", 1570, 970)]),
+    "read-later-keys": (["--open", "saved:read-later"], [("click", 600, 40), ("key", VK_J, 2), ("key", VK_D, 2)]),
+    "palette-later-paste": (["--open", "feed:top", "--palette", "clipboard"], []),
+    "shortcuts-later": (["--open", "settings:shortcuts"], [("wheel", 880, 600, -3000), ("hover", 1570, 970)]),
 }
 # The palette with a pinned thread: pin the first story as left-pinned does, then open the palette.
 SHOTS["palette-pinned"] = (["--open", "feed:top"], [*SHOTS["left-pinned"][1][:-1], ("click", 1342, 25), ("hover", 1570, 970)])

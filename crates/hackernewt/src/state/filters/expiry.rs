@@ -44,6 +44,26 @@ pub fn ends(kind: Kind, value: &str, cx: &App) -> Option<i64> {
     cx.try_global::<Filters>()?.lists.until.get(&key(kind, value)).copied()
 }
 
+/// Every mute with an end: its kind, value and end, soonest first.
+pub fn timed(cx: &App) -> Vec<(Kind, String, i64)> {
+    let Some(state) = cx.try_global::<Filters>() else { return Vec::new() };
+    let mut all: Vec<(Kind, String, i64)> = state.lists.until.iter().filter_map(|(k, until)| parse(k).map(|(kind, value)| (kind, value.to_string(), *until))).collect();
+    all.sort_by_key(|(.., until)| *until);
+    all
+}
+
+/// Demo mode: `"mute_until": {"Person:name": hours}` ends mutes already in
+/// the lists.
+pub fn set_demo(app: &serde_json::Value, cx: &mut App) {
+    let Some(ends) = app.get("mute_until").and_then(|v| v.as_object()) else { return };
+    let now = hn_cache::now();
+    let ends: Vec<(String, i64)> = ends.iter().filter_map(|(k, h)| Some((k.clone(), now + (h.as_f64()? * 3600.) as i64))).collect();
+    change(cx, |lists| {
+        lists.until.extend(ends);
+        true
+    });
+}
+
 /// What's left of a mute ending at `until`: `3 days left`.
 pub fn left(until: i64, now: i64) -> String {
     match ((until - now).max(0) + 86_399) / 86_400 {

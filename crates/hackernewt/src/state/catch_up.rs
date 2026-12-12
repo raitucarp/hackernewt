@@ -39,10 +39,17 @@ pub fn tray_label(n: usize) -> String {
 
 /// Start with the first story that has unread comments.
 pub fn start(cx: &mut App) {
+    if let Some(route) = begin(cx) {
+        AppState::go(route, cx);
+    }
+}
+
+/// Set up a run; where it starts, if anything is new.
+pub fn begin(cx: &mut App) -> Option<Route> {
     let queue = due(cx);
-    let Some(first) = queue.first().copied() else { return };
+    let first = queue.first().copied()?;
     cx.set_global(CatchUp(queue));
-    AppState::go(Route::Item(first), cx);
+    Some(Route::Item(first))
 }
 
 /// Where `id` is in the run: (1-based place, how many), if it's in one.

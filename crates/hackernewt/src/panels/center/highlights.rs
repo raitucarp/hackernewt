@@ -3,7 +3,8 @@
 //! note, who wrote them or their story; "Copy all as Markdown" takes them
 //! elsewhere, and "Keep in a folder…" writes them as files for a notes app
 //! (see `highlights_folder`). Over them, Revisit brings back an older
-//! passage each day (see `highlights_revisit`).
+//! passage each day (see `highlights_revisit`), and tags sort them (see
+//! `highlights_tags`).
 
 #[path = "highlight_card.rs"]
 mod card;
@@ -11,6 +12,8 @@ mod card;
 mod folder;
 #[path = "highlights_revisit.rs"]
 mod revisit;
+#[path = "highlights_tags.rs"]
+mod tags;
 
 use gpui_kit::component::Sizable as _;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
@@ -25,6 +28,8 @@ use crate::ui::pill::pill;
 pub struct HighlightsView {
     find: Entity<InputState>,
     scroll: ScrollHandle,
+    /// The tag the list is narrowed to.
+    tag: Option<String>,
     _subs: Vec<Subscription>,
 }
 
@@ -36,7 +41,7 @@ impl HighlightsView {
                 cx.notify();
             }
         })];
-        Self { find, scroll: ScrollHandle::new(), _subs: subs }
+        Self { find, scroll: ScrollHandle::new(), tag: None, _subs: subs }
     }
 }
 
@@ -108,9 +113,11 @@ fn empty(p: &Palette) -> AnyElement {
 impl Render for HighlightsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = *Palette::get(cx);
-        let all = highlights::list(cx);
+        let all = highlights::list(cx).to_vec();
+        let all = all.as_slice();
         let query = self.find.read(cx).value().to_string();
-        let shown: Vec<AnyElement> = all.iter().filter(|h| fits(h, &query)).map(|h| card::card(h, &p)).collect();
+        let shown: Vec<AnyElement> = all.iter().filter(|h| fits(h, &query) && tags::fits(h, self.tag.as_deref())).map(|h| card::card(h, &p)).collect();
+        let tag_bar = tags::bar(self, all, &p, cx);
         let none_found = shown.is_empty() && !all.is_empty();
         let list = div()
             .p(px(16.))
@@ -120,6 +127,7 @@ impl Render for HighlightsView {
             .max_w(px(820.))
             .when(query.trim().is_empty(), |el| el.children(revisit::card(all, &p, cx)))
             .when(!all.is_empty(), |el| el.child(div().max_w(px(360.)).child(Input::new(&self.find).small())))
+            .children(tag_bar)
             .when(none_found, |el| el.child(div().text_sm().text_color(p.muted).child("No highlight has those words.")))
             .children(shown);
         let body = div().child(header(all.len(), &p, cx)).when(all.is_empty(), |el| el.child(empty(&p))).child(list);
@@ -137,7 +145,17 @@ mod tests {
 
     #[test]
     fn finds_by_every_word() {
-        let h = Highlight { id: 1, item: 2, by: "ann".into(), title: "SQLite tips".into(), quote: "Use WAL mode.".into(), note: "try at work".into(), added: 0, article: false };
+        let h = Highlight {
+            id: 1,
+            item: 2,
+            by: "ann".into(),
+            title: "SQLite tips".into(),
+            quote: "Use WAL mode.".into(),
+            note: "try at work".into(),
+            added: 0,
+            article: false,
+            tags: Vec::new(),
+        };
         assert!(fits(&h, "wal WORK"));
         assert!(fits(&h, "ann sqlite"));
         assert!(!fits(&h, "postgres"));

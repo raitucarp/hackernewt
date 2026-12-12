@@ -120,6 +120,7 @@ fn check(cx: &mut App) {
         cx.spawn(async move |cx| {
             let Some(found) = ask.await else { return };
             cx.update(|cx| {
+                super::search_alerts::counted(&pinned.text, found.total, cx);
                 cx.update_global::<SavedSearches, _>(|s, _| s.fresh.insert(pinned.text, found.total));
                 cx.refresh_windows();
             });

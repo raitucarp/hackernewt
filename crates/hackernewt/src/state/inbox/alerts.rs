@@ -16,8 +16,9 @@ const REPLY: &str = "reply-";
 
 pub(super) fn init(cx: &mut App) {
     cx.on_system_notification_response(|response, cx| {
-        // The quiet-hours summary only brings HackerNewt forward.
-        if response.tag.as_ref() == crate::state::quiet::SUMMARY {
+        // The quiet-hours summary only brings HackerNewt forward; a saved
+        // search's runs in the search box.
+        if response.tag.as_ref() == crate::state::quiet::SUMMARY || crate::state::search_alerts::open(&response.tag, cx) {
             cx.activate(true);
             return;
         }
@@ -31,7 +32,9 @@ pub(super) fn init(cx: &mut App) {
             .or_else(|| crate::state::followups::route(&response.tag))
             .or_else(|| crate::state::reminders::route(&response.tag))
             .or_else(|| crate::state::read_by_alert::route(&response.tag))
+            .or_else(|| crate::state::catch_up_alert::route(&response.tag, cx))
             .or_else(|| crate::state::word_alerts::route(&response.tag))
+            .or_else(|| crate::state::revisit_digest::route(&response.tag))
             .unwrap_or_else(|| response.tag.strip_prefix(REPLY).and_then(|id| id.parse().ok()).map_or(Route::Inbox, Route::Item));
         cx.activate(true);
         if let Some(window) = cx.windows().first() {

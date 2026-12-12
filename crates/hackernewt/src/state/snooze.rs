@@ -48,12 +48,6 @@ pub fn sleeping(id: ItemId, cx: &App) -> bool {
     cx.try_global::<Snoozed>().and_then(|s| s.0.get(&id)).is_some_and(|until| *until > hn_cache::now())
 }
 
-/// How many stories are snoozed.
-pub fn count(cx: &App) -> usize {
-    let now = hn_cache::now();
-    cx.try_global::<Snoozed>().map_or(0, |s| s.0.values().filter(|until| **until > now).count())
-}
-
 /// What the message says for `days`.
 pub fn phrase(days: i64) -> String {
     match days {
@@ -75,17 +69,23 @@ pub fn until(story: &Item, at: i64, said: &str, cx: &mut App) -> String {
     format!("Snoozed {said}")
 }
 
+/// Every snoozed story and when it wakes.
+pub fn all(cx: &App) -> Vec<(ItemId, i64)> {
+    cx.try_global::<Snoozed>().map(|s| s.0.iter().map(|(id, until)| (*id, *until)).collect()).unwrap_or_default()
+}
+
+/// Demo mode: `"snoozed": {"<id>": hours}`.
+pub fn set_demo(app: &serde_json::Value, cx: &mut App) {
+    let Some(list) = app.get("snoozed").and_then(|v| v.as_object()) else { return };
+    let now = hn_cache::now();
+    cx.set_global(Snoozed(list.iter().filter_map(|(id, h)| Some((id.parse().ok()?, now + (h.as_f64()? * 3600.) as i64))).collect()));
+}
+
 /// Bring `id` back now.
 pub fn wake(id: ItemId, cx: &mut App) {
     if cx.default_global::<Snoozed>().0.remove(&id).is_some() {
         save(cx);
     }
-}
-
-/// Bring every snoozed story back.
-pub fn wake_all(cx: &mut App) {
-    cx.default_global::<Snoozed>().0.clear();
-    save(cx);
 }
 
 /// Forget the stories whose time is up, and show them again.

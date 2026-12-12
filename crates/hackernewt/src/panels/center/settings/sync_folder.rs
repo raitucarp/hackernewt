@@ -1,24 +1,48 @@
 //! The Sync through a folder card under Data & sync: choose the folder,
-//! sync now, stop, and how the last sync went.
+//! sync now, stop, and how the last sync went. Then the E-books card: the
+//! e-reader folder e-books go straight to (see `state::ebook_folder`).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, PathPromptOptions, div, px};
 
 use super::controls::{card, heading, row};
-use crate::state::folder_sync;
+use crate::state::{ebook_folder, folder_sync};
 use crate::theme::Palette;
 use crate::ui::icons::AppIcon;
 use crate::ui::pill::pill;
 
 fn choose(cx: &mut App) {
-    let picked = cx.prompt_for_paths(PathPromptOptions { files: false, directories: true, multiple: false, prompt: Some("Sync here".into()) });
+    pick("Sync here", |path, cx| folder_sync::set_folder(Some(path), cx), cx);
+}
+
+/// Ask for a folder, then hand it to `then`.
+fn pick(prompt: &str, then: impl FnOnce(std::path::PathBuf, &mut App) + 'static, cx: &mut App) {
+    let picked = cx.prompt_for_paths(PathPromptOptions { files: false, directories: true, multiple: false, prompt: Some(prompt.to_string().into()) });
     cx.spawn(async move |cx| {
         let Ok(Ok(Some(paths))) = picked.await else { return };
         if let Some(path) = paths.into_iter().next() {
-            cx.update(|cx| folder_sync::set_folder(Some(path), cx));
+            cx.update(|cx| then(path, cx));
         }
     })
     .detach();
+}
+
+/// The E-books card: where e-books go.
+pub(super) fn ebooks(p: &Palette, cx: &App) -> AnyElement {
+    let what = "Every e-book HackerNewt makes, from a collection or a thread, is written straight into this folder, with no Save dialog. Point it at Calibre's import folder, a synced reader folder, or the reader itself.";
+    let choose = |cx: &mut App| pick("Send e-books here", |path, cx| ebook_folder::set(Some(path), cx), cx);
+    let rows = match ebook_folder::get(cx) {
+        None => vec![row("E-reader folder", what, pill("ebook-choose", "Choose folder…", AppIcon::Folder, false, p).on_click(move |_, _, cx| choose(cx)), p).into_any_element()],
+        Some(path) => {
+            let buttons = div()
+                .flex()
+                .gap(px(8.))
+                .child(pill("ebook-change", "Change…", AppIcon::Folder, false, p).on_click(move |_, _, cx| choose(cx)))
+                .child(pill("ebook-stop", "Ask each time", AppIcon::Close, false, p).on_click(|_, _, cx| ebook_folder::set(None, cx)));
+            vec![row("E-reader folder", what, div(), p).into_any_element(), row(path.display().to_string(), "E-books go here.", buttons, p).into_any_element()]
+        }
+    };
+    div().child(heading("E-books", p)).child(card(rows, p)).into_any_element()
 }
 
 fn said(status: &folder_sync::Status) -> String {

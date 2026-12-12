@@ -115,12 +115,3 @@ pub(super) fn rule_row(row: RuleRow, p: &Palette) -> AnyElement {
         )
         .into_any_element()
 }
-
-/// "3 stories snoozed" and a way to wake them, while any are.
-pub(super) fn snoozed(p: &Palette, cx: &App) -> Option<AnyElement> {
-    let n = crate::state::snooze::count(cx);
-    let what = if n == 1 { "1 story is snoozed".to_string() } else { format!("{n} stories are snoozed") };
-    let wake = pill("snooze-wake-all", "Wake them all", AppIcon::Bell, false, p).on_click(|_, _, cx| crate::state::snooze::wake_all(cx));
-    let text = div().flex_1().text_sm().text_color(p.muted).child(format!("{what}, out of your feeds until their time is up."));
-    (n > 0).then(|| div().flex().items_center().gap(px(10.)).py(px(6.)).child(glyph(AppIcon::Later, 14., p.subtle)).child(text).child(wake).into_any_element())
-}

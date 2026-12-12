@@ -59,7 +59,8 @@ pub fn line(site: &str, p: &Palette, cx: &App) -> AnyElement {
         }
     };
     let query = site.to_string();
-    div()
+    let reads = super::domain_reads::toggle(site, yours.read, p, cx);
+    let row = div()
         .flex()
         .items_center()
         .gap(px(10.))
@@ -76,8 +77,9 @@ pub fn line(site: &str, p: &Palette, cx: &App) -> AnyElement {
                 crate::panels::center::history::search_for(&query, cx);
                 AppState::go(Route::History, cx);
             }))
-        })
-        .into_any_element()
+            .child(reads)
+        });
+    div().flex().flex_col().gap(px(8.)).child(row).children(super::domain_reads::list(site, p, cx)).into_any_element()
 }
 
 #[cfg(test)]
