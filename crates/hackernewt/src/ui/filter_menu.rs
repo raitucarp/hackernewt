@@ -3,6 +3,8 @@
 //! (Mute for a week ▸), snooze its author until a time (Snooze @name ▸, see
 //! `snooze_person`), and snooze the story itself (Snooze ▸); on a
 //! comment, mute the conversation it starts (see `state::muted_chains`).
+//! A story with replies can also fold a word in just its thread (see
+//! `state::fold_here`).
 //! Each confirms with a toast; a snooze offers Undo.
 
 use gpui_kit::component::Icon;
@@ -60,6 +62,17 @@ pub fn add(menu: PopupMenu, item: &Item, window: &mut Window, cx: &mut Context<P
         if *kind == Kind::Site {
             menu = menu.item(entry(format!("Highlight {shown}"), AppIcon::Sparkles, Which::Highlight, *kind, value.clone()));
         }
+    }
+    if !item.kids.is_empty() {
+        let story = item.id;
+        menu = menu.item(PopupMenuItem::new("Fold a word in this thread…").icon(Icon::default().path(AppIcon::Funnel.path())).on_click(move |_, window, cx| {
+            let fold = move |word: String, window: &mut Window, cx: &mut App| {
+                if let Some(said) = crate::state::fold_here::add(story, &word, cx) {
+                    window.push_notification(said, cx);
+                }
+            };
+            crate::ui::name_prompt::ask("Fold a word in this thread", "", "A word, like crypto", "Fold", fold, window, cx);
+        }));
     }
     if !targets.is_empty() {
         menu = menu.submenu_with_icon(Some(Icon::default().path(AppIcon::Clock.path())), "Mute for a week", window, cx, move |menu, _, _| {

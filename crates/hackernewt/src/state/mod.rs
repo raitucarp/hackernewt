@@ -21,6 +21,7 @@ pub mod feed_rss;
 pub mod filters;
 pub mod find_word;
 pub mod focus_mode;
+pub mod fold_here;
 pub mod fold_words;
 pub mod folder_sync;
 pub mod follows;
@@ -124,6 +125,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     reminders::init(cx);
     word_alerts::init(cx);
     fold_words::init(cx);
+    fold_here::init(cx);
     feed_rss::init(cx);
     edits::init(cx);
     retitled::init(cx);

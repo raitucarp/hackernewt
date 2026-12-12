@@ -63,6 +63,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::edits::set_demo(&demo.extra, cx);
     crate::state::retitled::set_demo(&demo.extra, cx);
     crate::state::fold_words::set_demo(&demo.extra, cx);
+    crate::state::fold_here::set_demo(&demo.extra, cx);
     crate::state::caught_up::set_demo(&demo.extra, cx);
     crate::state::reading_year::set_demo(&demo.extra, cx);
     crate::state::catch_up_alert::set_demo(&demo.extra, cx);
