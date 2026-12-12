@@ -35,9 +35,11 @@ pub fn row(view: &mut FeedView, ix: usize, cx: &mut Context<FeedView>) -> AnyEle
     let store = AppState::items(cx).read(cx);
     let block = match store.get(id) {
         Some(story) if prefs.compact_feed && crate::state::filters::shows(story, cx) && !super::feed_read::hides(view, story, cx) => {
+            crate::state::site_passes::shown(story);
             super::feed_compact::line(story, view.page * PER_PAGE + ix + 1, view.selected == Some(id), &p, cx)
         }
         Some(story) if crate::state::filters::shows(story, cx) && !super::feed_read::hides(view, story, cx) => {
+            crate::state::site_passes::shown(story);
             story_block(story.clone(), chains(store, story, count, depth), view.selected == Some(id), layout, &p)
         }
         Some(_) => div().h(px(1.)).into_any_element(),

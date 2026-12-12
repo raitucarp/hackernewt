@@ -10,7 +10,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, Context, Entity, Render, SharedString, Subscription, Window, div, px};
 
 use super::super::controls::{card, heading};
-use crate::state::{fold_here, fold_words};
+use crate::state::{AppState, fold_here, fold_words};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::pill::pill;
@@ -75,15 +75,25 @@ fn chip(word: &str, p: &Palette) -> AnyElement {
         .into_any_element()
 }
 
-/// "Folded in threads: + search (2)": each adds that word everywhere.
+/// "Folded in single threads: + search · folds 14": each adds that word
+/// everywhere; the count is the comments of the past week loaded here it
+/// would fold, so a word that catches too much shows it first.
 fn suggested(words: &[String], p: &Palette, cx: &mut Context<FoldWordsPane>) -> Option<AnyElement> {
     let offered = fold_here::suggestions(words, cx);
     if offered.is_empty() {
         return None;
     }
-    let chips = offered.into_iter().take(8).map(|(word, n)| {
-        let tip = format!("Fold “{word}” in every thread · folded in {n} {} so far", crate::util::format::noun(n, "thread", "threads"));
-        let (label, add) = (format!("{word} ({n})"), word.clone());
+    let offered: Vec<(String, usize)> = offered.into_iter().take(8).collect();
+    let words: Vec<String> = offered.iter().map(|(w, _)| w.clone()).collect();
+    let folds = fold_words::would_fold(&words, AppState::items(cx).read(cx).all(), hn_cache::now() - 7 * 86_400);
+    let chips = offered.into_iter().zip(folds).map(|((word, n), k)| {
+        let noun = crate::util::format::noun;
+        let tip = format!(
+            "Fold “{word}” in every thread: folded in {n} {} so far, and {k} {} from the past week loaded here hold it",
+            noun(n, "thread", "threads"),
+            noun(k, "comment", "comments")
+        );
+        let (label, add) = (format!("{word} · folds {k}"), word.clone());
         div()
             .id(SharedString::from(format!("fold-suggest-{word}")))
             .flex()

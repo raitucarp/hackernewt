@@ -256,6 +256,20 @@ export const people: DocPage[] = [
           { name: "Everyone", how: "Click", does: "Shows the posts of everyone you follow. This is where the page starts." },
           { icon: "user", name: "A person's chip (face and name)", how: "Click", does: "Shows only that person's posts. Click **Everyone** to see all of them again." },
           { name: "A card", how: "Click", does: "Opens the thread, as everywhere else." },
+          { icon: "clock", name: "Order by posting hour", how: "Click", does: "Orders the chips by when each person usually posts; see [By posting hour](#by-hour)." },
+        ],
+      },
+      {
+        id: "by-hour",
+        title: "By posting hour",
+        body: [
+          "Over the chips, **Order by posting hour** puts the people you follow in the order they usually post, from their last 30 days on Hacker News: whoever is due soonest from now comes first, and each chip shows the hour, for example **tamsin_k · 08:00**. Someone who posts in the evening sits near the front in the late afternoon and moves to the back once evening has passed. It's a way to see whose new post is likely next, and when to look.",
+          "Turning it on asks Hacker News for each person's recent posts, so the hours fill in over a few seconds; anyone whose hour isn't known yet comes last. The button turns orange and reads **By posting hour**; click it again for the usual order. The choice is remembered.",
+        ],
+        shot: { file: "following.webp", alt: "The Following page with By posting hour on: the chips ordered by hour, each with its time, tamsin_k · 08:00, oskarv · 12:00 and jun_ito · 12:00, over the newest posts" },
+        controls: [
+          { icon: "clock", name: "Order by posting hour / By posting hour", how: "Click", does: "The chips by usual posting hour, soonest first, or the usual order again." },
+          { icon: "user", name: "A chip with an hour (“tamsin_k · 08:00”)", how: "Click", does: "Shows only that person's posts; the hour is when they usually post." },
         ],
       },
       {

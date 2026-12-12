@@ -46,6 +46,7 @@ pub mod skeleton;
 pub mod snooze_person;
 pub mod sparkline;
 pub mod story_compare;
+pub mod tag_picker;
 pub mod thread_glance;
 pub mod thread_html;
 pub mod thread_links;

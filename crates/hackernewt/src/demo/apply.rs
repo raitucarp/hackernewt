@@ -43,6 +43,9 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::resume::set_demo(&demo.extra, cx);
     crate::state::karma::set_demo(&demo.extra, cx);
     crate::state::person_notes::set_demo(&demo.extra, cx);
+    crate::state::day_notes::set_demo(&demo.extra, cx);
+    crate::state::flags::set_demo(&demo.extra, cx);
+    crate::state::recent_tags::set_demo(&demo.extra, cx);
     crate::state::read_later::set_demo(&demo.extra, cx);
     crate::state::custom_feeds::set_demo(&demo.extra, cx);
     crate::state::followups::set_demo(&demo.extra, cx);
@@ -68,12 +71,14 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::activity::set_demo(&demo.extra, cx);
     crate::state::filters::expiry::set_demo(&demo.extra, cx);
     crate::state::snooze::set_demo(&demo.extra, cx);
+    crate::state::thread_quiet::set_demo(&demo.extra, cx);
     crate::state::saved_searches::set_demo(&demo.extra, cx);
     crate::state::caught_up::set_demo(&demo.extra, cx);
     crate::state::reading_year::set_demo(&demo.extra, cx);
     crate::state::catch_up_alert::set_demo(&demo.extra, cx);
     crate::state::ebook_folder::set_demo(&demo.extra, cx);
     crate::state::site_time::set_demo(&demo.extra, cx);
+    crate::state::site_passes::set_demo(&demo.extra, cx);
     crate::state::folder_sync::set_demo(&demo.extra, cx);
     crate::state::drafts::set_demo(&demo.extra, cx);
     crate::state::account::accounts::set_demo(&demo.extra, cx);

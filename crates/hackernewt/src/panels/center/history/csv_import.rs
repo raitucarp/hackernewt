@@ -14,33 +14,10 @@ use jiff::tz::TimeZone;
 use crate::state::reading;
 use crate::theme::Palette;
 use crate::ui::icons::AppIcon;
-use crate::util::format::noun;
+use crate::util::format::{csv_rows as rows, noun};
 
 pub(super) fn button(p: &Palette) -> AnyElement {
     crate::ui::pill::pill("history-import", "Import CSV…", AppIcon::Upload, false, p).on_click(|_, window, cx| import(window, cx)).into_any_element()
-}
-
-/// The rows of a CSV file, quoted fields and all.
-pub fn rows(text: &str) -> Vec<Vec<String>> {
-    let (mut rows, mut row, mut cell, mut quoted) = (Vec::new(), Vec::new(), String::new(), false);
-    let mut chars = text.chars().peekable();
-    while let Some(c) = chars.next() {
-        match (c, quoted) {
-            ('"', true) if chars.peek() == Some(&'"') => cell.push(chars.next().unwrap_or('"')),
-            ('"', _) => quoted = !quoted,
-            (',', false) => row.push(std::mem::take(&mut cell)),
-            ('\n', false) => {
-                row.push(std::mem::take(&mut cell).trim_end_matches('\r').to_string());
-                rows.push(std::mem::take(&mut row));
-            }
-            _ => cell.push(c),
-        }
-    }
-    if !cell.is_empty() || !row.is_empty() {
-        row.push(cell);
-        rows.push(row);
-    }
-    rows
 }
 
 /// The visits in `text`: the story from the thread link, when it was

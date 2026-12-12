@@ -1,6 +1,7 @@
 //! "Export" on the Saved page: asks where to write the collection on show
-//! (or every collection), then writes Markdown, or JSON when the file name
-//! ends in `.json`, and says what it did.
+//! (or every collection), then writes Markdown, JSON when the file name
+//! ends in `.json` or a spreadsheet when it ends in `.csv` (see
+//! `collections::csv`), and says what it did.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -52,9 +53,11 @@ pub fn export(filter: Option<String>, window: &mut Window, cx: &mut App) {
             })
             .collect();
         let count: usize = sections.iter().map(|s| s.items.len()).sum();
-        let as_json = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("json"));
-        let body = if as_json {
+        let ending = path.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+        let body = if ending == "json" {
             export::json(&sections)
+        } else if ending == "csv" {
+            collections::csv::write(&sections)
         } else {
             export::markdown(&title, &sections, &time::day(hn_cache::now()))
         };

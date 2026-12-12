@@ -12,7 +12,7 @@ use crate::keys::{FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, Save
 use crate::keys::{FocusSearch, HalfDown, HalfUp, OpenMenu, ReplySelected, VimSlash};
 use crate::keys_copy::{CopyAs1, CopyAs2, CopyAs3, CopyAs4, CopyAs5, CopyAs6, CopyAs7, CopyAs8, CopyAs9};
 use crate::keys_later::HighlightSelected;
-use crate::keys_later::{MoveBottom, MoveDown, MoveTop, MoveUp, PasteLater, ReadByNext, SnoozeSelected};
+use crate::keys_later::{MoveBottom, MoveDown, MoveTop, MoveUp, PasteLater, ReadByNext, SnoozeSelected, TagSelected};
 use crate::state::collections::Place;
 
 /// The Saved page's keys reach it only while it shows.
@@ -32,6 +32,11 @@ fn saved(el: Div, cx: &mut Context<CenterPanel>) -> Div {
         .on_action(cx.listener(|this, _: &ReadByNext, window, cx| {
             if let current::Current::Saved(page) = &this.current {
                 page.update(cx, |page, cx| page.read_by_next(window, cx));
+            }
+        }))
+        .on_action(cx.listener(|this, _: &TagSelected, window, cx| {
+            if let current::Current::Saved(page) = &this.current {
+                page.update(cx, |page, cx| page.tag_selected(window, cx));
             }
         }))
         .on_action(|_: &PasteLater, _, cx| crate::state::later_paste::paste(cx))

@@ -18,7 +18,7 @@ pub(super) fn init(cx: &mut App) {
     cx.on_system_notification_response(|response, cx| {
         // The quiet-hours summary only brings HackerNewt forward; a saved
         // search's runs in the search box.
-        if response.tag.as_ref() == crate::state::quiet::SUMMARY || crate::state::search_alerts::open(&response.tag, cx) {
+        if response.tag.as_ref() == crate::state::quiet::SUMMARY || crate::state::search_alerts::open(&response.tag, cx) || crate::state::search_digest::open(&response.tag, cx) {
             cx.activate(true);
             return;
         }

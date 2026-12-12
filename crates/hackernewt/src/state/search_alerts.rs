@@ -5,7 +5,8 @@
 //! was closed shows as the panel's badge, not a burst of notifications.
 //! A switch under Account turns them off, kept in the cache's settings;
 //! each search's own bell in the left panel silences just that one (the
-//! quiet ones are kept there too). Its badge still counts.
+//! quiet ones are kept there too). Its badge still counts. With the
+//! morning digest on (see `search_digest`), finds wait for it instead.
 
 use std::collections::HashMap;
 
@@ -91,6 +92,9 @@ pub fn counted(text: &str, total: u64, cx: &mut App) {
     let new = news(before, total);
     if new == 0 || !on(cx) || !rings(text, cx) || crate::demo::get(cx).is_some() {
         return;
+    }
+    if super::search_digest::on(cx) {
+        return super::search_digest::hold(text, new, cx);
     }
     let body = format!("{new} new {} your saved search. Click to see them.", noun(new as usize, "post matches", "posts match"));
     let note = SystemNotification { tag: format!("{TAG}{text}").into(), title: format!("New for “{text}”").into(), body: body.into(), actions: Vec::new() };
