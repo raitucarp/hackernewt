@@ -106,6 +106,7 @@ pub(super) fn full(name: &SharedString, user: Option<&User>, p: &Palette, cx: &m
                             format::noun(u.submitted.len(), "submission", "submissions"),
                             &p,
                         )))
+                        .children(crate::ui::sparkline::view("profile", name, 26., &p, cx))
                         .children(crate::ui::karma_chart::chart(name, &p, cx))
                         .child(div().max_w(px(420.)).child(crate::ui::person_note::line(name, &p, cx)))
                 }),
