@@ -3,6 +3,7 @@
 //! title, site or poster, and searches the comments of every thread you
 //! read as kept on this computer (see `hits`); j/k, Enter and o read it from the keyboard; a
 //! row's menu can take a story out of the history again (with Undo).
+//! Its header exports it as CSV and imports such a file back.
 
 use std::collections::{HashMap, HashSet};
 
@@ -15,6 +16,7 @@ use hn_cache::ReadMark;
 use super::card_nav::{self, CardNav};
 mod calendar;
 mod csv;
+mod csv_import;
 mod day;
 mod hits;
 mod later;
