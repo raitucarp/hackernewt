@@ -75,6 +75,7 @@ pub mod revisit_digest;
 pub mod rising;
 pub mod saved_searches;
 pub mod search_alerts;
+pub mod search_digest;
 pub mod settings_tab;
 pub mod site_time;
 pub mod snooze;
