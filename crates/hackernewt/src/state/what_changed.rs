@@ -1,7 +1,8 @@
 //! What changed in a thread since your last visit, by conversation: how
 //! many of the new comments are new top-level replies, and how many came
 //! under each older top-level reply, by who wrote it. "3 under @brannoch,
-//! 2 new top-level replies". Counts the comments loaded so far.
+//! 2 new top-level replies". Counts the comments loaded so far. Each
+//! named part keeps the reply it leads to, so the thread can jump there.
 
 use hn_api::{Item, ItemId};
 
@@ -14,13 +15,16 @@ const NAMED: usize = 3;
 pub struct Changed {
     /// New top-level replies.
     pub top: usize,
-    /// New comments under each top-level reply (its author), most first.
-    pub under: Vec<(String, usize)>,
+    /// The first new top-level reply.
+    pub first_top: Option<ItemId>,
+    /// New comments under each top-level reply's author: how many, and
+    /// the first of that author's replies they came under; most first.
+    pub under: Vec<(String, usize, ItemId)>,
 }
 
 impl Changed {
     pub fn total(&self) -> usize {
-        self.top + self.under.iter().map(|(_, n)| n).sum::<usize>()
+        self.top + self.under.iter().map(|(_, n, _)| n).sum::<usize>()
     }
 }
 
@@ -30,12 +34,13 @@ pub fn of(store: &ItemStore, story: &Item, since: i64) -> Changed {
     for kid in story.kids.iter().filter_map(|id| store.get(*id)) {
         if kid.time > since && kid.is_visible() {
             changed.top += 1;
+            changed.first_top.get_or_insert(kid.id);
         }
         let n = newer(store, &kid.kids, since, 0);
         if n > 0 {
-            match changed.under.iter_mut().find(|(who, _)| who == kid.author()) {
-                Some((_, m)) => *m += n,
-                None => changed.under.push((kid.author().to_string(), n)),
+            match changed.under.iter_mut().find(|(who, _, _)| who == kid.author()) {
+                Some((_, m, _)) => *m += n,
+                None => changed.under.push((kid.author().to_string(), n, kid.id)),
             }
         }
     }
@@ -53,27 +58,26 @@ fn newer(store: &ItemStore, ids: &[ItemId], since: i64, depth: usize) -> usize {
 
 /// "3 under @brannoch, 2 under your comment, 2 new top-level replies, 1
 /// elsewhere".
-pub fn line(changed: &Changed, me: Option<&str>) -> String {
-    let mut parts: Vec<String> = changed
-        .under
-        .iter()
-        .take(NAMED)
-        .map(|(who, n)| {
-            if Some(who.as_str()) == me {
-                format!("{n} under your comment")
-            } else {
-                format!("{n} under @{who}")
-            }
-        })
-        .collect();
+#[cfg(test)]
+fn line(changed: &Changed, me: Option<&str>) -> String {
+    parts(changed, me).into_iter().map(|(text, _)| text).collect::<Vec<_>>().join(", ")
+}
+
+/// The line's parts, each with the top-level reply it leads to.
+pub fn parts(changed: &Changed, me: Option<&str>) -> Vec<(String, Option<ItemId>)> {
+    let named = |(who, n, at): &(String, usize, ItemId)| match Some(who.as_str()) == me {
+        true => (format!("{n} under your comment"), Some(*at)),
+        false => (format!("{n} under @{who}"), Some(*at)),
+    };
+    let mut parts: Vec<(String, Option<ItemId>)> = changed.under.iter().take(NAMED).map(named).collect();
     if changed.top > 0 {
-        parts.push(format!("{} new top-level {}", changed.top, crate::util::format::noun(changed.top, "reply", "replies")));
+        parts.push((format!("{} new top-level {}", changed.top, crate::util::format::noun(changed.top, "reply", "replies")), changed.first_top));
     }
-    let rest: usize = changed.under.iter().skip(NAMED).map(|(_, n)| n).sum();
+    let rest: usize = changed.under.iter().skip(NAMED).map(|(_, n, _)| n).sum();
     if rest > 0 {
-        parts.push(format!("{rest} elsewhere"));
+        parts.push((format!("{rest} elsewhere"), None));
     }
-    parts.join(", ")
+    parts
 }
 
 #[cfg(test)]
@@ -98,7 +102,7 @@ mod tests {
         ]);
         let story = Item { id: 1, kids: vec![2, 6, 8], ..Item::default() };
         let changed = of(&store, &story, 40);
-        assert_eq!(changed, Changed { top: 1, under: vec![("ann".into(), 3), ("me".into(), 1)] });
+        assert_eq!(changed, Changed { top: 1, first_top: Some(8), under: vec![("ann".into(), 3, 2), ("me".into(), 1, 6)] });
         assert_eq!(changed.total(), 5);
         assert_eq!(line(&changed, Some("me")), "3 under @ann, 1 under your comment, 1 new top-level reply");
     }
