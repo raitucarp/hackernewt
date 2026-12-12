@@ -164,8 +164,8 @@ export const you: DocPage[] = [
           { name: "All / a collection", how: "Click", does: "Shows every bookmark, or one collection's, with counts." },
           { icon: "plus", name: "New collection", how: "Click", does: "Asks for a name (**Create**) and shows the new, empty collection." },
           { name: "A collection you made", how: "Right-click", does: "**Rename…**, or **Delete collection**. Posts that no other collection holds move to **Saved**, so nothing is lost, and the message says how many; **Undo** brings the collection back as it was." },
-          { icon: "upload", name: "Import", how: "Click", does: "Adds bookmarks from a file you pick (tooltip “Import bookmarks from a Markdown or JSON file”). See [Import](#import)." },
-          { icon: "download", name: "Export", how: "Click", does: "Saves the collection on show, or every collection under **All**, to a file you choose (tooltip “Export as Markdown”). See [Export](#export)." },
+          { icon: "upload", name: "Import", how: "Click", does: "Adds bookmarks from a file you pick (tooltip “Import bookmarks from a Markdown, JSON or CSV file”). See [Import](#import)." },
+          { icon: "download", name: "Export", how: "Click", does: "Saves the collection on show, or every collection under **All**, to a file you choose (tooltip “Export as Markdown (name the file .json for JSON, .csv for a spreadsheet)”). See [Export](#export)." },
           { icon: "folder", name: "Folder", how: "Click", does: "Shows `collections.json` in your file manager (“Show the collections file”)." },
         ],
         tip: "Bookmarks live in `collections.json` in the app's data folder, and saved threads and articles in its database; clearing the cache never touches them. [Read later](/docs/read-later/) is one of the collections, with a row of its own.",
@@ -210,6 +210,23 @@ export const you: DocPage[] = [
           { icon: "tag", name: "A tag in the row", how: "Click", does: "Shows only the posts with that tag, or every post again. Its tooltip says which." },
           { icon: "tag", name: "A tag under a card", how: "Click", does: "The same filter." },
           { icon: "pencil", name: "Pencil beside a card's tags", how: "Click", does: "Edits that post's tags (tooltip “Edit tags”)." },
+          { icon: "tag", name: "Tag the selected card", how: "T", does: "Opens the tag picker; see [Tagging from the keyboard](#tag-keys)." },
+        ],
+      },
+      {
+        id: "tag-keys",
+        title: "Tagging from the keyboard",
+        body: [
+          "Select a card with **j** and **k**, then press **T**. A small **Tags** dialog opens with your tags as chips, the post's own lit: type a few letters and only matching tags show, the closest first. **Enter** puts the first match on the post, or takes it off if it's there already; a name you've never used becomes a new tag (**Press Enter to add “zig”**). Click any chip to do the same. The dialog stays open, so several tags take a few keystrokes; **Done** or **Esc** closes it.",
+          "Tags you put on this way count as recent, so they come first next time, here and in the [command palette](/docs/command-palette/#tags).",
+        ],
+        shot: { file: "saved-tag-picker.webp", alt: "Saved with the first card selected and the Tags dialog open over it: ru typed in the box and the chip rust below it, with Done" },
+        controls: [
+          { icon: "tag", name: "Tag the selected card", how: "T", does: "Opens the **Tags** dialog for the card **j** / **k** selected." },
+          { icon: "search", name: "Type to find a tag", how: "Type", does: "Narrows the chips to tags with those letters." },
+          { icon: "tag", name: "First match", how: "Enter", does: "Puts it on, or takes it off; a new name becomes a tag." },
+          { icon: "tag", name: "A chip", how: "Click", does: "Puts that tag on, or takes it off (lit when on)." },
+          { icon: "check", name: "Done", how: "Click  Esc", does: "Closes the dialog." },
         ],
       },
       {
@@ -232,8 +249,8 @@ export const you: DocPage[] = [
         id: "import",
         title: "Import",
         body: [
-          "Click the **upload** button in the Saved bar and pick a file to add the bookmarks in it. HackerNewt reads its own [exports](#export), Markdown or JSON, with their collections and notes; a `collections.json` from another computer or a backup; and any other text file, taking every Hacker News link in it (`news.ycombinator.com/item?id=…`), for example a reading list from a notes app.",
-          "Each collection in the file goes into the one with the same name, made if you don't have it; links outside a `## heading` go to **Saved**. Posts you've already saved stay as they are, and a note in the file is added only where a post has none. A message says how many bookmarks were new, for example **Imported 12 bookmarks from reading.md**. The posts load like any saved post, and read offline once they have.",
+          "Click the **upload** button in the Saved bar and pick a file to add the bookmarks in it. HackerNewt reads its own [exports](#export), Markdown, JSON or CSV, with their collections and notes (and, from CSV, tags); a `collections.json` from another computer or a backup; and any other text file, taking every Hacker News link in it (`news.ycombinator.com/item?id=…`), for example a reading list from a notes app.",
+          "Each collection in the file goes into the one with the same name, made if you don't have it; links outside a `## heading` go to **Saved**. Posts you've already saved stay as they are, and a note or tags in the file are added only where a post has none. A message says how many bookmarks were new, for example **Imported 12 bookmarks from reading.md**. The posts load like any saved post, and read offline once they have.",
         ],
         controls: [
           { icon: "upload", name: "Import", how: "Click", does: "Opens a file picker; nothing changes until you pick a file." },
@@ -246,6 +263,7 @@ export const you: DocPage[] = [
           "Click the **download** button at the right of the bar and choose where to save. HackerNewt writes the collection you're looking at, or under **All** every collection, each under its own heading. A message at the bottom of the window says how many bookmarks it wrote, for example “Exported 4 bookmarks to Saved.md”.",
           "The file is **Markdown** unless its name ends in `.json`. In Markdown every bookmark is a link: a story links to its article, with its discussion on Hacker News beside it, and shows its points, comments, author and the day you saved it; a comment links to Hacker News and quotes its text. Your [note](#notes) follows as **Note:**. Paste it into a notes app or keep it as a reading list.",
           "Name the file with `.json` instead to get **JSON**: a list of collections, each with its bookmarks' `id`, `title`, `by`, `url`, `hn` (the discussion), `points`, `comments`, `text`, your `note` and `saved` date, for scripts and other tools. Facts HackerNewt doesn't have for an item (one never loaded, for example) are left out.",
+          "Name it with `.csv` to get a **spreadsheet**, one row a bookmark: `collection`, `id`, `title`, `by`, `url`, `hn`, `saved`, `tags` (separated by semicolons) and `note`. Excel, Numbers, LibreOffice and Google Sheets open it, so you can look over, sort or trim your bookmarks there, and [Import](#import) on another computer reads it back with its collections, tags and notes, the way History moves with [Export CSV…](/docs/history/#export).",
         ],
       },
       {
@@ -582,7 +600,7 @@ export const you: DocPage[] = [
         shot: { file: "history.webp", alt: "History with the Your reading card: bars for the last two weeks and the hours of the day, and the top sites, over the list of stories read" },
         controls: [
           { icon: "chart", name: "A bar", how: "Hover", does: "Its day or hour, and how many stories." },
-          { icon: "globe", name: "A top site", how: "Click", does: "Opens the [site view](/docs/domains/)." },
+          { icon: "globe", name: "A top site", how: "Click", does: "Lists only the stories you read from it; see [One site](#site). Clicking it again shows every site." },
         ],
       },
       {
@@ -591,13 +609,14 @@ export const you: DocPage[] = [
         body: [
           "Under **Your reading**, the **Your year** card draws the last 53 weeks as a grid, a column a week from Monday to Sunday, the month's name over its first week. Each square is a day, darker the more stories you opened, from none to five or more (**Less ▢▢▢▢▢ More** under it). As on the rest of the card, a story counts once, on the day you last opened it.",
           "The line over the grid sums it up, for example **148 stories read on 61 days · longest streak 9 days · 4 days in a row now**: a streak is days in a row with at least one story opened. The card hides while you search, and until there's a day to show.",
+          "A day with a [note](#day-notes) of yours has a violet ring. With the [streak freeze](#streak-freeze) on, a day off it spent keeping a run going has a blue ring, and the line adds how many, for example **· 4 days off kept**.",
         ],
         shot: { file: "history-year.webp", alt: "History's Your year card: a year of small squares in shades of orange by day, month names along the top, and the line with the days read and the longest streak" },
         controls: [
-          { icon: "calendar", name: "A day's square", how: "Hover", does: "The day and how many stories you opened, for example **Tue, Dec 8: 3 stories · click to list them**, or **nothing read**." },
+          { icon: "calendar", name: "A day's square", how: "Hover", does: "The day and how many stories you opened, for example **Tue, Dec 8: 3 stories · click to list them**, or **nothing read**; then **Your note: …** on a noted day, and **Day off: the streak freeze kept your run going** on a frozen one." },
           { icon: "calendar", name: "A day's square", how: "Click", does: "Lists only that day's stories; see [One day](#day). Clicking it again shows every day." },
           { name: "N stories read on N days · longest streak · N days in a row now", how: "Look", does: "Over the grid; the last part only while a streak is going." },
-          { icon: "download", name: "Save as image…", how: "Click", does: "Saves the year as a picture; see [Your year as an image](#year-image)." },
+          { icon: "download", name: "Save as image…", how: "Click", does: "Opens the picture's menu; see [Your year as an image](#year-image)." },
         ],
       },
       {
@@ -611,18 +630,70 @@ export const you: DocPage[] = [
         controls: [
           { icon: "calendar", name: "Friday, December 11, 2026 · 3 stories", how: "Look", does: "The day shown, and how many stories you last opened then." },
           { icon: "close", name: "Every day", how: "Click", does: "Shows the stories of every day again." },
+          { icon: "tag", name: "Add a note / Edit note", how: "Click", does: "Asks for a line about the day; see [Notes on days](#day-notes)." },
+        ],
+      },
+      {
+        id: "day-notes",
+        title: "Notes on days",
+        body: [
+          "With a day picked, **Add a note** in its bar asks for one line of your own about it, up to 140 characters: **Flight to Lisbon: read offline the whole way**, **Read the whole local-first thread**. Any day can carry a note, read or not. The note then shows under the bar, with **Remove**, and the button becomes **Edit note**.",
+          "On **Your year** a noted day has a violet ring and its tooltip ends with **Your note: …**, so the year reads like a diary at a glance. Notes stay on this computer.",
+        ],
+        shot: { file: "history-day-note.webp", alt: "History with Thursday, December 10, 2026 · 2 stories picked: the bar with Edit note and Every day, and under it the note Flight to Lisbon: read offline the whole way with Remove" },
+        controls: [
+          { icon: "tag", name: "Add a note", how: "Click", does: "In the day's bar: asks for a line about that day; **Save note** keeps it." },
+          { icon: "tag", name: "Edit note", how: "Click", does: "Asks again, with the note filled in." },
+          { icon: "close", name: "Remove", how: "Click", does: "Takes the note off the day." },
+          { icon: "calendar", name: "A noted day's square", how: "Hover", does: "Ends with **Your note: …**; the square has a violet ring." },
+        ],
+      },
+      {
+        id: "site",
+        title: "One site",
+        body: [
+          "Click a site under **Top sites** in **Your reading** to see only the stories you read from it. A bar over the list names it and counts them, for example **lowtide.io · 3 stories**, and the site is drawn bold in Top sites.",
+          "**Site page** opens the site's own page, with everything Hacker News has from it; **Every site**, or clicking the same site again, shows the whole list. A picked site works with a picked day and with words in the search box, so **lowtide.io on Tuesday** is two clicks.",
+        ],
+        shot: { file: "history-site.webp", alt: "History with lowtide.io picked in Top sites, and the bar lowtide.io · 3 stories with Site page and Every site over its stories" },
+        controls: [
+          { icon: "globe", name: "A top site", how: "Click", does: "Lists only its stories; again, every site." },
+          { icon: "link", name: "Site page", how: "Click", does: "Opens the [site view](/docs/domains/)." },
+          { icon: "close", name: "Every site", how: "Click", does: "Shows the stories of every site again." },
         ],
       },
       {
         id: "year-image",
         title: "Your year as an image",
         body: [
-          "**Save as image…** at the top right of **Your year** saves the grid as a PNG picture, to keep or to share: the squares in your theme's colours with the months above them, a title, how many stories you read on how many days and your longest streak, and the legend. It asks where to save, starting in Pictures, with a name such as **My year on Hacker News 2026-12-12.png**, and the message says when it's written.",
+          "**Save as image…** at the top right of **Your year** opens a menu. **Save image…** saves the grid as a PNG picture, to keep or to share: the squares with the months above them, a title, how many stories you read on how many days and your longest streak, and the legend. It asks where to save, starting in Pictures, with a name such as **My year on Hacker News 2026-12-12.png**, and the message says when it's written.",
         ],
-        shot: { file: "year-image.webp", alt: "The saved picture: MY YEAR ON HACKER NEWS, 655 stories on 279 days · longest streak 19 days, a year of orange squares under the month names, Less to More, and HackerNewt" },
+        shot: { file: "history-year-image-menu.webp", alt: "Your year with the Save as image… menu open: Save image…, then Wide (ticked) and Square, for social posts, then In the app's colours (ticked), Light and Dark" },
         controls: [
-          { icon: "download", name: "Save as image…", how: "Click", does: "Asks where, then writes the PNG; the message says, for example, **Saved your year as My year on Hacker News 2026-12-12.png**." },
+          { icon: "download", name: "Save as image…", how: "Click", does: "Opens the menu." },
+          { icon: "download", name: "Save image…", how: "Click", does: "Asks where, then writes the PNG; the message says, for example, **Saved your year as My year on Hacker News 2026-12-12.png**." },
         ],
+      },
+      {
+        id: "year-image-looks",
+        title: "Wide or square, light or dark",
+        body: [
+          "Under **Save image…** in the menu are two choices, each ticked when in use and remembered for next time. **Wide** draws the whole year in a long strip, the title and totals on one line above it, as here in the app's dark colours.",
+          "**In the app's colours**, **Light** and **Dark** pick the picture's colours, so a dark theme needn't mean a dark picture.",
+        ],
+        shot: { file: "year-image.webp", alt: "The saved wide picture: MY YEAR ON HACKER NEWS, 655 stories on 279 days · longest streak 19 days, a year of orange squares under the month names, Less to More, and HackerNewt" },
+        controls: [
+          { name: "Wide / Square, for social posts", how: "Click", does: "The picture's shape; the one in use is ticked." },
+          { name: "In the app's colours / Light / Dark", how: "Click", does: "The picture's colours; the one in use is ticked." },
+        ],
+      },
+      {
+        id: "year-image-square",
+        title: "A square picture for social posts",
+        body: [
+          "**Square, for social posts** draws a 1080 × 1080 picture that fits a post without cropping: a larger title, then the stories, days read and longest streak as big numbers three abreast, then the months, the squares (smaller, to fit) and the legend, centred. Here it is in **Light**.",
+        ],
+        shot: { file: "year-image-square.webp", alt: "The square picture, light: MY YEAR ON HACKER NEWS, then 781 stories, 253 days read and 30 longest streak in big orange numbers, over the year's squares and the legend" },
       },
       {
         id: "goal",
@@ -648,6 +719,19 @@ export const you: DocPage[] = [
         controls: [
           { icon: "bell", name: "Nudge me in the evening to keep my reading streak", how: "Click", does: "In **Settings → Account → Watching**: the nudge on or off. On by default." },
           { icon: "bell", name: "The notification", how: "Click", does: "Opens History." },
+        ],
+      },
+      {
+        id: "streak-freeze",
+        title: "The streak freeze",
+        body: [
+          "A streak ends on the first day you open nothing, which can make one busy day undo weeks. Turn on **Let one day off a week keep my streak** in **Settings → Account → Watching** and a single day without a story in a week, Monday to Sunday, keeps the run going instead: the day adds nothing, but the run carries on past it. A second day off in the same week, or two in a row, still ends it. Today never counts as a day off until it's over.",
+          "Each day the freeze spent keeping a run has a blue ring on [Your year](#year), its tooltip says **Day off: the streak freeze kept your run going**, and the line over the grid counts them. The longest streak, the run now and the [evening nudge](#streak-nudge) all count this way while it's on.",
+        ],
+        shot: { file: "settings-streak-nudge.webp", alt: "Settings, Account: the Watching card with Nudge me in the evening to keep my reading streak, Let one day off a week keep my streak and Bundle saved searches into one morning notification, all on" },
+        controls: [
+          { icon: "snowflake", name: "Let one day off a week keep my streak", how: "Click", does: "In **Settings → Account → Watching**: the freeze on or off. Off by default." },
+          { icon: "calendar", name: "A blue-ringed square", how: "Hover", does: "A day off the freeze spent: **Day off: the streak freeze kept your run going**." },
         ],
       },
       {
@@ -774,12 +858,25 @@ export const you: DocPage[] = [
         controls: [
           { icon: "search", name: "Find in highlights", how: "Type", does: "Keeps the highlights with every word you type in their passage, note, author or story." },
           { icon: "copy", name: "Copy all as Markdown", how: "Click", does: "Every highlight as a Markdown quote, credited and linked, ready for your notes." },
+          { icon: "download", name: "Export for Readwise…", how: "Click", does: "Saves every highlight as a CSV file Readwise can import; see [Highlights in Readwise](#readwise)." },
           { icon: "thread", name: "Open", how: "Click", does: "Opens the comment or story it's from." },
           { icon: "pencil", name: "Note…", how: "Click", does: "Write or change your note." },
           { icon: "copy", name: "Copy", how: "Click", does: "This highlight as a Markdown quote: the passage, **— name, on [story](link)**, then your note." },
           { icon: "close", name: "Remove", how: "Click", does: "Takes it away; the message has **Undo**." },
         ],
         tip: "Highlights are kept on this computer, in its database. The Highlights row can be [moved or hidden](/docs/appearance/#left-panel) like the other pages.",
+      },
+      {
+        id: "readwise",
+        title: "Highlights in Readwise",
+        body: [
+          "If you keep your reading in Readwise, **Export for Readwise…** in the Highlights header saves every highlight as a CSV file in Readwise's import layout: **Highlight, Title, Author, URL, Note, Location, Date**. It asks where to save, starting in Documents, with a name such as **HackerNewt highlights for Readwise 2026-12-12.csv**.",
+          "The highlight is the passage, the title its story's, the author whoever wrote it, the URL its Hacker News page and the date when you kept it. Tags go into the note as Readwise's **.tag** words (a tag with spaces gets dashes, **.open-source**), so they arrive tagged. The message after saving says where to import the file: **readwise.io/import_bulk**.",
+        ],
+        shot: { file: "highlights.webp", alt: "Highlights with its header: Copy all as Markdown, Export for Readwise… and the folder button, over the kept passages" },
+        controls: [
+          { icon: "download", name: "Export for Readwise…", how: "Click", does: "Asks where, then writes the file; the message says, for example, **Exported 5 highlights to HackerNewt highlights for Readwise 2026-12-12.csv: import it at readwise.io/import_bulk**." },
+        ],
       },
       {
         id: "tags",
