@@ -132,14 +132,16 @@ export const reference: DocPage[] = [
       },
       {
         id: "later-keys",
-        title: "Read later and Saved",
-        body: ["On the [Saved](/docs/saved/) page, with a card selected by **j** and **k**. Moving needs one collection on show and nothing filtered. See [From the keyboard](/docs/read-later/#keys)."],
-        shot: { file: "shortcuts-later.webp", alt: "Settings, Shortcuts: the Read later and Saved group under Copy the selected story, with Alt ↑ ↓, Alt Home End, D and Ctrl V" },
+        title: "Read later, snoozing and highlights",
+        body: ["Moving and dates work on the [Saved](/docs/saved/) page, with a card selected by **j** and **k**; moving needs one collection on show and nothing filtered. See [From the keyboard](/docs/read-later/#keys). The rest work anywhere you read, on the story or comment selected."],
+        shot: { file: "shortcuts-later.webp", alt: "Settings, Shortcuts: the Read later, snoozing and highlights group under Copy the selected story, with Alt ↑ ↓, Alt Home End, D, Ctrl V, Shift Z and Shift H" },
         controls: [
           { icon: "arrow-up", name: "Move the selected card up / down", how: "Alt+↑  Alt+↓", does: "In its collection's order." },
           { icon: "arrow-up", name: "Move it to the top / bottom", how: "Alt+Home  Alt+End", does: "First or last." },
           { icon: "bell", name: "Read by", how: "D", does: "Today, tomorrow, Friday, in a week, or no date." },
           { icon: "later", name: "Read later the Hacker News link you copied", how: "Ctrl+V", does: "Anywhere you read. See [From the clipboard](/docs/read-later/#clipboard)." },
+          { icon: "later", name: "Snooze the selected story until tomorrow", how: "Shift+Z", does: "With **Undo**. See [Snoozing a story](/docs/mute-highlight/#snooze)." },
+          { icon: "highlight", name: "Highlight a passage of the selected comment", how: "Shift+H", does: "Opens the passage dialog. See [Keeping a passage](/docs/highlights/#keep)." },
         ],
       },
       {

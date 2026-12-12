@@ -33,8 +33,9 @@ export const people: DocPage[] = [
         title: "The last 30 days",
         body: [
           "Under the join date, a row of thin teal bars shows how much they posted on each of the last 30 days, today last, the taller the busier, with the total beside it: **55 posts in the last 30 days**, or **No posts in the last 30 days**. It counts stories and comments together, from Hacker News search, asked at most once an hour a person and only while their profile or card is showing. The same row is on their [hover card](#hover-card).",
+          "When their posts bunch around one time of day, the line ends with it, on your computer's clock: **78 posts in the last 30 days · usually posts around 12:00**. It needs a handful of posts, most of them within an hour either side of that time, and says nothing otherwise.",
         ],
-        shot: { file: "profile.webp", alt: "mirelle's profile header with a row of 30 thin bars under the join date, “78 posts in the last 30 days”, and the Karma line" },
+        shot: { file: "profile.webp", alt: "mirelle's profile header with a row of 30 thin bars under the join date, “78 posts in the last 30 days · usually posts around 12:00”, and the Karma line" },
         controls: [
           { icon: "chart", name: "A bar", how: "Hover", does: "The day and how many posts, for example **Yesterday: 4 posts**." },
         ],

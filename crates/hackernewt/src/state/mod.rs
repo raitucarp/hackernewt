@@ -43,6 +43,7 @@ pub mod left_rows;
 pub mod listen;
 mod live;
 pub mod morning;
+pub mod morning_book;
 pub mod muted_chains;
 mod nav;
 pub mod people;
@@ -74,9 +75,11 @@ pub mod search_alerts;
 pub mod settings_tab;
 pub mod site_time;
 pub mod snooze;
+pub mod streak_nudge;
 pub mod submit;
 pub mod surprise;
 pub mod tabs;
+mod timed_alerts;
 pub mod update;
 mod users;
 pub mod watching;
@@ -157,10 +160,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     read_by::init(cx);
     site_time::init(cx);
     caught_up::init(cx);
-    read_by_alert::init(cx);
-    catch_up_alert::init(cx);
-    revisit_digest::init(cx);
-    progress::init(cx);
+    timed_alerts::init(cx);
 }
 
 impl AppState {

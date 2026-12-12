@@ -298,6 +298,16 @@ SHOTS = {
     "read-later-keys": (["--open", "saved:read-later"], [("click", 600, 40), ("key", VK_J, 2), ("key", VK_D, 2)]),
     "palette-later-paste": (["--open", "feed:top", "--palette", "clipboard"], []),
     "shortcuts-later": (["--open", "settings:shortcuts"], [("wheel", 880, 600, -3000), ("hover", 1570, 970)]),
+    # Batch 10: one day of History, the streak nudge, What changed links, a bell per saved search,
+    # the usual posting hour, the morning e-book, snoozing and highlighting from the keyboard,
+    # fold-word suggestions, muting a site for a while, History import, tags in the palette.
+    "history-day": (["--open", "history"], [("wheel", 790, 600, -120), ("click", 1068, 391), ("hover", 1570, 970)]),
+    "settings-streak-nudge": (["--open", "settings:account"], [("wheel", 880, 600, -1500), ("hover", 1570, 970)]),
+    "left-search-bells": (["--open", "feed:top"], [("wheel", 140, 150, -3000), ("hover", 140, 300)]),
+    "settings-morning-book": (["--open", "settings:data"], [("wheel", 880, 600, -500), ("hover", 1570, 970)]),
+    "settings-fold-suggestions": (["--open", "settings:filters"], [("wheel", 880, 600, -1400), ("hover", 1570, 970)]),
+    "domain-mute": (["--open", "domain:fernhollow.dev"], [("click", 1192, 151), ("hover", 1200, 196)]),
+    "palette-tags": (["--open", "feed:top", "--palette", "rust"], []),
 }
 # The palette with a pinned thread: pin the first story as left-pinned does, then open the palette.
 SHOTS["palette-pinned"] = (["--open", "feed:top"], [*SHOTS["left-pinned"][1][:-1], ("click", 1342, 25), ("hover", 1570, 970)])

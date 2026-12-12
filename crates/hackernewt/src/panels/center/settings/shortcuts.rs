@@ -97,7 +97,7 @@ fn defaults() -> [(&'static str, Vec<Shortcut>); 8] {
         ),
         ("Go to (G, then a letter)", crate::keys_goto::sheet_rows()),
         ("Copy the selected story", vec![(crate::keys_copy::keys(0), "With copy format 1"), (crate::keys_copy::keys(8), "… to copy format 9")]),
-        ("Read later and Saved", crate::keys_later::sheet_rows()),
+        ("Read later, snoozing and highlights", crate::keys_later::sheet_rows()),
     ]
 }
 

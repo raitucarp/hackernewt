@@ -56,19 +56,20 @@ pub fn tile(chain: Vec<Item>, p: &Palette) -> Tile {
 /// `chain` in one card; replies posted after `since` are marked **New**,
 /// and those by `op`, the story's poster, **OP**.
 pub fn card(chain: Vec<Item>, since: Option<i64>, op: Option<&str>, p: &Palette) -> AnyElement {
+    div().flex().flex_col().rounded(px(16.)).border_1().border_color(p.border).bg(gradient::panel(p, 160.)).overflow_hidden().children(posts(chain, since, op)).into_any_element()
+}
+
+/// `chain`'s posts, unframed, one under the other at the same left edge and
+/// joined by the thread line: for laying out flat inside another card.
+pub fn posts(chain: Vec<Item>, since: Option<i64>, op: Option<&str>) -> Vec<AnyElement> {
     let last = chain.len().saturating_sub(1);
-    div()
-        .flex()
-        .flex_col()
-        .rounded(px(16.))
-        .border_1()
-        .border_color(p.border)
-        .bg(gradient::panel(p, 160.))
-        .overflow_hidden()
-        .children(chain.into_iter().enumerate().map(|(ix, item)| {
+    chain
+        .into_iter()
+        .enumerate()
+        .map(|(ix, item)| {
             let (fresh, seen) = (since.is_some_and(|since| item.time > since), since.is_some_and(|since| item.time <= since));
             let mine = op.is_some() && item.by.as_deref() == op;
-            PostCard::new("chain", item).density(Density::Compact).full_text().no_divider().connector(ix < last).follows(ix > 0).fresh(fresh).seen(seen).op(mine)
-        }))
-        .into_any_element()
+            PostCard::new("chain", item).density(Density::Compact).full_text().no_divider().connector(ix < last).follows(ix > 0).fresh(fresh).seen(seen).op(mine).into_any_element()
+        })
+        .collect()
 }

@@ -1,6 +1,7 @@
 //! Highlights kept in a folder as Markdown, for a notes app such as
 //! Obsidian: one file per story, named after it, with each passage as a
-//! quote, who wrote it with a link, and your note. Written when you choose
+//! quote, who wrote it with a link, your note and its tags as `#tag`; and
+//! one file per tag under `Tags/` (see `tags`). Written when you choose
 //! the folder and whenever a highlight is added, changed or removed. A list
 //! of the files written (`.hackernewt-highlights.json`) lets a story's file
 //! go once its last highlight does, and keeps every other file safe.
@@ -72,15 +73,22 @@ pub fn write(cx: &mut App, done: impl FnOnce(Result<usize, String>, &mut App) + 
 }
 
 /// `title` as a file name: characters file systems refuse become dashes.
-fn file_name(title: &str) -> String {
+pub(super) fn file_name(title: &str) -> String {
     const BAD: &[char] = &['\\', '/', ':', '*', '?', '"', '<', '>', '|'];
     let name: String = title.chars().map(|c| if BAD.contains(&c) || c.is_control() { '-' } else { c }).take(100).collect();
     let name = name.trim().trim_end_matches('.');
     format!("{}.md", if name.is_empty() { "Untitled" } else { name })
 }
 
-/// One Markdown file per story: its name and text, passages oldest first.
+/// One Markdown file per story: its name and text, passages oldest
+/// first; then the tags' files.
 pub fn files(list: &[Highlight]) -> Vec<(String, String)> {
+    let mut out = stories(list);
+    out.extend(tags::files(list));
+    out
+}
+
+fn stories(list: &[Highlight]) -> Vec<(String, String)> {
     let mut stories: BTreeMap<String, Vec<&Highlight>> = BTreeMap::new();
     for h in list.iter().rev() {
         stories.entry(file_name(&h.title)).or_default().push(h);
@@ -97,6 +105,9 @@ pub fn files(list: &[Highlight]) -> Vec<(String, String)> {
                 if !h.note.is_empty() {
                     text.push_str(&format!("\n{}\n", h.note));
                 }
+                if !h.tags.is_empty() {
+                    text.push_str(&format!("\n{}\n", h.tags.iter().map(|t| format!("#{t}")).collect::<Vec<_>>().join(" ")));
+                }
             }
             (name, text)
         })
@@ -106,7 +117,7 @@ pub fn files(list: &[Highlight]) -> Vec<(String, String)> {
 /// Write `files` into `dir`, and delete the ones written last time that
 /// are gone now (only those). Returns how many were written.
 fn write_all(dir: &Path, files: &[(String, String)]) -> std::io::Result<usize> {
-    std::fs::create_dir_all(dir)?;
+    std::fs::create_dir_all(dir.join(tags::DIR))?;
     let old: Vec<String> = std::fs::read(dir.join(LIST)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
     for (name, text) in files {
         if std::fs::read_to_string(dir.join(name)).ok().as_deref() != Some(text.as_str()) {
@@ -114,12 +125,13 @@ fn write_all(dir: &Path, files: &[(String, String)]) -> std::io::Result<usize> {
         }
     }
     let names: Vec<String> = files.iter().map(|(n, _)| n.clone()).collect();
-    for gone in old.iter().filter(|n| !names.contains(n) && !n.contains(['/', '\\'])) {
+    for gone in old.iter().filter(|n| !names.contains(n) && tags::ours(n)) {
         let _ = std::fs::remove_file(dir.join(gone));
     }
     std::fs::write(dir.join(LIST), serde_json::to_vec_pretty(&names).map_err(std::io::Error::other)?)?;
     Ok(files.len())
 }
 
+mod tags;
 #[cfg(test)]
 mod tests;

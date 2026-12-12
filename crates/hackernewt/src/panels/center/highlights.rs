@@ -112,6 +112,7 @@ fn empty(p: &Palette) -> AnyElement {
 
 impl Render for HighlightsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.tag = crate::panels::palette::tags::take(crate::panels::palette::tags::Page::Highlights, cx).or(self.tag.take());
         let p = *Palette::get(cx);
         let all = highlights::list(cx).to_vec();
         let all = all.as_slice();

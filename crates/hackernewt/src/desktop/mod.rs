@@ -10,6 +10,8 @@ mod tray;
 #[cfg(target_os = "linux")]
 #[path = "tray_linux.rs"]
 mod tray;
+#[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+mod tray_words;
 
 pub use hotkey::{CHOICES, failure as hotkey_failure};
 pub use prefs::{get, update};

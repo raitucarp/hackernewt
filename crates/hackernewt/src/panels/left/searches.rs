@@ -1,12 +1,13 @@
 //! Saved searches in the left panel, under the pages: each pinned search
 //! with how many posts matched it since you last opened it. Clicking one
-//! runs it in the title bar's box; × unpins it.
+//! runs it in the title bar's box; the bell silences its notifications
+//! alone (and stays showing while off); × unpins it.
 
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, SharedString, div, px};
 
-use crate::state::saved_searches;
+use crate::state::{saved_searches, search_alerts};
 use crate::theme::{Palette, gradient};
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::reach::Reach as _;
@@ -26,7 +27,8 @@ pub fn section(p: &Palette, cx: &App) -> Vec<AnyElement> {
 fn row(ix: usize, text: String, p: &Palette, cx: &App) -> AnyElement {
     let fresh = saved_searches::fresh(&text, cx);
     let group: SharedString = format!("saved-search-{ix}").into();
-    let (run, unpin) = (text.clone(), text.clone());
+    let (run, unpin, bell) = (text.clone(), text.clone(), text.clone());
+    let rings = search_alerts::rings(&text, cx);
     div()
         .id(group.clone())
         .group(group.clone())
@@ -59,6 +61,20 @@ fn row(ix: usize, text: String, p: &Palette, cx: &App) -> AnyElement {
                     .child(format::compact(fresh as i64)),
             )
         })
+        .child(
+            div()
+                .id(SharedString::from(format!("saved-search-bell-{ix}")))
+                .when(rings, |el| el.invisible().group_hover(group.clone(), |el| el.visible()))
+                .p(px(3.))
+                .rounded(px(6.))
+                .hover(|el| el.bg(p.surface_sunken))
+                .tooltip(move |window, cx| Tooltip::new(if rings { "Stop notifying for this search" } else { "Notify me for this search again" }).build(window, cx))
+                .on_click(move |_, _, cx| {
+                    cx.stop_propagation();
+                    search_alerts::toggle_ring(&bell, cx);
+                })
+                .child(glyph(if rings { AppIcon::Bell } else { AppIcon::BellOff }, 12., p.subtle)),
+        )
         .child(
             div()
                 .id(SharedString::from(format!("saved-search-unpin-{ix}")))

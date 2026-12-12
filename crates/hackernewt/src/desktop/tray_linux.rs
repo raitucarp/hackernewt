@@ -2,8 +2,9 @@
 //! GNOME with the AppIndicator extension, Xfce, Cinnamon, …) through
 //! ksni, which needs no GTK. As on Windows, its tooltip and menu say how
 //! many replies are unread, how many new posts people you follow have
-//! made and how today's reading goal stands; clicking it brings the window forward; the menu opens Inbox,
-//! Following, or quits. A desktop with no tray host just has no icon.
+//! made, what's unread in Read later and how today's reading goal stands;
+//! clicking it brings the window forward; the menu opens Inbox, Following
+//! or Read later, or quits. A desktop with no tray host just has no icon.
 
 use std::time::Duration;
 
@@ -12,6 +13,7 @@ use ksni::blocking::{Handle, TrayMethods as _};
 use ksni::menu::{MenuItem, StandardItem};
 
 use super::Signal;
+use super::tray_words as words;
 use crate::state::{Route, catch_up, follows, inbox, reading_goal};
 
 /// The icon's side, in pixels, scaled down from the bundled 256.
@@ -22,15 +24,13 @@ struct Newt {
     tx: flume::Sender<Signal>,
     replies: usize,
     posts: usize,
+    /// Read later's unread stories.
+    later: usize,
     /// Today's reading goal, when one is set.
     goal: Option<String>,
     /// Watched threads with new comments, for Catch up.
     catch: usize,
     icon: Vec<ksni::Icon>,
-}
-
-fn plural(n: usize, one: &str, many: &str) -> String {
-    format!("{n} {}", if n == 1 { one } else { many })
 }
 
 impl ksni::Tray for Newt {
@@ -47,12 +47,8 @@ impl ksni::Tray for Newt {
     }
 
     fn tool_tip(&self) -> ksni::ToolTip {
-        let description = match (self.replies, self.posts) {
-            (0, 0) => "Nothing new".to_string(),
-            (r, 0) => plural(r, "unread reply", "unread replies"),
-            (0, f) => format!("{} from people you follow", plural(f, "new post", "new posts")),
-            (r, f) => format!("{}, {} from people you follow", plural(r, "unread reply", "unread replies"), plural(f, "new post", "new posts")),
-        };
+        let summary = words::summary(self.replies, self.posts);
+        let description = summary.get(..1).map(str::to_uppercase).unwrap_or_default() + summary.get(1..).unwrap_or_default();
         let description = self.goal.as_ref().map_or(description.clone(), |goal| {
             format!(
                 "{description}
@@ -77,21 +73,12 @@ impl ksni::Tray for Newt {
             }
             .into()
         };
-        let inbox = if self.replies == 0 {
-            "Inbox: no unread replies".to_string()
-        } else {
-            format!("Inbox: {}", plural(self.replies, "unread reply", "unread replies"))
-        };
-        let following = if self.posts == 0 {
-            "Following: nothing new".to_string()
-        } else {
-            format!("Following: {}", plural(self.posts, "new post", "new posts"))
-        };
         vec![
             item("Open HackerNewt".into(), || Signal::Show),
             MenuItem::Separator,
-            item(inbox, || Signal::Go(Route::Inbox)),
-            item(following, || Signal::Go(Route::Following)),
+            item(words::inbox(self.replies), || Signal::Go(Route::Inbox)),
+            item(words::following(self.posts), || Signal::Go(Route::Following)),
+            item(words::later(self.later), || Signal::Go(words::later_route())),
             StandardItem { enabled: self.catch > 0, ..catch_up_item(catch_up::tray_label(self.catch)) }.into(),
             StandardItem { label: self.goal.clone().unwrap_or_else(|| "Daily goal: off (set one on History)".into()), enabled: false, ..Default::default() }.into(),
             MenuItem::Separator,
@@ -116,7 +103,7 @@ struct Tray {
     handle: Option<Handle<Newt>>,
     /// The tray is being started on another thread.
     starting: bool,
-    shown: (usize, usize, Option<String>, usize),
+    shown: (usize, usize, Option<String>, usize, usize),
 }
 
 impl Global for Tray {}
@@ -142,7 +129,7 @@ pub(super) fn init(tx: flume::Sender<Signal>, cx: &mut App) {
 
 /// Show or hide the icon as the setting says, and bring its counts up to date.
 fn sync(tx: &flume::Sender<Signal>, cx: &mut App) {
-    let (wanted, counts) = (super::get(cx).tray, (inbox::unread(cx), follows::unseen_count(cx), reading_goal::tray_now(cx), catch_up::waiting(cx)));
+    let (wanted, counts) = (super::get(cx).tray, (inbox::unread(cx), follows::unseen_count(cx), reading_goal::tray_now(cx), catch_up::waiting(cx), words::later_count(cx)));
     let tray = cx.global::<Tray>();
     if !wanted {
         if let Some(handle) = &tray.handle {
@@ -153,7 +140,7 @@ fn sync(tx: &flume::Sender<Signal>, cx: &mut App) {
     }
     if tray.handle.is_none() && !tray.starting {
         cx.update_global::<Tray, _>(|tray, _| tray.starting = true);
-        let newt = Newt { tx: tx.clone(), replies: counts.0, posts: counts.1, goal: counts.2.clone(), catch: counts.3, icon: icon().into_iter().collect() };
+        let newt = Newt { tx: tx.clone(), replies: counts.0, posts: counts.1, later: counts.4, goal: counts.2.clone(), catch: counts.3, icon: icon().into_iter().collect() };
         // Reaching D-Bus can take a moment; not on the window's thread.
         let started = cx.background_spawn(async move { newt.spawn() });
         cx.spawn(async move |cx| {
@@ -164,7 +151,7 @@ fn sync(tx: &flume::Sender<Signal>, cx: &mut App) {
         return;
     }
     let now = counts.clone();
-    if tray.shown != counts && tray.handle.as_ref().and_then(|h| h.update(|newt| (newt.replies, newt.posts, newt.goal, newt.catch) = now.clone())).is_some() {
+    if tray.shown != counts && tray.handle.as_ref().and_then(|h| h.update(|newt| (newt.replies, newt.posts, newt.goal, newt.catch, newt.later) = now.clone())).is_some() {
         cx.update_global::<Tray, _>(|tray, _| tray.shown = counts);
     }
 }

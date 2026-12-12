@@ -3,14 +3,16 @@
 //! and Alt+Home/End to the top or bottom (one collection shown, nothing
 //! filtered), D steps its read-by date through Today, Tomorrow, This
 //! Friday, In a week and none. Anywhere you read, Ctrl+V (Cmd on macOS)
-//! queues the Hacker News link on the clipboard. All in the "Reader"
-//! context, so typing in a field is safe.
+//! queues the Hacker News link on the clipboard, and Shift+Z snoozes the
+//! selected story until tomorrow and Shift+H highlights a passage of the
+//! selected comment (see `keep_keys`). All in the "Reader" context, so
+//! typing in a field is safe.
 
 use gpui_kit::{App, KeyBinding, actions};
 
 use crate::keys::READER;
 
-actions!(later, [MoveUp, MoveDown, MoveTop, MoveBottom, ReadByNext, PasteLater]);
+actions!(later, [MoveUp, MoveDown, MoveTop, MoveBottom, ReadByNext, PasteLater, SnoozeSelected, HighlightSelected]);
 
 const MAC: bool = cfg!(target_os = "macos");
 
@@ -23,6 +25,8 @@ pub fn init(cx: &mut App) {
         KeyBinding::new("alt-end", MoveBottom, r),
         KeyBinding::new("d", ReadByNext, r),
         KeyBinding::new(if MAC { "cmd-v" } else { "ctrl-v" }, PasteLater, r),
+        KeyBinding::new("shift-z", SnoozeSelected, r),
+        KeyBinding::new("shift-h", HighlightSelected, r),
     ]);
 }
 
@@ -34,5 +38,7 @@ pub fn sheet_rows() -> Vec<(Vec<String>, &'static str)> {
         (k(&["Alt", "Home", "End"]), "Move it to the top / bottom"),
         (k(&["D"]), "Read by today, tomorrow, Friday, in a week, or no date"),
         (k(&[if MAC { "⌘" } else { "Ctrl" }, "V"]), "Read later the Hacker News link you copied"),
+        (k(&["Shift", "Z"]), "Snooze the selected story until tomorrow"),
+        (k(&["Shift", "H"]), "Highlight a passage of the selected comment"),
     ]
 }

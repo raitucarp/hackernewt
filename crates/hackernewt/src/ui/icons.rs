@@ -110,6 +110,7 @@ app_icons! {
     Outline => "outline",
     Focus => "focus",
     Bell => "bell",
+    BellOff => "bell-off",
     Highlight => "highlight",
     Play => "play",
     NewWindow => "window",

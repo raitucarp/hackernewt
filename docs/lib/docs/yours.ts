@@ -223,6 +223,19 @@ export const yours: DocPage[] = [
           { icon: "download", name: "Download every morning", how: "Click", does: "Off by default." },
           { icon: "clock", name: "At", how: "Click", does: "A menu of the hours of the day, on your computer's clock; 07:00 when first turned on." },
           { icon: "download", name: "Download now", how: "Click", does: "Runs a download. The line beside it says how far it is (“Downloading story 12 of 30…”) or what the last one brought." },
+          { icon: "later", name: "Also make a Read later e-book", how: "Click", does: "Off by default. See [The morning e-book](#morning-book)." },
+        ],
+      },
+      {
+        id: "morning-book",
+        title: "The morning e-book",
+        body: [
+          "With an [e-reader folder](#ebooks) chosen, turn on **Also make a Read later e-book** under Offline reading. When the morning download finishes, the [Read later](/docs/read-later/) stories you haven't opened yet go into one EPUB in that folder, in the queue's order, each with its whole thread: **Read later, Dec 12.epub**. Calibre, a synced Kindle or Kobo folder or a reader app picks it up from there, so the queue is on your e-reader before you leave. A message says how many stories went in.",
+          "Nothing is made on a day with nothing unread in the queue, or while no e-reader folder is set: the switch's line then says to choose one first.",
+        ],
+        shot: { file: "settings-morning-book.webp", alt: "Settings, Data & sync: the Offline reading card with Download every morning on at 07:00, and Also make a Read later e-book switched on" },
+        controls: [
+          { icon: "later", name: "Also make a Read later e-book", how: "Click", does: "After each morning download, the unread Read later stories as one e-book in your e-reader folder; the message says, for example, **Put 3 unread stories from Read later in Read later, Dec 12.epub, in your e-book folder**." },
         ],
       },
       {
@@ -370,12 +383,14 @@ export const yours: DocPage[] = [
         title: "Snoozing a story",
         body: [
           "Not today? Right-click a story and choose **Follow & mute ▸** → **Snooze ▸** → **For a day**, **For 3 days** or **For a week**, or, under those, until a time: **Until this evening** (19:00, offered before 17:00), **Until the weekend** (Saturday 09:00, offered Monday to Friday) or **Until Monday morning** (08:00). It leaves the feeds, boards and Rising like a muted story, says **Snoozed until tomorrow** (or **for 3 days**) with **Undo**, and comes back by itself when its time is up. A snoozed story you open from elsewhere has **Wake this story** in the same place, to bring it back now.",
+          "From the keyboard, select a story with j / k and press **Shift+Z**: it's snoozed until tomorrow, with the same message and **Undo**. On a comment it snoozes the comment's story; in a thread with nothing selected, the thread's own story.",
           "**Settings → Mute & highlight** lists them under [Muted for a while](#until), each with **Wake**.",
         ],
         shot: { file: "menu-snooze.webp", alt: "A story's menu with Follow & mute open and Snooze beside it: For a day, For 3 days and For a week, then Until the weekend and Until Monday morning" },
         controls: [
           { icon: "later", name: "Snooze ▸ For a day / For 3 days / For a week", how: "Right-click a story → Follow & mute ▸", does: "Hides it until then, with **Undo**." },
           { icon: "clock", name: "Until this evening / Until the weekend / Until Monday morning", how: "Right-click a story → Follow & mute ▸ Snooze ▸", does: "Hides it until that time; the message names it, for example **Snoozed until Saturday morning**." },
+          { icon: "later", name: "Snooze the selected story", how: "Shift+Z", does: "Until tomorrow, with **Undo**." },
           { icon: "bell", name: "Wake this story", how: "Right-click a snoozed story → Follow & mute ▸", does: "Brings it back now." },
           { icon: "bell", name: "Wake", how: "Click", does: "In **Settings → Mute & highlight → Muted for a while**: brings that story back." },
         ],
@@ -395,7 +410,7 @@ export const yours: DocPage[] = [
         id: "until",
         title: "What's muted for a while",
         body: [
-          "Mutes with an end show how long is left on their chip. Under the lists, **Muted for a while** gathers everything that comes back by itself, the soonest first: sites and words muted for a week, [snoozed people](#snooze-person) and [snoozed stories](#snooze). Each row says what it is (**site**, **word**, **person** or **snoozed story**) and when it comes back, for example **back in 7 h** or **back in 3 days**. **Wake** brings one back now; **Wake all**, with two or more, brings them all. The card shows only while something is away.",
+          "Mutes with an end show how long is left on their chip. Under the lists, **Muted for a while** gathers everything that comes back by itself, the soonest first: sites and words muted for a week or [from a site's page](/docs/domains/#mute), [snoozed people](#snooze-person) and [snoozed stories](#snooze). Each row says what it is (**site**, **word**, **person** or **snoozed story**) and when it comes back, for example **back in 7 h** or **back in 3 days**. **Wake** brings one back now; **Wake all**, with two or more, brings them all. The card shows only while something is away.",
         ],
         shot: { file: "filters-for-a-while.webp", alt: "Settings, Mute & highlight: the Muted for a while card under the mute lists, with two snoozed stories, @growthhacker and medium.com, each with when it comes back and Wake, and Wake all" },
         controls: [
@@ -442,6 +457,17 @@ export const yours: DocPage[] = [
         controls: [
           { icon: "plus", name: "Add", how: "Click  Enter", does: "Adds the word typed." },
           { icon: "close", name: "A word's ×", how: "Click", does: "Stops folding that word." },
+        ],
+      },
+      {
+        id: "fold-suggestions",
+        title: "Fold-word suggestions",
+        body: [
+          "Under the box, **Folded in single threads:** offers the words you folded in one thread with [Fold here](/docs/threads/#fold-here) and don't fold everywhere yet, the one folded in most threads first, each with that count, for example **+ search (2)**. Click one to fold it in every thread; it moves up among your fold words. The line shows only while there's something to suggest.",
+        ],
+        shot: { file: "settings-fold-suggestions.webp", alt: "Settings, Mute & highlight: Fold words with the chip streak, and under the box Folded in single threads: search (2), benchmark (1), llm (1)" },
+        controls: [
+          { icon: "plus", name: "A suggestion (“+ search (2)”)", how: "Click", does: "Folds that word in every thread; its tooltip says how many threads fold it so far." },
         ],
       },
       {
@@ -532,6 +558,7 @@ export const yours: DocPage[] = [
           { name: "Open HackerNewt", how: "Right-click, then Click", does: "The same as clicking the icon." },
           { icon: "inbox", name: "Inbox: …", how: "Right-click, then Click", does: "Says how many replies are unread, for example **Inbox: 3 unread replies** or **Inbox: no unread replies**, and opens the [Inbox](/docs/inbox/)." },
           { icon: "user-check", name: "Following: …", how: "Right-click, then Click", does: "Says how many new posts people you follow have made, for example **Following: 2 new posts**, and opens [Following](/docs/following/)." },
+          { icon: "later", name: "Read later: …", how: "Right-click, then Click", does: "Says how many queued stories you haven't opened, for example **Read later: 3 unread** or **Read later: nothing unread**, and opens the [queue](/docs/read-later/)." },
           { icon: "play", name: "Catch up: …", how: "Right-click, then Click", does: "Says how many watched threads have new comments, for example **Catch up: 3 threads with new comments**, and starts [Catch up](/docs/watching/#catch-up) on them. Greyed out at **Catch up: nothing new**." },
           { icon: "win-close", name: "Quit HackerNewt", how: "Right-click, then Click", does: "Quits, even while it keeps running with the window closed." },
         ],

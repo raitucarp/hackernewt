@@ -1,7 +1,8 @@
 //! Conversation tiles for every masonry outside the feed (threads, profiles,
 //! Domain, Saved), drawn the way the feed draws a story: the post, then up
 //! to [`BRANCHES`] of its replies under it, each grown one reply per level
-//! into a flat, X-style reply chain joined by a thread line.
+//! into an X-style reply chain joined by a thread line. Replies sit flat in
+//! the post's own card, at its left edge, with no indent or inner frame.
 
 use std::collections::HashSet;
 
@@ -91,34 +92,28 @@ pub fn tile_marked(scope: &str, store: &ItemStore, root: Item, shape: Shape, fre
     let compact = root.is_comment();
     // Replies by whoever posted the story get an OP tag; the story itself doesn't need one.
     let op = if compact { store.poster(root.id) } else { root.by.clone() };
-    // The rail runs down from the post's avatar, past its replies.
-    let rail = if compact { 12. + 16. - 1. } else { 16. + 21. - 1. };
+    // Story cards pad 16px, compact replies 12px: line their avatars up.
+    let edge = if compact { 0. } else { 4. };
     let mine = compact && op.as_deref() == root.by.as_deref();
     let card = PostCard::new(scope, root).density(if compact { Density::Compact } else { Density::Feed }).full_text().no_divider().fresh(fresh).seen(seen).op(mine);
     let replies = (!branches.is_empty()).then(|| {
         let label = if total == 1 { "1 reply".to_string() } else { format!("{total} replies") };
-        div()
+        let head = div()
             .flex()
-            .flex_col()
-            .gap(px(8.))
-            .ml(px(rail))
-            .mb(px(12.))
-            .mr(px(10.))
-            .pl(px(12.))
-            .border_l_2()
-            .border_color(gradient::with_alpha(p.muted, 0.25))
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(6.))
-                    .text_xs()
-                    .font_weight(gpui_kit::FontWeight::SEMIBOLD)
-                    .text_color(p.muted)
-                    .child(glyph(AppIcon::Thread, 13., p.ember))
-                    .child(label),
-            )
-            .children(branches.into_iter().map(|chain| reply_chain::card(chain, shape.since, op.as_deref(), p)))
+            .items_center()
+            .gap(px(6.))
+            .px(px(12.))
+            .pt(px(8.))
+            .text_xs()
+            .font_weight(gpui_kit::FontWeight::SEMIBOLD)
+            .text_color(p.muted)
+            .child(glyph(AppIcon::Thread, 13., p.ember))
+            .child(label);
+        let chains = branches
+            .into_iter()
+            .enumerate()
+            .map(|(ix, chain)| div().flex().flex_col().when(ix > 0, |el| el.border_t_1().border_color(p.hairline)).children(reply_chain::posts(chain, shape.since, op.as_deref())));
+        div().flex().flex_col().px(px(edge)).pb(px(4.)).border_t_1().border_color(p.hairline).child(head).children(chains)
     });
     let element = div()
         .flex()

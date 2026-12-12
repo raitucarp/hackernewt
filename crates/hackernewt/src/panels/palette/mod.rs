@@ -6,6 +6,8 @@ mod commands;
 mod entries;
 mod matcher;
 mod rows;
+mod run;
+pub mod tags;
 
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::prelude::*;
@@ -131,7 +133,7 @@ impl CommandPalette {
         self.close(window, cx);
         match &entry.command {
             Command::Search(text) => cx.emit(SearchFor(text.clone())),
-            command => commands::run(command, cx),
+            command => run::run(command, cx),
         }
     }
 

@@ -73,6 +73,7 @@ pub(super) fn header(count: usize, filter: &Entity<InputState>, p: &Palette) -> 
         .child(badge)
         .child(title)
         .when(count > 0, |el| el.child(field).child(export(p)))
+        .child(super::csv_import::button(p))
         .into_any_element()
 }
 

@@ -337,10 +337,10 @@ export const reading: DocPage[] = [
         id: "conversations",
         title: "Conversation cards",
         body: [
-          "Under a heading such as **16 replies**, with a **Find in thread** button at its right, each direct reply to the post gets one card. Inside the card, a line runs down from the reply's avatar, labelled with its own reply count (for example **3 replies**). Under it come up to three of its replies. Each of those continues with its first reply, one per level, down to the **Reply chain depth** setting. All of them are drawn at the same indent and joined by the line.",
+          "Under a heading such as **16 replies**, with a **Find in thread** button at its right, each direct reply to the post gets one card. Inside the card, under the reply and a thin line labelled with its own reply count (for example **3 replies**), come up to three of its replies. Each of those continues with its first reply, one per level, down to the **Reply chain depth** setting. Everything sits flat in the one card, at the same left edge as the reply, with no indent or box within the box: a line joins each chain's avatars, and a thin rule separates one chain from the next. Stories in Top, Rising, Saved and the other boards show their replies the same way.",
           "Each card goes into whichever column is shortest, by the card's real height, and the last few (never the first row) are arranged so the columns end at about the same level. A long thread shows 24 replies at first. Scroll to the end and **Loading 24 more replies…** appears while the next 24 load, without moving what you're reading.",
         ],
-        shot: { file: "thread.webp", alt: "Conversation cards: a reply with its replies nested under a rail" },
+        shot: { file: "thread-sticky.webp", alt: "Conversation cards: each reply with its replies flat under it, at the same left edge, joined by a line" },
         controls: cardControls.slice(0, 3),
       },
       {
@@ -542,10 +542,12 @@ export const reading: DocPage[] = [
         title: "What changed",
         body: [
           "Under the buttons over the replies, a line sums up where the new comments went, so you know which conversations to open: for example **Since your last visit: 3 under @brannoch, 2 under your comment, 4 new top-level replies**. A conversation that grew gets its count and the name of who started it (**your comment** when that's you); new replies straight to the story are counted together; the quietest conversations are summed up as **2 elsewhere**. It counts the comments loaded so far and says so (**· 6 more still loading**), and shows only when there's something new.",
+          "Each part except **elsewhere** is a link: clicking **3 under @brannoch** shows that conversation's card and selects it, as the [outline](#outline) does, and **4 new top-level replies** goes to the first of them.",
         ],
         shot: { file: "thread-what-changed.webp", alt: "The design docs thread with the line “Since your last visit: 4 new top-level replies” over the conversation cards tagged New" },
         controls: [
           { icon: "sparkles", name: "Since your last visit: …", how: "Look", does: "Where the new comments went, by conversation." },
+          { name: "“3 under @brannoch” / “4 new top-level replies”", how: "Click", does: "Shows that conversation (or the first new top-level reply) and selects it." },
         ],
       },
       {
@@ -941,6 +943,21 @@ export const reading: DocPage[] = [
           { icon: "globe", name: "View on HN", how: "Click", does: "Opens the site's page on Hacker News, for example `news.ycombinator.com/from?site=fernhollow.dev`." },
           { name: "Newest", how: "Click", does: "Newest first (the default)." },
           { name: "Popular", how: "Click", does: "Most relevant and popular first. Switching reloads from the first page." },
+          { icon: "bell-off", name: "Mute for a while", how: "Click", does: "Mutes the site until the time you pick; see [Muting a site for a while](#mute)." },
+        ],
+      },
+      {
+        id: "mute",
+        title: "Muting a site for a while",
+        body: [
+          "Seen enough of a site this week? **Mute for a while** at the end of the header's buttons opens **For a day**, **For 3 days** and **For a week**, then, while they're still ahead, **Until this evening**, **Until the weekend** and **Until Monday morning**. The site's stories leave every feed until then and come back by themselves; the message says so, for example **Muted fernhollow.dev for 3 days**, with **Undo**.",
+          "While it's muted the button reads **Muted · 3 days left** (or just **Muted**, for a mute with no end); clicking it unmutes the site now. Timed mutes are listed in **Settings → Mute & highlight** under [Muted for a while](/docs/mute-highlight/#until).",
+        ],
+        shot: { file: "domain-mute.webp", alt: "fernhollow.dev's site view with Mute for a while open: For a day, For 3 days, For a week, Until this evening, Until Monday morning" },
+        controls: [
+          { icon: "clock", name: "For a day / For 3 days / For a week", how: "Click", does: "Mutes the site for that long, with **Undo**." },
+          { icon: "clock", name: "Until this evening / Until the weekend / Until Monday morning", how: "Click", does: "Mutes it until that time; each shows only while it's ahead." },
+          { icon: "bell-off", name: "Muted · N days left", how: "Click", does: "Unmutes the site (tooltip “Unmute this site”)." },
         ],
       },
       {
@@ -1148,11 +1165,14 @@ export const reading: DocPage[] = [
           "A search you come back to, such as **local-first** or **by:tamsin_k**, can stay in the left panel. With its results open, click **Save search** at the start of the results' header. It moves into **Saved searches** under the pages, and the tab reads **Saved**; click it again to remove it.",
           "Every ten minutes HackerNewt asks Hacker News's search how many posts matched each saved search since you last ran it, and shows the count beside it in orange. Click the search to run it again, which also resets its count.",
           "When the count grows, a system notification says so, for example **New for “rust”**, then **3 new posts match your saved search. Click to see them.**, and clicking it runs the search. What came in while HackerNewt was closed only shows as the count, so starting up doesn't bring a burst of notifications. Turn them off with **Notify me about new posts for saved searches** in **Settings → Account → Watching**.",
+          "To quiet just one search, click the bell on its row (it shows when you point at the row). Its bell then stays showing, struck through, and that search keeps counting but no longer notifies; click the bell again to have it notify once more.",
         ],
-        shot: { file: "search-saved.webp", alt: "Search results for “rust” with the Saved tab lit, and “rust” under Saved searches in the left panel" },
+        shot: { file: "left-search-bells.webp", alt: "The left panel's Saved searches: by:tamsin_k, local-first sync with 3 new, and sqlite wal with 12 new and its bell struck through" },
         controls: [
           { icon: "pin", name: "Save search / Saved", how: "Click", does: "Keeps this search in the left panel, or removes it. A message confirms either." },
           { icon: "search", name: "A saved search (left panel)", how: "Click", does: "Runs it in the search box, and clears its count of new posts." },
+          { icon: "bell", name: "A saved search's bell", how: "Hover, click", does: "Stops notifying for that search alone (tooltip “Stop notifying for this search”); its count still shows." },
+          { icon: "bell-off", name: "A struck-through bell", how: "Click", does: "Shows on a search that doesn't notify; notifies for it again (tooltip “Notify me for this search again”)." },
           { name: "×", how: "Hover, click", does: "Appears at the end of a saved search's row; removes it." },
           { icon: "bell", name: "Notify me about new posts for saved searches", how: "Click", does: "In **Settings → Account → Watching**. On by default." },
         ],
@@ -1462,6 +1482,7 @@ export const reading: DocPage[] = [
           { icon: "user-check", name: "Person", does: "Everyone you [follow](/docs/following/)." },
           { icon: "quill", name: "Draft", does: "Each reply you started and didn't send, for example **Reply: We have a few thousand notes too…**; it opens the thread, where the box has your text. Type **draft** or **reply** to find them. See [Unsent replies](/docs/account/#drafts)." },
           { icon: "swap", name: "Switch to @name", does: "An Action for each [other account](/docs/account/#accounts) signed in on this computer." },
+          { icon: "tag", name: "Tag", does: "Each tag on your [saved posts](/docs/saved/#tags), for example **#rust** with **Tag · 2 saved posts**: it opens Saved showing only the posts with that tag. Each [highlight tag](/docs/highlights/#tags) too, with **Highlight tag · 3 passages**: it opens Highlights showing only those. See [Tags](#tags)." },
           { icon: "nav-top", name: "Story", does: "Stories already loaded in this session whose title contains the words you type, with their points, comments and author. Up to eight." },
         ],
       },
@@ -1479,6 +1500,18 @@ export const reading: DocPage[] = [
           { icon: "user", name: "@name", does: "**Open name's profile**." },
           { icon: "globe", name: "A site, like github.com", does: "**Stories from github.com**: the [site view](/docs/domains/)." },
           { icon: "search", name: "Anything", does: "The last row is always **Search Hacker News for “…”**, which puts your words into the [search box](/docs/search/) and shows its results." },
+        ],
+      },
+      {
+        id: "tags",
+        title: "Tags",
+        body: [
+          "Type a tag's name, with or without **#**, and its row comes up, tagged **Tag**. Running it opens [Saved](/docs/saved/#tags) with only the posts carrying that tag, or [Highlights](/docs/highlights/#tags) with only those passages, the tag's chip lit as if you'd clicked it there. Clicking the chip again shows everything.",
+        ],
+        shot: { file: "palette-tags.webp", alt: "The command palette with “rust” typed: the row #rust, Tag · 2 saved posts, tagged Tag, above stories about Rust and Search Hacker News for rust" },
+        controls: [
+          { icon: "tag", name: "#tag · Tag · N saved posts", how: "Enter  Click", does: "Opens Saved showing only posts with that tag." },
+          { icon: "highlight", name: "#tag · Highlight tag · N passages", how: "Enter  Click", does: "Opens Highlights showing only passages with that tag." },
         ],
       },
       {

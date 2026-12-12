@@ -2,7 +2,7 @@
 //! j/k, Home/End, Enter, o, s, Shift+R, m, r, c, n/p and Ctrl+F, plus the vim-style
 //! Ctrl+D / Ctrl+U and `/` (find in a thread, search anywhere else), and
 //! Ctrl+Shift+1 to 9 for the copy formats, and the Read later keys (see
-//! `keys_later`).
+//! `keys_later`), Shift+Z and Shift+H among them.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div};
@@ -11,7 +11,8 @@ use super::{CenterPanel, current};
 use crate::keys::{FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SaveSelected, SelectFirst, SelectLast, SelectNext, SelectPrev, ToggleReader, ToggleReplies};
 use crate::keys::{FocusSearch, HalfDown, HalfUp, OpenMenu, ReplySelected, VimSlash};
 use crate::keys_copy::{CopyAs1, CopyAs2, CopyAs3, CopyAs4, CopyAs5, CopyAs6, CopyAs7, CopyAs8, CopyAs9};
-use crate::keys_later::{MoveBottom, MoveDown, MoveTop, MoveUp, PasteLater, ReadByNext};
+use crate::keys_later::HighlightSelected;
+use crate::keys_later::{MoveBottom, MoveDown, MoveTop, MoveUp, PasteLater, ReadByNext, SnoozeSelected};
 use crate::state::collections::Place;
 
 /// The Saved page's keys reach it only while it shows.
@@ -45,6 +46,8 @@ pub(super) fn wire(el: Div, cx: &mut Context<CenterPanel>) -> Div {
         .on_action(cx.listener(|this, _: &OpenSelected, _, cx| this.current.open(false, cx)))
         .on_action(cx.listener(|this, _: &OpenLink, _, cx| this.current.open(true, cx)))
         .on_action(cx.listener(|this, _: &SaveSelected, window, cx| this.current.save_selected(window, cx)))
+        .on_action(cx.listener(|this, _: &SnoozeSelected, window, cx| this.current.snooze_selected(window, cx)))
+        .on_action(cx.listener(|this, _: &HighlightSelected, window, cx| this.current.highlight_selected(window, cx)))
         .on_action(cx.listener(|this, _: &ReplySelected, window, cx| this.current.reply(window, cx)))
         .on_action(cx.listener(|this, _: &OpenMenu, window, cx| this.current.menu(window, cx)))
         .on_action(cx.listener(|this, _: &CopyAs1, window, cx| this.current.copy_as(0, window, cx)))

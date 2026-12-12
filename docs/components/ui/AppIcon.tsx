@@ -7,6 +7,7 @@ export const appIcons = [
   "arrow-up",
   "back",
   "bell",
+  "bell-off",
   "bookmark",
   "bookmark-filled",
   "briefcase",

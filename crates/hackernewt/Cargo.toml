@@ -24,6 +24,8 @@ url = { workspace = true }
 anyhow = "1"
 jiff = "1"
 global-hotkey = "0.11"
+# The tray icon's image (decoded from the bundled PNG), and the year saved as a picture.
+png = "0.18"
 
 # The tray icon on Windows and macOS (on Linux tray-icon would need GTK).
 [target.'cfg(any(windows, target_os = "macos"))'.dependencies]
@@ -32,10 +34,6 @@ tray-icon = { version = "0.28", default-features = false }
 # The tray icon on Linux: a StatusNotifierItem over D-Bus, in pure Rust.
 [target.'cfg(target_os = "linux")'.dependencies]
 ksni = { version = "0.3", features = ["blocking"] }
-
-# The tray icon's image, decoded from the bundled PNG.
-[target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
-png = "0.18"
 
 [dev-dependencies]
 tempfile = "3"

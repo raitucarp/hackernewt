@@ -32,6 +32,7 @@ pub(super) fn init(cx: &mut App) {
             .or_else(|| crate::state::followups::route(&response.tag))
             .or_else(|| crate::state::reminders::route(&response.tag))
             .or_else(|| crate::state::read_by_alert::route(&response.tag))
+            .or_else(|| crate::state::streak_nudge::route(&response.tag))
             .or_else(|| crate::state::catch_up_alert::route(&response.tag, cx))
             .or_else(|| crate::state::word_alerts::route(&response.tag))
             .or_else(|| crate::state::revisit_digest::route(&response.tag))

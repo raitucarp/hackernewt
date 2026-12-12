@@ -89,6 +89,30 @@ pub fn set(id: ItemId, mark: Option<ReadMark>, cx: &mut App) {
     cx.refresh_windows();
 }
 
+/// Add visits from elsewhere (an imported file); a story already here
+/// keeps the later visit. Returns how many were added or moved later.
+pub fn merge(visits: Vec<(ItemId, ReadMark)>, cx: &mut App) -> usize {
+    if !cx.has_global::<Reading>() {
+        return 0;
+    }
+    let reading = &mut cx.global_mut::<Reading>().0;
+    let newer: Vec<(ItemId, ReadMark)> = visits.into_iter().filter(|(id, m)| reading.get(id).is_none_or(|old| old.at < m.at)).collect();
+    reading.extend(newer.iter().copied());
+    let (store, n) = (AppState::hub(cx).store().clone(), newer.len());
+    if crate::demo::get(cx).is_none() {
+        cx.background_spawn(async move {
+            for (id, mark) in newer {
+                if let Err(err) = store.put_read(id, mark) {
+                    log::warn!("could not save imported read mark for {id}: {err}");
+                }
+            }
+        })
+        .detach();
+    }
+    cx.refresh_windows();
+    n
+}
+
 /// Demo mode: stories read before, so threads show what is new since.
 pub fn set_demo(visits: &[(ItemId, ReadMark)], cx: &mut App) {
     if cx.has_global::<Reading>() {

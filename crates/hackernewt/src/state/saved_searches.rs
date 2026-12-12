@@ -109,9 +109,21 @@ pub fn query(text: &str, since: i64) -> SearchQuery {
     }
 }
 
+/// The demo's searches, `"saved_searches": { "list": { text: fresh },
+/// "quiet": [text] }`, with their counts made up.
+pub fn set_demo(app: &serde_json::Value, cx: &mut App) {
+    let Some(demo) = app.get("saved_searches") else { return };
+    let counts = demo.get("list").and_then(|l| l.as_object()).into_iter().flatten();
+    let counts: Vec<(String, u64)> = counts.filter_map(|(text, n)| Some((text.clone(), n.as_u64()?))).collect();
+    let list = counts.iter().map(|(text, _)| Pinned { text: text.clone(), seen: hn_cache::now() }).collect();
+    cx.set_global(SavedSearches { list, fresh: counts.into_iter().collect() });
+    let quiet = demo.get("quiet").and_then(|q| q.as_array()).into_iter().flatten().filter_map(|t| Some(t.as_str()?.to_lowercase())).collect();
+    super::search_alerts::set_demo(quiet, cx);
+}
+
 /// Count each saved search's new posts.
 fn check(cx: &mut App) {
-    if crate::ui::offline_note::offline(cx) {
+    if crate::ui::offline_note::offline(cx) || crate::demo::get(cx).is_some() {
         return;
     }
     let hub = AppState::hub(cx).clone();

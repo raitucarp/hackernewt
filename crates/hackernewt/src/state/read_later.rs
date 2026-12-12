@@ -24,6 +24,12 @@ pub fn counts(cx: &App) -> (usize, usize) {
     (unread, queue.items.len())
 }
 
+/// Queued stories you haven't opened, in the queue's order.
+pub fn unread(cx: &App) -> Vec<hn_api::ItemId> {
+    let Some(queue) = collections::library(cx).get(ID) else { return Vec::new() };
+    queue.items.iter().map(|b| b.id).filter(|id| reading::mark(*id, cx).is_none()).collect()
+}
+
 /// Demo mode: `"read_later": [ids]`, newest first.
 pub fn set_demo(app: &serde_json::Value, cx: &mut App) {
     let Some(ids) = app.get("read_later").and_then(|v| v.as_array()) else { return };
