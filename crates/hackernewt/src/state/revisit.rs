@@ -42,7 +42,7 @@ mod tests {
     use super::*;
 
     fn kept(id: u64, days_ago: i64, now: i64) -> Highlight {
-        Highlight { id, item: 1, by: "a".into(), title: "t".into(), quote: "q".into(), note: String::new(), added: now - days_ago * DAY, article: false }
+        Highlight { id, item: 1, by: "a".into(), title: "t".into(), quote: "q".into(), note: String::new(), added: now - days_ago * DAY, article: false, tags: Vec::new() }
     }
 
     #[test]

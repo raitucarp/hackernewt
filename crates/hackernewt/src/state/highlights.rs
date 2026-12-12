@@ -27,6 +27,9 @@ pub struct Highlight {
     /// From the story's article, not a comment.
     #[serde(default)]
     pub article: bool,
+    /// Your tags, lowercase, in the order given.
+    #[serde(default)]
+    pub tags: Vec<String>,
 }
 
 #[derive(Default)]
@@ -59,8 +62,17 @@ fn change(cx: &mut App, f: impl FnOnce(&mut Vec<Highlight>)) {
 /// Save a passage; says what happened.
 pub fn add(item: ItemId, by: &str, title: &str, quote: &str, note: &str, article: bool, cx: &mut App) -> String {
     let id = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
-    let highlight =
-        Highlight { id, item, by: by.to_string(), title: title.to_string(), quote: quote.trim().to_string(), note: note.trim().to_string(), added: hn_cache::now(), article };
+    let highlight = Highlight {
+        id,
+        item,
+        by: by.to_string(),
+        title: title.to_string(),
+        quote: quote.trim().to_string(),
+        note: note.trim().to_string(),
+        added: hn_cache::now(),
+        article,
+        tags: Vec::new(),
+    };
     change(cx, |all| all.insert(0, highlight));
     "Highlight saved. See it on the Highlights page.".to_string()
 }
@@ -79,6 +91,35 @@ pub fn restore((at, highlight): (usize, Highlight), cx: &mut App) {
 
 pub fn set_note(id: u64, note: &str, cx: &mut App) {
     change(cx, |all| all.iter_mut().filter(|h| h.id == id).for_each(|h| h.note = note.trim().to_string()));
+}
+
+pub fn set_tags(id: u64, text: &str, cx: &mut App) {
+    let tags = parse_tags(text);
+    change(cx, |all| all.iter_mut().filter(|h| h.id == id).for_each(|h| h.tags = tags.clone()));
+}
+
+/// Tags as typed: split at commas (or `#`), trimmed, lowercased, each once.
+pub fn parse_tags(text: &str) -> Vec<String> {
+    let mut tags: Vec<String> = Vec::new();
+    for tag in text.split([',', '#']).map(|t| t.trim().to_lowercase()).filter(|t| !t.is_empty()) {
+        if !tags.contains(&tag) {
+            tags.push(tag);
+        }
+    }
+    tags
+}
+
+/// Every tag in `all` with how many passages have it, most used first.
+pub fn tag_counts(all: &[Highlight]) -> Vec<(String, usize)> {
+    let mut counts: Vec<(String, usize)> = Vec::new();
+    for tag in all.iter().flat_map(|h| &h.tags) {
+        match counts.iter_mut().find(|(t, _)| t == tag) {
+            Some((_, n)) => *n += 1,
+            None => counts.push((tag.clone(), 1)),
+        }
+    }
+    counts.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    counts
 }
 
 /// The sentences of `text`, for picking a passage: split after `.`, `!`
@@ -115,10 +156,11 @@ pub fn set_demo(app: &serde_json::Value, cx: &mut App) {
 
 #[cfg(test)]
 mod tests {
-    use super::sentences;
+    use super::{parse_tags, sentences};
 
     #[test]
     fn splits_into_sentences() {
+        assert_eq!(parse_tags(" Design, sqlite,#Ideas, design ,"), ["design", "sqlite", "ideas"]);
         assert_eq!(sentences("One. Two? Three!\nA list item\n\nv1.2 is out. Done"), ["One.", "Two?", "Three!", "A list item", "v1.2 is out.", "Done"]);
     }
 }

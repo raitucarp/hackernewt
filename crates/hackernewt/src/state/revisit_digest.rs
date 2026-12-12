@@ -107,7 +107,7 @@ mod tests {
     const DAY: i64 = 86_400;
 
     fn kept(id: u64, days_ago: i64, quote: &str, now: i64) -> Highlight {
-        Highlight { id, item: 1, by: "ana".into(), title: "t".into(), quote: quote.into(), note: String::new(), added: now - days_ago * DAY, article: false }
+        Highlight { id, item: 1, by: "ana".into(), title: "t".into(), quote: quote.into(), note: String::new(), added: now - days_ago * DAY, article: false, tags: Vec::new() }
     }
 
     #[test]

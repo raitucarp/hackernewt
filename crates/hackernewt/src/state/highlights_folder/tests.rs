@@ -1,7 +1,7 @@
 use super::*;
 
 fn kept(id: u64, item: u64, title: &str, quote: &str, note: &str) -> Highlight {
-    Highlight { id, item, by: "mirelle".into(), title: title.into(), quote: quote.into(), note: note.into(), added: 1_700_000_000, article: false }
+    Highlight { id, item, by: "mirelle".into(), title: title.into(), quote: quote.into(), note: note.into(), added: 1_700_000_000, article: false, tags: Vec::new() }
 }
 
 #[test]
