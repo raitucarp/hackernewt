@@ -4,8 +4,11 @@
 //! the bar filters them by words (see `saved_find`), a row of chips by
 //! your tags (see `saved_tags`), and select mode acts on many at once
 //! (see `saved_select`). One collection, unfiltered, shows its own order
-//! with buttons to change it (see `saved_order`).
+//! with buttons to change it (see `saved_order`), and keys too (see
+//! `saved_keys`).
 
+#[path = "saved_keys.rs"]
+mod saved_keys;
 #[path = "saved_listen.rs"]
 mod saved_listen;
 #[path = "saved_order.rs"]
@@ -20,11 +23,11 @@ mod saved_tags;
 use std::collections::{BTreeSet, HashSet};
 
 use gpui_kit::component::input::InputState;
-use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, Render, SharedString, Subscription, Window, div, px};
 use hn_api::ItemId;
 
+use super::card_nav::CardNav;
 use super::cards::{self, Shape};
 use super::saved_bar;
 use crate::state::batch::{Changed, on_media};
@@ -44,6 +47,8 @@ pub struct SavedView {
     /// Whether clicks pick cards rather than open them, and those picked.
     pub(super) selecting: bool,
     pub(super) picked: BTreeSet<ItemId>,
+    /// The card j and k selected, and the page's scroll.
+    pub(super) nav: CardNav,
     /// The bookmarks and the replies drawn under them.
     watched: HashSet<ItemId>,
     width: Width,
@@ -69,6 +74,7 @@ impl SavedView {
             tag: None,
             selecting: false,
             picked: BTreeSet::new(),
+            nav: CardNav::default(),
             watched: HashSet::new(),
             width: Width::default(),
             heights: Heights::new(cx, |_, _| {}),
@@ -147,6 +153,7 @@ impl Render for SavedView {
                 let tile = super::saved_note::noted(tile, mark.id, lib.note(mark.id), &p);
                 let tile = super::saved_due::due(tile, mark.id, crate::state::read_by::get(mark.id, cx), &p);
                 let tile = saved_tags::under(tile, mark.id, lib.tags(mark.id), self.tag.as_deref(), &weak, &p);
+                let tile = Tile { element: self.nav.ring(mark.id, div().child(tile.element), &p).into_any_element(), ..tile };
                 if self.selecting {
                     saved_select::wrap(tile, mark.id, self.picked.contains(&mark.id), &weak, &p)
                 } else {
@@ -162,8 +169,10 @@ impl Render for SavedView {
         let listen = later.and_then(|n| saved_listen::strip(n, &p, cx));
         let tools = later.and_then(|_| saved_listen::tools::strip(&p, cx));
         let columns = fit(prefs::get(cx).columns, self.width.get() - 24., 10.);
+        let scroll = div().id("saved-scroll").size_full().overflow_y_scroll().track_scroll(&self.nav.scroll);
+        let bar = crate::ui::scrollbar::overlay("saved-scrollbar", &self.nav.scroll);
         div().size_full().flex().flex_col().child(saved_bar::bar(self, &p, cx)).children(listen).children(tools).children(tags).children(strip).child(
-            div().id("saved-scroll").flex_1().min_h_0().overflow_y_scrollbar().child(div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).map(|el| {
+            div().flex_1().min_h_0().relative().child(bar).child(scroll.child(div().p(px(12.)).relative().child(self.width.probe(cx.weak_entity(), |_, _| {})).map(|el| {
                 if empty && narrowed {
                     let what = if typed.is_empty() { String::new() } else { format!(" match “{typed}”") };
                     let tagged = self.tag.as_ref().map(|t| format!(" tagged #{t}")).unwrap_or_default();
@@ -173,7 +182,7 @@ impl Render for SavedView {
                 } else {
                     el.child(masonry(columns, 10., &self.heights, tiles, true))
                 }
-            })),
+            }))),
         )
     }
 }

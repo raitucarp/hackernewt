@@ -1,7 +1,8 @@
 //! The reading keys, wired to whichever page the center column shows:
 //! j/k, Home/End, Enter, o, s, Shift+R, m, r, c, n/p and Ctrl+F, plus the vim-style
 //! Ctrl+D / Ctrl+U and `/` (find in a thread, search anywhere else), and
-//! Ctrl+Shift+1 to 9 for the copy formats.
+//! Ctrl+Shift+1 to 9 for the copy formats, and the Read later keys (see
+//! `keys_later`).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div};
@@ -10,9 +11,34 @@ use super::{CenterPanel, current};
 use crate::keys::{FindInThread, NextPage, OpenLink, OpenSelected, PrevPage, SaveSelected, SelectFirst, SelectLast, SelectNext, SelectPrev, ToggleReader, ToggleReplies};
 use crate::keys::{FocusSearch, HalfDown, HalfUp, OpenMenu, ReplySelected, VimSlash};
 use crate::keys_copy::{CopyAs1, CopyAs2, CopyAs3, CopyAs4, CopyAs5, CopyAs6, CopyAs7, CopyAs8, CopyAs9};
+use crate::keys_later::{MoveBottom, MoveDown, MoveTop, MoveUp, PasteLater, ReadByNext};
+use crate::state::collections::Place;
+
+/// The Saved page's keys reach it only while it shows.
+fn saved(el: Div, cx: &mut Context<CenterPanel>) -> Div {
+    let arrange = |to: Place| {
+        move |this: &mut CenterPanel, window: &mut gpui_kit::Window, cx: &mut Context<CenterPanel>| {
+            if let current::Current::Saved(page) = &this.current {
+                page.update(cx, |page, cx| page.arrange(to, window, cx));
+            }
+        }
+    };
+    let (up, down, top, bottom) = (arrange(Place::Up), arrange(Place::Down), arrange(Place::Top), arrange(Place::Bottom));
+    el.on_action(cx.listener(move |this, _: &MoveUp, window, cx| up(this, window, cx)))
+        .on_action(cx.listener(move |this, _: &MoveDown, window, cx| down(this, window, cx)))
+        .on_action(cx.listener(move |this, _: &MoveTop, window, cx| top(this, window, cx)))
+        .on_action(cx.listener(move |this, _: &MoveBottom, window, cx| bottom(this, window, cx)))
+        .on_action(cx.listener(|this, _: &ReadByNext, window, cx| {
+            if let current::Current::Saved(page) = &this.current {
+                page.update(cx, |page, cx| page.read_by_next(window, cx));
+            }
+        }))
+        .on_action(|_: &PasteLater, _, cx| crate::state::later_paste::paste(cx))
+}
 
 pub(super) fn wire(el: Div, cx: &mut Context<CenterPanel>) -> Div {
-    el.on_action(cx.listener(|this, _: &SelectNext, _, cx| this.current.select(1, cx)))
+    saved(el, cx)
+        .on_action(cx.listener(|this, _: &SelectNext, _, cx| this.current.select(1, cx)))
         .on_action(cx.listener(|this, _: &SelectFirst, _, cx| this.current.select(-current::EDGE, cx)))
         .on_action(cx.listener(|this, _: &SelectLast, _, cx| this.current.select(current::EDGE, cx)))
         .on_action(cx.listener(|this, _: &SelectPrev, _, cx| this.current.select(-1, cx)))

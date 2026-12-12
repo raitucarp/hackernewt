@@ -14,7 +14,7 @@ const MOD: &str = if cfg!(target_os = "macos") { "⌘" } else { "Ctrl" };
 type Shortcut = (Vec<String>, &'static str);
 
 /// Every group, with your keys in place of the defaults you changed.
-fn groups(cx: &gpui_kit::App) -> [(&'static str, Vec<Shortcut>); 7] {
+fn groups(cx: &gpui_kit::App) -> [(&'static str, Vec<Shortcut>); 8] {
     let mut all = defaults();
     for (_, rows) in &mut all {
         for (keys, line) in rows.iter_mut() {
@@ -31,7 +31,7 @@ fn groups(cx: &gpui_kit::App) -> [(&'static str, Vec<Shortcut>); 7] {
     all
 }
 
-fn defaults() -> [(&'static str, Vec<Shortcut>); 7] {
+fn defaults() -> [(&'static str, Vec<Shortcut>); 8] {
     let m = |k: &str| vec![MOD.to_string(), k.to_string()];
     let (back, forward, history) = if cfg!(target_os = "macos") {
         (vec!["⌘".into(), "[".into()], vec!["⌘".into(), "]".into()], vec!["⌘".into(), "Y".into()])
@@ -97,6 +97,7 @@ fn defaults() -> [(&'static str, Vec<Shortcut>); 7] {
         ),
         ("Go to (G, then a letter)", crate::keys_goto::sheet_rows()),
         ("Copy the selected story", vec![(crate::keys_copy::keys(0), "With copy format 1"), (crate::keys_copy::keys(8), "… to copy format 9")]),
+        ("Read later and Saved", crate::keys_later::sheet_rows()),
     ]
 }
 
@@ -138,10 +139,10 @@ pub fn sheet(p: &Palette, cx: &gpui_kit::App) -> AnyElement {
         let heading = div().pt(px(10.)).pb(px(2.)).text_xs().font_weight(gpui_kit::FontWeight::SEMIBOLD).text_color(p.ember).child(title.to_uppercase());
         div().flex().flex_col().child(heading).children(rows.into_iter().map(|(keys, action)| line(keys, action, p)))
     };
-    let [anywhere, reading, find, search, feeds, goto, copy] = groups(cx);
+    let [anywhere, reading, find, search, feeds, goto, copy, later] = groups(cx);
     let left = div().flex_1().flex().flex_col().child(group(anywhere)).child(group(reading));
     let middle = div().flex_1().flex().flex_col().child(group(feeds)).child(group(find)).child(group(search));
-    let right = div().flex_1().flex().flex_col().child(group(goto)).child(group(copy));
+    let right = div().flex_1().flex().flex_col().child(group(goto)).child(group(copy)).child(group(later));
     div().flex().gap(px(32.)).child(left).child(middle).child(right).into_any_element()
 }
 

@@ -17,6 +17,7 @@ mod keys;
 mod keys_copy;
 mod keys_custom;
 mod keys_goto;
+mod keys_later;
 mod logging;
 mod panels;
 mod state;

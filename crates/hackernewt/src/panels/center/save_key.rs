@@ -34,6 +34,7 @@ impl Current {
             Current::Watching(page) => page.read(cx).nav.selected,
             Current::History(page) => page.read(cx).nav.selected,
             Current::Stories(page) => page.read(cx).nav.selected,
+            Current::Saved(page) => page.read(cx).nav.selected,
             Current::Other => None,
         }
     }
