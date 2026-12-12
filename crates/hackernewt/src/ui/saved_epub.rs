@@ -6,9 +6,6 @@
 //! HTML). Comments still loading are fetched for a second save, as for
 //! the PDF book.
 
-use std::path::PathBuf;
-
-use gpui_kit::component::WindowExt as _;
 use gpui_kit::{App, Window};
 use hn_api::{Item, ItemId, endpoints};
 use html_escape::{encode_double_quoted_attribute as attr, encode_text as text};
@@ -121,27 +118,16 @@ pub fn save(title: String, ids: Vec<ItemId>, window: &mut Window, cx: &mut App) 
     if left > 0 {
         AppState::items(cx).update(cx, |store, cx| store.ensure(missing, cx));
     }
-    let home = std::env::home_dir().unwrap_or_default();
-    let dir: PathBuf = Some(home.join("Documents")).filter(|d| d.is_dir()).unwrap_or(home);
-    let name: String = title.chars().map(|c| if r#"\/:*?"<>|"#.contains(c) { '-' } else { c }).take(80).collect();
-    let picked = cx.prompt_for_new_path(&dir, Some(&format!("{}.epub", name.trim())));
-    let handle = window.window_handle();
-    cx.spawn(async move |cx| {
-        let Ok(Ok(Some(path))) = picked.await else { return };
-        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let what = if one {
-            format!("the thread with {comments} {}", noun(comments, "comment", "comments"))
-        } else {
-            format!("{stories} {}", noun(stories, "story", "stories"))
-        };
-        let said = match (std::fs::write(&path, bytes), left) {
-            (Err(err), _) => format!("Could not write {name}: {err}"),
-            (Ok(()), 0) => format!("Saved {what} as an e-book, {name}"),
-            (Ok(()), _) => format!("Saved {what} as an e-book, {name}; some comments are still loading, save again in a moment for all of them"),
-        };
-        let _ = handle.update(cx, |_, window, cx| window.push_notification(said, cx));
-    })
-    .detach();
+    let what = if one {
+        format!("the thread with {comments} {}", noun(comments, "comment", "comments"))
+    } else {
+        format!("{stories} {}", noun(stories, "story", "stories"))
+    };
+    let said = move |name: &str, place: &str| match left {
+        0 => format!("Saved {what} as an e-book, {name}, in {place}"),
+        _ => format!("Saved {what} as an e-book, {name}, in {place}; some comments are still loading, save again in a moment for all of them"),
+    };
+    crate::state::ebook_folder::write(&title, bytes, said, window, cx);
 }
 
 #[cfg(test)]

@@ -117,6 +117,7 @@ impl Render for DataPane {
             .child(heading("Real-time", &p))
             .child(sync)
             .child(super::sync_folder::section(&p, cx))
+            .child(super::sync_folder::ebooks(&p, cx))
             .child(heading("Reading", &p))
             .child(reading)
             .child(super::morning::section(&p, cx))

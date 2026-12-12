@@ -15,6 +15,7 @@ pub mod custom_feeds;
 pub mod digest;
 pub mod discussed;
 pub mod drafts;
+pub mod ebook_folder;
 pub mod edits;
 pub mod feed_rss;
 pub mod filters;
@@ -127,6 +128,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     edits::init(cx);
     retitled::init(cx);
     folder_sync::init(cx);
+    ebook_folder::init(cx);
     watching::init(cx);
     filters::init(cx);
     search_alerts::init(cx);
