@@ -29,6 +29,23 @@ pub fn words(story: ItemId, cx: &App) -> Vec<String> {
     cx.try_global::<FoldHere>().and_then(|f| f.0.get(&story).cloned()).unwrap_or_default()
 }
 
+/// Words folded in single threads that aren't among `everywhere` yet,
+/// with how many threads fold each: most first, then by word.
+pub fn suggestions(everywhere: &[String], cx: &App) -> Vec<(String, usize)> {
+    let Some(all) = cx.try_global::<FoldHere>() else { return Vec::new() };
+    tally(all.0.values(), everywhere)
+}
+
+fn tally<'a>(threads: impl Iterator<Item = &'a Vec<String>>, everywhere: &[String]) -> Vec<(String, usize)> {
+    let mut count: BTreeMap<&str, usize> = BTreeMap::new();
+    for word in threads.flatten().filter(|w| !everywhere.contains(w)) {
+        *count.entry(word).or_default() += 1;
+    }
+    let mut out: Vec<(String, usize)> = count.into_iter().map(|(w, n)| (w.to_string(), n)).collect();
+    out.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    out
+}
+
 /// The story `item` is under, as far as its parents are loaded.
 fn story_of(item: &Item, cx: &App) -> Option<ItemId> {
     AppState::items(cx).read(cx).story_of(item.parent?).map(|story| story.id)
@@ -76,4 +93,14 @@ pub fn set_demo(app: &serde_json::Value, cx: &mut App) {
     let Some(all) = app.get("fold_here").and_then(|v| v.as_object()) else { return };
     let words = |v: &serde_json::Value| v.as_array().map(|a| a.iter().filter_map(|w| w.as_str().map(str::to_lowercase)).collect()).unwrap_or_default();
     cx.set_global(FoldHere(all.iter().filter_map(|(id, v)| Some((id.parse().ok()?, words(v)))).collect()));
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn suggests_words_folded_in_most_threads_first() {
+        let threads = [vec!["search".to_string(), "rust".into()], vec!["search".into()], vec!["ai".into()]];
+        let got = super::tally(threads.iter(), &["rust".to_string()]);
+        assert_eq!(got, [("search".to_string(), 2), ("ai".to_string(), 1)]);
+    }
 }
