@@ -39,6 +39,8 @@ fn placeholder(kind: Kind) -> &'static str {
 
 #[path = "mute_preview.rs"]
 mod mute_preview;
+#[path = "site_offers.rs"]
+mod site_offers;
 
 impl FiltersPane {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -111,6 +113,7 @@ impl Render for FiltersPane {
             .child(about("Stories that match are left out of every feed, the boards, Rising and Live activity. Their threads still open from a link."))
             .child(self.list(Which::Mute, &p, cx))
             .children(for_a_while::card(&p, cx))
+            .children(site_offers::card(&p, cx))
             .children(Kind::ALL.iter().filter_map(|kind| mute_preview::line(*kind, &self.input(Which::Mute, *kind).read(cx).value(), &p, cx)))
             .child(card(
                 [row(

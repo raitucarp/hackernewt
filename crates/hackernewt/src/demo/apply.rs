@@ -76,6 +76,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::catch_up_alert::set_demo(&demo.extra, cx);
     crate::state::ebook_folder::set_demo(&demo.extra, cx);
     crate::state::site_time::set_demo(&demo.extra, cx);
+    crate::state::site_passes::set_demo(&demo.extra, cx);
     crate::state::folder_sync::set_demo(&demo.extra, cx);
     crate::state::drafts::set_demo(&demo.extra, cx);
     crate::state::account::accounts::set_demo(&demo.extra, cx);

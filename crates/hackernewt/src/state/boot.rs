@@ -58,6 +58,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     reading_goal::init(cx);
     read_by::init(cx);
     site_time::init(cx);
+    site_passes::init(cx);
     caught_up::init(cx);
     timed_alerts::init(cx);
 }
