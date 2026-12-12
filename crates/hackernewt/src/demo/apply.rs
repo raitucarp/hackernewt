@@ -44,6 +44,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::karma::set_demo(&demo.extra, cx);
     crate::state::person_notes::set_demo(&demo.extra, cx);
     crate::state::day_notes::set_demo(&demo.extra, cx);
+    crate::state::flags::set_demo(&demo.extra, cx);
     crate::state::read_later::set_demo(&demo.extra, cx);
     crate::state::custom_feeds::set_demo(&demo.extra, cx);
     crate::state::followups::set_demo(&demo.extra, cx);

@@ -48,3 +48,10 @@ pub fn set(key: &'static str, on: bool, cx: &mut App) {
     }
     cx.refresh_windows();
 }
+
+/// Demo mode: `"flags": { "streak_freeze": true }`.
+pub fn set_demo(app: &serde_json::Value, cx: &mut App) {
+    let Some(given) = app.get("flags").and_then(|v| v.as_object()) else { return };
+    let flags = KEYS.iter().filter_map(|key| given.get(*key).and_then(|v| v.as_bool()).map(|on| (*key, on))).collect();
+    cx.set_global(Flags(flags));
+}

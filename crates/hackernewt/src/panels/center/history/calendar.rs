@@ -3,7 +3,8 @@
 //! the month above its first week, the days read and the streaks. A
 //! square's tooltip gives its day and count; clicking it lists that day
 //! (see `day`). A day with a note of yours (see `state::day_notes`) has a
-//! ring and the note in its tooltip. "Save as image…" keeps it as a PNG (see `year_image`).
+//! ring and the note in its tooltip; a day off the streak freeze spent
+//! keeping a run, a blue one. "Save as image…" keeps it as a PNG (see `year_image`).
 
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
@@ -24,7 +25,7 @@ const GAP: f32 = 3.;
 pub(super) fn year(cx: &App) -> Year {
     let mut times: Vec<i64> = reading::history(cx).into_iter().map(|(_, m)| m.at).collect();
     times.extend_from_slice(reading_year::extra(cx));
-    reading_year::of(&times, hn_cache::now(), &jiff::tz::TimeZone::system())
+    reading_year::of(&times, hn_cache::now(), &jiff::tz::TimeZone::system(), crate::state::flags::get(crate::state::flags::STREAK_FREEZE, false, cx))
 }
 
 pub(super) fn card(year: &Year, picked: Option<Date>, notes: &BTreeMap<Date, String>, p: &Palette) -> AnyElement {
@@ -33,6 +34,9 @@ pub(super) fn card(year: &Year, picked: Option<Date>, notes: &BTreeMap<Date, Str
     said.push(format!("longest streak {} {}", year.longest, noun(year.longest as usize, "day", "days")));
     if year.current > 1 {
         said.push(format!("{} days in a row now", year.current));
+    }
+    if !year.frozen.is_empty() {
+        said.push(format!("{} {} off kept", year.frozen.len(), noun(year.frozen.len(), "day", "days")));
     }
     let weekdays = div().flex().flex_col().gap(px(GAP)).pt(px(16.)).children(["Mon", "", "Wed", "", "Fri", "", ""].map(|d| label(d, p)));
     let grid = div().flex().gap(px(GAP)).children((0..WEEKS).map(|w| column(year, w, picked, notes, p)));
@@ -86,12 +90,17 @@ fn square(year: &Year, week: usize, day: usize, n: Option<u32>, (picked, notes):
         tip.push_str(&format!("\nYour note: {note}"));
     }
     let noted = note.is_some();
+    let frozen = date.is_some_and(|d| year.frozen.contains(&d));
+    if frozen {
+        tip.push_str("\nDay off: the streak freeze kept your run going");
+    }
     let picked = date.is_some() && date == picked;
     div()
         .id(SharedString::from(format!("year-{week}-{day}")))
         .size(px(SQUARE))
         .rounded(px(3.))
         .bg(shade(reading_year::level(n), p))
+        .when(frozen, |el| el.border_1().border_color(p.lagoon))
         .when(noted && !picked, |el| el.border_1().border_color(p.violet))
         .when(picked, |el| el.border_1().border_color(p.text))
         .when(n > 0 || noted, |el| el.cursor_pointer().hover(|el| el.border_1().border_color(p.ember)))

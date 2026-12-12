@@ -111,7 +111,7 @@ pub(super) fn save(window: &mut Window, cx: &mut App) {
 mod tests {
     #[test]
     fn makes_a_png_of_the_whole_grid() {
-        let year = crate::state::reading_year::of(&[1_796_904_000, 1_796_990_400], 1_797_076_800, &jiff::tz::TimeZone::UTC);
+        let year = crate::state::reading_year::of(&[1_796_904_000, 1_796_990_400], 1_797_076_800, &jiff::tz::TimeZone::UTC, false);
         let bytes = super::png(&year, &crate::theme::Palette::dark()).expect("png");
         let info = png::Decoder::new(std::io::Cursor::new(bytes)).read_info().expect("decodes").info().clone();
         assert_eq!((info.width, info.height), (super::MARGIN * 2 + 53 * super::STEP - 6, super::GRID_TOP + 7 * super::STEP + 90));

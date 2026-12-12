@@ -8,7 +8,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, div};
 
 use super::controls::{card, heading, row, segmented, switch};
-use crate::state::{AppState, Route, catch_up_alert, prefs, read_by_alert, search_alerts, streak_nudge, watching};
+use crate::state::{AppState, Route, catch_up_alert, flags, prefs, read_by_alert, search_alerts, streak_nudge, watching};
 use crate::theme::Palette;
 use crate::ui::icons::AppIcon;
 use crate::ui::pill::pill;
@@ -18,7 +18,7 @@ const CHOICES: [(Option<u8>, &str); 5] = [(None, "Off"), (Some(7), "7:00"), (Som
 
 pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
     let (notify, followups, due, searches) = (prefs::get(cx).notify_watching, prefs::get(cx).notify_followups, read_by_alert::on(cx), search_alerts::on(cx));
-    let streak = streak_nudge::on(cx);
+    let (streak, freeze) = (streak_nudge::on(cx), flags::get(flags::STREAK_FREEZE, false, cx));
     let watched = match watching::list(cx).stories.len() {
         0 => "You aren't watching any stories yet".to_string(),
         1 => "Watching 1 story".to_string(),
@@ -64,6 +64,13 @@ pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
             "Nudge me in the evening to keep my reading streak",
             "From 19:00, on a day you haven't opened a story yet after reading two or more days in a row, one system notification says how long the run is. Clicking it opens History.",
             switch("notify-streak", streak, p, move |cx| streak_nudge::set_on(!streak, cx)),
+            p,
+        )
+        .into_any_element(),
+        row(
+            "Let one day off a week keep my streak",
+            "The streak freeze: a single day without a story, Monday to Sunday, doesn't end the run on History. A second one that week does. Days it saves get a blue ring.",
+            switch("streak-freeze", freeze, p, move |cx| flags::set(flags::STREAK_FREEZE, !freeze, cx)),
             p,
         )
         .into_any_element(),

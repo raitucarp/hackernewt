@@ -61,9 +61,9 @@ pub fn route(tag: &str) -> Option<Route> {
 
 /// The run to keep, if the nudge is due: days in a row up to yesterday,
 /// with nothing yet today, at or after `FROM` o'clock.
-pub fn due(times: &[i64], now: i64, tz: &jiff::tz::TimeZone) -> Option<u32> {
+pub fn due(times: &[i64], now: i64, tz: &jiff::tz::TimeZone, freeze: bool) -> Option<u32> {
     let hour = jiff::Timestamp::from_second(now).ok()?.to_zoned_datetime(tz.clone()).hour();
-    let year = reading_year::of(times, now, tz);
+    let year = reading_year::of(times, now, tz, freeze);
     let today = year.weeks.last()?.iter().rev().flatten().next().copied()?;
     (hour >= FROM && today == 0 && year.current >= 2).then_some(year.current)
 }
@@ -74,7 +74,8 @@ fn tick(cx: &mut App) {
         return;
     }
     let times: Vec<i64> = reading::history(cx).into_iter().map(|(_, m)| m.at).collect();
-    let Some(run) = due(&times, hn_cache::now(), &jiff::tz::TimeZone::system()) else { return };
+    let freeze = super::flags::get(super::flags::STREAK_FREEZE, false, cx);
+    let Some(run) = due(&times, hn_cache::now(), &jiff::tz::TimeZone::system(), freeze) else { return };
     cx.global_mut::<Nudge>().told = today.clone();
     if let Err(err) = AppState::hub(cx).store().set_setting(TOLD, &today) {
         log::warn!("could not save the streak nudge day: {err}");
@@ -95,9 +96,9 @@ mod tests {
     #[test]
     fn only_in_the_evening_with_a_run_and_nothing_today() {
         let read = [at(2, 9), at(3, 9), at(4, 9)];
-        assert_eq!(super::due(&read, at(5, 20), &TimeZone::UTC), Some(3));
-        assert_eq!(super::due(&read, at(5, 10), &TimeZone::UTC), None);
-        assert_eq!(super::due(&[at(4, 9)], at(5, 20), &TimeZone::UTC), None);
-        assert_eq!(super::due(&[at(3, 9), at(4, 9), at(5, 8)], at(5, 20), &TimeZone::UTC), None);
+        assert_eq!(super::due(&read, at(5, 20), &TimeZone::UTC, false), Some(3));
+        assert_eq!(super::due(&read, at(5, 10), &TimeZone::UTC, false), None);
+        assert_eq!(super::due(&[at(4, 9)], at(5, 20), &TimeZone::UTC, false), None);
+        assert_eq!(super::due(&[at(3, 9), at(4, 9), at(5, 8)], at(5, 20), &TimeZone::UTC, false), None);
     }
 }
