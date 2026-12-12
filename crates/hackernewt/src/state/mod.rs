@@ -84,6 +84,7 @@ pub mod streak_nudge;
 pub mod submit;
 pub mod surprise;
 pub mod tabs;
+pub mod thread_quiet;
 mod timed_alerts;
 pub mod update;
 mod users;

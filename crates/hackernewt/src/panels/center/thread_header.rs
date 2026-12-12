@@ -1,6 +1,6 @@
 //! The line over a thread's replies: how many there are and the buttons
-//! for the thread (new, You were here (see `thread_here`), poster's comments, best, order, collapse, Latest
-//! (see `thread_latest`), At a glance (see `ui::thread_glance`) and find),
+//! for the thread (new, You were here (see `thread_here`), poster's comments, best, order, collapse, every reply, Latest
+//! (see `thread_latest`), Quiet for… (see `thread_quiet`), At a glance (see `ui::thread_glance`) and find),
 //! or while a list is showing, what it holds. Under it, the outline of
 //! the top-level branches (see `thread_outline`), where the new comments
 //! landed (see `thread_changed`) and the words folded in this thread (see
@@ -19,6 +19,8 @@ mod fold;
 mod here;
 #[path = "thread_latest.rs"]
 mod latest;
+#[path = "thread_quiet.rs"]
+mod quiet;
 use crate::theme::Palette;
 use crate::ui::icons::{AppIcon, glyph};
 use crate::ui::pill::pill;
@@ -88,6 +90,7 @@ impl ThreadView {
                     .child(self.collapse_pill(&p, cx))
                     .children(self.every_pill(&p, cx))
                     .child(self.latest_button(cx))
+                    .child(self.quiet_button(&p, cx))
                     .child(glance)
                     .child(find)
             });

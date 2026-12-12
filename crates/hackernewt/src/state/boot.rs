@@ -53,6 +53,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     pinned::init(cx);
     tabs::init(cx);
     snooze::init(cx);
+    thread_quiet::init(cx);
     crate::ui::menu_recent::init(cx);
     copy_formats::init(cx);
     reading_goal::init(cx);

@@ -70,6 +70,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::activity::set_demo(&demo.extra, cx);
     crate::state::filters::expiry::set_demo(&demo.extra, cx);
     crate::state::snooze::set_demo(&demo.extra, cx);
+    crate::state::thread_quiet::set_demo(&demo.extra, cx);
     crate::state::saved_searches::set_demo(&demo.extra, cx);
     crate::state::caught_up::set_demo(&demo.extra, cx);
     crate::state::reading_year::set_demo(&demo.extra, cx);
