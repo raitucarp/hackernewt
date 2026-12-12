@@ -15,14 +15,15 @@ pub const EVERY_REPLY: &str = "every_reply";
 pub const STREAK_FREEZE: &str = "streak_freeze";
 /// Saved searches report once a morning, together.
 pub const SEARCH_DIGEST: &str = "search_digest";
-/// The year image is drawn light.
+/// The year image is drawn light, or dark, whatever the theme.
 pub const YEAR_LIGHT: &str = "year_image_light";
+pub const YEAR_DARK: &str = "year_image_dark";
 /// The year image is square, for social posts.
 pub const YEAR_SQUARE: &str = "year_image_square";
 /// Following orders people by when they usually post.
 pub const FOLLOW_BY_HOUR: &str = "following_by_hour";
 
-const KEYS: [&str; 6] = [EVERY_REPLY, STREAK_FREEZE, SEARCH_DIGEST, YEAR_LIGHT, YEAR_SQUARE, FOLLOW_BY_HOUR];
+const KEYS: [&str; 7] = [EVERY_REPLY, STREAK_FREEZE, SEARCH_DIGEST, YEAR_LIGHT, YEAR_DARK, YEAR_SQUARE, FOLLOW_BY_HOUR];
 
 #[derive(Default)]
 struct Flags(HashMap<&'static str, bool>);

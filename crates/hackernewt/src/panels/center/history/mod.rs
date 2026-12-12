@@ -27,6 +27,7 @@ mod week;
 mod week_preview;
 mod week_save;
 mod year_image;
+mod year_menu;
 use crate::state::batch::Changed;
 use crate::state::{AppState, day_notes, reading};
 use crate::theme::Palette;
