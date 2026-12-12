@@ -27,7 +27,7 @@ mod week_preview;
 mod week_save;
 mod year_image;
 use crate::state::batch::Changed;
-use crate::state::{AppState, reading};
+use crate::state::{AppState, day_notes, reading};
 use crate::theme::Palette;
 
 /// Words to put in the search box next time History draws, from a site's
@@ -154,10 +154,10 @@ impl Render for HistoryView {
             .when(!filtering && !self.visits.is_empty(), |el| {
                 el.child(week::section(&crate::state::weekly::now(cx), &p, cx))
                     .child(stats::card(&self.stats(cx), crate::state::reading_goal::get(cx), &p))
-                    .child(calendar::card(&calendar::year(cx), picked, &p))
+                    .child(calendar::card(&calendar::year(cx), picked, &day_notes::all(cx), &p))
                     .children(later::card(&crate::state::later_stats::now(cx), &p))
             })
-            .children(picked.map(|d| day::bar(d, shown.len(), &p)))
+            .children(picked.map(|d| day::bar(d, shown.len(), day_notes::get(d, cx), &p)))
             .when(self.visits.is_empty(), |el| el.child(rows::empty(&p)))
             .when(filtering && shown.is_empty() && !self.visits.is_empty(), |el| el.child(rows::no_match(&p)))
             .child(div().px(px(12.)).pb(px(24.)).flex().flex_col().gap(px(2.)).children(list));

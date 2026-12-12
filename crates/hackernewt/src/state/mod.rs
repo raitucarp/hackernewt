@@ -14,6 +14,7 @@ pub mod collections;
 pub mod comment_media;
 pub mod copy_formats;
 pub mod custom_feeds;
+pub mod day_notes;
 pub mod digest;
 pub mod discussed;
 pub mod drafts;

@@ -47,6 +47,7 @@
     "followups": { "47100006": { "poster": "brannoch", "count": 2, "ago": 1200 } },
     "custom_feeds": [{ "id": "feed-1", "name": "Databases & caches", "base": "Top", "words": ["cache", "sqlite", "postgres", "database"], "min_points": 0 }],
     "person_notes": { "oskarv": "Postgres person, very helpful", "tamsin_k": "Build systems" },
+    "day_notes": { "2": "Flight to Lisbon: read offline the whole way", "9": "Prepped the Postgres talk", "23": "Read the whole local-first thread" },
     "karma": [[60, 7310], [50, 7480], [42, 7525], [35, 7702], [28, 7790], [21, 7958], [14, 8044], [9, 8131], [5, 8205], [2, 8290], [1, 8352], [0, 8421]]
   },
   "users": [

@@ -45,6 +45,7 @@ pub fn init(hub: Hub, cx: &mut App) {
     drafts::init(cx);
     karma::init(cx);
     person_notes::init(cx);
+    day_notes::init(cx);
     highlights::init(cx);
     highlights_folder::init(cx);
     muted_chains::init(cx);

@@ -2,11 +2,14 @@
 //! darker the more stories you opened (see `state::reading_year`), with
 //! the month above its first week, the days read and the streaks. A
 //! square's tooltip gives its day and count; clicking it lists that day
-//! (see `day`). "Save as image…" keeps it as a PNG (see `year_image`).
+//! (see `day`). A day with a note of yours (see `state::day_notes`) has a
+//! ring and the note in its tooltip. "Save as image…" keeps it as a PNG (see `year_image`).
 
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, SharedString, div, px};
+use jiff::civil::Date;
+use std::collections::BTreeMap;
 
 use crate::state::reading;
 use crate::state::reading_year::{self, WEEKS, Year};
@@ -24,7 +27,7 @@ pub(super) fn year(cx: &App) -> Year {
     reading_year::of(&times, hn_cache::now(), &jiff::tz::TimeZone::system())
 }
 
-pub(super) fn card(year: &Year, picked: Option<jiff::civil::Date>, p: &Palette) -> AnyElement {
+pub(super) fn card(year: &Year, picked: Option<Date>, notes: &BTreeMap<Date, String>, p: &Palette) -> AnyElement {
     let mut said =
         vec![format!("{} {} read on {} {}", year.stories, noun(year.stories as usize, "story", "stories"), year.days_read, noun(year.days_read as usize, "day", "days"))];
     said.push(format!("longest streak {} {}", year.longest, noun(year.longest as usize, "day", "days")));
@@ -32,7 +35,7 @@ pub(super) fn card(year: &Year, picked: Option<jiff::civil::Date>, p: &Palette) 
         said.push(format!("{} days in a row now", year.current));
     }
     let weekdays = div().flex().flex_col().gap(px(GAP)).pt(px(16.)).children(["Mon", "", "Wed", "", "Fri", "", ""].map(|d| label(d, p)));
-    let grid = div().flex().gap(px(GAP)).children((0..WEEKS).map(|w| column(year, w, picked, p)));
+    let grid = div().flex().gap(px(GAP)).children((0..WEEKS).map(|w| column(year, w, picked, notes, p)));
     div()
         .id("reading-year")
         .mx(px(12.))
@@ -62,30 +65,36 @@ pub(super) fn card(year: &Year, picked: Option<jiff::civil::Date>, p: &Palette) 
 }
 
 /// One week: its month's name if it starts one, then its seven days.
-fn column(year: &Year, week: usize, picked: Option<jiff::civil::Date>, p: &Palette) -> AnyElement {
+fn column(year: &Year, week: usize, picked: Option<Date>, notes: &BTreeMap<Date, String>, p: &Palette) -> AnyElement {
     let first = year.date(week, 0);
     let before = week.checked_sub(1).and_then(|w| year.date(w, 0));
     let month = first.filter(|d| before.is_none_or(|b| b.month() != d.month())).map(|d| d.strftime("%b").to_string()).unwrap_or_default();
-    let days = year.weeks[week].iter().enumerate().map(|(day, n)| square(year, week, day, *n, picked, p));
+    let days = year.weeks[week].iter().enumerate().map(|(day, n)| square(year, week, day, *n, (picked, notes), p));
     div().flex().flex_col().gap(px(GAP)).child(div().h(px(13.)).w(px(SQUARE)).whitespace_nowrap().text_xs().text_color(p.subtle).child(month)).children(days).into_any_element()
 }
 
-fn square(year: &Year, week: usize, day: usize, n: Option<u32>, picked: Option<jiff::civil::Date>, p: &Palette) -> AnyElement {
+fn square(year: &Year, week: usize, day: usize, n: Option<u32>, (picked, notes): (Option<Date>, &BTreeMap<Date, String>), p: &Palette) -> AnyElement {
     let Some(n) = n else { return div().size(px(SQUARE)).into_any_element() };
     let when = year.date(week, day).map(|d| d.strftime("%a %b %-d, %Y").to_string()).unwrap_or_default();
-    let tip = match n {
+    let date = year.date(week, day);
+    let note = date.and_then(|d| notes.get(&d));
+    let mut tip = match n {
         0 => format!("{when}: nothing read"),
         n => format!("{when}: {n} {} · click to list them", noun(n as usize, "story", "stories")),
     };
-    let date = year.date(week, day);
+    if let Some(note) = note {
+        tip.push_str(&format!("\nYour note: {note}"));
+    }
+    let noted = note.is_some();
     let picked = date.is_some() && date == picked;
     div()
         .id(SharedString::from(format!("year-{week}-{day}")))
         .size(px(SQUARE))
         .rounded(px(3.))
         .bg(shade(reading_year::level(n), p))
+        .when(noted && !picked, |el| el.border_1().border_color(p.violet))
         .when(picked, |el| el.border_1().border_color(p.text))
-        .when(n > 0, |el| el.cursor_pointer().hover(|el| el.border_1().border_color(p.ember)))
+        .when(n > 0 || noted, |el| el.cursor_pointer().hover(|el| el.border_1().border_color(p.ember)))
         .on_click(move |_, window, cx| super::day::pick(date, window, cx))
         .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
         .into_any_element()
