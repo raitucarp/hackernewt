@@ -50,6 +50,7 @@ pub fn apply(demo: Demo, cx: &mut App) {
     crate::state::word_alerts::set_demo(&demo.extra, cx);
     super::live_tabs::start(cx);
     crate::state::morning::set_demo(&demo.extra, cx);
+    crate::state::morning_book::set_demo(&demo.extra, cx);
     crate::state::highlights::set_demo(&demo.extra, cx);
     crate::state::muted_chains::set_demo(&demo.extra, cx);
     crate::state::front_page::set_demo(&demo.extra, cx);

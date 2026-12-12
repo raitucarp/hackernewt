@@ -43,6 +43,7 @@ pub mod left_rows;
 pub mod listen;
 mod live;
 pub mod morning;
+pub mod morning_book;
 pub mod muted_chains;
 mod nav;
 pub mod people;
