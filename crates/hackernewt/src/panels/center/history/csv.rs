@@ -12,6 +12,7 @@ use jiff::Timestamp;
 use jiff::tz::TimeZone;
 
 use crate::state::{AppState, reading, reading_time};
+use crate::util::format::csv_field as field;
 
 /// One visit.
 #[derive(Debug, Default, Clone, PartialEq)]
@@ -27,15 +28,6 @@ pub struct Row {
 }
 
 const HEAD: &str = "opened,title,site,url,thread,comments_seen,comments_now,article_minutes\r\n";
-
-/// A field, quoted when it holds a comma, quote or line break.
-fn field(text: &str) -> String {
-    if text.contains([',', '"', '\n', '\r']) {
-        format!("\"{}\"", text.replace('"', "\"\""))
-    } else {
-        text.to_string()
-    }
-}
 
 /// The file for `rows`, times in `tz`.
 pub fn csv(rows: &[Row], tz: &TimeZone) -> String {

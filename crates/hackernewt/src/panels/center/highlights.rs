@@ -10,6 +10,8 @@
 mod card;
 #[path = "highlights_folder.rs"]
 mod folder;
+#[path = "highlights_readwise.rs"]
+mod readwise;
 #[path = "highlights_revisit.rs"]
 mod revisit;
 #[path = "highlights_tags.rs"]
@@ -91,7 +93,7 @@ fn header(count: usize, p: &Palette, cx: &gpui_kit::App) -> AnyElement {
         .border_color(p.hairline)
         .child(badge)
         .child(title)
-        .when(count > 0, |el| el.child(copy))
+        .when(count > 0, |el| el.child(copy).child(readwise::button(p)))
         .child(folder::button(p, cx))
         .into_any_element()
 }
