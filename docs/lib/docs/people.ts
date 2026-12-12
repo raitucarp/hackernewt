@@ -29,6 +29,17 @@ export const people: DocPage[] = [
         ],
       },
       {
+        id: "sparkline",
+        title: "The last 30 days",
+        body: [
+          "Under the join date, a row of thin teal bars shows how much they posted on each of the last 30 days, today last, the taller the busier, with the total beside it: **55 posts in the last 30 days**, or **No posts in the last 30 days**. It counts stories and comments together, from Hacker News search, asked at most once an hour a person and only while their profile or card is showing. The same row is on their [hover card](#hover-card).",
+        ],
+        shot: { file: "profile.webp", alt: "mirelle's profile header with a row of 30 thin bars under the join date, “78 posts in the last 30 days”, and the Karma line" },
+        controls: [
+          { icon: "chart", name: "A bar", how: "Hover", does: "The day and how many posts, for example **Yesterday: 4 posts**." },
+        ],
+      },
+      {
         id: "karma",
         title: "Karma history",
         body: [
@@ -68,8 +79,9 @@ export const people: DocPage[] = [
         title: "Profile cards on hover",
         body: [
           "Rest the pointer on any avatar or name for under half a second: a post's author and their @name, **Replying to @name**, the poster on a job or launch board, a compact feed line, a search result, a find-in-thread match, the pinned bar over a thread, the row of faces under **Profile Updates**, or your account row. Names underline under the pointer, and clicking one opens the profile, wherever it is. A card opens with their banner, badges, karma, number of submissions, join date and the start of their about text. Move the pointer away and it closes.",
+          "Under the join date, the card has the same [last 30 days](#sparkline) as the profile: a bar a day and how many posts in all.",
         ],
-        shot: { file: "hovercard.webp", alt: "A profile card shown while hovering an avatar" },
+        shot: { file: "hovercard.webp", alt: "A profile card shown while hovering an avatar, with the last 30 days as thin bars under the join date" },
         controls: [
           { name: "Name and @name", how: "Click", does: "Opens the profile." },
           { icon: "user-plus", name: "Follow / Following", how: "Click", does: "Follows this person, or stops following them, without leaving the page. See [Following](/docs/following/)." },

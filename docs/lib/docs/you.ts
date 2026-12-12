@@ -264,7 +264,7 @@ export const you: DocPage[] = [
         id: "epub",
         title: "Save a collection as an e-book",
         body: [
-          "The **quill** button beside it saves the same thing as an **EPUB** e-book, for a reader app or an e-reader: a contents page listing each story with its comment count, then a chapter per story with its text and the comments HackerNewt has, replies indented under what they answer. It's named after the collection, for example “Read later.epub”. Choose where to save it; a message says when it's written, and, when comments were still loading, to save again in a moment for all of them.",
+          "The **quill** button beside it saves the same thing as an **EPUB** e-book, for a reader app or an e-reader: a contents page listing each story with its comment count, then a chapter per story with its text and the comments HackerNewt has, replies indented under what they answer. It's named after the collection, for example “Read later.epub”. Choose where to save it (or, with an [e-reader folder](/docs/data/#ebooks) chosen, it goes straight there); a message says when it's written, and, when comments were still loading, to save again in a moment for all of them.",
         ],
         shot: { file: "saved-epub.webp", alt: "The Saved bar with the pointer on the quill button and its tooltip “Save as an e-book (EPUB) for a reader app or device”" },
         controls: [
@@ -297,6 +297,18 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "clipboard",
+        title: "From the clipboard",
+        body: [
+          "Someone sent you a Hacker News link? Copy it, then press **Ctrl+V** (**⌘V** on macOS) anywhere you read in HackerNewt, or choose **Read later from the clipboard** in the [command palette](/docs/command-palette/). HackerNewt fetches the story and queues it; the message says **Queued to read later:** and its title. A comment's link queues the story it's under, and a story already in the queue stays where it is (**Already in Read later**).",
+          "The link can be a whole address such as **https://news.ycombinator.com/item?id=8863**, the same without **https://**, or just the number. Anything else says **No Hacker News link on the clipboard**. Ctrl+V in a text field still pastes into it.",
+        ],
+        shot: { file: "palette-later-paste.webp", alt: "The command palette with “clipboard” typed: Read later from the clipboard, Queue the Hacker News link you copied, Ctrl V" },
+        controls: [
+          { icon: "later", name: "Read later from the clipboard", how: "Ctrl+V  or the palette", does: "Queues the story the copied link points to." },
+        ],
+      },
+      {
         id: "page",
         title: "The queue",
         body: [
@@ -318,6 +330,20 @@ export const you: DocPage[] = [
         controls: [
           { icon: "arrow-up", name: "Move to the top / Move up", how: "Click", does: "First in the collection, or one place earlier." },
           { icon: "arrow-down", name: "Move down / Move to the bottom", how: "Click", does: "One place later, or last." },
+        ],
+      },
+      {
+        id: "keys",
+        title: "From the keyboard",
+        body: [
+          "Click the Saved page once and the [reading keys](/docs/shortcuts/#reading) work there too: **j** and **k** select a card (it gets an orange outline), **Enter** opens it and **o** its link. With a card selected, **Alt+↑** and **Alt+↓** move it up or down the queue and **Alt+Home** and **Alt+End** to the top or bottom, like the arrows above it; that works with one collection on show and nothing filtered, as the arrows do. **D** steps its [read-by date](#read-by): **Today**, **Tomorrow**, **This Friday** (Monday to Thursday), **In a week**, then no date; the message says which, for example **Read by: Tomorrow**.",
+        ],
+        shot: { file: "read-later-keys.webp", alt: "Read later with the second card outlined in orange after J J, its chip Read by tomorrow after D D, and the message Read by: Tomorrow" },
+        controls: [
+          { name: "Select a card", how: "J  K", does: "The next or previous card, in page order." },
+          { icon: "arrow-up", name: "Move up / down", how: "Alt+↑  Alt+↓", does: "One place earlier or later in the collection." },
+          { icon: "arrow-up", name: "Move to the top / bottom", how: "Alt+Home  Alt+End", does: "First or last." },
+          { icon: "bell", name: "Read by", how: "D", does: "The next read-by date for the selected card, then none." },
         ],
       },
       {
@@ -454,6 +480,18 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "morning",
+        title: "Catch up in the morning",
+        body: [
+          "Choose an hour under **Settings → Account → Watching → Catch up in the morning**: **Off** at first, or **7:00**, **8:00**, **9:00** or **10:00**. From then on, once a day at that hour (or as soon as HackerNewt runs after it), a system notification says how many watched threads have something new, for example **Catch up**, then **3 watched threads have new comments. Click to catch up.** Clicking it brings HackerNewt forward and starts [Catch up](#catch-up) on the first. A day with nothing new sends nothing, and [Quiet hours](/docs/account/#quiet-hours) hold it like any other notification.",
+        ],
+        shot: { file: "settings-catch-up.webp", alt: "Settings, Account: the Watching card with Catch up in the morning set to 8:00, among the notification switches" },
+        controls: [
+          { icon: "clock", name: "Catch up in the morning", how: "Click", does: "In **Settings → Account → Watching**: **Off**, **7:00**, **8:00**, **9:00** or **10:00**." },
+          { icon: "bell", name: "The notification", how: "Click", does: "Starts Catch up on the first watched thread with new comments." },
+        ],
+      },
+      {
         id: "keys",
         title: "Reading from the keyboard",
         body: ["Click the page once, or open it with **8**, and the reading keys work as on [Rising](/docs/rising/#keys): the selected story gets an orange outline, and the page scrolls when its top is out of view."],
@@ -548,6 +586,19 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "year",
+        title: "Your year",
+        body: [
+          "Under **Your reading**, the **Your year** card draws the last 53 weeks as a grid, a column a week from Monday to Sunday, the month's name over its first week. Each square is a day, darker the more stories you opened, from none to five or more (**Less ▢▢▢▢▢ More** under it). As on the rest of the card, a story counts once, on the day you last opened it.",
+          "The line over the grid sums it up, for example **148 stories read on 61 days · longest streak 9 days · 4 days in a row now**: a streak is days in a row with at least one story opened. The card hides while you search, and until there's a day to show.",
+        ],
+        shot: { file: "history-year.webp", alt: "History's Your year card: a year of small squares in shades of orange by day, month names along the top, and the line with the days read and the longest streak" },
+        controls: [
+          { icon: "calendar", name: "A day's square", how: "Hover", does: "The day and how many stories you opened, for example **Tue, Dec 8: 3 stories**, or **nothing read**." },
+          { name: "N stories read on N days · longest streak · N days in a row now", how: "Look", does: "Over the grid; the last part only while a streak is going." },
+        ],
+      },
+      {
         id: "goal",
         title: "A daily reading goal",
         body: [
@@ -612,6 +663,16 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "export",
+        title: "Exporting your history",
+        body: [
+          "**Export CSV…** at the right of the list's header asks where to save, starting in Documents, and writes every story in your History, newest first, as a spreadsheet file, for example **HackerNewt history 2026-12-12.csv**. Each row has when you opened it, the title, the site, the link, the thread on Hacker News, how many comments it had when you read it and has now, and its article's reading time in minutes when it was measured. The message says how many stories it wrote. Excel, Numbers, LibreOffice and Google Sheets all open it.",
+        ],
+        controls: [
+          { icon: "download", name: "Export CSV…", how: "Click", does: "Saves all of History as a CSV file; the message names it, for example **Exported 148 stories to HackerNewt history 2026-12-12.csv**." },
+        ],
+      },
+      {
         id: "followups",
         title: "Follow-ups",
         body: [
@@ -669,6 +730,19 @@ export const you: DocPage[] = [
         tip: "Highlights are kept on this computer, in its database. The Highlights row can be [moved or hidden](/docs/appearance/#left-panel) like the other pages.",
       },
       {
+        id: "tags",
+        title: "Tags",
+        body: [
+          "Group passages by subject: **Tags…** under a highlight asks for its tags, separated by commas, for example **sync, ideas**, and **Save tags** keeps them, in lower case. They show on the card in teal, **#sync #ideas**, and [Copy](#page) adds a **Tags:** line to the Markdown.",
+          "Once any passage has a tag, a row under the search box lists them, the most used first, each with its count: **All · #sync 4 · #ci 1**. Click one to see only its passages; click it again, or **All**, to see every one. Searching works within the tag.",
+        ],
+        shot: { file: "highlights-tags.webp", alt: "The Highlights page with the tag row All, #sync 4, #ci 1, #decisions 1, #ideas 1 and #open source 1, #sync picked, and the passages tagged sync" },
+        controls: [
+          { icon: "tag", name: "Tags…", how: "Click", does: "Under a highlight: the **Tags for this passage** dialog. Clear the box to take every tag off." },
+          { name: "All / #tag N", how: "Click", does: "Shows the passages with that tag, or all of them." },
+        ],
+      },
+      {
         id: "revisit",
         title: "Revisit",
         body: [
@@ -678,6 +752,17 @@ export const you: DocPage[] = [
         controls: [
           { icon: "thread", name: "Open", how: "Click", does: "Opens the comment or story it's from." },
           { icon: "refresh", name: "Another", how: "Click", does: "Shows a different passage a week old or more; the card keeps it until you quit." },
+        ],
+      },
+      {
+        id: "digest",
+        title: "The Revisit digest",
+        body: [
+          "On Monday mornings, from 9:00, a system notification brings back three passages a week old or more: **3 passages to revisit**, then the first one and who wrote it. Clicking it opens Highlights. It comes once a week, only when you have passages that old, and [Quiet hours](/docs/account/#quiet-hours) hold it. Turn it off with **Revisit digest** in **Settings → Account**, under Daily digest.",
+        ],
+        shot: { file: "settings-revisit-digest.webp", alt: "Settings, Account: the Daily digest card with Weekly report and Revisit digest switched on" },
+        controls: [
+          { icon: "highlight", name: "Revisit digest", how: "Click", does: "In **Settings → Account**: the Monday notification, on or off. On by default." },
         ],
       },
       {

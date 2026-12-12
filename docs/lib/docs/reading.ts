@@ -453,6 +453,19 @@ export const reading: DocPage[] = [
         ],
       },
       {
+        id: "fold-here",
+        title: "Folding a word in one thread",
+        body: [
+          "A word can get tiresome in just one thread, a product name that every other reply repeats, say. Right-click the story and choose **Follow & mute ▸** → **Fold a word in this thread…**, type the word and click **Fold**. Comments under this story that mention it fold into one line, as [fold words](#fold-words) do, and nowhere else.",
+          "Over the replies, **Folded in this thread:** lists the words, each with **×** to stop folding it. The words are kept per story, so they're still there when you come back.",
+        ],
+        shot: { file: "thread-fold-here.webp", alt: "The paper-tracking Ask HN with “Folded in this thread: search ×” over the replies and jun_ito's comment folded to “Folded · mentions “search””, with Show" },
+        controls: [
+          { icon: "eye-off", name: "Fold a word in this thread…", how: "Right-click a story with comments → Follow & mute ▸", does: "Asks for the word; folds it in this thread only." },
+          { icon: "close", name: "× on a word", how: "Click", does: "Stops folding it here (tooltip “Stop folding “search” here”)." },
+        ],
+      },
+      {
         id: "new",
         title: "New since your last visit",
         body: [
@@ -522,6 +535,17 @@ export const reading: DocPage[] = [
         controls: [
           { icon: "pin", name: "You were here", how: "Click", does: "Scrolls to the comment and selects it (tooltip “The newest comment from before your last visit”)." },
           { icon: "pin", name: "You were here (chip)", how: "Look", does: "On that comment's card." },
+        ],
+      },
+      {
+        id: "what-changed",
+        title: "What changed",
+        body: [
+          "Under the buttons over the replies, a line sums up where the new comments went, so you know which conversations to open: for example **Since your last visit: 3 under @brannoch, 2 under your comment, 4 new top-level replies**. A conversation that grew gets its count and the name of who started it (**your comment** when that's you); new replies straight to the story are counted together; the quietest conversations are summed up as **2 elsewhere**. It counts the comments loaded so far and says so (**· 6 more still loading**), and shows only when there's something new.",
+        ],
+        shot: { file: "thread-what-changed.webp", alt: "The design docs thread with the line “Since your last visit: 4 new top-level replies” over the conversation cards tagged New" },
+        controls: [
+          { icon: "sparkles", name: "Since your last visit: …", how: "Look", does: "Where the new comments went, by conversation." },
         ],
       },
       {
@@ -939,7 +963,22 @@ export const reading: DocPage[] = [
           "Under the stats, a line says how much of the site you've read, from your [History](/docs/history/): for example **You've read 3 stories from this site · last read 1d ago · about 12 min of articles · 1 saved**, or **You haven't read anything from this site yet.**",
         ],
         shot: { file: "domain-yours.webp", alt: "The driftwoodnotes.app page with the line “You've read 2 stories from this site · last read 1d ago” and an In History button" },
-        controls: [{ icon: "clock", name: "In History", how: "Click", does: "Opens History searching for the site." }],
+        controls: [
+          { icon: "clock", name: "In History", how: "Click", does: "Opens History searching for the site." },
+          { icon: "later", name: "Your reads (3)", how: "Click", does: "Lists the stories you've read from the site ([below](#reads))." },
+        ],
+      },
+      {
+        id: "reads",
+        title: "The stories you read there",
+        body: [
+          "**Your reads (3)** at the end of that line lists those stories, latest first: when you last opened each, its title, and how long its article takes, or the site's [typical time](#stats) marked **≈** when it wasn't measured. Under them, **About 12 min of articles in all**. The list stops at twelve and says how many more are in History. It comes from your History, so it stays on this computer.",
+        ],
+        shot: { file: "domain-reads.webp", alt: "The lowtide.io page with Your reads open: three stories read from the site, each with the day and its minutes" },
+        controls: [
+          { icon: "later", name: "Your reads (3) / Hide your reads", how: "Click", does: "Opens the list, or closes it." },
+          { name: "A story you read", how: "Click", does: "Opens its thread." },
+        ],
       },
       {
         id: "stories",
@@ -1108,12 +1147,14 @@ export const reading: DocPage[] = [
         body: [
           "A search you come back to, such as **local-first** or **by:tamsin_k**, can stay in the left panel. With its results open, click **Save search** at the start of the results' header. It moves into **Saved searches** under the pages, and the tab reads **Saved**; click it again to remove it.",
           "Every ten minutes HackerNewt asks Hacker News's search how many posts matched each saved search since you last ran it, and shows the count beside it in orange. Click the search to run it again, which also resets its count.",
+          "When the count grows, a system notification says so, for example **New for “rust”**, then **3 new posts match your saved search. Click to see them.**, and clicking it runs the search. What came in while HackerNewt was closed only shows as the count, so starting up doesn't bring a burst of notifications. Turn them off with **Notify me about new posts for saved searches** in **Settings → Account → Watching**.",
         ],
         shot: { file: "search-saved.webp", alt: "Search results for “rust” with the Saved tab lit, and “rust” under Saved searches in the left panel" },
         controls: [
           { icon: "pin", name: "Save search / Saved", how: "Click", does: "Keeps this search in the left panel, or removes it. A message confirms either." },
           { icon: "search", name: "A saved search (left panel)", how: "Click", does: "Runs it in the search box, and clears its count of new posts." },
           { name: "×", how: "Hover, click", does: "Appears at the end of a saved search's row; removes it." },
+          { icon: "bell", name: "Notify me about new posts for saved searches", how: "Click", does: "In **Settings → Account → Watching**. On by default." },
         ],
       },
       {
