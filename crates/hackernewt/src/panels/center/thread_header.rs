@@ -86,6 +86,7 @@ impl ThreadView {
                     .child(best)
                     .child(self.order_pill(&p, cx))
                     .child(self.collapse_pill(&p, cx))
+                    .children(self.every_pill(&p, cx))
                     .child(self.latest_button(cx))
                     .child(glance)
                     .child(find)
