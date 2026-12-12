@@ -34,3 +34,18 @@ fn rewrites_and_deletes_only_its_own_files() {
     assert!(!dir.path().join("B.md").exists());
     assert!(dir.path().join("mine.md").exists());
 }
+
+#[test]
+fn a_file_per_tag_links_back_to_the_story() {
+    let mut a = kept(2, 12, "Show HN: Driftwood", "Plain files win.", "");
+    a.tags = vec!["sync".into(), "notes".into()];
+    let mut b = kept(1, 30, "Ask HN: Notes?", "Paper.", "");
+    b.tags = vec!["notes".into()];
+    let files = files(&[a, b]);
+    let names: Vec<&str> = files.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(names, ["Ask HN- Notes-.md", "Show HN- Driftwood.md", "Tags/notes.md", "Tags/sync.md"]);
+    assert!(files[1].1.contains("\n#sync #notes\n"));
+    assert!(files[2].1.starts_with("# #notes\n\n2 passages\n"));
+    assert!(files[2].1.contains("— mirelle in [[Show HN- Driftwood]] · [on Hacker News](https://news.ycombinator.com/item?id=12)"));
+    assert!(tags::ours("Tags/notes.md") && tags::ours("A.md") && !tags::ours("Other/x.md") && !tags::ours("Tags/../x.md"));
+}

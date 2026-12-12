@@ -1,13 +1,14 @@
 //! The Watching card under Account: how many stories you watch, and
 //! whether their new comments become system notifications; and whether
-//! Read later stories due today do, saved searches' new posts, and at
+//! Read later stories due today do, the evening streak nudge, saved
+//! searches' new posts, and at
 //! which hour Catch up is offered.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, div};
 
 use super::controls::{card, heading, row, segmented, switch};
-use crate::state::{AppState, Route, catch_up_alert, prefs, read_by_alert, search_alerts, watching};
+use crate::state::{AppState, Route, catch_up_alert, prefs, read_by_alert, search_alerts, streak_nudge, watching};
 use crate::theme::Palette;
 use crate::ui::icons::AppIcon;
 use crate::ui::pill::pill;
@@ -17,6 +18,7 @@ const CHOICES: [(Option<u8>, &str); 5] = [(None, "Off"), (Some(7), "7:00"), (Som
 
 pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
     let (notify, followups, due, searches) = (prefs::get(cx).notify_watching, prefs::get(cx).notify_followups, read_by_alert::on(cx), search_alerts::on(cx));
+    let streak = streak_nudge::on(cx);
     let watched = match watching::list(cx).stories.len() {
         0 => "You aren't watching any stories yet".to_string(),
         1 => "Watching 1 story".to_string(),
@@ -55,6 +57,13 @@ pub(super) fn section(p: &Palette, cx: &App) -> AnyElement {
             "Remind me when Read later stories are due",
             "Once a day, a system notification counts the unread stories whose read-by date is today or past. Clicking it opens Read later.",
             switch("notify-read-by", due, p, move |cx| read_by_alert::set_on(!due, cx)),
+            p,
+        )
+        .into_any_element(),
+        row(
+            "Nudge me in the evening to keep my reading streak",
+            "From 19:00, on a day you haven't opened a story yet after reading two or more days in a row, one system notification says how long the run is. Clicking it opens History.",
+            switch("notify-streak", streak, p, move |cx| streak_nudge::set_on(!streak, cx)),
             p,
         )
         .into_any_element(),

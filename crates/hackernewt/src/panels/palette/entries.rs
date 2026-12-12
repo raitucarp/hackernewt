@@ -1,6 +1,6 @@
 //! The palette's list for what was typed: pages, settings and actions,
-//! plus collections, pinned threads, people you follow, unsent replies and
-//! stories already loaded, ranked
+//! plus collections, pinned threads, people you follow, unsent replies, your
+//! tags (see `tags`) and stories already loaded, ranked
 //! by how well they match. Some text is read as a target of its own: an
 //! item number or Hacker News link, a site, or `@name`.
 
@@ -32,6 +32,7 @@ fn yours(cx: &App) -> Vec<Entry> {
         .map(|c| Entry::new(c.name.clone(), format!("Collection · {} saved", c.items.len()), AppIcon::Folder, Kind::Collection, Command::Go(Route::Saved(Some(c.id.clone())))))
         .collect();
     out.extend(pins(cx));
+    out.extend(super::tags::entries(cx));
     out.extend(follows::list(cx).names().into_iter().map(|name| Entry::new(name.clone(), "Someone you follow", AppIcon::UserCheck, Kind::Person, Command::Go(Route::User(name)))));
     let switch = |name: String| Entry::new(format!("Switch to @{name}"), "Another account signed in here", AppIcon::Swap, Kind::Action, Command::Switch(name));
     out.extend(crate::state::account::accounts::others(cx).into_iter().map(switch));

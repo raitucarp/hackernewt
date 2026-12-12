@@ -129,6 +129,7 @@ impl SavedView {
 
 impl Render for SavedView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.tag = crate::panels::palette::tags::take(crate::panels::palette::tags::Page::Saved, cx).or(self.tag.take());
         let p = *Palette::get(cx);
         let marks = self.shown(cx);
         let shape = Shape::from_prefs(cx);

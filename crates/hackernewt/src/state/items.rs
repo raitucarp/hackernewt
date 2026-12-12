@@ -48,6 +48,11 @@ impl ItemStore {
         self.mark([id], cx);
     }
 
+    /// A store of just `items`, apart from the app's, to build a file from.
+    pub fn of(items: impl IntoIterator<Item = Item>) -> Self {
+        Self { items: items.into_iter().map(|i| (i.id, i)).collect(), ..Self::default() }
+    }
+
     /// Put `items` in directly, without events, for tests.
     #[cfg(test)]
     pub fn insert_for_test(&mut self, items: impl IntoIterator<Item = Item>) {

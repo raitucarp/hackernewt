@@ -2,7 +2,8 @@
 //! now), the front page's top stories are fetched with their whole threads
 //! and their articles, so they read without a connection later — on a
 //! train, say. The articles are kept until the next download replaces
-//! them; the threads stay in the cache like anything read.
+//! them; the threads stay in the cache like anything read. Then Read later
+//! can go to the e-reader folder as a book (see `morning_book`).
 
 use std::collections::HashSet;
 use std::time::Duration;
@@ -54,6 +55,7 @@ fn today() -> String {
 pub fn init(cx: &mut App) {
     let last: Option<Last> = AppState::hub(cx).store().setting(KEY);
     cx.set_global(Morning { last, busy: None });
+    super::morning_book::init(cx);
     if crate::demo::get(cx).is_some() {
         return;
     }
@@ -119,6 +121,7 @@ fn finish(last: Last, cx: &mut App) {
     morning.last = Some(last);
     // Yesterday's articles go now that today's are here.
     super::articles::tidy(cx);
+    super::morning_book::make(cx);
     if cx.active_window().is_some() {
         crate::ui::toast::show(said, None, cx);
     }

@@ -594,8 +594,34 @@ export const you: DocPage[] = [
         ],
         shot: { file: "history-year.webp", alt: "History's Your year card: a year of small squares in shades of orange by day, month names along the top, and the line with the days read and the longest streak" },
         controls: [
-          { icon: "calendar", name: "A day's square", how: "Hover", does: "The day and how many stories you opened, for example **Tue, Dec 8: 3 stories**, or **nothing read**." },
+          { icon: "calendar", name: "A day's square", how: "Hover", does: "The day and how many stories you opened, for example **Tue, Dec 8: 3 stories · click to list them**, or **nothing read**." },
+          { icon: "calendar", name: "A day's square", how: "Click", does: "Lists only that day's stories; see [One day](#day). Clicking it again shows every day." },
           { name: "N stories read on N days · longest streak · N days in a row now", how: "Look", does: "Over the grid; the last part only while a streak is going." },
+          { icon: "download", name: "Save as image…", how: "Click", does: "Saves the year as a picture; see [Your year as an image](#year-image)." },
+        ],
+      },
+      {
+        id: "day",
+        title: "One day",
+        body: [
+          "Click a square of **Your year** to see what you read that day. The list below shows only the stories you last opened then, under a bar naming the day and counting them, for example **Friday, December 11, 2026 · 3 stories**, and the square gets an outline. A story you opened again later counts on that later day instead, as everywhere on History.",
+          "**Every day** at the bar's right shows the whole list again, as does clicking the same square. The search box still works while a day is picked: it searches within that day.",
+        ],
+        shot: { file: "history-day.webp", alt: "History with Friday's square outlined in Your year, and under the cards the bar “Friday, December 11, 2026 · 3 stories” with Every day, over the three stories read that day" },
+        controls: [
+          { icon: "calendar", name: "Friday, December 11, 2026 · 3 stories", how: "Look", does: "The day shown, and how many stories you last opened then." },
+          { icon: "close", name: "Every day", how: "Click", does: "Shows the stories of every day again." },
+        ],
+      },
+      {
+        id: "year-image",
+        title: "Your year as an image",
+        body: [
+          "**Save as image…** at the top right of **Your year** saves the grid as a PNG picture, to keep or to share: the squares in your theme's colours with the months above them, a title, how many stories you read on how many days and your longest streak, and the legend. It asks where to save, starting in Pictures, with a name such as **My year on Hacker News 2026-12-12.png**, and the message says when it's written.",
+        ],
+        shot: { file: "year-image.webp", alt: "The saved picture: MY YEAR ON HACKER NEWS, 655 stories on 279 days · longest streak 19 days, a year of orange squares under the month names, Less to More, and HackerNewt" },
+        controls: [
+          { icon: "download", name: "Save as image…", how: "Click", does: "Asks where, then writes the PNG; the message says, for example, **Saved your year as My year on Hacker News 2026-12-12.png**." },
         ],
       },
       {
@@ -609,6 +635,19 @@ export const you: DocPage[] = [
         controls: [
           { icon: "check", name: "Set a daily goal / Daily goal: 5", how: "Click", does: "Opens **Off**, **3 stories a day**, **5 stories a day** and **10 stories a day**." },
           { name: "4 of 5 today", does: "Today's progress, with a bar." },
+        ],
+      },
+      {
+        id: "streak-nudge",
+        title: "The evening streak nudge",
+        body: [
+          "Once you've read on two or more days in a row, HackerNewt keeps an eye on the evening. From 19:00, on a day you haven't opened a story yet, one system notification says how long the run is, for example **Keep your 6-day streak**, then **You've read on 6 days in a row. Open a story today to keep it going.** Clicking it opens History. It comes once a day at most, never on a day you've already read, and [Quiet hours](/docs/account/#quiet-hours) hold it like any other notification.",
+          "Turn it off with **Nudge me in the evening to keep my reading streak** in **Settings → Account → Watching**.",
+        ],
+        shot: { file: "settings-streak-nudge.webp", alt: "Settings, Account: the Watching card's switch Nudge me in the evening to keep my reading streak, on" },
+        controls: [
+          { icon: "bell", name: "Nudge me in the evening to keep my reading streak", how: "Click", does: "In **Settings → Account → Watching**: the nudge on or off. On by default." },
+          { icon: "bell", name: "The notification", how: "Click", does: "Opens History." },
         ],
       },
       {
@@ -673,6 +712,18 @@ export const you: DocPage[] = [
         ],
       },
       {
+        id: "import",
+        title: "Importing a history",
+        body: [
+          "**Import CSV…**, next to Export, reads a file that Export CSV wrote, on this computer or another, and adds its visits to your History: handy for moving to a new computer, or putting two together. A story already in your History keeps whichever visit is later, so importing the same file twice changes nothing. Any CSV with **opened** and **thread** columns works; **comments_seen**, when there, sets how many comments count as already seen.",
+          "The button shows even when History is empty, so a new computer can start from your old one.",
+        ],
+        shot: { file: "history.webp", alt: "The top of History, with Export CSV… and Import CSV… beside the search box" },
+        controls: [
+          { icon: "upload", name: "Import CSV…", how: "Click", does: "Asks for a file, then adds its visits. The message says, for example, **Added 148 visits to History from HackerNewt history 2026-12-12.csv**, or **Everything in … is already in History**." },
+        ],
+      },
+      {
         id: "followups",
         title: "Follow-ups",
         body: [
@@ -703,12 +754,13 @@ export const you: DocPage[] = [
         id: "keep",
         title: "Keeping a passage",
         body: [
-          "Right-click a comment (or a post with text) and choose **Save ▸** → **Highlight a passage…**, or click **Highlight** over an article in [reading mode](/docs/threads/#reader). A dialog lists the text sentence by sentence: click the ones to keep, in any order (a gap between them becomes “…”), add a note if you like, and click **Save highlight**.",
+          "Right-click a comment (or a post with text) and choose **Save ▸** → **Highlight a passage…**, press **Shift+H** on the comment you selected with j / k, or click **Highlight** over an article in [reading mode](/docs/threads/#reader). A dialog lists the text sentence by sentence: click the ones to keep, in any order (a gap between them becomes “…”), add a note if you like, and click **Save highlight**.",
         ],
         shot: { file: "highlight-picker.webp", alt: "The Highlight a passage dialog over the Driftwood thread: brannoch's comment in three sentences, the first two picked with an amber edge, “2 picked”, the note “Why plain files beat a sync service” and Save highlight" },
         controls: [
           { icon: "highlight", name: "Highlight a passage…", how: "Right-click → Save ▸", does: "In the [item menu](/docs/menus/) of anything with text." },
           { icon: "highlight", name: "Highlight", how: "Click", does: "Over an article you read in the app: the same dialog, with the article's text." },
+          { icon: "highlight", name: "Highlight the selected comment", how: "Shift+H", does: "While reading: the same dialog for the comment you selected with j / k (or the post itself, when it has text)." },
           { name: "A sentence", how: "Click", does: "Picks it, or unpicks it. The line at the top counts them." },
           { icon: "check", name: "Save highlight", how: "Click", does: "Keeps the passage and your note. Dimmed until a sentence is picked; **Cancel** closes the dialog." },
         ],
@@ -770,6 +822,7 @@ export const you: DocPage[] = [
         title: "Keeping them in a folder",
         body: [
           "To have your highlights in a notes app such as Obsidian, click **Keep in a folder…** at the top of the page and choose a folder. HackerNewt writes one Markdown file per story, named after it: each passage as a quote, who wrote it with a link, and your note. From then on the files follow your highlights: adding, changing or removing one rewrites its story's file, and a story's file goes when its last highlight does.",
+          "Tags go along: a passage's [tags](#tags) are written under it as `#tag`, which Obsidian and similar apps pick up, and each tag gets a file of its own in a **Tags** folder inside, for example **Tags/sync.md**, with every passage that carries it and a link back to its story's file (`[[Show HN- Driftwood]]`) and to Hacker News.",
           "HackerNewt only touches the files it wrote (it keeps a list of them in the folder, `.hackernewt-highlights.json`), so the folder can hold your own notes too.",
         ],
         shot: { file: "highlights-folder.webp", alt: "The Highlights page with the In a folder menu open: Write them again now, Show the folder, Stop keeping them there" },
