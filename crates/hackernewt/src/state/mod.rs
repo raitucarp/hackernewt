@@ -79,6 +79,7 @@ mod users;
 pub mod watching;
 pub mod weekly;
 pub mod were_here;
+pub mod what_changed;
 pub mod word_alerts;
 
 pub use held::Held;
